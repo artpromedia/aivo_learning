@@ -18,6 +18,7 @@ import { resolveTherapistPrimary, sourceState, type HomeTask } from "@/component
 import { presentTherapistPrimary } from "@/components/home/presenters";
 import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Therapist home / caseload — REAL: listCaseload → LearnerDetail, plus the
@@ -270,7 +271,7 @@ export function TherapistHome() {
             style={({ pressed }) => [s.notesRow, pressed && { opacity: 0.9 }]}
           >
             <Text style={s.notesRowText}>{t("notesOpenRow", { count: notesDueCount })}</Text>
-            <Text style={s.todayLink}>→</Text>
+            <Text style={s.todayLink}><DirArrow dir="forward" /></Text>
           </Pressable>
         ) : null}
 
@@ -321,7 +322,7 @@ export function TherapistHome() {
           )}
           {caseload.status === "success" ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t("caseloadCaption")} onPress={() => navigate("clients")} hitSlop={8}>
-              <Text style={s.caption}>{t("caseloadCaption")} →</Text>
+              <Text style={s.caption}>{t("caseloadCaption")}{" "}<DirArrow dir="forward" /></Text>
             </Pressable>
           ) : null}
         </HomeMobileSection>

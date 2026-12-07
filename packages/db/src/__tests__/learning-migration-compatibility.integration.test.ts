@@ -24,15 +24,22 @@ let databaseName: string;
 let databaseUrl: string;
 let harness: string | undefined;
 
+// Each case gets a throwaway database on a Postgres server. With a database
+// URL in the environment (the certification legs, and any machine without
+// Docker), the cases use that URL's server, whose role needs CREATEDB; the
+// URL's own database is never touched. Without one (the workspace shard on a
+// CI runner), a Postgres 16 container is started instead.
+const serverUrl = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL;
+
 beforeAll(async () => {
-  container = await new PostgreSqlContainer("postgres:16").start();
-  admin = postgres(container.getConnectionUri(), { max: 1, onnotice: () => {} });
+  if (!serverUrl) container = await new PostgreSqlContainer("postgres:16").start();
+  admin = postgres(serverUrl ?? container!.getConnectionUri(), { max: 1, onnotice: () => {} });
 }, 120_000);
 
 beforeEach(async () => {
   databaseName = `migration_compat_${randomUUID().replaceAll("-", "")}`;
   await admin`CREATE DATABASE ${admin(databaseName)}`;
-  const url = new URL(container!.getConnectionUri());
+  const url = new URL(serverUrl ?? container!.getConnectionUri());
   url.pathname = `/${databaseName}`;
   databaseUrl = url.toString();
   client = postgres(databaseUrl, { max: 1, onnotice: () => {} });

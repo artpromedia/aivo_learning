@@ -14,6 +14,8 @@ const ES = {
   typed: "¡Guardado! Tocar las palabras cuenta como participar. La próxima vez, intenta también decirlo en voz alta.",
 };
 const EN_RETRY = "Good try! Let's hear it once more — listen, then say it with me.";
+const ES_FIRST_TRY = "Intentémoslo otra vez. Puedes decirlo una vez más, o tocar o escribir tu respuesta.";
+const EN_FIRST_TRY = "Let's try that one again. You can say it once more, or tap or type your answer instead.";
 const attempt = (transcript: string | null, over: Partial<SpeechAttemptRecord> = {}): SpeechAttemptRecord => ({
   attemptId: "att-1",
   status: "accepted",
@@ -31,7 +33,13 @@ test("D-22: es and es-* select Spanish; other or missing locales fall back to En
 });
 
 test("D-22: speech verdict lines are Spanish for a Spanish lesson and English otherwise", () => {
-  const miss = (locale?: string) => scoreSpeechAttempt({ step: speakStep, attempt: attempt("adios"), locale }).outcome?.feedback;
+  // CC13: a first try below tolerance is a retry; a later attempt is scored.
+  const firstTry = (locale?: string) => scoreSpeechAttempt({ step: speakStep, attempt: attempt("adios"), locale }).outcome?.feedback;
+  assert.equal(firstTry("es-MX"), ES_FIRST_TRY);
+  assert.equal(firstTry("en"), EN_FIRST_TRY);
+  assert.equal(firstTry(), EN_FIRST_TRY);
+  const miss = (locale?: string) =>
+    scoreSpeechAttempt({ step: speakStep, attempt: attempt("adios"), locale, retryAttemptId: "att-0" }).outcome?.feedback;
   assert.equal(miss("es-MX"), ES.retry);
   assert.equal(miss("en"), EN_RETRY);
   assert.equal(miss(), EN_RETRY);

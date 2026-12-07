@@ -25,14 +25,26 @@ import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 import { childDataGateLearnerId } from "@/lib/services/childDataGates";
 import { learnerMessageGate, learnerMessageOf } from "@/lib/services/learnerSafetyGates";
-import { CHAT_SAFETY_REPLY, screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
+import { screenLearnerMessage, type LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
 import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Upstream response headers every relayed response keeps (caching + request correlation). */
-const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires", "x-request-id"];
+/** Upstream response headers every relayed response keeps (caching, range/media metadata + request correlation). */
+const CACHE_HEADERS = [
+  "content-type",
+  "content-length",
+  "content-range",
+  "accept-ranges",
+  "cache-control",
+  "etag",
+  "last-modified",
+  "vary",
+  "age",
+  "expires",
+  "x-request-id",
+];
 
 /**
  * The upstream rate-limit contract, relayed ONLY on 429 and 503 so a caller can
@@ -245,16 +257,30 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     init.body = await req.arrayBuffer();
   }
 
-  // Learner safety route (Profile Visibility & Recap §1): the service chats
-  // answer safety language with the shared deterministic safe line; the
-  // durable adult notification is owned here. Screened locally too, so the
-  // safe line still reaches the learner when the service cannot.
+  // Learner safety route (Profile Visibility & Recap §1, D14 / AG13): the
+  // service chats answer safety language with the shared deterministic safe
+  // line; the durable adult notification is owned here. Screened locally too,
+  // so the category- and language-appropriate safe line still reaches the
+  // learner when the service cannot.
   const safetyGate = req.method === "POST" ? learnerMessageGate(svc, segments) : null;
   const learnerMessage = safetyGate ? learnerMessageOf(init.body as ArrayBuffer | undefined) : null;
-  const safetyScreened = learnerMessage !== null && screenLearnerMessage(learnerMessage).route === "safety_route";
+  const requestLocale = req.headers.get("accept-language")?.split(",")[0]?.trim() || undefined;
+  const safetyResult = learnerMessage !== null ? screenLearnerMessage(learnerMessage, { locale: requestLocale }) : null;
+  const safetyScreened = safetyResult?.route === "safety_route";
   const serveSafetyLine = async () => {
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null);
-    return NextResponse.json({ response: CHAT_SAFETY_REPLY, safetyRoute: true }, { status: 200 });
+    const routed = safetyResult as Extract<NonNullable<typeof safetyResult>, { route: "safety_route" }>;
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null, routed.category, routed.lexiconEntryId);
+    return NextResponse.json(
+      {
+        response: routed.reply,
+        safetyRoute: true,
+        safetyCategory: routed.category,
+        language: routed.language,
+        resources: routed.resources,
+        safetyVersion: routed.version,
+      },
+      { status: 200 },
+    );
   };
 
   let upstream: Response;
@@ -270,16 +296,26 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   if (safetyScreened && upstream.status >= 500) return serveSafetyLine();
 
   // Pass the upstream response straight through (status + body). Forward content-type plus the
-  // cache-related headers: this lets per-user reads that explicitly opt in (e.g.
-  // `cache-control: private, max-age=30`) be cached by the browser, while validators
-  // (`etag`/`last-modified`) enable conditional revalidation and `vary` keeps per-identity
-  // responses correct. Endpoints that don't set `cache-control` upstream stay uncached, so this is
+  // cache and range/media headers: this lets per-user reads that explicitly opt in (e.g.
+  // `cache-control: private, max-age=30`) be cached by the browser, validators
+  // (`etag`/`last-modified`) enable conditional revalidation, `vary` keeps per-identity
+  // responses correct, and `content-range` / `accept-ranges` / `content-length` make byte-range
+  // video seeking work. Endpoints that don't set `cache-control` upstream stay uncached, so this is
   // additive — caching is opt-in at the service, not a blanket proxy default.
   // A 429/503 additionally keeps the rate-limit contract (RATE_LIMIT_HEADERS).
+  const resHeaders = buildRelayedHeaders(upstream);
+
+  // AG1 / EX7: explainer media streams directly from upstream so 3–5 minute MP4s
+  // and 206 byte-range slices are never buffered into memory with arrayBuffer().
+  if (isExplainerMediaRoute(svc, req.method, segments)) {
+    return new NextResponse(upstream.body, { status: upstream.status, headers: resHeaders });
+  }
+
   const body = await upstream.arrayBuffer();
   if (safetyScreened && upstream.ok) {
     // The service served the safe line (or, on an older build, replied anyway):
-    // either way the learner used safety language — escalate it.
+    // either way the learner used safety language — escalate it with its category.
+    const routed = safetyResult as Extract<NonNullable<typeof safetyResult>, { route: "safety_route" }>;
     let learnerId: string | null = null;
     try {
       const json = JSON.parse(Buffer.from(body).toString("utf8")) as { learnerId?: unknown };
@@ -287,7 +323,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     } catch {
       learnerId = null;
     }
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId, routed.category, routed.lexiconEntryId);
   }
   // O36: an invitation this user just accepted can add a learner to their
   // family roster. Forget this instance's guardian-sync throttle for them so
@@ -304,23 +340,64 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
       /* the throttle then expires on its own schedule */
     }
   }
-  const resHeaders = new Headers();
-  const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
-  for (const h of relayed) {
-    const v = upstream.headers.get(h);
-    if (v) resHeaders.set(h, v);
-  }
   return new NextResponse(body, { status: upstream.status, headers: resHeaders });
 }
 
+/**
+ * Explainer media route (GET /api/learning/lesson-shell|lesson-studio/:sessionId/explainer/media/:renditionId):
+ * streamed straight through so byte-range video seeks never buffer the whole file.
+ */
+function isExplainerMediaRoute(svc: string, method: string, segments: string[]): boolean {
+  return (
+    svc === "learning" &&
+    (method === "GET" || method === "HEAD") &&
+    segments.length === 7 &&
+    segments[0] === "api" &&
+    segments[1] === "learning" &&
+    (segments[2] === "lesson-shell" || segments[2] === "lesson-studio") &&
+    Boolean(segments[3]) &&
+    segments[4] === "explainer" &&
+    segments[5] === "media" &&
+    Boolean(segments[6])
+  );
+}
+
+function buildRelayedHeaders(upstream: Response): Headers {
+  const resHeaders = new Headers();
+  const encoding = upstream.headers.get("content-encoding")?.trim().toLowerCase();
+  const hasCompressedEncoding = Boolean(encoding && encoding !== "identity");
+  const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
+  for (const h of relayed) {
+    // fetch() transparently decompresses encoded bodies, so forwarding the
+    // upstream compressed content-length would truncate a decompressed payload.
+    if (h === "content-length" && hasCompressedEncoding) continue;
+    const v = upstream.headers.get(h);
+    if (v) resHeaders.set(h, v);
+  }
+  return resHeaders;
+}
+
 /** Record the escalation through the web safety owner; never fails the learner's reply. */
-async function escalateSafetyRoute(channel: "homework_helper" | "tutor_chat", message: string, learnerId: string | null): Promise<void> {
+async function escalateSafetyRoute(
+  channel: "homework_helper" | "tutor_chat",
+  message: string,
+  learnerId: string | null,
+  safetyCategory?: LearnerSafetyCategory,
+  lexiconEntryId?: string,
+): Promise<void> {
   try {
     const { getActor } = await import("@/server/core/http");
     const actor = await getActor();
     if (!actor) return;
     const { recordServiceSafetyRoute } = await import("@/server/services/safety/service-safety-route");
-    await recordServiceSafetyRoute({ actor, learnerId, message, channel });
+    await recordServiceSafetyRoute({
+      actor,
+      learnerId,
+      message,
+      channel,
+      ...(safetyCategory ? { safetyCategory } : {}),
+      ...(lexiconEntryId ? { lexiconEntryId } : {}),
+    });
   } catch (err) {
     console.error(JSON.stringify({ level: "error", msg: "bff_safety_route_escalation_error", channel, err: String(err) }));
   }

@@ -12,6 +12,7 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { MobileCard, MobileField } from "@mobile/components/mobile-foundation";
 import { ResultState, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 
 /**
@@ -82,6 +83,8 @@ export function TherapistSessions() {
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
   const [saved, setSaved] = React.useState<api.SessionNote[]>([]);
   const [saving, setSaving] = React.useState(false);
+  const hasDraft = Object.values(drafts).some((v) => v.trim().length > 0);
+  useUnsavedChanges("therapist-sessions", hasDraft && !saving, t("unsavedDraft"));
   const [saveErr, setSaveErr] = React.useState<{ sessionId: string; message: string } | null>(null);
   /**
    * One idempotency key per session composer, minted on first submit and

@@ -45,6 +45,24 @@ function buildMonitoring(series: any, probes: any[]) {
   };
 }
 
+/**
+ * Special-needs CC15 (audit EC2): the frameworks this learner's progress is
+ * actually aligned to, from the learner's own alignment rows only, in first-
+ * seen order. Empty when nothing is aligned: no framework (CCSS, TEKS, a
+ * state SPED framework, WIDA) is ever claimed by default.
+ */
+export function alignedFrameworksLabel(
+  alignments: ReadonlyArray<{ standardId: string }>,
+  standardsById: ReadonlyMap<string, { framework?: string | null }>,
+): string {
+  const frameworks: string[] = [];
+  for (const a of alignments) {
+    const framework = standardsById.get(a.standardId)?.framework?.trim();
+    if (framework && !frameworks.includes(framework)) frameworks.push(framework);
+  }
+  return frameworks.join(" · ");
+}
+
 export function registerProgressRoutes(app: FastifyInstance, db: any): void {
   app.get("/api/learning/progress/:learnerId", async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
@@ -61,12 +79,14 @@ export function registerProgressRoutes(app: FastifyInstance, db: any): void {
       .map((a: any) => { const std: any = stdById.get(a.standardId); return std ? { id: a.id, code: std.code, desc: std.description, lessons: a.lessons, pct: a.masteryPct, iep: a.iepLinked } : null; })
       .filter((x: any) => x !== null);
     const frameworks = Array.from(new Set(stdRows.map((x: any) => x.framework)));
+    const alignedFrameworks = alignedFrameworksLabel(alignments, stdById as Map<string, { framework?: string | null }>);
     const [trace] = await db.select().from(decisionTraces).where(and(eq(decisionTraces.tenantId, access.tenantId), eq(decisionTraces.learnerId, learnerId))).orderBy(desc(decisionTraces.occurredAt)).limit(1);
     return {
       learnerId, subject: series.subject,
       monitoring: buildMonitoring(series, probes),
       framework: series.normSource.includes("national") ? "CCSS" : (frameworks[0] ?? "CCSS"),
-      frameworks: frameworks.length ? frameworks.join(" · ") : "CCSS · TEKS · state SPED · WIDA",
+      // CC15 (EC2): only frameworks this learner's alignments reach; never a default list.
+      frameworks: alignedFrameworks,
       standards,
       trace: trace ? { decision: trace.decision } : { decision: "No adaptation decisions recorded yet.", steps: [] },
     };

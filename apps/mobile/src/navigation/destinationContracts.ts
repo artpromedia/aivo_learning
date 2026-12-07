@@ -429,7 +429,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     optionalQuery: [],
     fragments: [],
     subviews: [],
-    evidence: ["useApp("],
+    evidence: ["intent.params?.learnerId", "detail", "getScratchPadHistory("],
   },
   {
     component: "LearnerSessionReview",

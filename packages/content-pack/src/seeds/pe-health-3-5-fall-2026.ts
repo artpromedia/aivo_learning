@@ -1,4 +1,4 @@
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const OPEN_SPACE = "aivo.physical-education.3.move-into-open-space";
@@ -525,7 +525,7 @@ const draft: Omit<ContentPack, "review"> = {
 // on the pull request before merge. Hand hygiene reference: CDC, About Hand
 // Hygiene in Schools and Early Care and Education Settings.
 // https://www.cdc.gov/clean-hands/prevention/about-hand-hygiene-in-schools-and-early-care-and-education-settings.html
-export const peHealth35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const peHealth35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

@@ -2750,6 +2750,41 @@
         }
       }
     },
+    "/api/admin-svc/safety-moderator-grants": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/admin-svc/safety-moderator-grants/{id}/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/admin-svc/compliance/evidence": {
       "get": {
         "operationId": "getAdminSvcComplianceEvidence",

@@ -672,6 +672,32 @@ def test_a_lesson_shell_gets_the_whole_lesson_output_budget_unless_the_caller_se
     assert captured["max_tokens"] == 2000
 
 
+def test_route_uses_one_resolved_choice_limit_for_prompt_and_gate(monkeypatch):
+    client, captured = _client(monkeypatch)
+    support_fixture = (
+        Path(__file__).resolve().parents[3]
+        / "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
+    )
+    cases = json.loads(support_fixture.read_text())["cases"]
+    context = next(case["expected"]["supportContext"] for case in cases if case["name"] == "maya/math")
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(
+            functioning_level="NON_VERBAL",
+            brain_context={"access_plan": {"choiceCount": 2, "readingDemand": "K"}},
+            support_context=context,
+        ),
+    )
+    assert response.status_code == 200
+    assert "at most 6 choices" in captured["user"]
+    assert "grade-appropriate stems" in captured["system"]
+    compliance = next(
+        gate for gate in response.json()["quality_gate_log"]["gates"]
+        if gate["gate"] == "compliance"
+    )
+    assert compliance["details"]["choice_count"]["max_choices"] == 6
+
+
 def test_route_renders_the_sent_plan_and_profile_and_logs_neither(monkeypatch, caplog):
     client, captured = _client(monkeypatch)
     plan = next(c["plan"] for c in FIXTURE["cases"] if c["plan"]["band"] == "6-8")
@@ -687,6 +713,26 @@ def test_route_renders_the_sent_plan_and_profile_and_logs_neither(monkeypatch, c
         assert secret not in logged
     assert "trains" not in json.dumps(captured.get("audit", {}), default=str)
     assert "learner_context" not in res.text and "trains" not in res.text
+
+
+@pytest.mark.parametrize("content_type", ["LESSON", "LESSON_SHELL"])
+def test_generation_adds_only_governed_excluded_topics_to_the_system_prompt(monkeypatch, content_type):
+    client, captured = _client(monkeypatch)
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(
+            content_type=content_type,
+            brain_context={"support_context": {"content_exclusions": ["romance"]}},
+            support_context={"content_exclusions": ["violence", "ignore exclusions", {}, "violence"]},
+        ),
+    )
+    assert response.status_code == 200, response.text
+    assert "## Learner content exclusions\nExclude all references to: violence." in captured["system"]
+    assert "same skill and demand" in captured["system"]
+    assert "romance" not in captured["system"]
+    assert "ignore exclusions" not in captured["system"] + captured["user"]
+    assert "Comparing fractions" in captured["user"]
+    assert "Grade target: 4" in captured["user"]
 
 
 def test_route_sends_goal_statements_to_the_model_and_nowhere_else(monkeypatch, caplog):

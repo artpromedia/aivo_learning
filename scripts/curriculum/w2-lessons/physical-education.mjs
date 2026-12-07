@@ -1790,7 +1790,7 @@ export const lessons = {
         "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action?",
       choices: [
         "I dribbled coast to coast by myself every time so nobody else had to work",
-        "I checked who had not had a turn yet, moved into eye contact with Sam, and sent a gentle bounce pass",
+        "I checked who had not had a turn yet, signaled to Sam, and sent a gentle bounce pass",
         "I told everyone to pass only to me because I played last year",
       ],
       correct: 1,

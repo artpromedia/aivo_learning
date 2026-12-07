@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w2-social-studies-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-11-start-early-compounding", "Show how starting early changes a savings projection", "Social Studies · Grade 11 · Skill Lessons · Fall 2026 · Grade 11", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Show how starting early changes a savings projection: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-instruction", title: "Compare two tests for civil disobedience: worked example",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare","steps"],
@@ -71,10 +72,8 @@ const activities: Activity[] = [
   }, [
     "Both Henry David Thoreau and Dr. Martin Luther King Jr. argued that a citizen's moral duty can require openly breaking an unjust law, yet their frameworks draw different lines around how and why resistance is justified. Writing in 1849, Thoreau centered on individual moral conscience: a single person must withdraw cooperation—such as refusing to pay a poll tax—the instant the state demands complicity in slavery or unjust war, even if acting alone. Writing in 1963 to fellow clergy who urged him to wait, King built a collective, public constitutional and moral test: an unjust law either degrades human dignity or binds a minority barred from voting on it, and breaking it requires exhausting negotiation first, maintaining strict nonviolence, and openly accepting legal arrest to awaken the broader community's conscience and reform the legal system. Follow the worked example step by step; replay or pause any part before continuing.",
     "Both Henry David Thoreau and Dr. Martin Luther King Jr. argued that a citizen's moral duty can require openly breaking an unjust law, yet their frameworks draw different lines around how and why resistance is justified. Writing in 1849, Thoreau centered on individual moral conscience: a single person must withdraw cooperation—such as refusing to pay a poll tax—the instant the state demands complicity in slavery or unjust war, even if acting alone. Writing in 1963 to fellow clergy who urged him to wait, King built a collective, public constitutional and moral test: an unjust law either degrades human dignity or binds a minority barred from voting on it, and breaking it requires exhausting negotiation first, maintaining strict nonviolence, and openly accepting legal arrest to awaken the broader community's conscience and reform the legal system. Listen or read along; use a key word, tap, or card when ready.",
-    "Both Henry David Thoreau and Dr. Martin Luther King Jr. argued that a citizen's moral duty can require openly breaking an unjust law, yet their frameworks draw different lines around how and why resistance is justified. Writing in 1849, Thoreau centered on individual moral conscience: a single person must withdraw cooperation—such as refusing to pay a poll tax—the instant the state demands complicity in slavery or unjust war, even if acting alone. Writing in 1963 to fellow clergy who urged him to wait, King built a collective, public constitutional and moral test: an unjust law either degrades human dignity or binds a minority barred from voting on it, and breaking it requires exhausting negotiation first, maintaining strict nonviolence, and openly accepting legal arrest to awaken the broader community's conscience and reform the legal system. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Both Henry David Thoreau and Dr. Martin Luther King Jr. argued that a citizen's moral duty can require openly breaking an unjust law, yet their frameworks draw different lines around how and why resistance is justified. Writing in 1849, Thoreau centered on individual moral conscience: a single person must withdraw cooperation—such as refusing to pay a poll tax—the instant the state demands complicity in slavery or unjust war, even if acting alone. Writing in 1963 to fellow clergy who urged him to wait, King built a collective, public constitutional and moral test: an unjust law either degrades human dignity or binds a minority barred from voting on it, and breaking it requires exhausting negotiation first, maintaining strict nonviolence, and openly accepting legal arrest to awaken the broader community's conscience and reform the legal system.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-guided", title: "Compare two tests for civil disobedience: guided practice",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Compare Thoreau's 1849 essay and King's 1963 letter in the stimulus. What core ethical commitment do BOTH thinkers require of a citizen who breaks an unjust law? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Thoreau's 1849 essay and King's 1963 letter in the stimulus. What core ethical commitment do BOTH thinkers require of a citizen who breaks an unjust law? Answer with a single key word, number, tap, or card choice.",
-    "Compare Thoreau's 1849 essay and King's 1963 letter in the stimulus. What core ethical commitment do BOTH thinkers require of a citizen who breaks an unjust law? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, compare Thoreau's 1849 essay and King's 1963 letter in the stimulus. What core ethical commitment do BOTH thinkers require of a citizen who breaks an unjust law? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-independent", title: "Compare two tests for civil disobedience: independent check",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Which key feature in Dr. King's 'Letter from Birmingham Jail' sets his test for civil disobedience apart from Thoreau's more individualist withdrawal of cooperation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which key feature in Dr. King's 'Letter from Birmingham Jail' sets his test for civil disobedience apart from Thoreau's more individualist withdrawal of cooperation? Answer with a single key word, number, tap, or card choice.",
-    "Which key feature in Dr. King's 'Letter from Birmingham Jail' sets his test for civil disobedience apart from Thoreau's more individualist withdrawal of cooperation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, which key feature in Dr. King's 'Letter from Birmingham Jail' sets his test for civil disobedience apart from Thoreau's more individualist withdrawal of cooperation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-match", title: "Compare two tests for civil disobedience: sort and match",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Sort each argument or criterion according to whether it reflects Thoreau's essay, King's Birmingham letter, or both thinkers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each argument or criterion according to whether it reflects Thoreau's essay, King's Birmingham letter, or both thinkers. Tap, slide, or name each matching pair.",
-    "Sort each argument or criterion according to whether it reflects Thoreau's essay, King's Birmingham letter, or both thinkers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, sort each argument or criterion according to whether it reflects Thoreau's essay, King's Birmingham letter, or both thinkers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-check", title: "Compare two tests for civil disobedience: formative check",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Why did Dr. King tell the Birmingham clergy that breaking segregation ordinances openly while accepting jail time actually demonstrated 'the highest respect for law'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Dr. King tell the Birmingham clergy that breaking segregation ordinances openly while accepting jail time actually demonstrated 'the highest respect for law'? Answer with a single key word, number, tap, or card choice.",
-    "Why did Dr. King tell the Birmingham clergy that breaking segregation ordinances openly while accepting jail time actually demonstrated 'the highest respect for law'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, why did Dr. King tell the Birmingham clergy that breaking segregation ordinances openly while accepting jail time actually demonstrated 'the highest respect for law'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-reteach", title: "Compare two tests for civil disobedience: another way in",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "Compare Thoreau and King using two clear questions: *Who acts?* and *What test makes breaking a law just?* For Thoreau, the individual acts immediately whenever conscience says a statute makes you an 'agent of injustice'—his priority is refusing personal complicity. For King, a disciplined community acts together only after verifying facts and attempting negotiation, targeting laws that degrade human dignity or bind disenfranchised citizens, and enduring jail peacefully to transform public law. Both draw a sharp line between principled, transparent civil disobedience and covert lawbreaking for self-interest. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare Thoreau and King using two clear questions: *Who acts?* and *What test makes breaking a law just?* For Thoreau, the individual acts immediately whenever conscience says a statute makes you an 'agent of injustice'—his priority is refusing personal complicity. For King, a disciplined community acts together only after verifying facts and attempting negotiation, targeting laws that degrade human dignity or bind disenfranchised citizens, and enduring jail peacefully to transform public law. Both draw a sharp line between principled, transparent civil disobedience and covert lawbreaking for self-interest. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare Thoreau and King using two clear questions: *Who acts?* and *What test makes breaking a law just?* For Thoreau, the individual acts immediately whenever conscience says a statute makes you an 'agent of injustice'—his priority is refusing personal complicity. For King, a disciplined community acts together only after verifying facts and attempting negotiation, targeting laws that degrade human dignity or bind disenfranchised citizens, and enduring jail peacefully to transform public law. Both draw a sharp line between principled, transparent civil disobedience and covert lawbreaking for self-interest. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Compare Thoreau and King using two clear questions: *Who acts?* and *What test makes breaking a law just?* For Thoreau, the individual acts immediately whenever conscience says a statute makes you an 'agent of injustice'—his priority is refusing personal complicity. For King, a disciplined community acts together only after verifying facts and attempting negotiation, targeting laws that degrade human dignity or bind disenfranchised citizens, and enduring jail peacefully to transform public law. Both draw a sharp line between principled, transparent civil disobedience and covert lawbreaking for self-interest.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-transfer", title: "Compare two tests for civil disobedience: constitutional ethics mock hearing",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -154,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "A citizen secretly falsifies business tax records to keep more personal profit, claiming 'Thoreau and King said you can break laws you dislike.' How would BOTH Thoreau and King evaluate that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A citizen secretly falsifies business tax records to keep more personal profit, claiming 'Thoreau and King said you can break laws you dislike.' How would BOTH Thoreau and King evaluate that claim? Answer with a single key word, number, tap, or card choice.",
-    "A citizen secretly falsifies business tax records to keep more personal profit, claiming 'Thoreau and King said you can break laws you dislike.' How would BOTH Thoreau and King evaluate that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, a citizen secretly falsifies business tax records to keep more personal profit, claiming 'Thoreau and King said you can break laws you dislike.' How would BOTH Thoreau and King evaluate that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-disobedience-compare-show", title: "Compare two tests for civil disobedience: show what you know",
     skillId: S_aivoSocialStudies11CivilDisobedienceCompare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-disobedience-compare","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "Which comparative analysis accurately distinguishes where Thoreau and King each draw the line between obeying a law and resisting it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which comparative analysis accurately distinguishes where Thoreau and King each draw the line between obeying a law and resisting it? Answer with a single key word, number, tap, or card choice.",
-    "Which comparative analysis accurately distinguishes where Thoreau and King each draw the line between obeying a law and resisting it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix on the desk, which comparative analysis accurately distinguishes where Thoreau and King each draw the line between obeying a law and resisting it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-instruction", title: "Connect civil rights strategies to specific results: worked example",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies","steps"],
@@ -180,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "The classic U.S. Civil Rights Movement achieved legal and political transformation not through one single tactic, but by interlocking three distinct strategies aimed at different pressure points of American power. Court litigation by the NAACP Legal Defense Fund dismantled the constitutional foundation of Jim Crow—winning Brown v. Board of Education (1954) and Browder v. Gayle (1956)—yet judicial decrees alone moved slowly where local officials resisted enforcement. Economic boycotts and sit-ins applied direct financial and community leverage to municipal transit systems and businesses, while mass marches from Birmingham to Selma exposed brutal state resistance on national television, building the public urgency needed for Congress and the President to enact the Civil Rights Act of 1964 and the Voting Rights Act of 1965. Follow the worked example step by step; replay or pause any part before continuing.",
     "The classic U.S. Civil Rights Movement achieved legal and political transformation not through one single tactic, but by interlocking three distinct strategies aimed at different pressure points of American power. Court litigation by the NAACP Legal Defense Fund dismantled the constitutional foundation of Jim Crow—winning Brown v. Board of Education (1954) and Browder v. Gayle (1956)—yet judicial decrees alone moved slowly where local officials resisted enforcement. Economic boycotts and sit-ins applied direct financial and community leverage to municipal transit systems and businesses, while mass marches from Birmingham to Selma exposed brutal state resistance on national television, building the public urgency needed for Congress and the President to enact the Civil Rights Act of 1964 and the Voting Rights Act of 1965. Listen or read along; use a key word, tap, or card when ready.",
-    "The classic U.S. Civil Rights Movement achieved legal and political transformation not through one single tactic, but by interlocking three distinct strategies aimed at different pressure points of American power. Court litigation by the NAACP Legal Defense Fund dismantled the constitutional foundation of Jim Crow—winning Brown v. Board of Education (1954) and Browder v. Gayle (1956)—yet judicial decrees alone moved slowly where local officials resisted enforcement. Economic boycotts and sit-ins applied direct financial and community leverage to municipal transit systems and businesses, while mass marches from Birmingham to Selma exposed brutal state resistance on national television, building the public urgency needed for Congress and the President to enact the Civil Rights Act of 1964 and the Voting Rights Act of 1965. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline mirroring the lesson board while reading aloud; no response is required yet. Say: The classic U.S. Civil Rights Movement achieved legal and political transformation not through one single tactic, but by interlocking three distinct strategies aimed at different pressure points of American power. Court litigation by the NAACP Legal Defense Fund dismantled the constitutional foundation of Jim Crow—winning Brown v. Board of Education (1954) and Browder v. Gayle (1956)—yet judicial decrees alone moved slowly where local officials resisted enforcement. Economic boycotts and sit-ins applied direct financial and community leverage to municipal transit systems and businesses, while mass marches from Birmingham to Selma exposed brutal state resistance on national television, building the public urgency needed for Congress and the President to enact the Civil Rights Act of 1964 and the Voting Rights Act of 1965.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-guided", title: "Connect civil rights strategies to specific results: guided practice",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies","steps"],
@@ -193,10 +176,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at Strategy 1 and Strategy 2 in the record. How did the Montgomery Bus Boycott (1955–1956) and the federal court case Browder v. Gayle (1956) reinforce each other? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at Strategy 1 and Strategy 2 in the record. How did the Montgomery Bus Boycott (1955–1956) and the federal court case Browder v. Gayle (1956) reinforce each other? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at Strategy 1 and Strategy 2 in the record. How did the Montgomery Bus Boycott (1955–1956) and the federal court case Browder v. Gayle (1956) reinforce each other? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, look closely at Strategy 1 and Strategy 2 in the record. How did the Montgomery Bus Boycott (1955–1956) and the federal court case Browder v. Gayle (1956) reinforce each other? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-independent", title: "Connect civil rights strategies to specific results: independent check",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies"],
@@ -206,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Which documented federal legislative outcome was most directly catalyzed by the 1965 Selma-to-Montgomery marches and televised state-trooper violence on Edmund Pettus Bridge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which documented federal legislative outcome was most directly catalyzed by the 1965 Selma-to-Montgomery marches and televised state-trooper violence on Edmund Pettus Bridge? Answer with a single key word, number, tap, or card choice.",
-    "Which documented federal legislative outcome was most directly catalyzed by the 1965 Selma-to-Montgomery marches and televised state-trooper violence on Edmund Pettus Bridge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, which documented federal legislative outcome was most directly catalyzed by the 1965 Selma-to-Montgomery marches and televised state-trooper violence on Edmund Pettus Bridge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-match", title: "Connect civil rights strategies to specific results: sort and match",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies"],
@@ -224,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Link each civil rights strategy to the primary institutional target and documented outcome it produced. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Link each civil rights strategy to the primary institutional target and documented outcome it produced. Tap, slide, or name each matching pair.",
-    "Link each civil rights strategy to the primary institutional target and documented outcome it produced. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, link each civil rights strategy to the primary institutional target and documented outcome it produced. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-check", title: "Connect civil rights strategies to specific results: formative check",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies","rubric-cards"],
@@ -237,10 +214,8 @@ const activities: Activity[] = [
   }, [
     "Why did civil rights organizers conclude after 1954 that court victories alone were insufficient to end segregation across the South? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did civil rights organizers conclude after 1954 that court victories alone were insufficient to end segregation across the South? Answer with a single key word, number, tap, or card choice.",
-    "Why did civil rights organizers conclude after 1954 that court victories alone were insufficient to end segregation across the South? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, why did civil rights organizers conclude after 1954 that court victories alone were insufficient to end segregation across the South? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-reteach", title: "Connect civil rights strategies to specific results: another way in",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Connect each of the three civil rights strategies to the specific branch or lever of power it moved: **Court Cases -> Judicial Branch** (establishing constitutional illegality of Jim Crow, as in *Brown* and *Browder v. Gayle*); **Boycotts & Sit-Ins -> Local Economy & Businesses** (raising the financial cost of maintaining segregated buses and lunch counters); **Mass Marches -> Public Opinion, Congress & Presidency** (making disenfranchisement and violence impossible to ignore nationally, culminating in the 1964 Civil Rights Act and 1965 Voting Rights Act). Seeing how all three worked together explains why the movement achieved structural federal laws rather than isolated rulings. Follow the worked example step by step; replay or pause any part before continuing.",
     "Connect each of the three civil rights strategies to the specific branch or lever of power it moved: **Court Cases -> Judicial Branch** (establishing constitutional illegality of Jim Crow, as in *Brown* and *Browder v. Gayle*); **Boycotts & Sit-Ins -> Local Economy & Businesses** (raising the financial cost of maintaining segregated buses and lunch counters); **Mass Marches -> Public Opinion, Congress & Presidency** (making disenfranchisement and violence impossible to ignore nationally, culminating in the 1964 Civil Rights Act and 1965 Voting Rights Act). Seeing how all three worked together explains why the movement achieved structural federal laws rather than isolated rulings. Listen or read along; use a key word, tap, or card when ready.",
-    "Connect each of the three civil rights strategies to the specific branch or lever of power it moved: **Court Cases -> Judicial Branch** (establishing constitutional illegality of Jim Crow, as in *Brown* and *Browder v. Gayle*); **Boycotts & Sit-Ins -> Local Economy & Businesses** (raising the financial cost of maintaining segregated buses and lunch counters); **Mass Marches -> Public Opinion, Congress & Presidency** (making disenfranchisement and violence impossible to ignore nationally, culminating in the 1964 Civil Rights Act and 1965 Voting Rights Act). Seeing how all three worked together explains why the movement achieved structural federal laws rather than isolated rulings. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline mirroring the lesson board while reading aloud; no response is required yet. Say: Connect each of the three civil rights strategies to the specific branch or lever of power it moved: **Court Cases -> Judicial Branch** (establishing constitutional illegality of Jim Crow, as in *Brown* and *Browder v. Gayle*); **Boycotts & Sit-Ins -> Local Economy & Businesses** (raising the financial cost of maintaining segregated buses and lunch counters); **Mass Marches -> Public Opinion, Congress & Presidency** (making disenfranchisement and violence impossible to ignore nationally, culminating in the 1964 Civil Rights Act and 1965 Voting Rights Act). Seeing how all three worked together explains why the movement achieved structural federal laws rather than isolated rulings.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-transfer", title: "Connect civil rights strategies to specific results: civic museum documentary script",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "A documentary editor proposes cutting the 1960 Greensboro sit-ins and the 1965 Selma marches to show only Supreme Court arguments, claiming 'court cases did everything.' Which evidence-based critique should the historical advisor make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A documentary editor proposes cutting the 1960 Greensboro sit-ins and the 1965 Selma marches to show only Supreme Court arguments, claiming 'court cases did everything.' Which evidence-based critique should the historical advisor make? Answer with a single key word, number, tap, or card choice.",
-    "A documentary editor proposes cutting the 1960 Greensboro sit-ins and the 1965 Selma marches to show only Supreme Court arguments, claiming 'court cases did everything.' Which evidence-based critique should the historical advisor make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, a documentary editor proposes cutting the 1960 Greensboro sit-ins and the 1965 Selma marches to show only Supreme Court arguments, claiming 'court cases did everything.' Which evidence-based critique should the historical advisor make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-civil-rights-strategies-show", title: "Connect civil rights strategies to specific results: show what you know",
     skillId: S_aivoSocialStudies11CivilRightsStrategies, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-civil-rights-strategies","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Which concise summary accurately links all three civil rights strategies—court cases, boycotts, and marches—to specific documented results? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which concise summary accurately links all three civil rights strategies—court cases, boycotts, and marches—to specific documented results? Answer with a single key word, number, tap, or card choice.",
-    "Which concise summary accurately links all three civil rights strategies—court cases, boycotts, and marches—to specific documented results? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline on the desk, which concise summary accurately links all three civil rights strategies—court cases, boycotts, and marches—to specific documented results? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-instruction", title: "Compare how two Cold War crises escalated and ended: worked example",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints","steps"],
@@ -289,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Two defining Cold War flashpoints—the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis—pushed the United States and the Soviet Union to the brink of direct military conflict, yet both ended short of superpower war because leaders deliberately selected calibrated off-ramps. In Berlin, Stalin's overland blockade threatened starvation in West Berlin; Truman avoided an armed armored breakthrough on the ground by sustaining the massive Berlin Airlift, putting the burden of firing the first shot on Moscow. Fourteen years later, Soviet nuclear missiles in Cuba triggered thirteen days of existential risk; Kennedy rejected an immediate surprise air strike in favor of a naval quarantine that preserved diplomatic breathing room, allowing a face-saving settlement trading Soviet withdrawal from Cuba for a U.S. non-invasion pledge and quiet removal of Jupiter missiles in Turkey. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two defining Cold War flashpoints—the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis—pushed the United States and the Soviet Union to the brink of direct military conflict, yet both ended short of superpower war because leaders deliberately selected calibrated off-ramps. In Berlin, Stalin's overland blockade threatened starvation in West Berlin; Truman avoided an armed armored breakthrough on the ground by sustaining the massive Berlin Airlift, putting the burden of firing the first shot on Moscow. Fourteen years later, Soviet nuclear missiles in Cuba triggered thirteen days of existential risk; Kennedy rejected an immediate surprise air strike in favor of a naval quarantine that preserved diplomatic breathing room, allowing a face-saving settlement trading Soviet withdrawal from Cuba for a U.S. non-invasion pledge and quiet removal of Jupiter missiles in Turkey. Listen or read along; use a key word, tap, or card when ready.",
-    "Two defining Cold War flashpoints—the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis—pushed the United States and the Soviet Union to the brink of direct military conflict, yet both ended short of superpower war because leaders deliberately selected calibrated off-ramps. In Berlin, Stalin's overland blockade threatened starvation in West Berlin; Truman avoided an armed armored breakthrough on the ground by sustaining the massive Berlin Airlift, putting the burden of firing the first shot on Moscow. Fourteen years later, Soviet nuclear missiles in Cuba triggered thirteen days of existential risk; Kennedy rejected an immediate surprise air strike in favor of a naval quarantine that preserved diplomatic breathing room, allowing a face-saving settlement trading Soviet withdrawal from Cuba for a U.S. non-invasion pledge and quiet removal of Jupiter missiles in Turkey. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards mirroring the lesson board while reading aloud; no response is required yet. Say: Two defining Cold War flashpoints—the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis—pushed the United States and the Soviet Union to the brink of direct military conflict, yet both ended short of superpower war because leaders deliberately selected calibrated off-ramps. In Berlin, Stalin's overland blockade threatened starvation in West Berlin; Truman avoided an armed armored breakthrough on the ground by sustaining the massive Berlin Airlift, putting the burden of firing the first shot on Moscow. Fourteen years later, Soviet nuclear missiles in Cuba triggered thirteen days of existential risk; Kennedy rejected an immediate surprise air strike in favor of a naval quarantine that preserved diplomatic breathing room, allowing a face-saving settlement trading Soviet withdrawal from Cuba for a U.S. non-invasion pledge and quiet removal of Jupiter missiles in Turkey.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-guided", title: "Compare how two Cold War crises escalated and ended: guided practice",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints","steps"],
@@ -302,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Examine Crisis 1 (Berlin Blockade) in the dossier. Why did President Truman's choice of the Berlin Airlift lower the risk of direct superpower war compared with forcing an armed tank convoy through Soviet checkpoints? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Crisis 1 (Berlin Blockade) in the dossier. Why did President Truman's choice of the Berlin Airlift lower the risk of direct superpower war compared with forcing an armed tank convoy through Soviet checkpoints? Answer with a single key word, number, tap, or card choice.",
-    "Examine Crisis 1 (Berlin Blockade) in the dossier. Why did President Truman's choice of the Berlin Airlift lower the risk of direct superpower war compared with forcing an armed tank convoy through Soviet checkpoints? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, examine Crisis 1 (Berlin Blockade) in the dossier. Why did President Truman's choice of the Berlin Airlift lower the risk of direct superpower war compared with forcing an armed tank convoy through Soviet checkpoints? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-independent", title: "Compare how two Cold War crises escalated and ended: independent check",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints"],
@@ -315,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "During the October 1962 Cuban Missile Crisis, why did choosing a naval 'quarantine' rather than immediate air strikes against Cuban missile sites prove decisive in avoiding nuclear escalation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During the October 1962 Cuban Missile Crisis, why did choosing a naval 'quarantine' rather than immediate air strikes against Cuban missile sites prove decisive in avoiding nuclear escalation? Answer with a single key word, number, tap, or card choice.",
-    "During the October 1962 Cuban Missile Crisis, why did choosing a naval 'quarantine' rather than immediate air strikes against Cuban missile sites prove decisive in avoiding nuclear escalation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, during the October 1962 Cuban Missile Crisis, why did choosing a naval 'quarantine' rather than immediate air strikes against Cuban missile sites prove decisive in avoiding nuclear escalation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-match", title: "Compare how two Cold War crises escalated and ended: sort and match",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints"],
@@ -333,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "Match each Cold War decision or aftermath to its role in escalation or crisis de-escalation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Cold War decision or aftermath to its role in escalation or crisis de-escalation. Tap, slide, or name each matching pair.",
-    "Match each Cold War decision or aftermath to its role in escalation or crisis de-escalation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, match each Cold War decision or aftermath to its role in escalation or crisis de-escalation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-check", title: "Compare how two Cold War crises escalated and ended: formative check",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints","rubric-cards"],
@@ -346,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "What shared strategic lesson emerges from comparing how both the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis ended without direct U.S.–Soviet war? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What shared strategic lesson emerges from comparing how both the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis ended without direct U.S.–Soviet war? Answer with a single key word, number, tap, or card choice.",
-    "What shared strategic lesson emerges from comparing how both the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis ended without direct U.S.–Soviet war? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, what shared strategic lesson emerges from comparing how both the 1948–1949 Berlin Blockade and the 1962 Cuban Missile Crisis ended without direct U.S.–Soviet war? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-reteach", title: "Compare how two Cold War crises escalated and ended: another way in",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints","steps"],
@@ -358,10 +317,8 @@ const activities: Activity[] = [
   }, [
     "Analyze Cold War flashpoints with a three-step escalation ladder: **Trigger -> Maximum-Risk Option Rejected -> Calibrated Off-Ramp Chosen**. In Berlin (1948), currency reform and Soviet encirclement triggered the blockade; Truman rejected an armed road convoy and chose the Airlift, denying Stalin West Berlin without starting shooting. In Cuba (1962), Soviet missiles triggered the crisis; Kennedy rejected an immediate air strike and chose a naval quarantine plus a back-channel deal (no U.S. invasion of Cuba + quiet removal of U.S. Jupiters in Turkey). Both crises proved that buying time and creating face-saving exits mattered as much as military resolve. Follow the worked example step by step; replay or pause any part before continuing.",
     "Analyze Cold War flashpoints with a three-step escalation ladder: **Trigger -> Maximum-Risk Option Rejected -> Calibrated Off-Ramp Chosen**. In Berlin (1948), currency reform and Soviet encirclement triggered the blockade; Truman rejected an armed road convoy and chose the Airlift, denying Stalin West Berlin without starting shooting. In Cuba (1962), Soviet missiles triggered the crisis; Kennedy rejected an immediate air strike and chose a naval quarantine plus a back-channel deal (no U.S. invasion of Cuba + quiet removal of U.S. Jupiters in Turkey). Both crises proved that buying time and creating face-saving exits mattered as much as military resolve. Listen or read along; use a key word, tap, or card when ready.",
-    "Analyze Cold War flashpoints with a three-step escalation ladder: **Trigger -> Maximum-Risk Option Rejected -> Calibrated Off-Ramp Chosen**. In Berlin (1948), currency reform and Soviet encirclement triggered the blockade; Truman rejected an armed road convoy and chose the Airlift, denying Stalin West Berlin without starting shooting. In Cuba (1962), Soviet missiles triggered the crisis; Kennedy rejected an immediate air strike and chose a naval quarantine plus a back-channel deal (no U.S. invasion of Cuba + quiet removal of U.S. Jupiters in Turkey). Both crises proved that buying time and creating face-saving exits mattered as much as military resolve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards mirroring the lesson board while reading aloud; no response is required yet. Say: Analyze Cold War flashpoints with a three-step escalation ladder: **Trigger -> Maximum-Risk Option Rejected -> Calibrated Off-Ramp Chosen**. In Berlin (1948), currency reform and Soviet encirclement triggered the blockade; Truman rejected an armed road convoy and chose the Airlift, denying Stalin West Berlin without starting shooting. In Cuba (1962), Soviet missiles triggered the crisis; Kennedy rejected an immediate air strike and chose a naval quarantine plus a back-channel deal (no U.S. invasion of Cuba + quiet removal of U.S. Jupiters in Turkey). Both crises proved that buying time and creating face-saving exits mattered as much as military resolve.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-transfer", title: "Compare how two Cold War crises escalated and ended: diplomatic crisis-management simulation",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -372,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "In a diplomatic simulation modeled on ExComm, one advisor urges an immediate surprise bombardment of a rival power's outpost while another urges a visible maritime perimeter paired with private talks offering a mutual pullback. Which historical precedent best supports the second advisor's caution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a diplomatic simulation modeled on ExComm, one advisor urges an immediate surprise bombardment of a rival power's outpost while another urges a visible maritime perimeter paired with private talks offering a mutual pullback. Which historical precedent best supports the second advisor's caution? Answer with a single key word, number, tap, or card choice.",
-    "In a diplomatic simulation modeled on ExComm, one advisor urges an immediate surprise bombardment of a rival power's outpost while another urges a visible maritime perimeter paired with private talks offering a mutual pullback. Which historical precedent best supports the second advisor's caution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, in a diplomatic simulation modeled on ExComm, one advisor urges an immediate surprise bombardment of a rival power's outpost while another urges a visible maritime perimeter paired with private talks offering a mutual pullback. Which historical precedent best supports the second advisor's caution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-cold-war-flashpoints-show", title: "Compare how two Cold War crises escalated and ended: show what you know",
     skillId: S_aivoSocialStudies11ColdWarFlashpoints, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-cold-war-flashpoints","rubric-cards","help-cards"],
@@ -386,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Which historical explanation accurately accounts for how both the Berlin Blockade and the Cuban Missile Crisis escalated and how direct war was avoided? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical explanation accurately accounts for how both the Berlin Blockade and the Cuban Missile Crisis escalated and how direct war was avoided? Answer with a single key word, number, tap, or card choice.",
-    "Which historical explanation accurately accounts for how both the Berlin Blockade and the Cuban Missile Crisis escalated and how direct war was avoided? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards on the desk, which historical explanation accurately accounts for how both the Berlin Blockade and the Cuban Missile Crisis escalated and how direct war was avoided? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-instruction", title: "Compare trade specialization with different productivity: worked example",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table","steps"],
@@ -398,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Comparative advantage explains one of economics' most surprising findings: two countries can both gain from specializing and trading even when one country is more productive at making *every* good. Absolute advantage simply asks who produces more total units using the same resources (Solara leads in both solar panels and grain). Comparative advantage, however, compares *opportunity cost*—what a country must give up to produce one extra unit. Solara sacrifices only 0.5 tons of grain per solar panel (versus Verda's 1.0 ton), giving Solara comparative advantage in solar panels; Verda sacrifices only 1.0 solar panel per ton of grain (versus Solara's 2.0 panels), giving Verda comparative advantage in grain. If they trade at a price between their two opportunity costs—such as 1.5 solar panels per ton of grain—both countries end up consuming beyond their solo production limits. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparative advantage explains one of economics' most surprising findings: two countries can both gain from specializing and trading even when one country is more productive at making *every* good. Absolute advantage simply asks who produces more total units using the same resources (Solara leads in both solar panels and grain). Comparative advantage, however, compares *opportunity cost*—what a country must give up to produce one extra unit. Solara sacrifices only 0.5 tons of grain per solar panel (versus Verda's 1.0 ton), giving Solara comparative advantage in solar panels; Verda sacrifices only 1.0 solar panel per ton of grain (versus Solara's 2.0 panels), giving Verda comparative advantage in grain. If they trade at a price between their two opportunity costs—such as 1.5 solar panels per ton of grain—both countries end up consuming beyond their solo production limits. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparative advantage explains one of economics' most surprising findings: two countries can both gain from specializing and trading even when one country is more productive at making *every* good. Absolute advantage simply asks who produces more total units using the same resources (Solara leads in both solar panels and grain). Comparative advantage, however, compares *opportunity cost*—what a country must give up to produce one extra unit. Solara sacrifices only 0.5 tons of grain per solar panel (versus Verda's 1.0 ton), giving Solara comparative advantage in solar panels; Verda sacrifices only 1.0 solar panel per ton of grain (versus Solara's 2.0 panels), giving Verda comparative advantage in grain. If they trade at a price between their two opportunity costs—such as 1.5 solar panels per ton of grain—both countries end up consuming beyond their solo production limits. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line mirroring the lesson board while reading aloud; no response is required yet. Say: Comparative advantage explains one of economics' most surprising findings: two countries can both gain from specializing and trading even when one country is more productive at making *every* good. Absolute advantage simply asks who produces more total units using the same resources (Solara leads in both solar panels and grain). Comparative advantage, however, compares *opportunity cost*—what a country must give up to produce one extra unit. Solara sacrifices only 0.5 tons of grain per solar panel (versus Verda's 1.0 ton), giving Solara comparative advantage in solar panels; Verda sacrifices only 1.0 solar panel per ton of grain (versus Solara's 2.0 panels), giving Verda comparative advantage in grain. If they trade at a price between their two opportunity costs—such as 1.5 solar panels per ton of grain—both countries end up consuming beyond their solo production limits.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-guided", title: "Compare trade specialization with different productivity: guided practice",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table","steps"],
@@ -411,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "Using the Solara–Verda production table, why should Verda specialize in grain even though Solara can produce 20 tons of grain per day compared with Verda's 15 tons? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Solara–Verda production table, why should Verda specialize in grain even though Solara can produce 20 tons of grain per day compared with Verda's 15 tons? Answer with a single key word, number, tap, or card choice.",
-    "Using the Solara–Verda production table, why should Verda specialize in grain even though Solara can produce 20 tons of grain per day compared with Verda's 15 tons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, using the Solara–Verda production table, why should Verda specialize in grain even though Solara can produce 20 tons of grain per day compared with Verda's 15 tons? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-independent", title: "Compare trade specialization with different productivity: independent check",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table"],
@@ -424,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Country X can produce 60 microchips OR 30 tons of coffee per day. Country Y can produce 24 microchips OR 16 tons of coffee per day. Computing opportunity costs, who has the comparative advantage in each good and should specialize accordingly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Country X can produce 60 microchips OR 30 tons of coffee per day. Country Y can produce 24 microchips OR 16 tons of coffee per day. Computing opportunity costs, who has the comparative advantage in each good and should specialize accordingly? Answer with a single key word, number, tap, or card choice.",
-    "Country X can produce 60 microchips OR 30 tons of coffee per day. Country Y can produce 24 microchips OR 16 tons of coffee per day. Computing opportunity costs, who has the comparative advantage in each good and should specialize accordingly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, country X can produce 60 microchips OR 30 tons of coffee per day. Country Y can produce 24 microchips OR 16 tons of coffee per day. Computing opportunity costs, who has the comparative advantage in each good and should specialize accordingly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-match", title: "Compare trade specialization with different productivity: sort and match",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table"],
@@ -442,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Match each economic concept from the Solara–Verda table to its exact numerical or analytical meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each economic concept from the Solara–Verda table to its exact numerical or analytical meaning. Tap, slide, or name each matching pair.",
-    "Match each economic concept from the Solara–Verda table to its exact numerical or analytical meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, match each economic concept from the Solara–Verda table to its exact numerical or analytical meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-check", title: "Compare trade specialization with different productivity: formative check",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table","rubric-cards"],
@@ -455,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "In the Solara–Verda example (where 1 ton of grain costs Verda 1.0 solar panel and costs Solara 2.0 solar panels), which terms of trade would benefit BOTH countries? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Solara–Verda example (where 1 ton of grain costs Verda 1.0 solar panel and costs Solara 2.0 solar panels), which terms of trade would benefit BOTH countries? Answer with a single key word, number, tap, or card choice.",
-    "In the Solara–Verda example (where 1 ton of grain costs Verda 1.0 solar panel and costs Solara 2.0 solar panels), which terms of trade would benefit BOTH countries? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, in the Solara–Verda example (where 1 ton of grain costs Verda 1.0 solar panel and costs Solara 2.0 solar panels), which terms of trade would benefit BOTH countries? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-reteach", title: "Compare trade specialization with different productivity: another way in",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table","steps"],
@@ -467,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "Never guess specialization by eyeballing the biggest output numbers—always compute a mini opportunity-cost ratio using **'Other Over Same'**: to find the opportunity cost of 1 unit of Good A, divide maximum Good B by maximum Good A. For Solara, 1 solar panel costs 20/40 = 0.5 grain, and 1 grain costs 40/20 = 2.0 panels. For Verda, 1 panel costs 15/15 = 1.0 grain, and 1 grain costs 15/15 = 1.0 panel. Circle the SMALLER number in each column—each country specializes where its sacrifice is smallest, even if one nation has absolute advantage across the entire row! Follow the worked example step by step; replay or pause any part before continuing.",
     "Never guess specialization by eyeballing the biggest output numbers—always compute a mini opportunity-cost ratio using **'Other Over Same'**: to find the opportunity cost of 1 unit of Good A, divide maximum Good B by maximum Good A. For Solara, 1 solar panel costs 20/40 = 0.5 grain, and 1 grain costs 40/20 = 2.0 panels. For Verda, 1 panel costs 15/15 = 1.0 grain, and 1 grain costs 15/15 = 1.0 panel. Circle the SMALLER number in each column—each country specializes where its sacrifice is smallest, even if one nation has absolute advantage across the entire row! Listen or read along; use a key word, tap, or card when ready.",
-    "Never guess specialization by eyeballing the biggest output numbers—always compute a mini opportunity-cost ratio using **'Other Over Same'**: to find the opportunity cost of 1 unit of Good A, divide maximum Good B by maximum Good A. For Solara, 1 solar panel costs 20/40 = 0.5 grain, and 1 grain costs 40/20 = 2.0 panels. For Verda, 1 panel costs 15/15 = 1.0 grain, and 1 grain costs 15/15 = 1.0 panel. Circle the SMALLER number in each column—each country specializes where its sacrifice is smallest, even if one nation has absolute advantage across the entire row! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line mirroring the lesson board while reading aloud; no response is required yet. Say: Never guess specialization by eyeballing the biggest output numbers—always compute a mini opportunity-cost ratio using **'Other Over Same'**: to find the opportunity cost of 1 unit of Good A, divide maximum Good B by maximum Good A. For Solara, 1 solar panel costs 20/40 = 0.5 grain, and 1 grain costs 40/20 = 2.0 panels. For Verda, 1 panel costs 15/15 = 1.0 grain, and 1 grain costs 15/15 = 1.0 panel. Circle the SMALLER number in each column—each country specializes where its sacrifice is smallest, even if one nation has absolute advantage across the entire row!",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-transfer", title: "Compare trade specialization with different productivity: small-business task specialization",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -481,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "A graphic designer can code 4 web pages or design 8 logos per day; her new assistant can code 2 web pages or design 2 logos per day. Using comparative-advantage logic, how should the two specialize to maximize total studio output? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A graphic designer can code 4 web pages or design 8 logos per day; her new assistant can code 2 web pages or design 2 logos per day. Using comparative-advantage logic, how should the two specialize to maximize total studio output? Answer with a single key word, number, tap, or card choice.",
-    "A graphic designer can code 4 web pages or design 8 logos per day; her new assistant can code 2 web pages or design 2 logos per day. Using comparative-advantage logic, how should the two specialize to maximize total studio output? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, a graphic designer can code 4 web pages or design 8 logos per day; her new assistant can code 2 web pages or design 2 logos per day. Using comparative-advantage logic, how should the two specialize to maximize total studio output? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-comparative-advantage-table-show", title: "Compare trade specialization with different productivity: show what you know",
     skillId: S_aivoSocialStudies11ComparativeAdvantageTable, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-comparative-advantage-table","rubric-cards","help-cards"],
@@ -495,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "An economics student reviews a table where Country P makes 100 bikes or 50 tents and Country Q makes 40 bikes or 40 tents. Which statement accurately states comparative advantage and why trade still helps Country P? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An economics student reviews a table where Country P makes 100 bikes or 50 tents and Country Q makes 40 bikes or 40 tents. Which statement accurately states comparative advantage and why trade still helps Country P? Answer with a single key word, number, tap, or card choice.",
-    "An economics student reviews a table where Country P makes 100 bikes or 50 tents and Country Q makes 40 bikes or 40 tents. Which statement accurately states comparative advantage and why trade still helps Country P? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-country output and opportunity-cost table, trade-gain calculation worksheet, and terms-of-trade number line on the desk, an economics student reviews a table where Country P makes 100 bikes or 50 tents and Country Q makes 40 bikes or 40 tents. Which statement accurately states comparative advantage and why trade still helps Country P? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-instruction", title: "Test a Depression cause and two New Deal responses: worked example",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal","steps"],
@@ -507,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating the Great Depression and the New Deal requires testing historical claims against measurable outcomes rather than treating Roosevelt's programs as either a total miracle or a total bust. Behind the 1929 crash lay deeper structural faults—especially unregulated bank runs that shrank the U.S. money supply by nearly a third and froze credit across farms and factories. New Deal programs pursued Relief, Recovery, and Reform with real, uneven results: the WPA put 8.5 million people to work building lasting infrastructure and cut unemployment substantially by 1937 without ending the Depression alone, while the Social Security Act transformed long-term retirement security yet initially excluded agricultural and domestic occupations, reflecting Southern congressional compromises that left out a majority of Black workers until later expansions. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating the Great Depression and the New Deal requires testing historical claims against measurable outcomes rather than treating Roosevelt's programs as either a total miracle or a total bust. Behind the 1929 crash lay deeper structural faults—especially unregulated bank runs that shrank the U.S. money supply by nearly a third and froze credit across farms and factories. New Deal programs pursued Relief, Recovery, and Reform with real, uneven results: the WPA put 8.5 million people to work building lasting infrastructure and cut unemployment substantially by 1937 without ending the Depression alone, while the Social Security Act transformed long-term retirement security yet initially excluded agricultural and domestic occupations, reflecting Southern congressional compromises that left out a majority of Black workers until later expansions. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating the Great Depression and the New Deal requires testing historical claims against measurable outcomes rather than treating Roosevelt's programs as either a total miracle or a total bust. Behind the 1929 crash lay deeper structural faults—especially unregulated bank runs that shrank the U.S. money supply by nearly a third and froze credit across farms and factories. New Deal programs pursued Relief, Recovery, and Reform with real, uneven results: the WPA put 8.5 million people to work building lasting infrastructure and cut unemployment substantially by 1937 without ending the Depression alone, while the Social Security Act transformed long-term retirement security yet initially excluded agricultural and domestic occupations, reflecting Southern congressional compromises that left out a majority of Black workers until later expansions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating the Great Depression and the New Deal requires testing historical claims against measurable outcomes rather than treating Roosevelt's programs as either a total miracle or a total bust. Behind the 1929 crash lay deeper structural faults—especially unregulated bank runs that shrank the U.S. money supply by nearly a third and froze credit across farms and factories. New Deal programs pursued Relief, Recovery, and Reform with real, uneven results: the WPA put 8.5 million people to work building lasting infrastructure and cut unemployment substantially by 1937 without ending the Depression alone, while the Social Security Act transformed long-term retirement security yet initially excluded agricultural and domestic occupations, reflecting Southern congressional compromises that left out a majority of Black workers until later expansions.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-guided", title: "Test a Depression cause and two New Deal responses: guided practice",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal","steps"],
@@ -520,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Examine the New Deal evidence table. What documented limitation did the original 1935 Social Security Act share with how several early New Deal programs operated? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the New Deal evidence table. What documented limitation did the original 1935 Social Security Act share with how several early New Deal programs operated? Answer with a single key word, number, tap, or card choice.",
-    "Examine the New Deal evidence table. What documented limitation did the original 1935 Social Security Act share with how several early New Deal programs operated? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, examine the New Deal evidence table. What documented limitation did the original 1935 Social Security Act share with how several early New Deal programs operated? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-independent", title: "Test a Depression cause and two New Deal responses: independent check",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal"],
@@ -533,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Economists studying the 1930–1933 collapse point out that more than 9,000 U.S. banks failed, wiping out uninsured deposits and shrinking the money supply by about 30%. How did this banking crisis amplify the 1929 stock market crash into a full depression? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Economists studying the 1930–1933 collapse point out that more than 9,000 U.S. banks failed, wiping out uninsured deposits and shrinking the money supply by about 30%. How did this banking crisis amplify the 1929 stock market crash into a full depression? Answer with a single key word, number, tap, or card choice.",
-    "Economists studying the 1930–1933 collapse point out that more than 9,000 U.S. banks failed, wiping out uninsured deposits and shrinking the money supply by about 30%. How did this banking crisis amplify the 1929 stock market crash into a full depression? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, economists studying the 1930–1933 collapse point out that more than 9,000 U.S. banks failed, wiping out uninsured deposits and shrinking the money supply by about 30%. How did this banking crisis amplify the 1929 stock market crash into a full depression? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-match", title: "Test a Depression cause and two New Deal responses: sort and match",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal"],
@@ -551,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "Match each New Deal agency or Depression factor to its primary purpose (Relief, Recovery, Reform, or Crisis Cause). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each New Deal agency or Depression factor to its primary purpose (Relief, Recovery, Reform, or Crisis Cause). Tap, slide, or name each matching pair.",
-    "Match each New Deal agency or Depression factor to its primary purpose (Relief, Recovery, Reform, or Crisis Cause). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, match each New Deal agency or Depression factor to its primary purpose (Relief, Recovery, Reform, or Crisis Cause). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-check", title: "Test a Depression cause and two New Deal responses: formative check",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal","rubric-cards"],
@@ -564,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Historians note that U.S. unemployment dropped from roughly 25% in 1933 to about 14% in 1937, rose again in the 1937–1938 recession after federal spending was trimmed, and finally fell below 5% in 1942. What balanced judgment does this timeline support about the New Deal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Historians note that U.S. unemployment dropped from roughly 25% in 1933 to about 14% in 1937, rose again in the 1937–1938 recession after federal spending was trimmed, and finally fell below 5% in 1942. What balanced judgment does this timeline support about the New Deal? Answer with a single key word, number, tap, or card choice.",
-    "Historians note that U.S. unemployment dropped from roughly 25% in 1933 to about 14% in 1937, rose again in the 1937–1938 recession after federal spending was trimmed, and finally fell below 5% in 1942. What balanced judgment does this timeline support about the New Deal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, historians note that U.S. unemployment dropped from roughly 25% in 1933 to about 14% in 1937, rose again in the 1937–1938 recession after federal spending was trimmed, and finally fell below 5% in 1942. What balanced judgment does this timeline support about the New Deal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-reteach", title: "Test a Depression cause and two New Deal responses: another way in",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal","steps"],
@@ -576,10 +503,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate the Great Depression and New Deal with a two-part evidence test: First, trace a verified cause beyond 'people lost money in stocks'—such as bank collapses shrinking credit and the money supply, or weak farm demand. Second, judge two specific New Deal programs against *their own goals* using both achievements and documented flaws: e.g., WPA built enduring public works and employed millions (achievement) yet left unemployment in double digits until WWII (limit); Social Security built permanent elder security (achievement) yet originally excluded farm and domestic laborers (limit). That nuanced evaluation separates historical inquiry from slogans. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluate the Great Depression and New Deal with a two-part evidence test: First, trace a verified cause beyond 'people lost money in stocks'—such as bank collapses shrinking credit and the money supply, or weak farm demand. Second, judge two specific New Deal programs against *their own goals* using both achievements and documented flaws: e.g., WPA built enduring public works and employed millions (achievement) yet left unemployment in double digits until WWII (limit); Social Security built permanent elder security (achievement) yet originally excluded farm and domestic laborers (limit). That nuanced evaluation separates historical inquiry from slogans. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluate the Great Depression and New Deal with a two-part evidence test: First, trace a verified cause beyond 'people lost money in stocks'—such as bank collapses shrinking credit and the money supply, or weak farm demand. Second, judge two specific New Deal programs against *their own goals* using both achievements and documented flaws: e.g., WPA built enduring public works and employed millions (achievement) yet left unemployment in double digits until WWII (limit); Social Security built permanent elder security (achievement) yet originally excluded farm and domestic laborers (limit). That nuanced evaluation separates historical inquiry from slogans. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluate the Great Depression and New Deal with a two-part evidence test: First, trace a verified cause beyond 'people lost money in stocks'—such as bank collapses shrinking credit and the money supply, or weak farm demand. Second, judge two specific New Deal programs against *their own goals* using both achievements and documented flaws: e.g., WPA built enduring public works and employed millions (achievement) yet left unemployment in double digits until WWII (limit); Social Security built permanent elder security (achievement) yet originally excluded farm and domestic laborers (limit). That nuanced evaluation separates historical inquiry from slogans.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-transfer", title: "Test a Depression cause and two New Deal responses: u.S. History historiography debate",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -590,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "During a classroom debate, Speaker A claims 'The New Deal completely ended the Great Depression by 1936,' while Speaker B claims 'The New Deal accomplished nothing lasting.' Which evidence-backed synthesis corrects BOTH exaggerations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a classroom debate, Speaker A claims 'The New Deal completely ended the Great Depression by 1936,' while Speaker B claims 'The New Deal accomplished nothing lasting.' Which evidence-backed synthesis corrects BOTH exaggerations? Answer with a single key word, number, tap, or card choice.",
-    "During a classroom debate, Speaker A claims 'The New Deal completely ended the Great Depression by 1936,' while Speaker B claims 'The New Deal accomplished nothing lasting.' Which evidence-backed synthesis corrects BOTH exaggerations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, during a classroom debate, Speaker A claims 'The New Deal completely ended the Great Depression by 1936,' while Speaker B claims 'The New Deal accomplished nothing lasting.' Which evidence-backed synthesis corrects BOTH exaggerations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-depression-new-deal-show", title: "Test a Depression cause and two New Deal responses: show what you know",
     skillId: S_aivoSocialStudies11DepressionNewDeal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-depression-new-deal","rubric-cards","help-cards"],
@@ -604,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Which concise historical evaluation best explains one cause of the Great Depression and weighs concrete evidence on two New Deal responses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which concise historical evaluation best explains one cause of the Great Depression and weighs concrete evidence on two New Deal responses? Answer with a single key word, number, tap, or card choice.",
-    "Which concise historical evaluation best explains one cause of the Great Depression and weighs concrete evidence on two New Deal responses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1940 U.S. unemployment and banking charts, New Deal program profiles (CCC, WPA, FDIC, Social Security, AAA), and historical evaluation sheet on the desk, which concise historical evaluation best explains one cause of the Great Depression and weighs concrete evidence on two New Deal responses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-instruction", title: "Weigh competing arguments about electing a president: worked example",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate","steps"],
@@ -616,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Debating the Electoral College as a political scientist means distinguishing *constitutional values* from *verifiable election evidence*. Supporters draw on federalism and Article II's design: requiring candidates to build cross-state coalitions, preserving a formal role for states in electing the federal executive, and confining razor-thin recounts to individual states rather than a 150-million-ballot national recount. Critics appeal to democratic equality and empirical trends: pointing out that five elections (including 2000 and 2016) produced a divergence between the national popular vote and the electoral winner, that the two-Senate-seat floor gives small states higher electors-per-resident ratios, and that state-level winner-take-all rules actually funnel general-election campaigning into a small cluster of competitive swing states rather than small rural states broadly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Debating the Electoral College as a political scientist means distinguishing *constitutional values* from *verifiable election evidence*. Supporters draw on federalism and Article II's design: requiring candidates to build cross-state coalitions, preserving a formal role for states in electing the federal executive, and confining razor-thin recounts to individual states rather than a 150-million-ballot national recount. Critics appeal to democratic equality and empirical trends: pointing out that five elections (including 2000 and 2016) produced a divergence between the national popular vote and the electoral winner, that the two-Senate-seat floor gives small states higher electors-per-resident ratios, and that state-level winner-take-all rules actually funnel general-election campaigning into a small cluster of competitive swing states rather than small rural states broadly. Listen or read along; use a key word, tap, or card when ready.",
-    "Debating the Electoral College as a political scientist means distinguishing *constitutional values* from *verifiable election evidence*. Supporters draw on federalism and Article II's design: requiring candidates to build cross-state coalitions, preserving a formal role for states in electing the federal executive, and confining razor-thin recounts to individual states rather than a 150-million-ballot national recount. Critics appeal to democratic equality and empirical trends: pointing out that five elections (including 2000 and 2016) produced a divergence between the national popular vote and the electoral winner, that the two-Senate-seat floor gives small states higher electors-per-resident ratios, and that state-level winner-take-all rules actually funnel general-election campaigning into a small cluster of competitive swing states rather than small rural states broadly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart mirroring the lesson board while reading aloud; no response is required yet. Say: Debating the Electoral College as a political scientist means distinguishing *constitutional values* from *verifiable election evidence*. Supporters draw on federalism and Article II's design: requiring candidates to build cross-state coalitions, preserving a formal role for states in electing the federal executive, and confining razor-thin recounts to individual states rather than a 150-million-ballot national recount. Critics appeal to democratic equality and empirical trends: pointing out that five elections (including 2000 and 2016) produced a divergence between the national popular vote and the electoral winner, that the two-Senate-seat floor gives small states higher electors-per-resident ratios, and that state-level winner-take-all rules actually funnel general-election campaigning into a small cluster of competitive swing states rather than small rural states broadly.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-guided", title: "Weigh competing arguments about electing a president: guided practice",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate","steps"],
@@ -629,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "Check the empirical data in the briefing against a common claim in Electoral College debates. What does campaign-event tracking show about the claim that the current system forces presidential candidates to campaign heavily in all small states? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the empirical data in the briefing against a common claim in Electoral College debates. What does campaign-event tracking show about the claim that the current system forces presidential candidates to campaign heavily in all small states? Answer with a single key word, number, tap, or card choice.",
-    "Check the empirical data in the briefing against a common claim in Electoral College debates. What does campaign-event tracking show about the claim that the current system forces presidential candidates to campaign heavily in all small states? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, check the empirical data in the briefing against a common claim in Electoral College debates. What does campaign-event tracking show about the claim that the current system forces presidential candidates to campaign heavily in all small states? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-independent", title: "Weigh competing arguments about electing a president: independent check",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate"],
@@ -642,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Which argument best represents a well-grounded constitutional case *in favor* of retaining the Electoral College without misstating empirical facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which argument best represents a well-grounded constitutional case *in favor* of retaining the Electoral College without misstating empirical facts? Answer with a single key word, number, tap, or card choice.",
-    "Which argument best represents a well-grounded constitutional case *in favor* of retaining the Electoral College without misstating empirical facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, which argument best represents a well-grounded constitutional case *in favor* of retaining the Electoral College without misstating empirical facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-match", title: "Weigh competing arguments about electing a president: sort and match",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate"],
@@ -660,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Classify each statement by whether it reflects an evidence-backed pro-Electoral College argument, an evidence-backed critique, or a constitutional/statutory fact. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each statement by whether it reflects an evidence-backed pro-Electoral College argument, an evidence-backed critique, or a constitutional/statutory fact. Tap, slide, or name each matching pair.",
-    "Classify each statement by whether it reflects an evidence-backed pro-Electoral College argument, an evidence-backed critique, or a constitutional/statutory fact. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, classify each statement by whether it reflects an evidence-backed pro-Electoral College argument, an evidence-backed critique, or a constitutional/statutory fact. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-check", title: "Weigh competing arguments about electing a president: formative check",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate","rubric-cards"],
@@ -673,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Why does Wyoming have roughly 1 electoral vote per 193,000 residents while California has roughly 1 electoral vote per 722,000 residents? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Wyoming have roughly 1 electoral vote per 193,000 residents while California has roughly 1 electoral vote per 722,000 residents? Answer with a single key word, number, tap, or card choice.",
-    "Why does Wyoming have roughly 1 electoral vote per 193,000 residents while California has roughly 1 electoral vote per 722,000 residents? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, why does Wyoming have roughly 1 electoral vote per 193,000 residents while California has roughly 1 electoral vote per 722,000 residents? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-reteach", title: "Weigh competing arguments about electing a president: another way in",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "To weigh Electoral College arguments rigorously, separate *what each side values most* from *what election data actually show*. Supporters prioritize federalism, state-by-state coalition incentives, and localized recounts; critics prioritize equal individual vote weight ('one person, one vote'), preventing popular-vote/electoral splits, and broader national campaigning beyond swing states. Also remember a vital constitutional detail: the Constitution sets each state's total electors (House + 2 Senate), whereas *state legislatures*—not the Constitution—chose winner-take-all rules, which is why Maine and Nebraska already allocate electors differently. Follow the worked example step by step; replay or pause any part before continuing.",
     "To weigh Electoral College arguments rigorously, separate *what each side values most* from *what election data actually show*. Supporters prioritize federalism, state-by-state coalition incentives, and localized recounts; critics prioritize equal individual vote weight ('one person, one vote'), preventing popular-vote/electoral splits, and broader national campaigning beyond swing states. Also remember a vital constitutional detail: the Constitution sets each state's total electors (House + 2 Senate), whereas *state legislatures*—not the Constitution—chose winner-take-all rules, which is why Maine and Nebraska already allocate electors differently. Listen or read along; use a key word, tap, or card when ready.",
-    "To weigh Electoral College arguments rigorously, separate *what each side values most* from *what election data actually show*. Supporters prioritize federalism, state-by-state coalition incentives, and localized recounts; critics prioritize equal individual vote weight ('one person, one vote'), preventing popular-vote/electoral splits, and broader national campaigning beyond swing states. Also remember a vital constitutional detail: the Constitution sets each state's total electors (House + 2 Senate), whereas *state legislatures*—not the Constitution—chose winner-take-all rules, which is why Maine and Nebraska already allocate electors differently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart mirroring the lesson board while reading aloud; no response is required yet. Say: To weigh Electoral College arguments rigorously, separate *what each side values most* from *what election data actually show*. Supporters prioritize federalism, state-by-state coalition incentives, and localized recounts; critics prioritize equal individual vote weight ('one person, one vote'), preventing popular-vote/electoral splits, and broader national campaigning beyond swing states. Also remember a vital constitutional detail: the Constitution sets each state's total electors (House + 2 Senate), whereas *state legislatures*—not the Constitution—chose winner-take-all rules, which is why Maine and Nebraska already allocate electors differently.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-transfer", title: "Weigh competing arguments about electing a president: state legislature civics testimony",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -699,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "A state legislator proposes shifting her state from winner-take-all to awarding electors proportionally by statewide vote share, claiming 'the U.S. Constitution requires a federal amendment before our state can change winner-take-all.' How does Article II, Section 1 test her claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A state legislator proposes shifting her state from winner-take-all to awarding electors proportionally by statewide vote share, claiming 'the U.S. Constitution requires a federal amendment before our state can change winner-take-all.' How does Article II, Section 1 test her claim? Answer with a single key word, number, tap, or card choice.",
-    "A state legislator proposes shifting her state from winner-take-all to awarding electors proportionally by statewide vote share, claiming 'the U.S. Constitution requires a federal amendment before our state can change winner-take-all.' How does Article II, Section 1 test her claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, a state legislator proposes shifting her state from winner-take-all to awarding electors proportionally by statewide vote share, claiming 'the U.S. Constitution requires a federal amendment before our state can change winner-take-all.' How does Article II, Section 1 test her claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-electoral-college-debate-show", title: "Weigh competing arguments about electing a president: show what you know",
     skillId: S_aivoSocialStudies11ElectoralCollegeDebate, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-electoral-college-debate","rubric-cards","help-cards"],
@@ -713,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "Which balanced two-source evaluation best weighs competing arguments about the Electoral College using constitutional and election evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which balanced two-source evaluation best weighs competing arguments about the Electoral College using constitutional and election evidence? Answer with a single key word, number, tap, or card choice.",
-    "Which balanced two-source evaluation best weighs competing arguments about the Electoral College using constitutional and election evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Article II Section 1 and 12th Amendment excerpts, historical popular-vs-electoral vote table (1888, 2000, 2016), and state allocation chart on the desk, which balanced two-source evaluation best weighs competing arguments about the Electoral College using constitutional and election evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-instruction", title: "Test a policy question with three spatial layers: worked example",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy","steps"],
@@ -725,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "A Geographic Information System (GIS) answers local policy questions far more accurately than any single map because it stacks distinct spatial data layers over the exact same geography. Looking only at a hazard layer might flag two hot districts without showing who can afford air conditioning or drive away during a power outage. Stacking Cedarbrook's three layers—hazard exposure, household income/car access, and transit connectivity—reveals sharp spatial intersection: District Eastside combines the highest heat (+8.5°F) and flood exposure with the lowest median income ($36,200) and highest share of car-free households (34%). Checking the transit and floodplain layers together further refines exact siting: placing the hub at 4th & Pine—on frequent 15-minute bus routes yet just outside the active floodplain—maximizes equitable access while keeping the shelter itself dry during storms. Follow the worked example step by step; replay or pause any part before continuing.",
     "A Geographic Information System (GIS) answers local policy questions far more accurately than any single map because it stacks distinct spatial data layers over the exact same geography. Looking only at a hazard layer might flag two hot districts without showing who can afford air conditioning or drive away during a power outage. Stacking Cedarbrook's three layers—hazard exposure, household income/car access, and transit connectivity—reveals sharp spatial intersection: District Eastside combines the highest heat (+8.5°F) and flood exposure with the lowest median income ($36,200) and highest share of car-free households (34%). Checking the transit and floodplain layers together further refines exact siting: placing the hub at 4th & Pine—on frequent 15-minute bus routes yet just outside the active floodplain—maximizes equitable access while keeping the shelter itself dry during storms. Listen or read along; use a key word, tap, or card when ready.",
-    "A Geographic Information System (GIS) answers local policy questions far more accurately than any single map because it stacks distinct spatial data layers over the exact same geography. Looking only at a hazard layer might flag two hot districts without showing who can afford air conditioning or drive away during a power outage. Stacking Cedarbrook's three layers—hazard exposure, household income/car access, and transit connectivity—reveals sharp spatial intersection: District Eastside combines the highest heat (+8.5°F) and flood exposure with the lowest median income ($36,200) and highest share of car-free households (34%). Checking the transit and floodplain layers together further refines exact siting: placing the hub at 4th & Pine—on frequent 15-minute bus routes yet just outside the active floodplain—maximizes equitable access while keeping the shelter itself dry during storms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix mirroring the lesson board while reading aloud; no response is required yet. Say: A Geographic Information System (GIS) answers local policy questions far more accurately than any single map because it stacks distinct spatial data layers over the exact same geography. Looking only at a hazard layer might flag two hot districts without showing who can afford air conditioning or drive away during a power outage. Stacking Cedarbrook's three layers—hazard exposure, household income/car access, and transit connectivity—reveals sharp spatial intersection: District Eastside combines the highest heat (+8.5°F) and flood exposure with the lowest median income ($36,200) and highest share of car-free households (34%). Checking the transit and floodplain layers together further refines exact siting: placing the hub at 4th & Pine—on frequent 15-minute bus routes yet just outside the active floodplain—maximizes equitable access while keeping the shelter itself dry during storms.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-guided", title: "Test a policy question with three spatial layers: guided practice",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy","steps"],
@@ -738,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Stack all three GIS layers from the Cedarbrook overlay. Why does placing the Resilience Hub at 4th & Pine in District Eastside outperform placing it in District Northridge or inside Eastside's lowest-lying floodplain block? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Stack all three GIS layers from the Cedarbrook overlay. Why does placing the Resilience Hub at 4th & Pine in District Eastside outperform placing it in District Northridge or inside Eastside's lowest-lying floodplain block? Answer with a single key word, number, tap, or card choice.",
-    "Stack all three GIS layers from the Cedarbrook overlay. Why does placing the Resilience Hub at 4th & Pine in District Eastside outperform placing it in District Northridge or inside Eastside's lowest-lying floodplain block? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, stack all three GIS layers from the Cedarbrook overlay. Why does placing the Resilience Hub at 4th & Pine in District Eastside outperform placing it in District Northridge or inside Eastside's lowest-lying floodplain block? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-independent", title: "Test a policy question with three spatial layers: independent check",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy"],
@@ -751,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A city councilor looks ONLY at Layer 3 (Transit Network) and proposes putting a mobile medical van next to Westlake's commuter rail station because ridership is high. What blind spot does stacking Layer 1 (Hazards) and Layer 2 (Income/Car Access) expose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city councilor looks ONLY at Layer 3 (Transit Network) and proposes putting a mobile medical van next to Westlake's commuter rail station because ridership is high. What blind spot does stacking Layer 1 (Hazards) and Layer 2 (Income/Car Access) expose? Answer with a single key word, number, tap, or card choice.",
-    "A city councilor looks ONLY at Layer 3 (Transit Network) and proposes putting a mobile medical van next to Westlake's commuter rail station because ridership is high. What blind spot does stacking Layer 1 (Hazards) and Layer 2 (Income/Car Access) expose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, a city councilor looks ONLY at Layer 3 (Transit Network) and proposes putting a mobile medical van next to Westlake's commuter rail station because ridership is high. What blind spot does stacking Layer 1 (Hazards) and Layer 2 (Income/Car Access) expose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-match", title: "Test a policy question with three spatial layers: sort and match",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy"],
@@ -769,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Match each GIS spatial layer to the specific policy question it helps planners evaluate. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each GIS spatial layer to the specific policy question it helps planners evaluate. Tap, slide, or name each matching pair.",
-    "Match each GIS spatial layer to the specific policy question it helps planners evaluate. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, match each GIS spatial layer to the specific policy question it helps planners evaluate. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-check", title: "Test a policy question with three spatial layers: formative check",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy","rubric-cards"],
@@ -782,10 +679,8 @@ const activities: Activity[] = [
   }, [
     "After stacking transit, income, and hazard maps, what important *limitation* of GIS data should analysts check before finalizing a neighborhood policy site? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After stacking transit, income, and hazard maps, what important *limitation* of GIS data should analysts check before finalizing a neighborhood policy site? Answer with a single key word, number, tap, or card choice.",
-    "After stacking transit, income, and hazard maps, what important *limitation* of GIS data should analysts check before finalizing a neighborhood policy site? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, after stacking transit, income, and hazard maps, what important *limitation* of GIS data should analysts check before finalizing a neighborhood policy site? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-reteach", title: "Test a policy question with three spatial layers: another way in",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy","steps"],
@@ -794,10 +689,8 @@ const activities: Activity[] = [
   }, [
     "Think of GIS stacking as putting transparent tracing sheets on a lighted table: Sheet 1 shows **Where the hazard is** (floods, heat, pollution), Sheet 2 shows **Who is most vulnerable** (income, age, car-free households), and Sheet 3 shows **How services connect** (frequent bus lines, clinics, high-ground roads). Where the urgent zones overlap across all three sheets, you find the strongest policy match—and checking for conflicts between sheets (like avoiding building a shelter inside a flood zone) prevents expensive planning mistakes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of GIS stacking as putting transparent tracing sheets on a lighted table: Sheet 1 shows **Where the hazard is** (floods, heat, pollution), Sheet 2 shows **Who is most vulnerable** (income, age, car-free households), and Sheet 3 shows **How services connect** (frequent bus lines, clinics, high-ground roads). Where the urgent zones overlap across all three sheets, you find the strongest policy match—and checking for conflicts between sheets (like avoiding building a shelter inside a flood zone) prevents expensive planning mistakes. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of GIS stacking as putting transparent tracing sheets on a lighted table: Sheet 1 shows **Where the hazard is** (floods, heat, pollution), Sheet 2 shows **Who is most vulnerable** (income, age, car-free households), and Sheet 3 shows **How services connect** (frequent bus lines, clinics, high-ground roads). Where the urgent zones overlap across all three sheets, you find the strongest policy match—and checking for conflicts between sheets (like avoiding building a shelter inside a flood zone) prevents expensive planning mistakes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Think of GIS stacking as putting transparent tracing sheets on a lighted table: Sheet 1 shows **Where the hazard is** (floods, heat, pollution), Sheet 2 shows **Who is most vulnerable** (income, age, car-free households), and Sheet 3 shows **How services connect** (frequent bus lines, clinics, high-ground roads). Where the urgent zones overlap across all three sheets, you find the strongest policy match—and checking for conflicts between sheets (like avoiding building a shelter inside a flood zone) prevents expensive planning mistakes.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-transfer", title: "Test a policy question with three spatial layers: county broadband and library expansion",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -808,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A county planning team wants to place free evening Wi-Fi and study kiosks. They overlay (1) census tracts with low home-broadband subscription, (2) high youth/student density, and (3) evening bus routes. Which tract should receive first priority? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A county planning team wants to place free evening Wi-Fi and study kiosks. They overlay (1) census tracts with low home-broadband subscription, (2) high youth/student density, and (3) evening bus routes. Which tract should receive first priority? Answer with a single key word, number, tap, or card choice.",
-    "A county planning team wants to place free evening Wi-Fi and study kiosks. They overlay (1) census tracts with low home-broadband subscription, (2) high youth/student density, and (3) evening bus routes. Which tract should receive first priority? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, a county planning team wants to place free evening Wi-Fi and study kiosks. They overlay (1) census tracts with low home-broadband subscription, (2) high youth/student density, and (3) evening bus routes. Which tract should receive first priority? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-gis-layers-policy-show", title: "Test a policy question with three spatial layers: show what you know",
     skillId: S_aivoSocialStudies11GisLayersPolicy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-gis-layers-policy","rubric-cards","help-cards"],
@@ -822,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "A city planner must justify siting Cedarbrook's Resilience Hub using all three GIS layers (hazards, income/car access, and transit). Which evidence-backed recommendation best answers the policy question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city planner must justify siting Cedarbrook's Resilience Hub using all three GIS layers (hazards, income/car access, and transit). Which evidence-backed recommendation best answers the policy question? Answer with a single key word, number, tap, or card choice.",
-    "A city planner must justify siting Cedarbrook's Resilience Hub using all three GIS layers (hazards, income/car access, and transit). Which evidence-backed recommendation best answers the policy question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-layer municipal GIS overlay packet (bus frequency, median household income, urban flood/heat hazard zones) and site-selection matrix on the desk, a city planner must justify siting Cedarbrook's Resilience Hub using all three GIS layers (hazards, income/car access, and transit). Which evidence-backed recommendation best answers the policy question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-instruction", title: "Check competing claims about trade, jobs, and prices: worked example",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence","steps"],
@@ -834,10 +723,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating globalization claims with economic rigor means resisting false either/or headlines and examining *which exact population and outcome* each credible source measures. Source A uses valid BLS price series to prove that global trade sharply lowered everyday costs for apparel, appliances, and electronics—yielding broad, diffuse gains across millions of households, especially lower-income shoppers. Source B uses equally valid county employment records to prove that import shocks imposed deep, concentrated, long-lasting losses on specific industrial towns and displaced workers whose retraining lagged behind plant closures. Good economic judgment checks each source's scope and data, recognizing that both statements can be empirically true at the same time—and that the real policy debate centers on how to capture consumer and export benefits while mitigating concentrated worker harm. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating globalization claims with economic rigor means resisting false either/or headlines and examining *which exact population and outcome* each credible source measures. Source A uses valid BLS price series to prove that global trade sharply lowered everyday costs for apparel, appliances, and electronics—yielding broad, diffuse gains across millions of households, especially lower-income shoppers. Source B uses equally valid county employment records to prove that import shocks imposed deep, concentrated, long-lasting losses on specific industrial towns and displaced workers whose retraining lagged behind plant closures. Good economic judgment checks each source's scope and data, recognizing that both statements can be empirically true at the same time—and that the real policy debate centers on how to capture consumer and export benefits while mitigating concentrated worker harm. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating globalization claims with economic rigor means resisting false either/or headlines and examining *which exact population and outcome* each credible source measures. Source A uses valid BLS price series to prove that global trade sharply lowered everyday costs for apparel, appliances, and electronics—yielding broad, diffuse gains across millions of households, especially lower-income shoppers. Source B uses equally valid county employment records to prove that import shocks imposed deep, concentrated, long-lasting losses on specific industrial towns and displaced workers whose retraining lagged behind plant closures. Good economic judgment checks each source's scope and data, recognizing that both statements can be empirically true at the same time—and that the real policy debate centers on how to capture consumer and export benefits while mitigating concentrated worker harm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating globalization claims with economic rigor means resisting false either/or headlines and examining *which exact population and outcome* each credible source measures. Source A uses valid BLS price series to prove that global trade sharply lowered everyday costs for apparel, appliances, and electronics—yielding broad, diffuse gains across millions of households, especially lower-income shoppers. Source B uses equally valid county employment records to prove that import shocks imposed deep, concentrated, long-lasting losses on specific industrial towns and displaced workers whose retraining lagged behind plant closures. Good economic judgment checks each source's scope and data, recognizing that both statements can be empirically true at the same time—and that the real policy debate centers on how to capture consumer and export benefits while mitigating concentrated worker harm.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-guided", title: "Check competing claims about trade, jobs, and prices: guided practice",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence","steps"],
@@ -847,10 +734,8 @@ const activities: Activity[] = [
   }, [
     "Compare Source A and Source B in the opposing evidence dossier. Why do two credible research groups using official federal data reach seemingly opposite conclusions about globalization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Source A and Source B in the opposing evidence dossier. Why do two credible research groups using official federal data reach seemingly opposite conclusions about globalization? Answer with a single key word, number, tap, or card choice.",
-    "Compare Source A and Source B in the opposing evidence dossier. Why do two credible research groups using official federal data reach seemingly opposite conclusions about globalization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, compare Source A and Source B in the opposing evidence dossier. Why do two credible research groups using official federal data reach seemingly opposite conclusions about globalization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-independent", title: "Check competing claims about trade, jobs, and prices: independent check",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence"],
@@ -860,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "A commentator cites Source A's consumer-price savings to claim, 'Global trade creates zero losers in the American economy.' Which evidence-based critique directly tests that overstatement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A commentator cites Source A's consumer-price savings to claim, 'Global trade creates zero losers in the American economy.' Which evidence-based critique directly tests that overstatement? Answer with a single key word, number, tap, or card choice.",
-    "A commentator cites Source A's consumer-price savings to claim, 'Global trade creates zero losers in the American economy.' Which evidence-based critique directly tests that overstatement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, a commentator cites Source A's consumer-price savings to claim, 'Global trade creates zero losers in the American economy.' Which evidence-based critique directly tests that overstatement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-match", title: "Check competing claims about trade, jobs, and prices: sort and match",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence"],
@@ -878,10 +761,8 @@ const activities: Activity[] = [
   }, [
     "Classify each empirical claim by how strongly the opposing evidence dossier supports it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each empirical claim by how strongly the opposing evidence dossier supports it. Tap, slide, or name each matching pair.",
-    "Classify each empirical claim by how strongly the opposing evidence dossier supports it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, classify each empirical claim by how strongly the opposing evidence dossier supports it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-check", title: "Check competing claims about trade, jobs, and prices: formative check",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence","rubric-cards"],
@@ -891,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a town loses its primary furniture plant to overseas imports while residents save $1,200 per year on cheaper imported goods. What does this micro-level example illustrate about the politics of trade? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a town loses its primary furniture plant to overseas imports while residents save $1,200 per year on cheaper imported goods. What does this micro-level example illustrate about the politics of trade? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a town loses its primary furniture plant to overseas imports while residents save $1,200 per year on cheaper imported goods. What does this micro-level example illustrate about the politics of trade? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, suppose a town loses its primary furniture plant to overseas imports while residents save $1,200 per year on cheaper imported goods. What does this micro-level example illustrate about the politics of trade? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-reteach", title: "Check competing claims about trade, jobs, and prices: another way in",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence","steps"],
@@ -903,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating competing globalization claims, run a three-question Source Scope Audit: (1) *What data did each source measure?* (prices vs. regional wages vs. export jobs); (2) *Are the effects dispersed or concentrated?* (small savings for 130 million households vs. severe job loss for 2 million workers in specific counties); (3) *Does Source A actually contradict Source B, or do they capture two halves of the same trade tradeoff?* Seeing both halves lets you evaluate trade adjustments—like wage insurance, retraining, or targeted tariffs—on real tradeoffs instead of slogans. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating competing globalization claims, run a three-question Source Scope Audit: (1) *What data did each source measure?* (prices vs. regional wages vs. export jobs); (2) *Are the effects dispersed or concentrated?* (small savings for 130 million households vs. severe job loss for 2 million workers in specific counties); (3) *Does Source A actually contradict Source B, or do they capture two halves of the same trade tradeoff?* Seeing both halves lets you evaluate trade adjustments—like wage insurance, retraining, or targeted tariffs—on real tradeoffs instead of slogans. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating competing globalization claims, run a three-question Source Scope Audit: (1) *What data did each source measure?* (prices vs. regional wages vs. export jobs); (2) *Are the effects dispersed or concentrated?* (small savings for 130 million households vs. severe job loss for 2 million workers in specific counties); (3) *Does Source A actually contradict Source B, or do they capture two halves of the same trade tradeoff?* Seeing both halves lets you evaluate trade adjustments—like wage insurance, retraining, or targeted tariffs—on real tradeoffs instead of slogans. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating competing globalization claims, run a three-question Source Scope Audit: (1) *What data did each source measure?* (prices vs. regional wages vs. export jobs); (2) *Are the effects dispersed or concentrated?* (small savings for 130 million households vs. severe job loss for 2 million workers in specific counties); (3) *Does Source A actually contradict Source B, or do they capture two halves of the same trade tradeoff?* Seeing both halves lets you evaluate trade adjustments—like wage insurance, retraining, or targeted tariffs—on real tradeoffs instead of slogans.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-transfer", title: "Check competing claims about trade, jobs, and prices: regional chamber of commerce forum",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -917,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "A speaker proposes a sweeping 40% tariff on all imported consumer goods to restore factory jobs, asserting 'tariffs have no downside for working families.' Using the two-source framework, what tradeoff must the forum weigh? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A speaker proposes a sweeping 40% tariff on all imported consumer goods to restore factory jobs, asserting 'tariffs have no downside for working families.' Using the two-source framework, what tradeoff must the forum weigh? Answer with a single key word, number, tap, or card choice.",
-    "A speaker proposes a sweeping 40% tariff on all imported consumer goods to restore factory jobs, asserting 'tariffs have no downside for working families.' Using the two-source framework, what tradeoff must the forum weigh? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, a speaker proposes a sweeping 40% tariff on all imported consumer goods to restore factory jobs, asserting 'tariffs have no downside for working families.' Using the two-source framework, what tradeoff must the forum weigh? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-globalization-evidence-show", title: "Check competing claims about trade, jobs, and prices: show what you know",
     skillId: S_aivoSocialStudies11GlobalizationEvidence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-globalization-evidence","rubric-cards","help-cards"],
@@ -931,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based evaluation accurately judges both Source A and Source B without erasing either source's documented findings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based evaluation accurately judges both Source A and Source B without erasing either source's documented findings? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based evaluation accurately judges both Source A and Source B without erasing either source's documented findings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opposing trade-policy briefing packet (consumer-price study vs. regional manufacturing displacement study), BLS import/wage charts, and source-corroboration grid on the desk, which evidence-based evaluation accurately judges both Source A and Source B without erasing either source's documented findings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-instruction", title: "Compare two responses to income inequality: worked example",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare","steps"],
@@ -943,10 +816,8 @@ const activities: Activity[] = [
   }, [
     "Analyzing economic inequality starts with reading distribution data accurately before debating remedies. In the quintile table, the top 20% of households receive 52.0% of aggregate income—more than the bottom 80% combined (48.0%)—while the lowest fifth holds 3.1%, producing a Gini index near 0.49. Economists divide policy responses into *redistribution* (adjusting after-tax income immediately, such as an expanded Earned Income Tax Credit) and *predistribution / human-capital investment* (lifting pre-tax earning capacity over time, such as workforce credentials and apprenticeships). Comparing both approaches on fiscal cost, timing, target groups, and limitations shows why many analysts view them as serving distinct horizons—immediate household relief versus longer-run earnings mobility—each with measurable budget and implementation tradeoffs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Analyzing economic inequality starts with reading distribution data accurately before debating remedies. In the quintile table, the top 20% of households receive 52.0% of aggregate income—more than the bottom 80% combined (48.0%)—while the lowest fifth holds 3.1%, producing a Gini index near 0.49. Economists divide policy responses into *redistribution* (adjusting after-tax income immediately, such as an expanded Earned Income Tax Credit) and *predistribution / human-capital investment* (lifting pre-tax earning capacity over time, such as workforce credentials and apprenticeships). Comparing both approaches on fiscal cost, timing, target groups, and limitations shows why many analysts view them as serving distinct horizons—immediate household relief versus longer-run earnings mobility—each with measurable budget and implementation tradeoffs. Listen or read along; use a key word, tap, or card when ready.",
-    "Analyzing economic inequality starts with reading distribution data accurately before debating remedies. In the quintile table, the top 20% of households receive 52.0% of aggregate income—more than the bottom 80% combined (48.0%)—while the lowest fifth holds 3.1%, producing a Gini index near 0.49. Economists divide policy responses into *redistribution* (adjusting after-tax income immediately, such as an expanded Earned Income Tax Credit) and *predistribution / human-capital investment* (lifting pre-tax earning capacity over time, such as workforce credentials and apprenticeships). Comparing both approaches on fiscal cost, timing, target groups, and limitations shows why many analysts view them as serving distinct horizons—immediate household relief versus longer-run earnings mobility—each with measurable budget and implementation tradeoffs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Analyzing economic inequality starts with reading distribution data accurately before debating remedies. In the quintile table, the top 20% of households receive 52.0% of aggregate income—more than the bottom 80% combined (48.0%)—while the lowest fifth holds 3.1%, producing a Gini index near 0.49. Economists divide policy responses into *redistribution* (adjusting after-tax income immediately, such as an expanded Earned Income Tax Credit) and *predistribution / human-capital investment* (lifting pre-tax earning capacity over time, such as workforce credentials and apprenticeships). Comparing both approaches on fiscal cost, timing, target groups, and limitations shows why many analysts view them as serving distinct horizons—immediate household relief versus longer-run earnings mobility—each with measurable budget and implementation tradeoffs.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-guided", title: "Compare two responses to income inequality: guided practice",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare","steps"],
@@ -956,10 +827,8 @@ const activities: Activity[] = [
   }, [
     "Read the quintile distribution table in the stimulus. What does comparing the top 20% share (52.0%) against the bottom 60% combined (3.1% + 8.2% + 14.1% = 25.4%) reveal about where the widest income concentration lies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the quintile distribution table in the stimulus. What does comparing the top 20% share (52.0%) against the bottom 60% combined (3.1% + 8.2% + 14.1% = 25.4%) reveal about where the widest income concentration lies? Answer with a single key word, number, tap, or card choice.",
-    "Read the quintile distribution table in the stimulus. What does comparing the top 20% share (52.0%) against the bottom 60% combined (3.1% + 8.2% + 14.1% = 25.4%) reveal about where the widest income concentration lies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, read the quintile distribution table in the stimulus. What does comparing the top 20% share (52.0%) against the bottom 60% combined (3.1% + 8.2% + 14.1% = 25.4%) reveal about where the widest income concentration lies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-independent", title: "Compare two responses to income inequality: independent check",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare"],
@@ -969,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "Compare Policy Approach 1 (Expanded EITC) and Policy Approach 2 (Workforce Credentials & Apprenticeships) on timing and mechanism. Which comparison is most accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Policy Approach 1 (Expanded EITC) and Policy Approach 2 (Workforce Credentials & Apprenticeships) on timing and mechanism. Which comparison is most accurate? Answer with a single key word, number, tap, or card choice.",
-    "Compare Policy Approach 1 (Expanded EITC) and Policy Approach 2 (Workforce Credentials & Apprenticeships) on timing and mechanism. Which comparison is most accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, compare Policy Approach 1 (Expanded EITC) and Policy Approach 2 (Workforce Credentials & Apprenticeships) on timing and mechanism. Which comparison is most accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-match", title: "Compare two responses to income inequality: sort and match",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare"],
@@ -987,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Match each measurement or policy feature to its accurate analytical description. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each measurement or policy feature to its accurate analytical description. Tap, slide, or name each matching pair.",
-    "Match each measurement or policy feature to its accurate analytical description. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, match each measurement or policy feature to its accurate analytical description. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-check", title: "Compare two responses to income inequality: formative check",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare","rubric-cards"],
@@ -1000,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Why do economists distinguish between *pre-tax market income* and *post-tax, post-transfer income* when measuring inequality and evaluating public policies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do economists distinguish between *pre-tax market income* and *post-tax, post-transfer income* when measuring inequality and evaluating public policies? Answer with a single key word, number, tap, or card choice.",
-    "Why do economists distinguish between *pre-tax market income* and *post-tax, post-transfer income* when measuring inequality and evaluating public policies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, why do economists distinguish between *pre-tax market income* and *post-tax, post-transfer income* when measuring inequality and evaluating public policies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-reteach", title: "Compare two responses to income inequality: another way in",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare","steps"],
@@ -1012,10 +875,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating inequality policies, build a quick 4-row comparison table: **Target Quintile**, **Mechanism (Pre-tax vs. After-tax)**, **Fiscal Cost & Funding**, and **Timeline / Risk**. An expanded EITC reaches the bottom two quintiles immediately via after-tax cash credits ($35B/yr) but requires sustained annual funding and leaves pre-tax wage floors unchanged. Public workforce credentials ($25B/yr) target pre-tax earnings growth across bottom and middle quintiles without permanent transfers, but take years to pay off and underperform if students cannot finish programs or find local openings. Honest policy analysis weighs both benefits and costs side by side. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating inequality policies, build a quick 4-row comparison table: **Target Quintile**, **Mechanism (Pre-tax vs. After-tax)**, **Fiscal Cost & Funding**, and **Timeline / Risk**. An expanded EITC reaches the bottom two quintiles immediately via after-tax cash credits ($35B/yr) but requires sustained annual funding and leaves pre-tax wage floors unchanged. Public workforce credentials ($25B/yr) target pre-tax earnings growth across bottom and middle quintiles without permanent transfers, but take years to pay off and underperform if students cannot finish programs or find local openings. Honest policy analysis weighs both benefits and costs side by side. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating inequality policies, build a quick 4-row comparison table: **Target Quintile**, **Mechanism (Pre-tax vs. After-tax)**, **Fiscal Cost & Funding**, and **Timeline / Risk**. An expanded EITC reaches the bottom two quintiles immediately via after-tax cash credits ($35B/yr) but requires sustained annual funding and leaves pre-tax wage floors unchanged. Public workforce credentials ($25B/yr) target pre-tax earnings growth across bottom and middle quintiles without permanent transfers, but take years to pay off and underperform if students cannot finish programs or find local openings. Honest policy analysis weighs both benefits and costs side by side. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating inequality policies, build a quick 4-row comparison table: **Target Quintile**, **Mechanism (Pre-tax vs. After-tax)**, **Fiscal Cost & Funding**, and **Timeline / Risk**. An expanded EITC reaches the bottom two quintiles immediately via after-tax cash credits ($35B/yr) but requires sustained annual funding and leaves pre-tax wage floors unchanged. Public workforce credentials ($25B/yr) target pre-tax earnings growth across bottom and middle quintiles without permanent transfers, but take years to pay off and underperform if students cannot finish programs or find local openings. Honest policy analysis weighs both benefits and costs side by side.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-transfer", title: "Compare two responses to income inequality: state fiscal policy hearing",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1026,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "A state budget committee has $400 million to address growing gaps between bottom-quintile families and top earners. Half the committee urges expanding a state refundable working-family tax credit; the other half urges community-college allied-health scholarships. Which testimony best compares their tradeoffs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A state budget committee has $400 million to address growing gaps between bottom-quintile families and top earners. Half the committee urges expanding a state refundable working-family tax credit; the other half urges community-college allied-health scholarships. Which testimony best compares their tradeoffs? Answer with a single key word, number, tap, or card choice.",
-    "A state budget committee has $400 million to address growing gaps between bottom-quintile families and top earners. Half the committee urges expanding a state refundable working-family tax credit; the other half urges community-college allied-health scholarships. Which testimony best compares their tradeoffs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, a state budget committee has $400 million to address growing gaps between bottom-quintile families and top earners. Half the committee urges expanding a state refundable working-family tax credit; the other half urges community-college allied-health scholarships. Which testimony best compares their tradeoffs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-inequality-policy-compare-show", title: "Compare two responses to income inequality: show what you know",
     skillId: S_aivoSocialStudies11InequalityPolicyCompare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-inequality-policy-compare","rubric-cards","help-cards"],
@@ -1040,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "Using the quintile data and two policy profiles, which comparative evaluation best explains the income pattern and weighs two policy approaches on costs and effects? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the quintile data and two policy profiles, which comparative evaluation best explains the income pattern and weighs two policy approaches on costs and effects? Answer with a single key word, number, tap, or card choice.",
-    "Using the quintile data and two policy profiles, which comparative evaluation best explains the income pattern and weighs two policy approaches on costs and effects? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quintile income-distribution bar chart, Gini index explanation sheet, and policy cost-and-effect comparison matrix on the desk, using the quintile data and two policy profiles, which comparative evaluation best explains the income pattern and weighs two policy approaches on costs and effects? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-instruction", title: "Trace a change in equal-protection reasoning: worked example",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts","steps"],
@@ -1052,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "The wording of the Fourteenth Amendment's Equal Protection Clause did not change by a single letter between 1896 and 1954, yet the Supreme Court's constitutional interpretation reversed completely—offering a landmark case study in how legal reasoning evolves. In *Plessy v. Ferguson* (1896), a 7–1 majority divorced legal equality from social reality, asserting that state-mandated separation was lawful so long as facilities were nominally equal—a fiction only Justice Harlan rejected in dissent. Over the next half-century, the NAACP Legal Defense Fund systematically eroded *Plessy* through incremental graduate-school cases (*Gaines*, *Sweatt*, *McLaurin*) proving that forced separation destroyed intangible educational equality, while post-WWII and Cold War civic shifts raised the stakes of state-sponsored segregation. In *Brown v. Board of Education* (1954), a unanimous Court explicitly evaluated the modern role of public schooling and documented psychological harm to rule that separate educational facilities are inherently unequal. Follow the worked example step by step; replay or pause any part before continuing.",
     "The wording of the Fourteenth Amendment's Equal Protection Clause did not change by a single letter between 1896 and 1954, yet the Supreme Court's constitutional interpretation reversed completely—offering a landmark case study in how legal reasoning evolves. In *Plessy v. Ferguson* (1896), a 7–1 majority divorced legal equality from social reality, asserting that state-mandated separation was lawful so long as facilities were nominally equal—a fiction only Justice Harlan rejected in dissent. Over the next half-century, the NAACP Legal Defense Fund systematically eroded *Plessy* through incremental graduate-school cases (*Gaines*, *Sweatt*, *McLaurin*) proving that forced separation destroyed intangible educational equality, while post-WWII and Cold War civic shifts raised the stakes of state-sponsored segregation. In *Brown v. Board of Education* (1954), a unanimous Court explicitly evaluated the modern role of public schooling and documented psychological harm to rule that separate educational facilities are inherently unequal. Listen or read along; use a key word, tap, or card when ready.",
-    "The wording of the Fourteenth Amendment's Equal Protection Clause did not change by a single letter between 1896 and 1954, yet the Supreme Court's constitutional interpretation reversed completely—offering a landmark case study in how legal reasoning evolves. In *Plessy v. Ferguson* (1896), a 7–1 majority divorced legal equality from social reality, asserting that state-mandated separation was lawful so long as facilities were nominally equal—a fiction only Justice Harlan rejected in dissent. Over the next half-century, the NAACP Legal Defense Fund systematically eroded *Plessy* through incremental graduate-school cases (*Gaines*, *Sweatt*, *McLaurin*) proving that forced separation destroyed intangible educational equality, while post-WWII and Cold War civic shifts raised the stakes of state-sponsored segregation. In *Brown v. Board of Education* (1954), a unanimous Court explicitly evaluated the modern role of public schooling and documented psychological harm to rule that separate educational facilities are inherently unequal. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline mirroring the lesson board while reading aloud; no response is required yet. Say: The wording of the Fourteenth Amendment's Equal Protection Clause did not change by a single letter between 1896 and 1954, yet the Supreme Court's constitutional interpretation reversed completely—offering a landmark case study in how legal reasoning evolves. In *Plessy v. Ferguson* (1896), a 7–1 majority divorced legal equality from social reality, asserting that state-mandated separation was lawful so long as facilities were nominally equal—a fiction only Justice Harlan rejected in dissent. Over the next half-century, the NAACP Legal Defense Fund systematically eroded *Plessy* through incremental graduate-school cases (*Gaines*, *Sweatt*, *McLaurin*) proving that forced separation destroyed intangible educational equality, while post-WWII and Cold War civic shifts raised the stakes of state-sponsored segregation. In *Brown v. Board of Education* (1954), a unanimous Court explicitly evaluated the modern role of public schooling and documented psychological harm to rule that separate educational facilities are inherently unequal.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-guided", title: "Trace a change in equal-protection reasoning: guided practice",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts","steps"],
@@ -1065,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Compare the reasoning of Justice Brown's 1896 *Plessy* majority with Chief Justice Warren's 1954 *Brown* opinion in the dossier. What fundamental shift occurred in how the Court judged state-mandated separation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the reasoning of Justice Brown's 1896 *Plessy* majority with Chief Justice Warren's 1954 *Brown* opinion in the dossier. What fundamental shift occurred in how the Court judged state-mandated separation? Answer with a single key word, number, tap, or card choice.",
-    "Compare the reasoning of Justice Brown's 1896 *Plessy* majority with Chief Justice Warren's 1954 *Brown* opinion in the dossier. What fundamental shift occurred in how the Court judged state-mandated separation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, compare the reasoning of Justice Brown's 1896 *Plessy* majority with Chief Justice Warren's 1954 *Brown* opinion in the dossier. What fundamental shift occurred in how the Court judged state-mandated separation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-independent", title: "Trace a change in equal-protection reasoning: independent check",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts"],
@@ -1078,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "Why did NAACP strategists Charles Hamilton Houston and Thurgood Marshall spend years challenging segregated *law and graduate schools* (such as *Sweatt v. Painter*, 1950) before asking the Court to overturn *Plessy* in elementary and high schools? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did NAACP strategists Charles Hamilton Houston and Thurgood Marshall spend years challenging segregated *law and graduate schools* (such as *Sweatt v. Painter*, 1950) before asking the Court to overturn *Plessy* in elementary and high schools? Answer with a single key word, number, tap, or card choice.",
-    "Why did NAACP strategists Charles Hamilton Houston and Thurgood Marshall spend years challenging segregated *law and graduate schools* (such as *Sweatt v. Painter*, 1950) before asking the Court to overturn *Plessy* in elementary and high schools? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, why did NAACP strategists Charles Hamilton Houston and Thurgood Marshall spend years challenging segregated *law and graduate schools* (such as *Sweatt v. Painter*, 1950) before asking the Court to overturn *Plessy* in elementary and high schools? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-match", title: "Trace a change in equal-protection reasoning: sort and match",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts"],
@@ -1096,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Match each judicial landmark or contextual factor to its role in shifting Equal Protection jurisprudence from 1896 to 1954. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each judicial landmark or contextual factor to its role in shifting Equal Protection jurisprudence from 1896 to 1954. Tap, slide, or name each matching pair.",
-    "Match each judicial landmark or contextual factor to its role in shifting Equal Protection jurisprudence from 1896 to 1954. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, match each judicial landmark or contextual factor to its role in shifting Equal Protection jurisprudence from 1896 to 1954. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-check", title: "Trace a change in equal-protection reasoning: formative check",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts","rubric-cards"],
@@ -1109,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Why did Chief Justice Earl Warren work intensely to secure a *9–0 unanimous* opinion in *Brown v. Board of Education* rather than settling for a narrow 5–4 majority? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Chief Justice Earl Warren work intensely to secure a *9–0 unanimous* opinion in *Brown v. Board of Education* rather than settling for a narrow 5–4 majority? Answer with a single key word, number, tap, or card choice.",
-    "Why did Chief Justice Earl Warren work intensely to secure a *9–0 unanimous* opinion in *Brown v. Board of Education* rather than settling for a narrow 5–4 majority? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, why did Chief Justice Earl Warren work intensely to secure a *9–0 unanimous* opinion in *Brown v. Board of Education* rather than settling for a narrow 5–4 majority? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-reteach", title: "Trace a change in equal-protection reasoning: another way in",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts","steps"],
@@ -1121,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Trace the shift from *Plessy* (1896) to *Brown* (1954) across three driving forces—remembering that the 14th Amendment's text stayed unchanged: (1) **Litigation Strategy**—NAACP attorneys built stepping-stone precedents (*Gaines*, *Sweatt*, *McLaurin*) proving 'separate' was never truly equal in resources or intangible standing; (2) **Evidence & Interpretive Lens**—instead of freezing public schooling in 1868, the *Brown* Court weighed modern education's civic necessity and social-science evidence of stigmatic harm; (3) **Historical Context**—WWII's fight against racist dictatorship and Cold War global scrutiny made Jim Crow increasingly indefensible, culminating in a unanimous 9–0 reversal. Follow the worked example step by step; replay or pause any part before continuing.",
     "Trace the shift from *Plessy* (1896) to *Brown* (1954) across three driving forces—remembering that the 14th Amendment's text stayed unchanged: (1) **Litigation Strategy**—NAACP attorneys built stepping-stone precedents (*Gaines*, *Sweatt*, *McLaurin*) proving 'separate' was never truly equal in resources or intangible standing; (2) **Evidence & Interpretive Lens**—instead of freezing public schooling in 1868, the *Brown* Court weighed modern education's civic necessity and social-science evidence of stigmatic harm; (3) **Historical Context**—WWII's fight against racist dictatorship and Cold War global scrutiny made Jim Crow increasingly indefensible, culminating in a unanimous 9–0 reversal. Listen or read along; use a key word, tap, or card when ready.",
-    "Trace the shift from *Plessy* (1896) to *Brown* (1954) across three driving forces—remembering that the 14th Amendment's text stayed unchanged: (1) **Litigation Strategy**—NAACP attorneys built stepping-stone precedents (*Gaines*, *Sweatt*, *McLaurin*) proving 'separate' was never truly equal in resources or intangible standing; (2) **Evidence & Interpretive Lens**—instead of freezing public schooling in 1868, the *Brown* Court weighed modern education's civic necessity and social-science evidence of stigmatic harm; (3) **Historical Context**—WWII's fight against racist dictatorship and Cold War global scrutiny made Jim Crow increasingly indefensible, culminating in a unanimous 9–0 reversal. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline mirroring the lesson board while reading aloud; no response is required yet. Say: Trace the shift from *Plessy* (1896) to *Brown* (1954) across three driving forces—remembering that the 14th Amendment's text stayed unchanged: (1) **Litigation Strategy**—NAACP attorneys built stepping-stone precedents (*Gaines*, *Sweatt*, *McLaurin*) proving 'separate' was never truly equal in resources or intangible standing; (2) **Evidence & Interpretive Lens**—instead of freezing public schooling in 1868, the *Brown* Court weighed modern education's civic necessity and social-science evidence of stigmatic harm; (3) **Historical Context**—WWII's fight against racist dictatorship and Cold War global scrutiny made Jim Crow increasingly indefensible, culminating in a unanimous 9–0 reversal.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-transfer", title: "Trace a change in equal-protection reasoning: constitutional law appellate seminar",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1135,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "In a law seminar discussing *stare decisis* (respecting precedent), a student asks: 'If the Supreme Court follows prior rulings, how could it ever overturn a 58-year-old precedent like *Plessy*?' Which answer best explains the Court's constitutional reasoning in *Brown*? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a law seminar discussing *stare decisis* (respecting precedent), a student asks: 'If the Supreme Court follows prior rulings, how could it ever overturn a 58-year-old precedent like *Plessy*?' Which answer best explains the Court's constitutional reasoning in *Brown*? Answer with a single key word, number, tap, or card choice.",
-    "In a law seminar discussing *stare decisis* (respecting precedent), a student asks: 'If the Supreme Court follows prior rulings, how could it ever overturn a 58-year-old precedent like *Plessy*?' Which answer best explains the Court's constitutional reasoning in *Brown*? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, in a law seminar discussing *stare decisis* (respecting precedent), a student asks: 'If the Supreme Court follows prior rulings, how could it ever overturn a 58-year-old precedent like *Plessy*?' Which answer best explains the Court's constitutional reasoning in *Brown*? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-interpretation-shifts-show", title: "Trace a change in equal-protection reasoning: show what you know",
     skillId: S_aivoSocialStudies11InterpretationShifts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-interpretation-shifts","rubric-cards","help-cards"],
@@ -1149,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Which historical and legal explanation most accurately traces how and why the Supreme Court's reading of Equal Protection shifted from *Plessy* (1896) to *Brown* (1954)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical and legal explanation most accurately traces how and why the Supreme Court's reading of Equal Protection shifted from *Plessy* (1896) to *Brown* (1954)? Answer with a single key word, number, tap, or card choice.",
-    "Which historical and legal explanation most accurately traces how and why the Supreme Court's reading of Equal Protection shifted from *Plessy* (1896) to *Brown* (1954)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 14th Amendment Equal Protection Clause text, side-by-side excerpts from Plessy (1896), Harlan's dissent, and Brown (1954), and NAACP legal-strategy timeline on the desk, which historical and legal explanation most accurately traces how and why the Supreme Court's reading of Equal Protection shifted from *Plessy* (1896) to *Brown* (1954)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-instruction", title: "Compare risk and return under common assumptions: worked example",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return","steps"],
@@ -1161,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Comparing ways to save or invest means matching two forces—expected long-run return and risk—to your actual time horizon, while never mistaking historical averages for guaranteed future results. Ordering the four core vehicles from lowest to highest short-term risk runs: FDIC-insured savings accounts -> investment-grade bonds -> broad stock index funds -> single individual stocks. Savings accounts protect principal for emergency funds and near-term goals (0–3 years), yet inflation can quietly erode their real value over decades. Broad stock index funds have historically delivered stronger multi-decade compounding (~9%–10% nominal average) by spreading money across hundreds of companies, reducing company-specific blowup risk compared with holding a single stock—though even broad index funds experience steep short-term downturns that make them unsuitable for money needed next semester. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing ways to save or invest means matching two forces—expected long-run return and risk—to your actual time horizon, while never mistaking historical averages for guaranteed future results. Ordering the four core vehicles from lowest to highest short-term risk runs: FDIC-insured savings accounts -> investment-grade bonds -> broad stock index funds -> single individual stocks. Savings accounts protect principal for emergency funds and near-term goals (0–3 years), yet inflation can quietly erode their real value over decades. Broad stock index funds have historically delivered stronger multi-decade compounding (~9%–10% nominal average) by spreading money across hundreds of companies, reducing company-specific blowup risk compared with holding a single stock—though even broad index funds experience steep short-term downturns that make them unsuitable for money needed next semester. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing ways to save or invest means matching two forces—expected long-run return and risk—to your actual time horizon, while never mistaking historical averages for guaranteed future results. Ordering the four core vehicles from lowest to highest short-term risk runs: FDIC-insured savings accounts -> investment-grade bonds -> broad stock index funds -> single individual stocks. Savings accounts protect principal for emergency funds and near-term goals (0–3 years), yet inflation can quietly erode their real value over decades. Broad stock index funds have historically delivered stronger multi-decade compounding (~9%–10% nominal average) by spreading money across hundreds of companies, reducing company-specific blowup risk compared with holding a single stock—though even broad index funds experience steep short-term downturns that make them unsuitable for money needed next semester. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing ways to save or invest means matching two forces—expected long-run return and risk—to your actual time horizon, while never mistaking historical averages for guaranteed future results. Ordering the four core vehicles from lowest to highest short-term risk runs: FDIC-insured savings accounts -> investment-grade bonds -> broad stock index funds -> single individual stocks. Savings accounts protect principal for emergency funds and near-term goals (0–3 years), yet inflation can quietly erode their real value over decades. Broad stock index funds have historically delivered stronger multi-decade compounding (~9%–10% nominal average) by spreading money across hundreds of companies, reducing company-specific blowup risk compared with holding a single stock—though even broad index funds experience steep short-term downturns that make them unsuitable for money needed next semester.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-guided", title: "Compare risk and return under common assumptions: guided practice",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return","steps"],
@@ -1174,10 +1013,8 @@ const activities: Activity[] = [
   }, [
     "Check the historical reference table. Why does a broad stock index fund carry substantially less risk of permanent total loss than holding a single individual company's stock, even though both invest in equities? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the historical reference table. Why does a broad stock index fund carry substantially less risk of permanent total loss than holding a single individual company's stock, even though both invest in equities? Answer with a single key word, number, tap, or card choice.",
-    "Check the historical reference table. Why does a broad stock index fund carry substantially less risk of permanent total loss than holding a single individual company's stock, even though both invest in equities? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, check the historical reference table. Why does a broad stock index fund carry substantially less risk of permanent total loss than holding a single individual company's stock, even though both invest in equities? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-independent", title: "Compare risk and return under common assumptions: independent check",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return"],
@@ -1187,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "A young adult needs $4,000 in 14 months for a technical-school tuition bill and emergency moving deposit. Ranking the four asset classes by risk and time horizon, which choice best matches that 14-month goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A young adult needs $4,000 in 14 months for a technical-school tuition bill and emergency moving deposit. Ranking the four asset classes by risk and time horizon, which choice best matches that 14-month goal? Answer with a single key word, number, tap, or card choice.",
-    "A young adult needs $4,000 in 14 months for a technical-school tuition bill and emergency moving deposit. Ranking the four asset classes by risk and time horizon, which choice best matches that 14-month goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, a young adult needs $4,000 in 14 months for a technical-school tuition bill and emergency moving deposit. Ranking the four asset classes by risk and time horizon, which choice best matches that 14-month goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-match", title: "Compare risk and return under common assumptions: sort and match",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return"],
@@ -1205,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Match each savings or investment vehicle to its primary risk-and-return profile from historical market data. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each savings or investment vehicle to its primary risk-and-return profile from historical market data. Tap, slide, or name each matching pair.",
-    "Match each savings or investment vehicle to its primary risk-and-return profile from historical market data. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, match each savings or investment vehicle to its primary risk-and-return profile from historical market data. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-check", title: "Compare risk and return under common assumptions: formative check",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return","rubric-cards"],
@@ -1218,10 +1051,8 @@ const activities: Activity[] = [
   }, [
     "An online influencer says, 'The S&P 500 averaged about 10% a year historically, so putting $5,000 in today guarantees you will have $5,500 next year.' What is the critical flaw in that reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An online influencer says, 'The S&P 500 averaged about 10% a year historically, so putting $5,000 in today guarantees you will have $5,500 next year.' What is the critical flaw in that reasoning? Answer with a single key word, number, tap, or card choice.",
-    "An online influencer says, 'The S&P 500 averaged about 10% a year historically, so putting $5,000 in today guarantees you will have $5,500 next year.' What is the critical flaw in that reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, an online influencer says, 'The S&P 500 averaged about 10% a year historically, so putting $5,000 in today guarantees you will have $5,500 next year.' What is the critical flaw in that reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-reteach", title: "Compare risk and return under common assumptions: another way in",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return","steps"],
@@ -1230,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Arrange the four vehicles on a clean ladder from **Calmest to Wildest**: (1) Savings Account (insured principal, lowest return, watch out for inflation); (2) Bonds (steady historical interest, smaller dips than stocks); (3) Broad Stock Index Fund (stronger multi-decade growth potential, bumpy ride in the short run, protected against single-company failure through diversification); (4) Single Stock (highest concentration risk—no safety net if that one firm collapses). Always pair the ladder with two golden disclaimers: match risk to *when you need the money*, and remember *historical averages describe past markets, never promises about next year*. Follow the worked example step by step; replay or pause any part before continuing.",
     "Arrange the four vehicles on a clean ladder from **Calmest to Wildest**: (1) Savings Account (insured principal, lowest return, watch out for inflation); (2) Bonds (steady historical interest, smaller dips than stocks); (3) Broad Stock Index Fund (stronger multi-decade growth potential, bumpy ride in the short run, protected against single-company failure through diversification); (4) Single Stock (highest concentration risk—no safety net if that one firm collapses). Always pair the ladder with two golden disclaimers: match risk to *when you need the money*, and remember *historical averages describe past markets, never promises about next year*. Listen or read along; use a key word, tap, or card when ready.",
-    "Arrange the four vehicles on a clean ladder from **Calmest to Wildest**: (1) Savings Account (insured principal, lowest return, watch out for inflation); (2) Bonds (steady historical interest, smaller dips than stocks); (3) Broad Stock Index Fund (stronger multi-decade growth potential, bumpy ride in the short run, protected against single-company failure through diversification); (4) Single Stock (highest concentration risk—no safety net if that one firm collapses). Always pair the ladder with two golden disclaimers: match risk to *when you need the money*, and remember *historical averages describe past markets, never promises about next year*. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards mirroring the lesson board while reading aloud; no response is required yet. Say: Arrange the four vehicles on a clean ladder from **Calmest to Wildest**: (1) Savings Account (insured principal, lowest return, watch out for inflation); (2) Bonds (steady historical interest, smaller dips than stocks); (3) Broad Stock Index Fund (stronger multi-decade growth potential, bumpy ride in the short run, protected against single-company failure through diversification); (4) Single Stock (highest concentration risk—no safety net if that one firm collapses). Always pair the ladder with two golden disclaimers: match risk to *when you need the money*, and remember *historical averages describe past markets, never promises about next year*.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-transfer", title: "Compare risk and return under common assumptions: workplace retirement plan selection",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1244,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "At age 23, a worker starts saving for retirement 40 years away. Compare keeping 100% in a low-interest savings account versus allocating primarily to a low-cost broad stock index fund (with some bonds). What tradeoff does historical data highlight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At age 23, a worker starts saving for retirement 40 years away. Compare keeping 100% in a low-interest savings account versus allocating primarily to a low-cost broad stock index fund (with some bonds). What tradeoff does historical data highlight? Answer with a single key word, number, tap, or card choice.",
-    "At age 23, a worker starts saving for retirement 40 years away. Compare keeping 100% in a low-interest savings account versus allocating primarily to a low-cost broad stock index fund (with some bonds). What tradeoff does historical data highlight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, at age 23, a worker starts saving for retirement 40 years away. Compare keeping 100% in a low-interest savings account versus allocating primarily to a low-cost broad stock index fund (with some bonds). What tradeoff does historical data highlight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-investment-risk-return-show", title: "Compare risk and return under common assumptions: show what you know",
     skillId: S_aivoSocialStudies11InvestmentRiskReturn, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-investment-risk-return","rubric-cards","help-cards"],
@@ -1258,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "Which ranking accurately orders savings accounts, bonds, index funds, and single stocks from lowest to highest risk while responsibly citing historical return data? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which ranking accurately orders savings accounts, bonds, index funds, and single stocks from lowest to highest risk while responsibly citing historical return data? Answer with a single key word, number, tap, or card choice.",
-    "Which ranking accurately orders savings accounts, bonds, index funds, and single stocks from lowest to highest risk while responsibly citing historical return data? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful historical asset-class return and volatility table (1926–2023), diversification diagram, and time-horizon matching cards on the desk, which ranking accurately orders savings accounts, bonds, index funds, and single stocks from lowest to highest risk while responsibly citing historical return data? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-instruction", title: "Test a present pattern against a redlining map: worked example",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns","steps"],
@@ -1270,10 +1095,8 @@ const activities: Activity[] = [
   }, [
     "Comparing a 1930s Home Owners' Loan Corporation (HOLC) redlining map against present-day municipal data reveals how historical housing discrimination left durable spatial footprints across U.S. cities nearly ninety years later. In the 1930s, HOLC maps colored neighborhoods with Black, immigrant, or working-class residents red ('Grade D — Hazardous'), aligning with FHA lending practices that steered long-term, low-interest mortgages toward white suburban Grade A/B areas and starved Grade D districts of credit. Overlaying those 1937 borders onto present-day data in Metroville exposes stark persistence: former Grade D neighborhoods today average 28 percentage points less tree canopy, 8°F hotter summer surfaces, less than half the homeownership rate, and far lower median incomes. Rigorous historical geography also avoids monocausal shortcuts—recognizing that HOLC maps worked alongside restrictive covenants, interstate highway siting, and decades of uneven public and private investment. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing a 1930s Home Owners' Loan Corporation (HOLC) redlining map against present-day municipal data reveals how historical housing discrimination left durable spatial footprints across U.S. cities nearly ninety years later. In the 1930s, HOLC maps colored neighborhoods with Black, immigrant, or working-class residents red ('Grade D — Hazardous'), aligning with FHA lending practices that steered long-term, low-interest mortgages toward white suburban Grade A/B areas and starved Grade D districts of credit. Overlaying those 1937 borders onto present-day data in Metroville exposes stark persistence: former Grade D neighborhoods today average 28 percentage points less tree canopy, 8°F hotter summer surfaces, less than half the homeownership rate, and far lower median incomes. Rigorous historical geography also avoids monocausal shortcuts—recognizing that HOLC maps worked alongside restrictive covenants, interstate highway siting, and decades of uneven public and private investment. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing a 1930s Home Owners' Loan Corporation (HOLC) redlining map against present-day municipal data reveals how historical housing discrimination left durable spatial footprints across U.S. cities nearly ninety years later. In the 1930s, HOLC maps colored neighborhoods with Black, immigrant, or working-class residents red ('Grade D — Hazardous'), aligning with FHA lending practices that steered long-term, low-interest mortgages toward white suburban Grade A/B areas and starved Grade D districts of credit. Overlaying those 1937 borders onto present-day data in Metroville exposes stark persistence: former Grade D neighborhoods today average 28 percentage points less tree canopy, 8°F hotter summer surfaces, less than half the homeownership rate, and far lower median incomes. Rigorous historical geography also avoids monocausal shortcuts—recognizing that HOLC maps worked alongside restrictive covenants, interstate highway siting, and decades of uneven public and private investment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing a 1930s Home Owners' Loan Corporation (HOLC) redlining map against present-day municipal data reveals how historical housing discrimination left durable spatial footprints across U.S. cities nearly ninety years later. In the 1930s, HOLC maps colored neighborhoods with Black, immigrant, or working-class residents red ('Grade D — Hazardous'), aligning with FHA lending practices that steered long-term, low-interest mortgages toward white suburban Grade A/B areas and starved Grade D districts of credit. Overlaying those 1937 borders onto present-day data in Metroville exposes stark persistence: former Grade D neighborhoods today average 28 percentage points less tree canopy, 8°F hotter summer surfaces, less than half the homeownership rate, and far lower median incomes. Rigorous historical geography also avoids monocausal shortcuts—recognizing that HOLC maps worked alongside restrictive covenants, interstate highway siting, and decades of uneven public and private investment.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-guided", title: "Test a present pattern against a redlining map: guided practice",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns","steps"],
@@ -1283,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Compare the 1937 HOLC grades with the present-day Metroville neighborhood metrics. Which lasting spatial pattern stands out directly from the paired dataset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the 1937 HOLC grades with the present-day Metroville neighborhood metrics. Which lasting spatial pattern stands out directly from the paired dataset? Answer with a single key word, number, tap, or card choice.",
-    "Compare the 1937 HOLC grades with the present-day Metroville neighborhood metrics. Which lasting spatial pattern stands out directly from the paired dataset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, compare the 1937 HOLC grades with the present-day Metroville neighborhood metrics. Which lasting spatial pattern stands out directly from the paired dataset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-independent", title: "Test a present pattern against a redlining map: independent check",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns"],
@@ -1296,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Why do urban geographers and historians caution against claiming that the 1937 HOLC map *alone* caused every modern disparity inside former Grade D neighborhoods? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do urban geographers and historians caution against claiming that the 1937 HOLC map *alone* caused every modern disparity inside former Grade D neighborhoods? Answer with a single key word, number, tap, or card choice.",
-    "Why do urban geographers and historians caution against claiming that the 1937 HOLC map *alone* caused every modern disparity inside former Grade D neighborhoods? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, why do urban geographers and historians caution against claiming that the 1937 HOLC map *alone* caused every modern disparity inside former Grade D neighborhoods? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-match", title: "Test a present pattern against a redlining map: sort and match",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns"],
@@ -1314,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Match each historical policy or present-day spatial indicator to its role in analyzing redlining's lasting urban patterns. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each historical policy or present-day spatial indicator to its role in analyzing redlining's lasting urban patterns. Tap, slide, or name each matching pair.",
-    "Match each historical policy or present-day spatial indicator to its role in analyzing redlining's lasting urban patterns. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, match each historical policy or present-day spatial indicator to its role in analyzing redlining's lasting urban patterns. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-check", title: "Test a present pattern against a redlining map: formative check",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns","rubric-cards"],
@@ -1327,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "How did restricting federally backed mortgages in Grade D neighborhoods during the 1930s–1960s create multi-generational wealth gaps that outlasted the 1968 Fair Housing Act? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did restricting federally backed mortgages in Grade D neighborhoods during the 1930s–1960s create multi-generational wealth gaps that outlasted the 1968 Fair Housing Act? Answer with a single key word, number, tap, or card choice.",
-    "How did restricting federally backed mortgages in Grade D neighborhoods during the 1930s–1960s create multi-generational wealth gaps that outlasted the 1968 Fair Housing Act? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, how did restricting federally backed mortgages in Grade D neighborhoods during the 1930s–1960s create multi-generational wealth gaps that outlasted the 1968 Fair Housing Act? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-reteach", title: "Test a present pattern against a redlining map: another way in",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns","steps"],
@@ -1339,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "When comparing an archived redlining map to modern city data, walk through three disciplined steps: (1) **Observe the Spatial Alignment**—measure concrete differences between former Grade A/B zones and former Grade D zones (tree cover, summer heat, homeownership, asthma, income); (2) **Trace the Historical Mechanism**—explain how denied mortgage credit and underinvestment shaped paved land use, industrial zoning, and family equity; (3) **Acknowledge Compounding Factors**—note how restrictive covenants, FHA policies, highway placement, and post-1968 local policies reinforced the pattern so you explain persistence accurately without claiming a single 1930s map acted alone. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing an archived redlining map to modern city data, walk through three disciplined steps: (1) **Observe the Spatial Alignment**—measure concrete differences between former Grade A/B zones and former Grade D zones (tree cover, summer heat, homeownership, asthma, income); (2) **Trace the Historical Mechanism**—explain how denied mortgage credit and underinvestment shaped paved land use, industrial zoning, and family equity; (3) **Acknowledge Compounding Factors**—note how restrictive covenants, FHA policies, highway placement, and post-1968 local policies reinforced the pattern so you explain persistence accurately without claiming a single 1930s map acted alone. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing an archived redlining map to modern city data, walk through three disciplined steps: (1) **Observe the Spatial Alignment**—measure concrete differences between former Grade A/B zones and former Grade D zones (tree cover, summer heat, homeownership, asthma, income); (2) **Trace the Historical Mechanism**—explain how denied mortgage credit and underinvestment shaped paved land use, industrial zoning, and family equity; (3) **Acknowledge Compounding Factors**—note how restrictive covenants, FHA policies, highway placement, and post-1968 local policies reinforced the pattern so you explain persistence accurately without claiming a single 1930s map acted alone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing an archived redlining map to modern city data, walk through three disciplined steps: (1) **Observe the Spatial Alignment**—measure concrete differences between former Grade A/B zones and former Grade D zones (tree cover, summer heat, homeownership, asthma, income); (2) **Trace the Historical Mechanism**—explain how denied mortgage credit and underinvestment shaped paved land use, industrial zoning, and family equity; (3) **Acknowledge Compounding Factors**—note how restrictive covenants, FHA policies, highway placement, and post-1968 local policies reinforced the pattern so you explain persistence accurately without claiming a single 1930s map acted alone.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-transfer", title: "Test a present pattern against a redlining map: municipal urban-forestry equity plan",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1353,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "A city's Urban Forestry Office maps where to plant 10,000 new shade trees to fight extreme heat. Overlaying its 1937 HOLC map with satellite surface-temperature data reveals the hottest, least-shaded blocks lie overwhelmingly inside former Grade D zones. How should the office use this finding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A city's Urban Forestry Office maps where to plant 10,000 new shade trees to fight extreme heat. Overlaying its 1937 HOLC map with satellite surface-temperature data reveals the hottest, least-shaded blocks lie overwhelmingly inside former Grade D zones. How should the office use this finding? Answer with a single key word, number, tap, or card choice.",
-    "A city's Urban Forestry Office maps where to plant 10,000 new shade trees to fight extreme heat. Overlaying its 1937 HOLC map with satellite surface-temperature data reveals the hottest, least-shaded blocks lie overwhelmingly inside former Grade D zones. How should the office use this finding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, a city's Urban Forestry Office maps where to plant 10,000 new shade trees to fight extreme heat. Overlaying its 1937 HOLC map with satellite surface-temperature data reveals the hottest, least-shaded blocks lie overwhelmingly inside former Grade D zones. How should the office use this finding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-redlining-lasting-patterns-show", title: "Test a present pattern against a redlining map: show what you know",
     skillId: S_aivoSocialStudies11RedliningLastingPatterns, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-redlining-lasting-patterns","rubric-cards","help-cards"],
@@ -1367,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Which spatial analysis accurately connects a 1930s redlining map to present-day city data without falling into single-cause oversimplification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which spatial analysis accurately connects a 1930s redlining map to present-day city data without falling into single-cause oversimplification? Answer with a single key word, number, tap, or card choice.",
-    "Which spatial analysis accurately connects a 1930s redlining map to present-day city data without falling into single-cause oversimplification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1937 HOLC residential security map reproduction (Richmond/Baltimore/Oakland style), present-day urban heat and tree-canopy GIS overlay, and multi-factor causation checklist on the desk, which spatial analysis accurately connects a 1930s redlining map to present-day city data without falling into single-cause oversimplification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-instruction", title: "Compare five years of renting and owning: worked example",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy","steps"],
@@ -1379,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Comparing renting versus buying a home over five years requires looking far beyond a simplistic comparison of monthly rent ($1,800) against a monthly mortgage principal-and-interest check ($1,700). Renting bundles maintenance, property taxes, and flexibility into one predictable monthly fee—$109,200 net over five years in Oakridge Metro. Buying builds equity through principal repayment ($24,000) and potential appreciation ($15,000), yet it also triggers large non-recoverable costs: upfront closing fees ($7,500), heavy early-year mortgage interest ($78,000), ongoing property taxes, insurance, and repairs ($39,000), and steep selling fees ($18,900) if you move in five years. Subtracting the $50,100 net equity recovered at sale from the $178,500 put in leaves a $128,400 net cost—making buying $19,200 *more* expensive over a short 5-year stay, whereas longer stays (7–15+ years) spread transaction costs over more years and build much more equity. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing renting versus buying a home over five years requires looking far beyond a simplistic comparison of monthly rent ($1,800) against a monthly mortgage principal-and-interest check ($1,700). Renting bundles maintenance, property taxes, and flexibility into one predictable monthly fee—$109,200 net over five years in Oakridge Metro. Buying builds equity through principal repayment ($24,000) and potential appreciation ($15,000), yet it also triggers large non-recoverable costs: upfront closing fees ($7,500), heavy early-year mortgage interest ($78,000), ongoing property taxes, insurance, and repairs ($39,000), and steep selling fees ($18,900) if you move in five years. Subtracting the $50,100 net equity recovered at sale from the $178,500 put in leaves a $128,400 net cost—making buying $19,200 *more* expensive over a short 5-year stay, whereas longer stays (7–15+ years) spread transaction costs over more years and build much more equity. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing renting versus buying a home over five years requires looking far beyond a simplistic comparison of monthly rent ($1,800) against a monthly mortgage principal-and-interest check ($1,700). Renting bundles maintenance, property taxes, and flexibility into one predictable monthly fee—$109,200 net over five years in Oakridge Metro. Buying builds equity through principal repayment ($24,000) and potential appreciation ($15,000), yet it also triggers large non-recoverable costs: upfront closing fees ($7,500), heavy early-year mortgage interest ($78,000), ongoing property taxes, insurance, and repairs ($39,000), and steep selling fees ($18,900) if you move in five years. Subtracting the $50,100 net equity recovered at sale from the $178,500 put in leaves a $128,400 net cost—making buying $19,200 *more* expensive over a short 5-year stay, whereas longer stays (7–15+ years) spread transaction costs over more years and build much more equity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing renting versus buying a home over five years requires looking far beyond a simplistic comparison of monthly rent ($1,800) against a monthly mortgage principal-and-interest check ($1,700). Renting bundles maintenance, property taxes, and flexibility into one predictable monthly fee—$109,200 net over five years in Oakridge Metro. Buying builds equity through principal repayment ($24,000) and potential appreciation ($15,000), yet it also triggers large non-recoverable costs: upfront closing fees ($7,500), heavy early-year mortgage interest ($78,000), ongoing property taxes, insurance, and repairs ($39,000), and steep selling fees ($18,900) if you move in five years. Subtracting the $50,100 net equity recovered at sale from the $178,500 put in leaves a $128,400 net cost—making buying $19,200 *more* expensive over a short 5-year stay, whereas longer stays (7–15+ years) spread transaction costs over more years and build much more equity.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-guided", title: "Compare five years of renting and owning: guided practice",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy","steps"],
@@ -1392,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Examine the Oakridge Metro 5-year ledger. Why does buying end up costing $19,200 MORE than renting ($128,400 vs. $109,200) even though the $1,700 monthly mortgage P&I payment is $100 lower than the $1,800 monthly rent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the Oakridge Metro 5-year ledger. Why does buying end up costing $19,200 MORE than renting ($128,400 vs. $109,200) even though the $1,700 monthly mortgage P&I payment is $100 lower than the $1,800 monthly rent? Answer with a single key word, number, tap, or card choice.",
-    "Examine the Oakridge Metro 5-year ledger. Why does buying end up costing $19,200 MORE than renting ($128,400 vs. $109,200) even though the $1,700 monthly mortgage P&I payment is $100 lower than the $1,800 monthly rent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, examine the Oakridge Metro 5-year ledger. Why does buying end up costing $19,200 MORE than renting ($128,400 vs. $109,200) even though the $1,700 monthly mortgage P&I payment is $100 lower than the $1,800 monthly rent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-independent", title: "Compare five years of renting and owning: independent check",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy"],
@@ -1405,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "In a second 5-year scenario, a buyer purchases a $250,000 condo with $25,000 down ($225,000 loan), pays $6,000 buying closing costs, $62,000 mortgage interest, $20,000 loan principal, and $30,000 in HOA/taxes/upkeep. After 5 years, they sell for $270,000 with $16,000 selling fees. What is their exact 5-year net cost of buying? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a second 5-year scenario, a buyer purchases a $250,000 condo with $25,000 down ($225,000 loan), pays $6,000 buying closing costs, $62,000 mortgage interest, $20,000 loan principal, and $30,000 in HOA/taxes/upkeep. After 5 years, they sell for $270,000 with $16,000 selling fees. What is their exact 5-year net cost of buying? Answer with a single key word, number, tap, or card choice.",
-    "In a second 5-year scenario, a buyer purchases a $250,000 condo with $25,000 down ($225,000 loan), pays $6,000 buying closing costs, $62,000 mortgage interest, $20,000 loan principal, and $30,000 in HOA/taxes/upkeep. After 5 years, they sell for $270,000 with $16,000 selling fees. What is their exact 5-year net cost of buying? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, in a second 5-year scenario, a buyer purchases a $250,000 condo with $25,000 down ($225,000 loan), pays $6,000 buying closing costs, $62,000 mortgage interest, $20,000 loan principal, and $30,000 in HOA/taxes/upkeep. After 5 years, they sell for $270,000 with $16,000 selling fees. What is their exact 5-year net cost of buying? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-match", title: "Compare five years of renting and owning: sort and match",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy"],
@@ -1423,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Sort each housing cash flow according to whether it is a recoverable equity component or a non-recoverable cost in a 5-year buy analysis. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each housing cash flow according to whether it is a recoverable equity component or a non-recoverable cost in a 5-year buy analysis. Tap, slide, or name each matching pair.",
-    "Sort each housing cash flow according to whether it is a recoverable equity component or a non-recoverable cost in a 5-year buy analysis. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, sort each housing cash flow according to whether it is a recoverable equity component or a non-recoverable cost in a 5-year buy analysis. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-check", title: "Compare five years of renting and owning: formative check",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy","rubric-cards"],
@@ -1436,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "Which change in assumptions would be MOST likely to tip the Oakridge Metro comparison in favor of buying over renting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which change in assumptions would be MOST likely to tip the Oakridge Metro comparison in favor of buying over renting? Answer with a single key word, number, tap, or card choice.",
-    "Which change in assumptions would be MOST likely to tip the Oakridge Metro comparison in favor of buying over renting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, which change in assumptions would be MOST likely to tip the Oakridge Metro comparison in favor of buying over renting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-reteach", title: "Compare five years of renting and owning: another way in",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy","steps"],
@@ -1448,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "You can compute the exact 5-year net cost of buying using either of two identical formulas—and using both checks your math! **Method 1 (Cash-In minus Equity-Out)**: Add Down Payment + Closing Costs + Total Mortgage P&I + Taxes/Insurance/Upkeep, then subtract Net Sale Proceeds (Sale Price - Remaining Loan - Selling Fees). **Method 2 (Unrecoverable Costs minus Appreciation)**: Add Closing Costs + Mortgage Interest + Taxes/Insurance/Upkeep + Selling Fees, then subtract Home Value Gain (or add Value Loss). Both methods give $128,400 in Oakridge Metro, showing instantly why 'rent is always throwing money away' is a myth on short timelines. Follow the worked example step by step; replay or pause any part before continuing.",
     "You can compute the exact 5-year net cost of buying using either of two identical formulas—and using both checks your math! **Method 1 (Cash-In minus Equity-Out)**: Add Down Payment + Closing Costs + Total Mortgage P&I + Taxes/Insurance/Upkeep, then subtract Net Sale Proceeds (Sale Price - Remaining Loan - Selling Fees). **Method 2 (Unrecoverable Costs minus Appreciation)**: Add Closing Costs + Mortgage Interest + Taxes/Insurance/Upkeep + Selling Fees, then subtract Home Value Gain (or add Value Loss). Both methods give $128,400 in Oakridge Metro, showing instantly why 'rent is always throwing money away' is a myth on short timelines. Listen or read along; use a key word, tap, or card when ready.",
-    "You can compute the exact 5-year net cost of buying using either of two identical formulas—and using both checks your math! **Method 1 (Cash-In minus Equity-Out)**: Add Down Payment + Closing Costs + Total Mortgage P&I + Taxes/Insurance/Upkeep, then subtract Net Sale Proceeds (Sale Price - Remaining Loan - Selling Fees). **Method 2 (Unrecoverable Costs minus Appreciation)**: Add Closing Costs + Mortgage Interest + Taxes/Insurance/Upkeep + Selling Fees, then subtract Home Value Gain (or add Value Loss). Both methods give $128,400 in Oakridge Metro, showing instantly why 'rent is always throwing money away' is a myth on short timelines. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: You can compute the exact 5-year net cost of buying using either of two identical formulas—and using both checks your math! **Method 1 (Cash-In minus Equity-Out)**: Add Down Payment + Closing Costs + Total Mortgage P&I + Taxes/Insurance/Upkeep, then subtract Net Sale Proceeds (Sale Price - Remaining Loan - Selling Fees). **Method 2 (Unrecoverable Costs minus Appreciation)**: Add Closing Costs + Mortgage Interest + Taxes/Insurance/Upkeep + Selling Fees, then subtract Home Value Gain (or add Value Loss). Both methods give $128,400 in Oakridge Metro, showing instantly why 'rent is always throwing money away' is a myth on short timelines.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-transfer", title: "Compare five years of renting and owning: relocation housing decision",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1462,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "A newly licensed nurse accepts a 3-year hospital contract in a new city and plans to relocate afterward. Friends urge buying a house immediately so she 'stops wasting money on rent.' Using the 5-year cost ledger logic, what is the strongest financial response? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A newly licensed nurse accepts a 3-year hospital contract in a new city and plans to relocate afterward. Friends urge buying a house immediately so she 'stops wasting money on rent.' Using the 5-year cost ledger logic, what is the strongest financial response? Answer with a single key word, number, tap, or card choice.",
-    "A newly licensed nurse accepts a 3-year hospital contract in a new city and plans to relocate afterward. Friends urge buying a house immediately so she 'stops wasting money on rent.' Using the 5-year cost ledger logic, what is the strongest financial response? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, a newly licensed nurse accepts a 3-year hospital contract in a new city and plans to relocate afterward. Friends urge buying a house immediately so she 'stops wasting money on rent.' Using the 5-year cost ledger logic, what is the strongest financial response? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-rent-vs-buy-show", title: "Compare five years of renting and owning: show what you know",
     skillId: S_aivoSocialStudies11RentVsBuy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-rent-vs-buy","rubric-cards","help-cards"],
@@ -1476,10 +1271,8 @@ const activities: Activity[] = [
   }, [
     "A classmate compares the Oakridge Metro options ($1,800/mo rent vs. $1,700/mo mortgage P&I) and declares buying saves $6,000 over five years. Which complete ledger response corrects that comparison? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate compares the Oakridge Metro options ($1,800/mo rent vs. $1,700/mo mortgage P&I) and declares buying saves $6,000 over five years. Which complete ledger response corrects that comparison? Answer with a single key word, number, tap, or card choice.",
-    "A classmate compares the Oakridge Metro options ($1,800/mo rent vs. $1,700/mo mortgage P&I) and declares buying saves $6,000 over five years. Which complete ledger response corrects that comparison? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 5-year housing cash-flow ledger, home-equity and transaction-cost worksheet, and break-even scenario cards on the desk, a classmate compares the Oakridge Metro options ($1,800/mo rent vs. $1,700/mo mortgage P&I) and declares buying saves $6,000 over five years. Which complete ledger response corrects that comparison? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-instruction", title: "Show how starting early changes a savings projection: worked example",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding","steps"],
@@ -1488,10 +1281,8 @@ const activities: Activity[] = [
   }, [
     "Compound growth means your investment returns earn returns of their own year after year, creating an exponential curve that bends sharply upward in the final decade. Comparing Sora (starting at age 22) and Devon (starting at age 32) under identical $3,000 annual contributions and a hypothetical 7% annual return reveals why time is the most powerful multiplier in retirement planning. Waiting ten years saved Devon $30,000 in early contributions, yet it cost Devon $315,523 in ending balance ($598,905 versus $283,382)—more than ten times the missed deposits—because delaying cuts off the steepest final years of exponential compounding. Responsible projections always state their return assumption clearly and note that real-world returns fluctuate and inflation reduces future purchasing power. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compound growth means your investment returns earn returns of their own year after year, creating an exponential curve that bends sharply upward in the final decade. Comparing Sora (starting at age 22) and Devon (starting at age 32) under identical $3,000 annual contributions and a hypothetical 7% annual return reveals why time is the most powerful multiplier in retirement planning. Waiting ten years saved Devon $30,000 in early contributions, yet it cost Devon $315,523 in ending balance ($598,905 versus $283,382)—more than ten times the missed deposits—because delaying cuts off the steepest final years of exponential compounding. Responsible projections always state their return assumption clearly and note that real-world returns fluctuate and inflation reduces future purchasing power. Listen or read along; use a key word, tap, or card when ready.",
-    "Compound growth means your investment returns earn returns of their own year after year, creating an exponential curve that bends sharply upward in the final decade. Comparing Sora (starting at age 22) and Devon (starting at age 32) under identical $3,000 annual contributions and a hypothetical 7% annual return reveals why time is the most powerful multiplier in retirement planning. Waiting ten years saved Devon $30,000 in early contributions, yet it cost Devon $315,523 in ending balance ($598,905 versus $283,382)—more than ten times the missed deposits—because delaying cuts off the steepest final years of exponential compounding. Responsible projections always state their return assumption clearly and note that real-world returns fluctuate and inflation reduces future purchasing power. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Compound growth means your investment returns earn returns of their own year after year, creating an exponential curve that bends sharply upward in the final decade. Comparing Sora (starting at age 22) and Devon (starting at age 32) under identical $3,000 annual contributions and a hypothetical 7% annual return reveals why time is the most powerful multiplier in retirement planning. Waiting ten years saved Devon $30,000 in early contributions, yet it cost Devon $315,523 in ending balance ($598,905 versus $283,382)—more than ten times the missed deposits—because delaying cuts off the steepest final years of exponential compounding. Responsible projections always state their return assumption clearly and note that real-world returns fluctuate and inflation reduces future purchasing power.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-guided", title: "Show how starting early changes a savings projection: guided practice",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding","steps"],
@@ -1501,10 +1292,8 @@ const activities: Activity[] = [
   }, [
     "Examine Sora's and Devon's projections in the stimulus. Sora contributed $30,000 more out of pocket than Devon ($120,000 vs. $90,000), yet her ending balance at age 62 is $315,523 larger. Where did the remaining $285,523 of that gap come from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Sora's and Devon's projections in the stimulus. Sora contributed $30,000 more out of pocket than Devon ($120,000 vs. $90,000), yet her ending balance at age 62 is $315,523 larger. Where did the remaining $285,523 of that gap come from? Answer with a single key word, number, tap, or card choice.",
-    "Examine Sora's and Devon's projections in the stimulus. Sora contributed $30,000 more out of pocket than Devon ($120,000 vs. $90,000), yet her ending balance at age 62 is $315,523 larger. Where did the remaining $285,523 of that gap come from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, examine Sora's and Devon's projections in the stimulus. Sora contributed $30,000 more out of pocket than Devon ($120,000 vs. $90,000), yet her ending balance at age 62 is $315,523 larger. Where did the remaining $285,523 of that gap come from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-independent", title: "Show how starting early changes a savings projection: independent check",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding"],
@@ -1514,10 +1303,8 @@ const activities: Activity[] = [
   }, [
     "Under a 6% annual return assumption, saving $2,000/year for 40 years (ages 22–62; $80,000 contributed) grows to $309,524, while saving $2,000/year for 30 years (ages 32–62; $60,000 contributed) grows to $158,116. What does comparing both contributions and balances show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Under a 6% annual return assumption, saving $2,000/year for 40 years (ages 22–62; $80,000 contributed) grows to $309,524, while saving $2,000/year for 30 years (ages 32–62; $60,000 contributed) grows to $158,116. What does comparing both contributions and balances show? Answer with a single key word, number, tap, or card choice.",
-    "Under a 6% annual return assumption, saving $2,000/year for 40 years (ages 22–62; $80,000 contributed) grows to $309,524, while saving $2,000/year for 30 years (ages 32–62; $60,000 contributed) grows to $158,116. What does comparing both contributions and balances show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, under a 6% annual return assumption, saving $2,000/year for 40 years (ages 22–62; $80,000 contributed) grows to $309,524, while saving $2,000/year for 30 years (ages 32–62; $60,000 contributed) grows to $158,116. What does comparing both contributions and balances show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-match", title: "Show how starting early changes a savings projection: sort and match",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding"],
@@ -1532,10 +1319,8 @@ const activities: Activity[] = [
   }, [
     "Match each component of the age-22 versus age-32 projection to its quantitative meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each component of the age-22 versus age-32 projection to its quantitative meaning. Tap, slide, or name each matching pair.",
-    "Match each component of the age-22 versus age-32 projection to its quantitative meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, match each component of the age-22 versus age-32 projection to its quantitative meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-check", title: "Show how starting early changes a savings projection: formative check",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding","rubric-cards"],
@@ -1545,10 +1330,8 @@ const activities: Activity[] = [
   }, [
     "Look at the 'Early-Only Variant' in the stimulus: Sora puts in just $30,000 between ages 22 and 32 and then adds $0 for 30 years, yet ends at age 62 with $315,523—ahead of Devon's $283,382 from $90,000 contributed between ages 32 and 62. Why is that mathematically possible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the 'Early-Only Variant' in the stimulus: Sora puts in just $30,000 between ages 22 and 32 and then adds $0 for 30 years, yet ends at age 62 with $315,523—ahead of Devon's $283,382 from $90,000 contributed between ages 32 and 62. Why is that mathematically possible? Answer with a single key word, number, tap, or card choice.",
-    "Look at the 'Early-Only Variant' in the stimulus: Sora puts in just $30,000 between ages 22 and 32 and then adds $0 for 30 years, yet ends at age 62 with $315,523—ahead of Devon's $283,382 from $90,000 contributed between ages 32 and 62. Why is that mathematically possible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, look at the 'Early-Only Variant' in the stimulus: Sora puts in just $30,000 between ages 22 and 32 and then adds $0 for 30 years, yet ends at age 62 with $315,523—ahead of Devon's $283,382 from $90,000 contributed between ages 32 and 62. Why is that mathematically possible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-reteach", title: "Show how starting early changes a savings projection: another way in",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding","steps"],
@@ -1557,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "Use the **Rule of 72** (72 divided by annual return % ≈ years to double) to visualize why ages 22–32 are compounding gold: at a hypothetical 7% return, money doubles roughly every 10.3 years. A dollar invested at age 22 gets almost *four* doubling cycles by age 62 ($1 -> $2 -> $4 -> $8 -> ~$15), whereas a dollar invested at age 32 gets only *three* doubling cycles (~$7.60). That single lost doubling cycle at the end cuts your final balance roughly in half for the same annual deposit—and remembering that projections are *assumptions* (affected by fees, market swings, and inflation) keeps your financial planning grounded and realistic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the **Rule of 72** (72 divided by annual return % ≈ years to double) to visualize why ages 22–32 are compounding gold: at a hypothetical 7% return, money doubles roughly every 10.3 years. A dollar invested at age 22 gets almost *four* doubling cycles by age 62 ($1 -> $2 -> $4 -> $8 -> ~$15), whereas a dollar invested at age 32 gets only *three* doubling cycles (~$7.60). That single lost doubling cycle at the end cuts your final balance roughly in half for the same annual deposit—and remembering that projections are *assumptions* (affected by fees, market swings, and inflation) keeps your financial planning grounded and realistic. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the **Rule of 72** (72 divided by annual return % ≈ years to double) to visualize why ages 22–32 are compounding gold: at a hypothetical 7% return, money doubles roughly every 10.3 years. A dollar invested at age 22 gets almost *four* doubling cycles by age 62 ($1 -> $2 -> $4 -> $8 -> ~$15), whereas a dollar invested at age 32 gets only *three* doubling cycles (~$7.60). That single lost doubling cycle at the end cuts your final balance roughly in half for the same annual deposit—and remembering that projections are *assumptions* (affected by fees, market swings, and inflation) keeps your financial planning grounded and realistic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Use the **Rule of 72** (72 divided by annual return % ≈ years to double) to visualize why ages 22–32 are compounding gold: at a hypothetical 7% return, money doubles roughly every 10.3 years. A dollar invested at age 22 gets almost *four* doubling cycles by age 62 ($1 -> $2 -> $4 -> $8 -> ~$15), whereas a dollar invested at age 32 gets only *three* doubling cycles (~$7.60). That single lost doubling cycle at the end cuts your final balance roughly in half for the same annual deposit—and remembering that projections are *assumptions* (affected by fees, market swings, and inflation) keeps your financial planning grounded and realistic.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-transfer", title: "Show how starting early changes a savings projection: first-job workplace 401(k) enrollment",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g11-transfer","band:9-12"],
@@ -1571,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "At age 22, a new graduate thinks: 'I can only afford $100/month into my retirement plan right now, so I'll wait until age 32 when I can save $300/month.' What insight from compounding projections should inform that decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At age 22, a new graduate thinks: 'I can only afford $100/month into my retirement plan right now, so I'll wait until age 32 when I can save $300/month.' What insight from compounding projections should inform that decision? Answer with a single key word, number, tap, or card choice.",
-    "At age 22, a new graduate thinks: 'I can only afford $100/month into my retirement plan right now, so I'll wait until age 32 when I can save $300/month.' What insight from compounding projections should inform that decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, at age 22, a new graduate thinks: 'I can only afford $100/month into my retirement plan right now, so I'll wait until age 32 when I can save $300/month.' What insight from compounding projections should inform that decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
-  remActivity({
+  ], "9-12", "social-studies-g11", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g11-aivo-social-studies-11-start-early-compounding-show", title: "Show how starting early changes a savings projection: show what you know",
     skillId: S_aivoSocialStudies11StartEarlyCompounding, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-11-start-early-compounding","rubric-cards","help-cards"],
@@ -1585,9 +1364,7 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based summary best explains how starting retirement savings at age 22 versus age 32 changes both contributions and projected age-62 balances under a stated 7% assumption? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based summary best explains how starting retirement savings at age 22 versus age 32 changes both contributions and projected age-62 balances under a stated 7% assumption? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based summary best explains how starting retirement savings at age 22 versus age 32 changes both contributions and projected age-62 balances under a stated 7% assumption? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful compound-growth curve chart (ages 22 vs. 32 to 62), contribution-versus-growth stacked bars, and financial projection calculator on the desk, which evidence-based summary best explains how starting retirement savings at age 22 versus age 32 changes both contributions and projected age-62 balances under a stated 7% assumption? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g11"),
+  ], "9-12", "social-studies-g11", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1607,7 +1384,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 11 · Skill Lessons · Fall 2026", "9-12", "annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix; 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline; 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 11 · Skill Lessons · Fall 2026", "9-12", "annotated excerpts from Thoreau's 'Resistance to Civil Government' (1849) and King's 'Letter from Birmingham Jail' (1963), and ethical-criteria matrix; 1954–1965 civil rights strategy-to-outcome matrix, primary documents (Brown ruling, Montgomery leaflets, Selma voting-rights speeches), and legislative timeline; 1948–1949 Berlin Airlift logistics map, October 1962 ExComm crisis timeline, and escalation/de-escalation analysis cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

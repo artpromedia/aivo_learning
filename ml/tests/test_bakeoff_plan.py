@@ -45,7 +45,11 @@ from aivo_ml.acquisition.bakeoff_plan import (
     sign_bakeoff_plan,
     verify_bakeoff_plan,
 )
-from aivo_ml.acquisition.candidate_registry import load_registry, load_snapshot_document
+from aivo_ml.acquisition.candidate_registry import (
+    benchmark_admission,
+    load_registry,
+    load_snapshot_document,
+)
 from aivo_ml.acquisition.legal_review import (
     APACHE_2_0_OPERATIVE_TERMS,
     build_legal_review_request,
@@ -53,6 +57,7 @@ from aivo_ml.acquisition.legal_review import (
 from aivo_ml.acquisition.policy import AcquisitionPolicy
 from aivo_ml.acquisition.providers import LocalDirProvider
 from aivo_ml.acquisition.service import acquire
+from aivo_ml.acquisition.video_layout import VIDEO_ARTIFACTS, video_layout_for_record
 from aivo_ml.evals.aivo_ali import (
     CandidateScorecard,
     all_categories,
@@ -367,6 +372,15 @@ def test_committed_plan_is_blocked_with_exact_reasons_and_no_winner(monkeypatch)
         assert entry["targetModuleCompatibility"]["adaptVisionTower"] is False
         assert entry["upstreamWeightFormat"] is not None
     by_slug = {c["candidateSlug"]: c for c in plan["candidates"]}
+    assert set(VIDEO_ARTIFACTS) <= set(records)
+    assert set(by_slug) == set(records) - set(VIDEO_ARTIFACTS)
+    assert not {run["candidateSlug"] for run in plan["candidatePrecisionRuns"]} & set(
+        VIDEO_ARTIFACTS
+    )
+    for slug in VIDEO_ARTIFACTS:
+        verdict = benchmark_admission(records[slug], snapshots[slug])
+        assert not verdict.admitted
+        assert "inference-only-video-artifact" in verdict.issues
     assert by_slug["ministral-3-8b-instruct-2512"]["upstreamWeightFormat"].startswith("fp8")
     assert any(
         "tokenizer-mode mistral" in n
@@ -726,6 +740,7 @@ def test_selection_holds_with_exact_missing_evidence_on_the_committed_plan(monke
     assert decision["selectedCandidate"] is None
     assert decision["approvesNothing"] is True
     assert any(r.startswith("plan-status:") for r in decision["holdReasons"])
+    assert set(decision["candidates"]) == set(records) - set(VIDEO_ARTIFACTS)
     for slug, entry in decision["candidates"].items():
         assert entry["missingEvidence"], slug
         assert any("no-signed-run-receipt" in m for m in entry["missingEvidence"])
@@ -999,6 +1014,12 @@ def test_legal_review_requests_for_committed_candidates_record_no_decision(monke
         from aivo_ml.acquisition.approvals import verify_ladder
 
         ladder = verify_ladder(snapshot, None) if snapshot else None
+        if video_layout_for_record(record) is not None:
+            with pytest.raises(ValueError, match="video artifacts require their own legal review"):
+                build_legal_review_request(
+                    record, record.get("upstreamRecheck"), snapshot, ladder, now=lambda: NOW
+                )
+            continue
         request = build_legal_review_request(
             record, record["upstreamRecheck"], snapshot, ladder, now=lambda: NOW
         )
@@ -1129,17 +1150,18 @@ def test_plan_cli_build_sign_verify_and_refusals(tmp_path):
     legal = tmp_path / "legal"
     proc = _cli(PLAN_SCRIPT, "legal-request", "--out", str(legal), "--now", NOW)
     assert proc.returncode == 0
-    # One request per REGISTERED candidate record — the bakeoff pair and, since
-    # ADR 0024, the two dual-model serving candidates (bf16 + FP8 each). The
-    # legal rung is owed for every base model that could ever serve, so the
-    # count follows the committed registry rather than a hard-coded four.
+    # The Apache requests cover text candidates. The video acquisition
+    # packet carries the legal rung for video artifacts.
     written = {
         path.name.removesuffix(".legal-review-request.json")
         for path in legal.glob("*.legal-review-request.json")
     }
     committed, load_issues = load_registry()
-    assert not load_issues and written == set(committed) and len(written) >= 4
-    assert json.loads(proc.stdout)["decisionsRecorded"] == 0
+    assert not load_issues and written == set(committed) - set(VIDEO_ARTIFACTS)
+    assert len(written) >= 4
+    report = json.loads(proc.stdout)
+    assert set(report["videoReviewRequired"]) == set(VIDEO_ARTIFACTS)
+    assert report["decisionsRecorded"] == 0
 
 
 def test_run_bakeoff_items_refuses_live_runs_outside_a_plan_and_binds_dry_runs(tmp_path, synthetic):

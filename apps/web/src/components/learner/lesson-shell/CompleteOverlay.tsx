@@ -104,7 +104,15 @@ export function CompleteOverlay({
   const rewardsConfirmed = rewardsState(rewards) === "confirmed";
 
   return (
-    <div ref={done} className="fixed inset-0 z-[70] overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-4 py-10">
+    <div
+      ref={done}
+      data-low-stimulation={quiet ? "true" : "false"}
+      className={cn(
+        "fixed inset-0 z-[70] overflow-y-auto px-4 py-10",
+        !quiet && "bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)]",
+      )}
+      style={quiet ? { background: "var(--lowstim-page, #F4F5F6)" } : undefined}
+    >
       <div
         ref={dialogRef}
         role="dialog"

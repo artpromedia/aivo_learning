@@ -22,25 +22,7 @@
  * else is a defect, never a silent no-op.
  */
 import { eq, getTableName } from "drizzle-orm";
-import {
-  spedAccommodations,
-  spedAssessmentParticipation,
-  spedAssistiveTechnology,
-  spedBehaviorSupports,
-  spedEsyDecisions,
-  spedGoals,
-  spedIepVersions,
-  spedMeasurementPlans,
-  spedModifications,
-  spedObjectives,
-  spedPlacements,
-  spedPresentLevels,
-  spedServicePrescriptions,
-  spedSpecialFactors,
-  spedSupplementaryAids,
-  spedTransitionPlans,
-  spedTransportation,
-} from "@aivo/db";
+import { spedIepPlans, spedAccommodations, spedAssessmentParticipation, spedAssistiveTechnology, spedBehaviorSupports, spedEsyDecisions, spedGoals, spedIepVersions, spedMeasurementPlans, spedModifications, spedObjectives, spedPlacements, spedPresentLevels, spedServicePrescriptions, spedSpecialFactors, spedSupplementaryAids, spedTransitionPlans, spedTransportation } from "@aivo/db";
 import type { IepPatch } from "@aivo/iep-contracts";
 import { VERSION_COPY_SOURCE } from "./version-lineage.js";
 
@@ -269,6 +251,8 @@ export async function applyPatch(
 
   switch (patch.kind) {
     case "add_goal": {
+      const [plan] = await dbAny.select({ planType: spedIepPlans.planType }).from(spedIepPlans).where(eq(spedIepPlans.id, scope.planId)).limit(1);
+      if (plan?.planType === "section_504") throw new Error("no_goals_on_504_plan: a Section 504 plan carries accommodations, not annual goals (D9)");
       await dbAny.insert(spedGoals).values({ id: crypto.randomUUID(), ...base, ...patch.goal });
       return;
     }

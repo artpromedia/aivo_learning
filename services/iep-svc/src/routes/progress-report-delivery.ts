@@ -377,18 +377,57 @@ export function registerProgressReportDeliveryRoutes(app: FastifyInstance, db: D
 
 const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/**
+ * Fixed headings of the family document, by the report's language (EL1).
+ * A language without reviewed headings falls back to English.
+ */
+const REPORT_HEADINGS = {
+  en: {
+    title: (label: string) => `Progress report: ${label}`,
+    period: (start: string, end: string, released: string) => `Reporting period ${start} to ${end}. Released ${released}.`,
+    goalsHeading: "Progress toward annual goals",
+    goal: "Goal",
+    progress: "Progress:",
+    basedOn: (n: string) => `Based on ${n} recorded observation(s).`,
+    servicesHeading: "Services during this period",
+    servicesCaption: "Sessions delivered against the plan",
+    cols: ["Service", "Planned", "Delivered sessions", "Partial sessions", "Missed sessions", "Delivered minutes"],
+    planned: (count: string, period: string, minutes: string) => `${count} per ${period}, ${minutes} min`,
+    footer: (id: string, hash: string) => `Released copy ${id}. Content reference ${hash}.`,
+  },
+  es: {
+    title: (label: string) => `Informe de progreso: ${label}`,
+    period: (start: string, end: string, released: string) => `Período del informe: del ${start} al ${end}. Publicado el ${released}.`,
+    goalsHeading: "Progreso hacia las metas anuales",
+    goal: "Meta",
+    progress: "Progreso:",
+    basedOn: (n: string) => `Basado en ${n} observación(es) registrada(s).`,
+    servicesHeading: "Servicios durante este período",
+    servicesCaption: "Sesiones prestadas según el plan",
+    cols: ["Servicio", "Planificado", "Sesiones prestadas", "Sesiones parciales", "Sesiones perdidas", "Minutos prestados"],
+    planned: (count: string, period: string, minutes: string) => `${count} por ${period}, ${minutes} min`,
+    footer: (id: string, hash: string) => `Copia publicada ${id}. Referencia de contenido ${hash}.`,
+  },
+} as const;
+
+export function reportHeadings(language: string | null | undefined) {
+  const base = (language ?? "en").trim().toLowerCase().split(/[-_]/)[0] ?? "en";
+  return base === "es" ? REPORT_HEADINGS.es : REPORT_HEADINGS.en;
+}
+
 /** The released copy as a standalone accessible document. Every value is escaped; nothing but the stored copy is rendered. */
 export function renderReportDocument(copy: Awaited<ReturnType<typeof familyCopy>>): string {
+  const h = reportHeadings(copy.language);
   const goals = copy.goals
     .map(
-      (g) => `<section aria-labelledby="g-${esc(g.goalId)}"><h3 id="g-${esc(g.goalId)}">${esc(g.statement ?? "Goal")}</h3>` +
-        `<p><strong>Progress:</strong> ${esc(g.progress)}</p><p>${esc(g.narrative)}</p>` +
-        `<p class="meta">Based on ${esc(g.evidenceCount)} recorded observation(s).</p></section>`,
+      (g) => `<section aria-labelledby="g-${esc(g.goalId)}"><h3 id="g-${esc(g.goalId)}">${esc(g.statement ?? h.goal)}</h3>` +
+        `<p><strong>${esc(h.progress)}</strong> ${esc(g.progress)}</p><p>${esc(g.narrative)}</p>` +
+        `<p class="meta">${esc(h.basedOn(String(g.evidenceCount ?? "")))}</p></section>`,
     )
     .join("\n");
   const services = copy.services.length
-    ? `<h2>Services during this period</h2><table><caption>Sessions delivered against the plan</caption><thead><tr><th scope="col">Service</th><th scope="col">Planned</th><th scope="col">Delivered sessions</th><th scope="col">Partial sessions</th><th scope="col">Missed sessions</th><th scope="col">Delivered minutes</th></tr></thead><tbody>` +
-      copy.services.map((s) => `<tr><th scope="row">${esc(s.serviceType)}</th><td>${esc(s.prescribedFrequencyCount)} per ${esc(s.prescribedFrequencyPeriod)}, ${esc(s.prescribedSessionMinutes)} min</td><td>${esc(s.deliveredSessions)}</td><td>${esc(s.partialSessions ?? "—")}</td><td>${esc(s.missedSessions)}</td><td>${esc(s.deliveredMinutes ?? "—")}</td></tr>`).join("") +
+    ? `<h2>${esc(h.servicesHeading)}</h2><table><caption>${esc(h.servicesCaption)}</caption><thead><tr>${h.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+      copy.services.map((s) => `<tr><th scope="row">${esc(s.serviceType)}</th><td>${esc(h.planned(String(s.prescribedFrequencyCount ?? ""), String(s.prescribedFrequencyPeriod ?? ""), String(s.prescribedSessionMinutes ?? "")))}</td><td>${esc(s.deliveredSessions)}</td><td>${esc(s.partialSessions ?? "—")}</td><td>${esc(s.missedSessions)}</td><td>${esc(s.deliveredMinutes ?? "—")}</td></tr>`).join("") +
       `</tbody></table>`
     : "";
   return `<!doctype html>
@@ -396,17 +435,17 @@ export function renderReportDocument(copy: Awaited<ReturnType<typeof familyCopy>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Progress report — ${esc(copy.reportingPeriod.label)}</title>
+<title>${esc(h.title(String(copy.reportingPeriod.label ?? "")))}</title>
 <style>body{font:1rem/1.6 system-ui,sans-serif;max-width:44rem;margin:2rem auto;padding:0 1rem;color:#111;background:#fff}h1,h2,h3{line-height:1.25}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:.4rem .6rem;text-align:left}caption{text-align:left;font-weight:600;padding:.4rem 0}.meta{color:#333;font-size:.9rem}</style>
 </head>
 <body>
 <main>
-<h1>Progress report: ${esc(copy.reportingPeriod.label)}</h1>
-<p>Reporting period ${esc(copy.reportingPeriod.start)} to ${esc(copy.reportingPeriod.end)}. Released ${esc(copy.delivery.releasedAt)}.</p>
-<h2>Progress toward annual goals</h2>
+<h1>${esc(h.title(String(copy.reportingPeriod.label ?? "")))}</h1>
+<p>${esc(h.period(String(copy.reportingPeriod.start ?? ""), String(copy.reportingPeriod.end ?? ""), String(copy.delivery.releasedAt ?? "")))}</p>
+<h2>${esc(h.goalsHeading)}</h2>
 ${goals}
 ${services}
-<footer><p class="meta">Released copy ${esc(copy.id)}. Content reference ${esc(copy.contentHash)}.</p></footer>
+<footer><p class="meta">${esc(h.footer(String(copy.id ?? ""), String(copy.contentHash ?? "")))}</p></footer>
 </main>
 </body>
 </html>

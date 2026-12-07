@@ -12,9 +12,11 @@ import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
   deviceOffline,
   flushAdultNotifyQueue,
+  formatDeliveredToNames,
   notifyMyAdult,
   pendingAdultNotifies,
   type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
 } from "@/lib/api/learner-notify";
 import {
   FOCUS_SCOPE_DETAIL_KEYS,
@@ -575,9 +577,11 @@ export function EmergencyAssistNative({
   scope: LearnerFocusScope | null;
 }) {
   const t = useTranslations("learner.focus");
+  const tCalm = useTranslations("learner.calm");
   const [state, setState] = React.useState<AssistState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
   const sendingRef = React.useRef(false);
 
   // Anything already waiting gets one more try as soon as this mounts.
@@ -607,16 +611,19 @@ export function EmergencyAssistNative({
     if (!learnerId) {
       // Nobody to attribute the message to, so nothing is sent and nothing
       // claims to have been. The ask above was still recorded.
+      setDeliveredTo([]);
       setState("failed");
       return;
     }
     sendingRef.current = true;
+    setDeliveredTo([]);
     setState("sending");
     void notifyMyAdult({ learnerId, reason: "get_my_adult" })
       .then((outcome) => {
         sendingRef.current = false;
         setOffline(outcome.offline);
         setPending(outcome.pending);
+        setDeliveredTo(outcome.deliveredTo ?? []);
         setState(outcome.delivery);
         trackLearnerEvent("adult_rescue_requested", {
           reason: "get_my_adult",
@@ -625,11 +632,16 @@ export function EmergencyAssistNative({
       })
       .catch(() => {
         sendingRef.current = false;
+        setDeliveredTo([]);
         setState("failed");
       });
   }, [learnerId, scope]);
 
   const retryWord = state === "failed" || state === "queued";
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => tCalm(`adult.roles.${role}`))
+      : "";
 
   return (
     <View
@@ -656,7 +668,16 @@ export function EmergencyAssistNative({
       <Text style={s.assistHint}>{t("assist.hint")}</Text>
       <View accessibilityLiveRegion="polite" testID={`emergency-assist-status-${state}`}>
         {state === "sending" ? <Text style={s.assistStatus}>{t("assist.sending")}</Text> : null}
-        {state === "sent" ? <Text style={s.assistStatus}>{t("assist.sent")}</Text> : null}
+        {state === "sent" ? (
+          <>
+            <Text style={s.assistStatus}>{t("assist.sent")}</Text>
+            {recipientNames ? (
+              <Text style={s.assistStatus} testID="emergency-assist-delivered-to">
+                {t("assist.sentTo", { recipients: recipientNames })}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
         {state === "queued" ? (
           <Text style={s.assistStatus}>
             {offline ? t("assist.queuedOffline") : t("assist.queuedNotSeen")}

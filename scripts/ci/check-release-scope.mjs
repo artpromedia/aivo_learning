@@ -75,6 +75,7 @@ const FIXTURES_DIR = path.join(ROOT, "scripts", "ci", "__fixtures__", "release-s
 const MOBILE = path.join(ROOT, "apps", "mobile");
 const CONTRACT_SRC = path.join(ROOT, "packages", "mobile-store-contract", "src", "index.ts");
 const FOCUS_MODULE_DIR = path.join(MOBILE, "modules", "aivo-focus");
+const LESSON_LOCK_MODULE_DIR = path.join(MOBILE, "modules", "lesson-lock");
 const IOS_DIR = path.join(MOBILE, "ios");
 
 /** Store profiles that ship the FIRST release. */
@@ -226,6 +227,43 @@ function checkAutolinkGate() {
         "production-focus-future profile can no longer link the native module.",
       evidence: "",
     });
+  }
+  return findings;
+}
+
+/**
+ * Decision D8: the Lesson Lock module ships only in the AIVO Pad build. The
+ * committed config is expo-module.config.pad.json; plugins/withLessonLock.js
+ * writes the discoverable name only when AIVO_LESSON_LOCK_ANDROID=1, and store
+ * profiles never set that switch. scripts/ci/check-play-manifest.mjs checks
+ * the built APK.
+ */
+export function checkLessonLockScope({ moduleDir = LESSON_LOCK_MODULE_DIR, eas, switchName }) {
+  const findings = [];
+  const finding = (severity, file, rule, message) => findings.push({ severity, file, line: 0, rule, message, evidence: "" });
+  if (fs.existsSync(path.join(moduleDir, "expo-module.config.json"))) {
+    finding("P0", "apps/mobile/modules/lesson-lock/expo-module.config.json", "lesson-lock-autolinked",
+      "the active module config is present, so autolinking links the Lesson Lock module (exported device-admin " +
+        "receiver, provisioning activity) into every Android build. The committed name is " +
+        "expo-module.config.pad.json; plugins/withLessonLock.js writes the active name only for a Pad build.");
+  }
+  if (!fs.existsSync(path.join(moduleDir, "expo-module.config.pad.json"))) {
+    finding("P1", "apps/mobile/modules/lesson-lock/expo-module.config.pad.json", "lesson-lock-pad-config-missing",
+      "the AIVO Pad module config is gone, so no build can link Lesson Lock. Decision D8 keeps it for the Pad build.");
+  }
+  const build = eas?.build ?? {};
+  for (const name of INITIAL_STORE_PROFILES) {
+    if (build[name]?.env?.[switchName] !== undefined) {
+      finding("P0", "apps/mobile/eas.json", "store-profile-lesson-lock",
+        `build.${name}.env.${switchName} is set; a store profile must leave it unset so the Play build has no ` +
+          "Lesson Lock module, device-admin receiver or lockTaskMode (decision D8).");
+    }
+  }
+  const future = build[FUTURE_PROFILE];
+  if (future && future.env?.[switchName] !== "1") {
+    finding("P1", "apps/mobile/eas.json", "future-profile-lesson-lock",
+      `build.${FUTURE_PROFILE} enables Focus, and Android Focus engages through the Lesson Lock module, so it ` +
+        `must set ${switchName}="1" (plugins/withLessonLock.js refuses the build otherwise).`);
   }
   return findings;
 }
@@ -514,6 +552,16 @@ function main() {
 
   findings.push(...checkAutolinkGate());
   findings.push(...checkEasProfiles(focusEnvName, nativeEnvName));
+  let easForLessonLock = null;
+  try {
+    easForLessonLock = JSON.parse(fs.readFileSync(path.join(MOBILE, "eas.json"), "utf8"));
+  } catch {
+    // checkEasProfiles already reported an unreadable eas.json.
+  }
+  findings.push(...checkLessonLockScope({
+    eas: easForLessonLock,
+    switchName: parseConst(contractSource, "LESSON_LOCK_ANDROID_NATIVE_ENV") ?? "AIVO_LESSON_LOCK_ANDROID",
+  }));
   const native = checkNativeArtifact(tokens);
   findings.push(...native.findings);
   const metadata = checkStoreMetadata(tokens);

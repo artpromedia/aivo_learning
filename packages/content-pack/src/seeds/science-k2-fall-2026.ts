@@ -22,7 +22,7 @@
  * carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DRUM_VIBRATION_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'><path d='M40 20 q40 -14 80 0' stroke='#888' stroke-width='2' fill='none'/><path d='M45 10 q35 -12 70 0' stroke='#bbb' stroke-width='2' fill='none'/><rect x='35' y='45' width='90' height='50' fill='#c0392b' stroke='#7b241c' stroke-width='2'/><ellipse cx='80' cy='95' rx='45' ry='12' fill='#a93226'/><ellipse cx='80' cy='45' rx='45' ry='12' fill='#f4d03f' stroke='#a8830a' stroke-width='2'/><line x1='118' y1='18' x2='96' y2='40' stroke='#6e4a1f' stroke-width='4'/><circle cx='120' cy='16' r='6' fill='#6e4a1f'/><circle cx='163' cy='38' r='5' fill='#333'/><rect x='166' y='16' width='3' height='22' fill='#333'/></svg>`;
 const FLASHLIGHT_DARK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 120'><rect x='0' y='0' width='240' height='120' fill='#1b1b2f'/><rect x='8' y='52' width='30' height='18' rx='4' fill='#8d99ae'/><rect x='38' y='47' width='12' height='28' rx='3' fill='#bfc9d9'/><polygon points='50,49 210,14 210,108 50,73' fill='#fff3b0' opacity='0.85'/><circle cx='138' cy='42' r='6' fill='#8a5a2b'/><circle cx='158' cy='42' r='6' fill='#8a5a2b'/><circle cx='148' cy='53' r='13' fill='#b5651d'/><circle cx='143' cy='50' r='2' fill='#2c1600'/><circle cx='153' cy='50' r='2' fill='#2c1600'/><ellipse cx='148' cy='78' rx='15' ry='12' fill='#b5651d'/><ellipse cx='148' cy='80' rx='7' ry='6' fill='#e0b085'/></svg>`;
@@ -838,7 +838,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const scienceK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const scienceK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

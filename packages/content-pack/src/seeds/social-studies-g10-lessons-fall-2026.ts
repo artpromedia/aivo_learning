@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w2-social-studies-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-social-studies-10-ww2-causes-links", "Link conditions and decisions before World War II", "Social Studies · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Link conditions and decisions before World War II: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess specific ideas about people, places, rules or sources. They have no separately authored concrete activity whose observed response can be connected to those ideas."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-instruction", title: "Read an award letter as a cost plan: worked example",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost","steps"],
@@ -71,10 +72,8 @@ const activities: Activity[] = [
   }, [
     "A postsecondary financial aid letter mixes three very different categories of money under one headline total, so reading it like a budget starts by separating them cleanly. First, calculate the full Cost of Attendance (COA) by adding both billed direct charges—tuition, fees, housing, and meals—and indirect living costs such as books and transit ($30,000 at Northbridge State). Second, subtract only gift aid—grants and scholarships that never need to be repaid ($10,000)—to find the real yearly Net Price ($20,000). Third, treat student loans ($5,500) as postponed cost that accrues debt and treat work-study ($2,500) as future paycheck wages rather than upfront tuition discounts, so you can see both immediate cash outlay and future borrowing clearly. Follow the worked example step by step; replay or pause any part before continuing.",
     "A postsecondary financial aid letter mixes three very different categories of money under one headline total, so reading it like a budget starts by separating them cleanly. First, calculate the full Cost of Attendance (COA) by adding both billed direct charges—tuition, fees, housing, and meals—and indirect living costs such as books and transit ($30,000 at Northbridge State). Second, subtract only gift aid—grants and scholarships that never need to be repaid ($10,000)—to find the real yearly Net Price ($20,000). Third, treat student loans ($5,500) as postponed cost that accrues debt and treat work-study ($2,500) as future paycheck wages rather than upfront tuition discounts, so you can see both immediate cash outlay and future borrowing clearly. Listen or read along; use a key word, tap, or card when ready.",
-    "A postsecondary financial aid letter mixes three very different categories of money under one headline total, so reading it like a budget starts by separating them cleanly. First, calculate the full Cost of Attendance (COA) by adding both billed direct charges—tuition, fees, housing, and meals—and indirect living costs such as books and transit ($30,000 at Northbridge State). Second, subtract only gift aid—grants and scholarships that never need to be repaid ($10,000)—to find the real yearly Net Price ($20,000). Third, treat student loans ($5,500) as postponed cost that accrues debt and treat work-study ($2,500) as future paycheck wages rather than upfront tuition discounts, so you can see both immediate cash outlay and future borrowing clearly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator mirroring the lesson board while reading aloud; no response is required yet. Say: A postsecondary financial aid letter mixes three very different categories of money under one headline total, so reading it like a budget starts by separating them cleanly. First, calculate the full Cost of Attendance (COA) by adding both billed direct charges—tuition, fees, housing, and meals—and indirect living costs such as books and transit ($30,000 at Northbridge State). Second, subtract only gift aid—grants and scholarships that never need to be repaid ($10,000)—to find the real yearly Net Price ($20,000). Third, treat student loans ($5,500) as postponed cost that accrues debt and treat work-study ($2,500) as future paycheck wages rather than upfront tuition discounts, so you can see both immediate cash outlay and future borrowing clearly.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-guided", title: "Read an award letter as a cost plan: guided practice",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost","steps"],
@@ -84,10 +83,8 @@ const activities: Activity[] = [
   }, [
     "Using the Northbridge State University offer letter, what is the student's true yearly Net Price after subtracting only non-repayable gift aid from the full Cost of Attendance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Northbridge State University offer letter, what is the student's true yearly Net Price after subtracting only non-repayable gift aid from the full Cost of Attendance? Answer with a single key word, number, tap, or card choice.",
-    "Using the Northbridge State University offer letter, what is the student's true yearly Net Price after subtracting only non-repayable gift aid from the full Cost of Attendance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, using the Northbridge State University offer letter, what is the student's true yearly Net Price after subtracting only non-repayable gift aid from the full Cost of Attendance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-independent", title: "Read an award letter as a cost plan: independent check",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost"],
@@ -97,10 +94,8 @@ const activities: Activity[] = [
   }, [
     "Crestline Technical Institute lists $9,400 for tuition and fees, $1,600 for tools and books, and $10,000 for off-campus living. The offer includes a $4,500 State Opportunity Grant, a $1,500 Employer Scholarship, and a $4,000 Federal Direct Loan. What is the real yearly cost after grants, and how should the loan be recorded? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Crestline Technical Institute lists $9,400 for tuition and fees, $1,600 for tools and books, and $10,000 for off-campus living. The offer includes a $4,500 State Opportunity Grant, a $1,500 Employer Scholarship, and a $4,000 Federal Direct Loan. What is the real yearly cost after grants, and how should the loan be recorded? Answer with a single key word, number, tap, or card choice.",
-    "Crestline Technical Institute lists $9,400 for tuition and fees, $1,600 for tools and books, and $10,000 for off-campus living. The offer includes a $4,500 State Opportunity Grant, a $1,500 Employer Scholarship, and a $4,000 Federal Direct Loan. What is the real yearly cost after grants, and how should the loan be recorded? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, crestline Technical Institute lists $9,400 for tuition and fees, $1,600 for tools and books, and $10,000 for off-campus living. The offer includes a $4,500 State Opportunity Grant, a $1,500 Employer Scholarship, and a $4,000 Federal Direct Loan. What is the real yearly cost after grants, and how should the loan be recorded? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-match", title: "Read an award letter as a cost plan: sort and match",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Classify each line item from a postsecondary aid letter by how it affects a student's real yearly cost and borrowing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each line item from a postsecondary aid letter by how it affects a student's real yearly cost and borrowing. Tap, slide, or name each matching pair.",
-    "Classify each line item from a postsecondary aid letter by how it affects a student's real yearly cost and borrowing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, classify each line item from a postsecondary aid letter by how it affects a student's real yearly cost and borrowing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-check", title: "Read an award letter as a cost plan: formative check",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost","rubric-cards"],
@@ -128,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Why do financial-aid advisors caution students against comparing colleges solely by the 'Remaining Balance' line printed at the bottom of an offer letter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do financial-aid advisors caution students against comparing colleges solely by the 'Remaining Balance' line printed at the bottom of an offer letter? Answer with a single key word, number, tap, or card choice.",
-    "Why do financial-aid advisors caution students against comparing colleges solely by the 'Remaining Balance' line printed at the bottom of an offer letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, why do financial-aid advisors caution students against comparing colleges solely by the 'Remaining Balance' line printed at the bottom of an offer letter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-reteach", title: "Read an award letter as a cost plan: another way in",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost","steps"],
@@ -140,10 +131,8 @@ const activities: Activity[] = [
   }, [
     "Think of an aid letter as a three-column ledger rather than one blended subtraction problem. Column 1 holds every real expense for the year: tuition, fees, housing, food, books, and transportation. Column 2 holds free money you keep without paying back: federal grants, state grants, and scholarships. Subtract Column 2 from Column 1 to find the honest annual price tag. Column 3 lists how you might pay that price tag—savings, family cash, work-study wages, or loans—keeping every dollar you must pay back clearly separated from money that truly lowers the cost. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an aid letter as a three-column ledger rather than one blended subtraction problem. Column 1 holds every real expense for the year: tuition, fees, housing, food, books, and transportation. Column 2 holds free money you keep without paying back: federal grants, state grants, and scholarships. Subtract Column 2 from Column 1 to find the honest annual price tag. Column 3 lists how you might pay that price tag—savings, family cash, work-study wages, or loans—keeping every dollar you must pay back clearly separated from money that truly lowers the cost. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an aid letter as a three-column ledger rather than one blended subtraction problem. Column 1 holds every real expense for the year: tuition, fees, housing, food, books, and transportation. Column 2 holds free money you keep without paying back: federal grants, state grants, and scholarships. Subtract Column 2 from Column 1 to find the honest annual price tag. Column 3 lists how you might pay that price tag—savings, family cash, work-study wages, or loans—keeping every dollar you must pay back clearly separated from money that truly lowers the cost. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an aid letter as a three-column ledger rather than one blended subtraction problem. Column 1 holds every real expense for the year: tuition, fees, housing, food, books, and transportation. Column 2 holds free money you keep without paying back: federal grants, state grants, and scholarships. Subtract Column 2 from Column 1 to find the honest annual price tag. Column 3 lists how you might pay that price tag—savings, family cash, work-study wages, or loans—keeping every dollar you must pay back clearly separated from money that truly lowers the cost.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-transfer", title: "Read an award letter as a cost plan: comparing two college offers",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -154,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "College A has a $38,000 Cost of Attendance with $16,000 in grants and $5,500 in loans. College B has a $25,000 Cost of Attendance with $6,000 in grants and $3,500 in loans. Which option carries the lower true yearly net price? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "College A has a $38,000 Cost of Attendance with $16,000 in grants and $5,500 in loans. College B has a $25,000 Cost of Attendance with $6,000 in grants and $3,500 in loans. Which option carries the lower true yearly net price? Answer with a single key word, number, tap, or card choice.",
-    "College A has a $38,000 Cost of Attendance with $16,000 in grants and $5,500 in loans. College B has a $25,000 Cost of Attendance with $6,000 in grants and $3,500 in loans. Which option carries the lower true yearly net price? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, college A has a $38,000 Cost of Attendance with $16,000 in grants and $5,500 in loans. College B has a $25,000 Cost of Attendance with $6,000 in grants and $3,500 in loans. Which option carries the lower true yearly net price? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-award-letter-real-cost-show", title: "Read an award letter as a cost plan: show what you know",
     skillId: S_aivoSocialStudies10AwardLetterRealCost, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-award-letter-real-cost","rubric-cards","help-cards"],
@@ -168,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "A senior receives an offer letter showing $28,500 in total costs, $8,500 in scholarships, $2,000 in work-study, and $5,500 in federal loans. Which summary accurately distinguishes what the year truly costs from how it is financed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior receives an offer letter showing $28,500 in total costs, $8,500 in scholarships, $2,000 in work-study, and $5,500 in federal loans. Which summary accurately distinguishes what the year truly costs from how it is financed? Answer with a single key word, number, tap, or card choice.",
-    "A senior receives an offer letter showing $28,500 in total costs, $8,500 in scholarships, $2,000 in work-study, and $5,500 in federal loans. Which summary accurately distinguishes what the year truly costs from how it is financed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator on the desk, a senior receives an offer letter showing $28,500 in total costs, $8,500 in scholarships, $2,000 in work-study, and $5,500 in federal loans. Which summary accurately distinguishes what the year truly costs from how it is financed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-instruction", title: "Check how a colonial boundary contributes to a later conflict: worked example",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts","steps"],
@@ -180,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating how a colonial-era border contributes to a modern conflict, geographers layer historical partition maps over contemporary demographic and political maps. In both the 1884–1885 Berlin Conference partition of Africa and the post-World War I Middle East mandates, imperial officials drew borders to satisfy European diplomatic bargains, trade corridors, and administrative convenience rather than local linguistic, ethnic, or economic ties. Those superimposed boundaries created two recurring fault lines after independence: partitioned peoples who lost cross-border grazing or family access and sought reunification, and diverse communities suddenly forced to contest control of one centralized state. Careful historical evaluation also tests the limits of the boundary explanation by weighing later political leadership, external intervention, and resource struggles alongside the original map. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating how a colonial-era border contributes to a modern conflict, geographers layer historical partition maps over contemporary demographic and political maps. In both the 1884–1885 Berlin Conference partition of Africa and the post-World War I Middle East mandates, imperial officials drew borders to satisfy European diplomatic bargains, trade corridors, and administrative convenience rather than local linguistic, ethnic, or economic ties. Those superimposed boundaries created two recurring fault lines after independence: partitioned peoples who lost cross-border grazing or family access and sought reunification, and diverse communities suddenly forced to contest control of one centralized state. Careful historical evaluation also tests the limits of the boundary explanation by weighing later political leadership, external intervention, and resource struggles alongside the original map. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating how a colonial-era border contributes to a modern conflict, geographers layer historical partition maps over contemporary demographic and political maps. In both the 1884–1885 Berlin Conference partition of Africa and the post-World War I Middle East mandates, imperial officials drew borders to satisfy European diplomatic bargains, trade corridors, and administrative convenience rather than local linguistic, ethnic, or economic ties. Those superimposed boundaries created two recurring fault lines after independence: partitioned peoples who lost cross-border grazing or family access and sought reunification, and diverse communities suddenly forced to contest control of one centralized state. Careful historical evaluation also tests the limits of the boundary explanation by weighing later political leadership, external intervention, and resource struggles alongside the original map. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating how a colonial-era border contributes to a modern conflict, geographers layer historical partition maps over contemporary demographic and political maps. In both the 1884–1885 Berlin Conference partition of Africa and the post-World War I Middle East mandates, imperial officials drew borders to satisfy European diplomatic bargains, trade corridors, and administrative convenience rather than local linguistic, ethnic, or economic ties. Those superimposed boundaries created two recurring fault lines after independence: partitioned peoples who lost cross-border grazing or family access and sought reunification, and diverse communities suddenly forced to contest control of one centralized state. Careful historical evaluation also tests the limits of the boundary explanation by weighing later political leadership, external intervention, and resource struggles alongside the original map.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-guided", title: "Check how a colonial boundary contributes to a later conflict: guided practice",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts","steps"],
@@ -193,10 +176,8 @@ const activities: Activity[] = [
   }, [
     "Compare the Berlin Conference and Sykes-Picot summaries in the map brief. What common geographic feature made both sets of colonial boundaries flashpoints after independence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the Berlin Conference and Sykes-Picot summaries in the map brief. What common geographic feature made both sets of colonial boundaries flashpoints after independence? Answer with a single key word, number, tap, or card choice.",
-    "Compare the Berlin Conference and Sykes-Picot summaries in the map brief. What common geographic feature made both sets of colonial boundaries flashpoints after independence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, compare the Berlin Conference and Sykes-Picot summaries in the map brief. What common geographic feature made both sets of colonial boundaries flashpoints after independence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-independent", title: "Check how a colonial boundary contributes to a later conflict: independent check",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts"],
@@ -206,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "A researcher overlays a 1914 British colonial map of West Africa onto a present-day language and trade map and notices a straight-line border cutting directly across a historically unified farming region. Which conclusion best fits rigorous geographic analysis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A researcher overlays a 1914 British colonial map of West Africa onto a present-day language and trade map and notices a straight-line border cutting directly across a historically unified farming region. Which conclusion best fits rigorous geographic analysis? Answer with a single key word, number, tap, or card choice.",
-    "A researcher overlays a 1914 British colonial map of West Africa onto a present-day language and trade map and notices a straight-line border cutting directly across a historically unified farming region. Which conclusion best fits rigorous geographic analysis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, a researcher overlays a 1914 British colonial map of West Africa onto a present-day language and trade map and notices a straight-line border cutting directly across a historically unified farming region. Which conclusion best fits rigorous geographic analysis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-match", title: "Check how a colonial boundary contributes to a later conflict: sort and match",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts"],
@@ -224,10 +203,8 @@ const activities: Activity[] = [
   }, [
     "Match each cartographic observation to the analytical insight it provides when studying colonial borders and modern disputes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each cartographic observation to the analytical insight it provides when studying colonial borders and modern disputes. Tap, slide, or name each matching pair.",
-    "Match each cartographic observation to the analytical insight it provides when studying colonial borders and modern disputes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, match each cartographic observation to the analytical insight it provides when studying colonial borders and modern disputes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-check", title: "Check how a colonial boundary contributes to a later conflict: formative check",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts","rubric-cards"],
@@ -237,10 +214,8 @@ const activities: Activity[] = [
   }, [
     "After independence in the 1960s, why did the Organization of African Unity (OAU) generally agree to keep inherited colonial borders rather than redraw the entire continent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After independence in the 1960s, why did the Organization of African Unity (OAU) generally agree to keep inherited colonial borders rather than redraw the entire continent? Answer with a single key word, number, tap, or card choice.",
-    "After independence in the 1960s, why did the Organization of African Unity (OAU) generally agree to keep inherited colonial borders rather than redraw the entire continent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, after independence in the 1960s, why did the Organization of African Unity (OAU) generally agree to keep inherited colonial borders rather than redraw the entire continent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-reteach", title: "Check how a colonial boundary contributes to a later conflict: another way in",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts","steps"],
@@ -249,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-step map check whenever a prompt asks how colonial borders shape a modern conflict. Step 1 (Historical Map): Identify who drew the boundary, when, and for what imperial purpose—such as river access, ports, or diplomatic compromise. Step 2 (Overlay Comparison): Compare that line with present-day ethnic, linguistic, religious, or economic maps to see where communities were split apart or pressed together. Step 3 (Judgment of Limits): State clearly what the border explains (structural tensions, minority status, disputed territory) and what it does NOT explain alone (later domestic policies, economic shocks, or foreign interventions). Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-step map check whenever a prompt asks how colonial borders shape a modern conflict. Step 1 (Historical Map): Identify who drew the boundary, when, and for what imperial purpose—such as river access, ports, or diplomatic compromise. Step 2 (Overlay Comparison): Compare that line with present-day ethnic, linguistic, religious, or economic maps to see where communities were split apart or pressed together. Step 3 (Judgment of Limits): State clearly what the border explains (structural tensions, minority status, disputed territory) and what it does NOT explain alone (later domestic policies, economic shocks, or foreign interventions). Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-step map check whenever a prompt asks how colonial borders shape a modern conflict. Step 1 (Historical Map): Identify who drew the boundary, when, and for what imperial purpose—such as river access, ports, or diplomatic compromise. Step 2 (Overlay Comparison): Compare that line with present-day ethnic, linguistic, religious, or economic maps to see where communities were split apart or pressed together. Step 3 (Judgment of Limits): State clearly what the border explains (structural tensions, minority status, disputed territory) and what it does NOT explain alone (later domestic policies, economic shocks, or foreign interventions). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-step map check whenever a prompt asks how colonial borders shape a modern conflict. Step 1 (Historical Map): Identify who drew the boundary, when, and for what imperial purpose—such as river access, ports, or diplomatic compromise. Step 2 (Overlay Comparison): Compare that line with present-day ethnic, linguistic, religious, or economic maps to see where communities were split apart or pressed together. Step 3 (Judgment of Limits): State clearly what the border explains (structural tensions, minority status, disputed territory) and what it does NOT explain alone (later domestic policies, economic shocks, or foreign interventions).",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-transfer", title: "Check how a colonial boundary contributes to a later conflict: model UN regional mediation",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -263,10 +236,8 @@ const activities: Activity[] = [
   }, [
     "In a Model UN briefing on the Kurdish population living across Turkey, Iraq, Syria, and Iran, a delegate cites the post-World War I Treaty of Lausanne and mandate borders. Which statement offers the strongest evidence-based evaluation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a Model UN briefing on the Kurdish population living across Turkey, Iraq, Syria, and Iran, a delegate cites the post-World War I Treaty of Lausanne and mandate borders. Which statement offers the strongest evidence-based evaluation? Answer with a single key word, number, tap, or card choice.",
-    "In a Model UN briefing on the Kurdish population living across Turkey, Iraq, Syria, and Iran, a delegate cites the post-World War I Treaty of Lausanne and mandate borders. Which statement offers the strongest evidence-based evaluation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, in a Model UN briefing on the Kurdish population living across Turkey, Iraq, Syria, and Iran, a delegate cites the post-World War I Treaty of Lausanne and mandate borders. Which statement offers the strongest evidence-based evaluation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-colonial-borders-conflicts-show", title: "Check how a colonial boundary contributes to a later conflict: show what you know",
     skillId: S_aivoSocialStudies10ColonialBordersConflicts, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-colonial-borders-conflicts","rubric-cards","help-cards"],
@@ -277,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "An editorial claims, 'Modern border conflicts in formerly colonized regions happen strictly because colonial maps drew bad lines.' Which evaluation best tests that claim using historical and current map evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An editorial claims, 'Modern border conflicts in formerly colonized regions happen strictly because colonial maps drew bad lines.' Which evaluation best tests that claim using historical and current map evidence? Answer with a single key word, number, tap, or card choice.",
-    "An editorial claims, 'Modern border conflicts in formerly colonized regions happen strictly because colonial maps drew bad lines.' Which evaluation best tests that claim using historical and current map evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix on the desk, an editorial claims, 'Modern border conflicts in formerly colonized regions happen strictly because colonial maps drew bad lines.' Which evaluation best tests that claim using historical and current map evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-instruction", title: "Evaluate a response to an economic crisis: worked example",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response","steps"],
@@ -289,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Analyzing an economic crisis requires separating the underlying vulnerability that triggered the crash from the chain reaction that spread it, then judging any policy response against actual timing and outcome data. During the Great Depression, uninsured bank runs turned a stock crash into a monetary collapse until the 1933 Bank Holiday and FDIC deposit insurance broke the cycle of panic—proven by bank failures plunging from roughly 4,000 in 1933 to under 60 in 1934. In 2008, bundled subprime mortgages and frozen credit markets threatened another banking meltdown; emergency bank recapitalization (TARP), Federal Reserve lending, and the 2009 ARRA stimulus prevented a depression-scale banking collapse, yet labor-market recovery remained slow and sparked intense debate over moral hazard and unequal relief for borrowers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Analyzing an economic crisis requires separating the underlying vulnerability that triggered the crash from the chain reaction that spread it, then judging any policy response against actual timing and outcome data. During the Great Depression, uninsured bank runs turned a stock crash into a monetary collapse until the 1933 Bank Holiday and FDIC deposit insurance broke the cycle of panic—proven by bank failures plunging from roughly 4,000 in 1933 to under 60 in 1934. In 2008, bundled subprime mortgages and frozen credit markets threatened another banking meltdown; emergency bank recapitalization (TARP), Federal Reserve lending, and the 2009 ARRA stimulus prevented a depression-scale banking collapse, yet labor-market recovery remained slow and sparked intense debate over moral hazard and unequal relief for borrowers. Listen or read along; use a key word, tap, or card when ready.",
-    "Analyzing an economic crisis requires separating the underlying vulnerability that triggered the crash from the chain reaction that spread it, then judging any policy response against actual timing and outcome data. During the Great Depression, uninsured bank runs turned a stock crash into a monetary collapse until the 1933 Bank Holiday and FDIC deposit insurance broke the cycle of panic—proven by bank failures plunging from roughly 4,000 in 1933 to under 60 in 1934. In 2008, bundled subprime mortgages and frozen credit markets threatened another banking meltdown; emergency bank recapitalization (TARP), Federal Reserve lending, and the 2009 ARRA stimulus prevented a depression-scale banking collapse, yet labor-market recovery remained slow and sparked intense debate over moral hazard and unequal relief for borrowers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards mirroring the lesson board while reading aloud; no response is required yet. Say: Analyzing an economic crisis requires separating the underlying vulnerability that triggered the crash from the chain reaction that spread it, then judging any policy response against actual timing and outcome data. During the Great Depression, uninsured bank runs turned a stock crash into a monetary collapse until the 1933 Bank Holiday and FDIC deposit insurance broke the cycle of panic—proven by bank failures plunging from roughly 4,000 in 1933 to under 60 in 1934. In 2008, bundled subprime mortgages and frozen credit markets threatened another banking meltdown; emergency bank recapitalization (TARP), Federal Reserve lending, and the 2009 ARRA stimulus prevented a depression-scale banking collapse, yet labor-market recovery remained slow and sparked intense debate over moral hazard and unequal relief for borrowers.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-guided", title: "Evaluate a response to an economic crisis: guided practice",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response","steps"],
@@ -302,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "Review the Great Depression section of the crisis dossier. Which piece of timing and outcome evidence best demonstrates what the 1933 creation of the FDIC directly addressed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Great Depression section of the crisis dossier. Which piece of timing and outcome evidence best demonstrates what the 1933 creation of the FDIC directly addressed? Answer with a single key word, number, tap, or card choice.",
-    "Review the Great Depression section of the crisis dossier. Which piece of timing and outcome evidence best demonstrates what the 1933 creation of the FDIC directly addressed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, review the Great Depression section of the crisis dossier. Which piece of timing and outcome evidence best demonstrates what the 1933 creation of the FDIC directly addressed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-independent", title: "Evaluate a response to an economic crisis: independent check",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response"],
@@ -315,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "In 2008, why did defaults on U.S. subprime home mortgages quickly destabilize banks and credit markets far outside local U.S. housing markets? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 2008, why did defaults on U.S. subprime home mortgages quickly destabilize banks and credit markets far outside local U.S. housing markets? Answer with a single key word, number, tap, or card choice.",
-    "In 2008, why did defaults on U.S. subprime home mortgages quickly destabilize banks and credit markets far outside local U.S. housing markets? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, in 2008, why did defaults on U.S. subprime home mortgages quickly destabilize banks and credit markets far outside local U.S. housing markets? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-match", title: "Evaluate a response to an economic crisis: sort and match",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response"],
@@ -333,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "Match each historical crisis element to its proper analytical category (underlying cause, policy response, or measured limitation). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each historical crisis element to its proper analytical category (underlying cause, policy response, or measured limitation). Tap, slide, or name each matching pair.",
-    "Match each historical crisis element to its proper analytical category (underlying cause, policy response, or measured limitation). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, match each historical crisis element to its proper analytical category (underlying cause, policy response, or measured limitation). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-check", title: "Evaluate a response to an economic crisis: formative check",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response","rubric-cards"],
@@ -346,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating the 2008–2009 policy response (TARP and ARRA), which statement best balances documented achievements with documented criticisms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When evaluating the 2008–2009 policy response (TARP and ARRA), which statement best balances documented achievements with documented criticisms? Answer with a single key word, number, tap, or card choice.",
-    "When evaluating the 2008–2009 policy response (TARP and ARRA), which statement best balances documented achievements with documented criticisms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, when evaluating the 2008–2009 policy response (TARP and ARRA), which statement best balances documented achievements with documented criticisms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-reteach", title: "Evaluate a response to an economic crisis: another way in",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response","steps"],
@@ -358,10 +317,8 @@ const activities: Activity[] = [
   }, [
     "When evaluating an economic crisis, avoid vague praise or blanket blame by running a three-part evidence audit: (1) Mechanism of Crisis—how did losses spread (e.g., uninsured bank runs in 1930–1933 or securitized subprime loans freezing interbank credit in 2008)? (2) Target of Policy—what exact bottleneck did the law or central-bank tool attack (FDIC insured depositors; TARP recapitalized banks; ARRA boosted spending)? (3) Timing & Outcome Check—what improved right afterward, and what economic pain persisted? That structure separates what a policy actually solved from what it left unfinished. Follow the worked example step by step; replay or pause any part before continuing.",
     "When evaluating an economic crisis, avoid vague praise or blanket blame by running a three-part evidence audit: (1) Mechanism of Crisis—how did losses spread (e.g., uninsured bank runs in 1930–1933 or securitized subprime loans freezing interbank credit in 2008)? (2) Target of Policy—what exact bottleneck did the law or central-bank tool attack (FDIC insured depositors; TARP recapitalized banks; ARRA boosted spending)? (3) Timing & Outcome Check—what improved right afterward, and what economic pain persisted? That structure separates what a policy actually solved from what it left unfinished. Listen or read along; use a key word, tap, or card when ready.",
-    "When evaluating an economic crisis, avoid vague praise or blanket blame by running a three-part evidence audit: (1) Mechanism of Crisis—how did losses spread (e.g., uninsured bank runs in 1930–1933 or securitized subprime loans freezing interbank credit in 2008)? (2) Target of Policy—what exact bottleneck did the law or central-bank tool attack (FDIC insured depositors; TARP recapitalized banks; ARRA boosted spending)? (3) Timing & Outcome Check—what improved right afterward, and what economic pain persisted? That structure separates what a policy actually solved from what it left unfinished. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards mirroring the lesson board while reading aloud; no response is required yet. Say: When evaluating an economic crisis, avoid vague praise or blanket blame by running a three-part evidence audit: (1) Mechanism of Crisis—how did losses spread (e.g., uninsured bank runs in 1930–1933 or securitized subprime loans freezing interbank credit in 2008)? (2) Target of Policy—what exact bottleneck did the law or central-bank tool attack (FDIC insured depositors; TARP recapitalized banks; ARRA boosted spending)? (3) Timing & Outcome Check—what improved right afterward, and what economic pain persisted? That structure separates what a policy actually solved from what it left unfinished.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-transfer", title: "Evaluate a response to an economic crisis: economic policy seminar panel",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -372,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "During a seminar on the 2020 pandemic downturn, a classmate argues that emergency liquidity and fiscal relief were unnecessary because markets always self-correct within weeks. Which lesson from the 1929–1933 and 2008 evidence best tests that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a seminar on the 2020 pandemic downturn, a classmate argues that emergency liquidity and fiscal relief were unnecessary because markets always self-correct within weeks. Which lesson from the 1929–1933 and 2008 evidence best tests that claim? Answer with a single key word, number, tap, or card choice.",
-    "During a seminar on the 2020 pandemic downturn, a classmate argues that emergency liquidity and fiscal relief were unnecessary because markets always self-correct within weeks. Which lesson from the 1929–1933 and 2008 evidence best tests that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, during a seminar on the 2020 pandemic downturn, a classmate argues that emergency liquidity and fiscal relief were unnecessary because markets always self-correct within weeks. Which lesson from the 1929–1933 and 2008 evidence best tests that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-crisis-cause-response-show", title: "Evaluate a response to an economic crisis: show what you know",
     skillId: S_aivoSocialStudies10CrisisCauseResponse, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-crisis-cause-response","rubric-cards","help-cards"],
@@ -386,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "A documentary script needs a concise, evidence-backed summary linking one cause of the 2008 crisis to an evaluation of one policy response. Which draft meets high-school economics standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A documentary script needs a concise, evidence-backed summary linking one cause of the 2008 crisis to an evaluation of one policy response. Which draft meets high-school economics standards? Answer with a single key word, number, tap, or card choice.",
-    "A documentary script needs a concise, evidence-backed summary linking one cause of the 2008 crisis to an evaluation of one policy response. Which draft meets high-school economics standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards on the desk, a documentary script needs a concise, evidence-backed summary linking one cause of the 2008 crisis to an evaluation of one policy response. Which draft meets high-school economics standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-instruction", title: "Compare routes to independence: worked example",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths","steps"],
@@ -398,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "Comparing decolonization paths shows that independence movements did not follow one uniform script; leaders adapted strategies to imperial strength, social structure, and local politics. In India, the Indian National Congress combined constitutional pressure with decades of mass nonviolent civil disobedience (satyagraha), undermining British legitimacy and finances—yet competing nationalisms resulted in a tragic 1947 Partition. In the Gold Coast (Ghana), Kwame Nkrumah paired 'Positive Action' strikes and boycotts with disciplined party organizing to sweep British-supervised elections, winning a negotiated transition in 1957 without partition or war. Comparing both against settler colonies like Algeria reveals how Britain's postwar financial strain and absence of a large European settler minority in Ghana and India shaped why nonviolent pressure and negotiation succeeded there. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing decolonization paths shows that independence movements did not follow one uniform script; leaders adapted strategies to imperial strength, social structure, and local politics. In India, the Indian National Congress combined constitutional pressure with decades of mass nonviolent civil disobedience (satyagraha), undermining British legitimacy and finances—yet competing nationalisms resulted in a tragic 1947 Partition. In the Gold Coast (Ghana), Kwame Nkrumah paired 'Positive Action' strikes and boycotts with disciplined party organizing to sweep British-supervised elections, winning a negotiated transition in 1957 without partition or war. Comparing both against settler colonies like Algeria reveals how Britain's postwar financial strain and absence of a large European settler minority in Ghana and India shaped why nonviolent pressure and negotiation succeeded there. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing decolonization paths shows that independence movements did not follow one uniform script; leaders adapted strategies to imperial strength, social structure, and local politics. In India, the Indian National Congress combined constitutional pressure with decades of mass nonviolent civil disobedience (satyagraha), undermining British legitimacy and finances—yet competing nationalisms resulted in a tragic 1947 Partition. In the Gold Coast (Ghana), Kwame Nkrumah paired 'Positive Action' strikes and boycotts with disciplined party organizing to sweep British-supervised elections, winning a negotiated transition in 1957 without partition or war. Comparing both against settler colonies like Algeria reveals how Britain's postwar financial strain and absence of a large European settler minority in Ghana and India shaped why nonviolent pressure and negotiation succeeded there. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing decolonization paths shows that independence movements did not follow one uniform script; leaders adapted strategies to imperial strength, social structure, and local politics. In India, the Indian National Congress combined constitutional pressure with decades of mass nonviolent civil disobedience (satyagraha), undermining British legitimacy and finances—yet competing nationalisms resulted in a tragic 1947 Partition. In the Gold Coast (Ghana), Kwame Nkrumah paired 'Positive Action' strikes and boycotts with disciplined party organizing to sweep British-supervised elections, winning a negotiated transition in 1957 without partition or war. Comparing both against settler colonies like Algeria reveals how Britain's postwar financial strain and absence of a large European settler minority in Ghana and India shaped why nonviolent pressure and negotiation succeeded there.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-guided", title: "Compare routes to independence: guided practice",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths","steps"],
@@ -411,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "Compare the strategies of the Indian National Congress and Kwame Nkrumah's Convention People's Party in the dossier. What major tactical similarity helped both movements pressure British rule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the strategies of the Indian National Congress and Kwame Nkrumah's Convention People's Party in the dossier. What major tactical similarity helped both movements pressure British rule? Answer with a single key word, number, tap, or card choice.",
-    "Compare the strategies of the Indian National Congress and Kwame Nkrumah's Convention People's Party in the dossier. What major tactical similarity helped both movements pressure British rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, compare the strategies of the Indian National Congress and Kwame Nkrumah's Convention People's Party in the dossier. What major tactical similarity helped both movements pressure British rule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-independent", title: "Compare routes to independence: independent check",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths"],
@@ -424,10 +373,8 @@ const activities: Activity[] = [
   }, [
     "Why did Ghana's 1957 transition to independence avoid the territorial partition that accompanied India's independence ten years earlier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Ghana's 1957 transition to independence avoid the territorial partition that accompanied India's independence ten years earlier? Answer with a single key word, number, tap, or card choice.",
-    "Why did Ghana's 1957 transition to independence avoid the territorial partition that accompanied India's independence ten years earlier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, why did Ghana's 1957 transition to independence avoid the territorial partition that accompanied India's independence ten years earlier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-match", title: "Compare routes to independence: sort and match",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths"],
@@ -442,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Match each decolonization strategy or outcome to the specific historical movement it characterizes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each decolonization strategy or outcome to the specific historical movement it characterizes. Tap, slide, or name each matching pair.",
-    "Match each decolonization strategy or outcome to the specific historical movement it characterizes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, match each decolonization strategy or outcome to the specific historical movement it characterizes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-check", title: "Compare routes to independence: formative check",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths","rubric-cards"],
@@ -455,10 +400,8 @@ const activities: Activity[] = [
   }, [
     "How did World War II alter the circumstances facing both Indian and Ghanaian independence movements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did World War II alter the circumstances facing both Indian and Ghanaian independence movements? Answer with a single key word, number, tap, or card choice.",
-    "How did World War II alter the circumstances facing both Indian and Ghanaian independence movements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, how did World War II alter the circumstances facing both Indian and Ghanaian independence movements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-reteach", title: "Compare routes to independence: another way in",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths","steps"],
@@ -467,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "To compare two independence paths cleanly, set up a side-by-side matrix with three rows: Strategy, Circumstances, and Outcome. For India, mass satyagraha boycotts met postwar British exhaustion, winning independence in 1947—but unresolved communal polarization led to Partition. For Ghana, Nkrumah's CPP united workers and voters through 'Positive Action' strikes and ballot-box victories, achieving negotiated independence in 1957 without partition. Always connect *what leaders did* to *the conditions they faced*—including whether the empire faced a large European settler bloc, as France did in Algeria. Follow the worked example step by step; replay or pause any part before continuing.",
     "To compare two independence paths cleanly, set up a side-by-side matrix with three rows: Strategy, Circumstances, and Outcome. For India, mass satyagraha boycotts met postwar British exhaustion, winning independence in 1947—but unresolved communal polarization led to Partition. For Ghana, Nkrumah's CPP united workers and voters through 'Positive Action' strikes and ballot-box victories, achieving negotiated independence in 1957 without partition. Always connect *what leaders did* to *the conditions they faced*—including whether the empire faced a large European settler bloc, as France did in Algeria. Listen or read along; use a key word, tap, or card when ready.",
-    "To compare two independence paths cleanly, set up a side-by-side matrix with three rows: Strategy, Circumstances, and Outcome. For India, mass satyagraha boycotts met postwar British exhaustion, winning independence in 1947—but unresolved communal polarization led to Partition. For Ghana, Nkrumah's CPP united workers and voters through 'Positive Action' strikes and ballot-box victories, achieving negotiated independence in 1957 without partition. Always connect *what leaders did* to *the conditions they faced*—including whether the empire faced a large European settler bloc, as France did in Algeria. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards mirroring the lesson board while reading aloud; no response is required yet. Say: To compare two independence paths cleanly, set up a side-by-side matrix with three rows: Strategy, Circumstances, and Outcome. For India, mass satyagraha boycotts met postwar British exhaustion, winning independence in 1947—but unresolved communal polarization led to Partition. For Ghana, Nkrumah's CPP united workers and voters through 'Positive Action' strikes and ballot-box victories, achieving negotiated independence in 1957 without partition. Always connect *what leaders did* to *the conditions they faced*—including whether the empire faced a large European settler bloc, as France did in Algeria.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-transfer", title: "Compare routes to independence: world history comparative symposium",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -481,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "A student claims that 'peaceful protest always produced decolonization wherever colonized people chose it.' Which historical comparison provides the strongest nuance to test that claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student claims that 'peaceful protest always produced decolonization wherever colonized people chose it.' Which historical comparison provides the strongest nuance to test that claim? Answer with a single key word, number, tap, or card choice.",
-    "A student claims that 'peaceful protest always produced decolonization wherever colonized people chose it.' Which historical comparison provides the strongest nuance to test that claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, a student claims that 'peaceful protest always produced decolonization wherever colonized people chose it.' Which historical comparison provides the strongest nuance to test that claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-decolonization-paths-show", title: "Compare routes to independence: show what you know",
     skillId: S_aivoSocialStudies10DecolonizationPaths, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-decolonization-paths","rubric-cards","help-cards"],
@@ -495,10 +434,8 @@ const activities: Activity[] = [
   }, [
     "Which comparative thesis best explains how India's and Ghana's independence movements used strategies shaped by their historical circumstances? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which comparative thesis best explains how India's and Ghana's independence movements used strategies shaped by their historical circumstances? Answer with a single key word, number, tap, or card choice.",
-    "Which comparative thesis best explains how India's and Ghana's independence movements used strategies shaped by their historical circumstances? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1945–1965 decolonization comparison chart, speeches by Mahatma Gandhi and Kwame Nkrumah, and historical context cards on the desk, which comparative thesis best explains how India's and Ghana's independence movements used strategies shaped by their historical circumstances? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-instruction", title: "Read the economy from three measures: worked example",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report","steps"],
@@ -507,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Reading a nation's economic health requires interpreting three core indicators together rather than letting one headline number tell the whole story. Real Gross Domestic Product (GDP) tracks inflation-adjusted total output—showing whether production is expanding or contracting. The Consumer Price Index (CPI) measures how rapidly everyday household prices are rising, eroding purchasing power when inflation spikes. The unemployment rate tracks the share of people actively seeking work who do not have jobs. In the Republic of Valen's dashboard, Year 1 displays balanced expansion, Year 2 reveals slowing output alongside high inflation, and Year 3 combines shrinking GDP (-0.8%), rising joblessness (6.4%), and stubborn 5.9% inflation—a classic stagflation warning that no single metric could capture alone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading a nation's economic health requires interpreting three core indicators together rather than letting one headline number tell the whole story. Real Gross Domestic Product (GDP) tracks inflation-adjusted total output—showing whether production is expanding or contracting. The Consumer Price Index (CPI) measures how rapidly everyday household prices are rising, eroding purchasing power when inflation spikes. The unemployment rate tracks the share of people actively seeking work who do not have jobs. In the Republic of Valen's dashboard, Year 1 displays balanced expansion, Year 2 reveals slowing output alongside high inflation, and Year 3 combines shrinking GDP (-0.8%), rising joblessness (6.4%), and stubborn 5.9% inflation—a classic stagflation warning that no single metric could capture alone. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading a nation's economic health requires interpreting three core indicators together rather than letting one headline number tell the whole story. Real Gross Domestic Product (GDP) tracks inflation-adjusted total output—showing whether production is expanding or contracting. The Consumer Price Index (CPI) measures how rapidly everyday household prices are rising, eroding purchasing power when inflation spikes. The unemployment rate tracks the share of people actively seeking work who do not have jobs. In the Republic of Valen's dashboard, Year 1 displays balanced expansion, Year 2 reveals slowing output alongside high inflation, and Year 3 combines shrinking GDP (-0.8%), rising joblessness (6.4%), and stubborn 5.9% inflation—a classic stagflation warning that no single metric could capture alone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template mirroring the lesson board while reading aloud; no response is required yet. Say: Reading a nation's economic health requires interpreting three core indicators together rather than letting one headline number tell the whole story. Real Gross Domestic Product (GDP) tracks inflation-adjusted total output—showing whether production is expanding or contracting. The Consumer Price Index (CPI) measures how rapidly everyday household prices are rising, eroding purchasing power when inflation spikes. The unemployment rate tracks the share of people actively seeking work who do not have jobs. In the Republic of Valen's dashboard, Year 1 displays balanced expansion, Year 2 reveals slowing output alongside high inflation, and Year 3 combines shrinking GDP (-0.8%), rising joblessness (6.4%), and stubborn 5.9% inflation—a classic stagflation warning that no single metric could capture alone.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-guided", title: "Read the economy from three measures: guided practice",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report","steps"],
@@ -520,10 +455,8 @@ const activities: Activity[] = [
   }, [
     "Examine Year 2 and Year 3 in the Republic of Valen dashboard. Why would looking only at Year 2's unemployment rate (4.6%) give an incomplete picture of the economy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Year 2 and Year 3 in the Republic of Valen dashboard. Why would looking only at Year 2's unemployment rate (4.6%) give an incomplete picture of the economy? Answer with a single key word, number, tap, or card choice.",
-    "Examine Year 2 and Year 3 in the Republic of Valen dashboard. Why would looking only at Year 2's unemployment rate (4.6%) give an incomplete picture of the economy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, examine Year 2 and Year 3 in the Republic of Valen dashboard. Why would looking only at Year 2's unemployment rate (4.6%) give an incomplete picture of the economy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-independent", title: "Read the economy from three measures: independent check",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report"],
@@ -533,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Economists compare two countries for the same year. Country K posts +3.1% real GDP growth, +2.2% CPI inflation, and 3.8% unemployment. Country M posts -1.4% real GDP growth, +1.1% CPI inflation, and 7.9% unemployment. Which health summary accurately synthesizes all three indicators? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Economists compare two countries for the same year. Country K posts +3.1% real GDP growth, +2.2% CPI inflation, and 3.8% unemployment. Country M posts -1.4% real GDP growth, +1.1% CPI inflation, and 7.9% unemployment. Which health summary accurately synthesizes all three indicators? Answer with a single key word, number, tap, or card choice.",
-    "Economists compare two countries for the same year. Country K posts +3.1% real GDP growth, +2.2% CPI inflation, and 3.8% unemployment. Country M posts -1.4% real GDP growth, +1.1% CPI inflation, and 7.9% unemployment. Which health summary accurately synthesizes all three indicators? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, economists compare two countries for the same year. Country K posts +3.1% real GDP growth, +2.2% CPI inflation, and 3.8% unemployment. Country M posts -1.4% real GDP growth, +1.1% CPI inflation, and 7.9% unemployment. Which health summary accurately synthesizes all three indicators? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-match", title: "Read the economy from three measures: sort and match",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report"],
@@ -551,10 +482,8 @@ const activities: Activity[] = [
   }, [
     "Pair each macroeconomic condition with the indicator combination that identifies it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each macroeconomic condition with the indicator combination that identifies it. Tap, slide, or name each matching pair.",
-    "Pair each macroeconomic condition with the indicator combination that identifies it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, pair each macroeconomic condition with the indicator combination that identifies it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-check", title: "Read the economy from three measures: formative check",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report","rubric-cards"],
@@ -564,10 +493,8 @@ const activities: Activity[] = [
   }, [
     "Why do economists use *real* GDP growth instead of *nominal* GDP growth when evaluating whether a country actually produced more goods and services? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do economists use *real* GDP growth instead of *nominal* GDP growth when evaluating whether a country actually produced more goods and services? Answer with a single key word, number, tap, or card choice.",
-    "Why do economists use *real* GDP growth instead of *nominal* GDP growth when evaluating whether a country actually produced more goods and services? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, why do economists use *real* GDP growth instead of *nominal* GDP growth when evaluating whether a country actually produced more goods and services? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-reteach", title: "Read the economy from three measures: another way in",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report","steps"],
@@ -576,10 +503,8 @@ const activities: Activity[] = [
   }, [
     "Picture GDP, CPI, and unemployment as three vital signs on one patient chart: growth pulse (real GDP), price fever (CPI inflation), and labor-market strength (unemployment). A country with low inflation (1%) might still be in a painful recession if GDP is negative and unemployment is 8%. Conversely, a country with 3.5% unemployment can still squeeze families hard if CPI inflation surges to 7% faster than wages rise. Always write your economic health paragraph by stating the direction of output, prices, and jobs together—and noting any tension between them. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture GDP, CPI, and unemployment as three vital signs on one patient chart: growth pulse (real GDP), price fever (CPI inflation), and labor-market strength (unemployment). A country with low inflation (1%) might still be in a painful recession if GDP is negative and unemployment is 8%. Conversely, a country with 3.5% unemployment can still squeeze families hard if CPI inflation surges to 7% faster than wages rise. Always write your economic health paragraph by stating the direction of output, prices, and jobs together—and noting any tension between them. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture GDP, CPI, and unemployment as three vital signs on one patient chart: growth pulse (real GDP), price fever (CPI inflation), and labor-market strength (unemployment). A country with low inflation (1%) might still be in a painful recession if GDP is negative and unemployment is 8%. Conversely, a country with 3.5% unemployment can still squeeze families hard if CPI inflation surges to 7% faster than wages rise. Always write your economic health paragraph by stating the direction of output, prices, and jobs together—and noting any tension between them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template mirroring the lesson board while reading aloud; no response is required yet. Say: Picture GDP, CPI, and unemployment as three vital signs on one patient chart: growth pulse (real GDP), price fever (CPI inflation), and labor-market strength (unemployment). A country with low inflation (1%) might still be in a painful recession if GDP is negative and unemployment is 8%. Conversely, a country with 3.5% unemployment can still squeeze families hard if CPI inflation surges to 7% faster than wages rise. Always write your economic health paragraph by stating the direction of output, prices, and jobs together—and noting any tension between them.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-transfer", title: "Read the economy from three measures: financial news fact-checking",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -590,10 +515,8 @@ const activities: Activity[] = [
   }, [
     "A viral post celebrates a nation's economy because 'unemployment dipped to 3.4%,' while official data also show CPI inflation at 8.1% and real GDP slipping from +3.2% to +0.4%. Which balanced headline best reflects all three figures? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A viral post celebrates a nation's economy because 'unemployment dipped to 3.4%,' while official data also show CPI inflation at 8.1% and real GDP slipping from +3.2% to +0.4%. Which balanced headline best reflects all three figures? Answer with a single key word, number, tap, or card choice.",
-    "A viral post celebrates a nation's economy because 'unemployment dipped to 3.4%,' while official data also show CPI inflation at 8.1% and real GDP slipping from +3.2% to +0.4%. Which balanced headline best reflects all three figures? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, a viral post celebrates a nation's economy because 'unemployment dipped to 3.4%,' while official data also show CPI inflation at 8.1% and real GDP slipping from +3.2% to +0.4%. Which balanced headline best reflects all three figures? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-economy-health-report-show", title: "Read the economy from three measures: show what you know",
     skillId: S_aivoSocialStudies10EconomyHealthReport, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-economy-health-report","rubric-cards","help-cards"],
@@ -604,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Draft the concluding sentence for a one-paragraph economic health report on the Republic of Valen's Year 3 figures (Real GDP -0.8%, CPI +5.9%, Unemployment 6.4%). Which summary is most accurate and complete? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Draft the concluding sentence for a one-paragraph economic health report on the Republic of Valen's Year 3 figures (Real GDP -0.8%, CPI +5.9%, Unemployment 6.4%). Which summary is most accurate and complete? Answer with a single key word, number, tap, or card choice.",
-    "Draft the concluding sentence for a one-paragraph economic health report on the Republic of Valen's Year 3 figures (Real GDP -0.8%, CPI +5.9%, Unemployment 6.4%). Which summary is most accurate and complete? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful macroeconomic indicator reference chart (GDP, CPI, unemployment), three-year country dashboard, and economic brief template on the desk, draft the concluding sentence for a one-paragraph economic health report on the Republic of Valen's Year 3 figures (Real GDP -0.8%, CPI +5.9%, Unemployment 6.4%). Which summary is most accurate and complete? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-instruction", title: "Trace how a central bank changes borrowing conditions: worked example",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools","steps"],
@@ -616,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "The Federal Reserve shapes borrowing conditions across the economy primarily by adjusting its target for the federal funds rate—the overnight interest rate banks charge one another for reserves. When inflation runs far above target, the Fed raises interest rates so mortgages, credit cards, and business loans cost more; households and firms trim financed purchases, cooling upward pressure on prices. In 1979–1982, Chair Paul Volcker pushed rates near 20% to break double-digit inflation—succeeding in bringing inflation below 4% by 1983, at the steep short-term cost of a recession. Conversely, during severe downturns such as 2008–2009, the Fed cuts rates toward zero so cheaper credit encourages spending, refinancing, and hiring, illustrating the constant balancing act of its dual mandate. Follow the worked example step by step; replay or pause any part before continuing.",
     "The Federal Reserve shapes borrowing conditions across the economy primarily by adjusting its target for the federal funds rate—the overnight interest rate banks charge one another for reserves. When inflation runs far above target, the Fed raises interest rates so mortgages, credit cards, and business loans cost more; households and firms trim financed purchases, cooling upward pressure on prices. In 1979–1982, Chair Paul Volcker pushed rates near 20% to break double-digit inflation—succeeding in bringing inflation below 4% by 1983, at the steep short-term cost of a recession. Conversely, during severe downturns such as 2008–2009, the Fed cuts rates toward zero so cheaper credit encourages spending, refinancing, and hiring, illustrating the constant balancing act of its dual mandate. Listen or read along; use a key word, tap, or card when ready.",
-    "The Federal Reserve shapes borrowing conditions across the economy primarily by adjusting its target for the federal funds rate—the overnight interest rate banks charge one another for reserves. When inflation runs far above target, the Fed raises interest rates so mortgages, credit cards, and business loans cost more; households and firms trim financed purchases, cooling upward pressure on prices. In 1979–1982, Chair Paul Volcker pushed rates near 20% to break double-digit inflation—succeeding in bringing inflation below 4% by 1983, at the steep short-term cost of a recession. Conversely, during severe downturns such as 2008–2009, the Fed cuts rates toward zero so cheaper credit encourages spending, refinancing, and hiring, illustrating the constant balancing act of its dual mandate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards mirroring the lesson board while reading aloud; no response is required yet. Say: The Federal Reserve shapes borrowing conditions across the economy primarily by adjusting its target for the federal funds rate—the overnight interest rate banks charge one another for reserves. When inflation runs far above target, the Fed raises interest rates so mortgages, credit cards, and business loans cost more; households and firms trim financed purchases, cooling upward pressure on prices. In 1979–1982, Chair Paul Volcker pushed rates near 20% to break double-digit inflation—succeeding in bringing inflation below 4% by 1983, at the steep short-term cost of a recession. Conversely, during severe downturns such as 2008–2009, the Fed cuts rates toward zero so cheaper credit encourages spending, refinancing, and hiring, illustrating the constant balancing act of its dual mandate.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-guided", title: "Trace how a central bank changes borrowing conditions: guided practice",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools","steps"],
@@ -629,10 +548,8 @@ const activities: Activity[] = [
   }, [
     "Trace the monetary policy chain from the dossier. When the Federal Reserve raises its target federal funds rate from 2.50% to 4.50% to combat rising inflation, how does that move affect a small business holding a $100,000 variable-rate credit line whose rate moves from 5.50% to 7.50%? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Trace the monetary policy chain from the dossier. When the Federal Reserve raises its target federal funds rate from 2.50% to 4.50% to combat rising inflation, how does that move affect a small business holding a $100,000 variable-rate credit line whose rate moves from 5.50% to 7.50%? Answer with a single key word, number, tap, or card choice.",
-    "Trace the monetary policy chain from the dossier. When the Federal Reserve raises its target federal funds rate from 2.50% to 4.50% to combat rising inflation, how does that move affect a small business holding a $100,000 variable-rate credit line whose rate moves from 5.50% to 7.50%? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, trace the monetary policy chain from the dossier. When the Federal Reserve raises its target federal funds rate from 2.50% to 4.50% to combat rising inflation, how does that move affect a small business holding a $100,000 variable-rate credit line whose rate moves from 5.50% to 7.50%? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-independent", title: "Trace how a central bank changes borrowing conditions: independent check",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools"],
@@ -642,10 +559,8 @@ const activities: Activity[] = [
   }, [
     "Why did Federal Reserve policymakers under Paul Volcker keep interest rates sharply elevated in 1980–1981 even as unemployment climbed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Federal Reserve policymakers under Paul Volcker keep interest rates sharply elevated in 1980–1981 even as unemployment climbed? Answer with a single key word, number, tap, or card choice.",
-    "Why did Federal Reserve policymakers under Paul Volcker keep interest rates sharply elevated in 1980–1981 even as unemployment climbed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, why did Federal Reserve policymakers under Paul Volcker keep interest rates sharply elevated in 1980–1981 even as unemployment climbed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-match", title: "Trace how a central bank changes borrowing conditions: sort and match",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools"],
@@ -660,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "Match each Federal Reserve action or economic condition to its corresponding monetary-policy mechanism. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Federal Reserve action or economic condition to its corresponding monetary-policy mechanism. Tap, slide, or name each matching pair.",
-    "Match each Federal Reserve action or economic condition to its corresponding monetary-policy mechanism. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, match each Federal Reserve action or economic condition to its corresponding monetary-policy mechanism. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-check", title: "Trace how a central bank changes borrowing conditions: formative check",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools","rubric-cards"],
@@ -673,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "During a recession marked by rising unemployment and falling consumer demand, how does an expansionary Federal Reserve rate cut aim to help the economy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a recession marked by rising unemployment and falling consumer demand, how does an expansionary Federal Reserve rate cut aim to help the economy? Answer with a single key word, number, tap, or card choice.",
-    "During a recession marked by rising unemployment and falling consumer demand, how does an expansionary Federal Reserve rate cut aim to help the economy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, during a recession marked by rising unemployment and falling consumer demand, how does an expansionary Federal Reserve rate cut aim to help the economy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-reteach", title: "Trace how a central bank changes borrowing conditions: another way in",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Keep the Federal Reserve's policy logic anchored to a simple seesaw: **Interest Rates <-> Borrowing & Spending**. To cool high inflation (too much spending chasing goods), push interest rates UP -> loans get pricier -> spending slows -> inflation eases, though unemployment may tick up (Volcker, 1979–1982). To lift a stalling recession (too little spending), push interest rates DOWN -> loans get cheaper -> families and firms borrow and spend more -> hiring recovers (2008–2009). Remember also what the Fed does NOT control: it sets monetary conditions, not federal tax laws or congressional budgets. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep the Federal Reserve's policy logic anchored to a simple seesaw: **Interest Rates <-> Borrowing & Spending**. To cool high inflation (too much spending chasing goods), push interest rates UP -> loans get pricier -> spending slows -> inflation eases, though unemployment may tick up (Volcker, 1979–1982). To lift a stalling recession (too little spending), push interest rates DOWN -> loans get cheaper -> families and firms borrow and spend more -> hiring recovers (2008–2009). Remember also what the Fed does NOT control: it sets monetary conditions, not federal tax laws or congressional budgets. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep the Federal Reserve's policy logic anchored to a simple seesaw: **Interest Rates <-> Borrowing & Spending**. To cool high inflation (too much spending chasing goods), push interest rates UP -> loans get pricier -> spending slows -> inflation eases, though unemployment may tick up (Volcker, 1979–1982). To lift a stalling recession (too little spending), push interest rates DOWN -> loans get cheaper -> families and firms borrow and spend more -> hiring recovers (2008–2009). Remember also what the Fed does NOT control: it sets monetary conditions, not federal tax laws or congressional budgets. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep the Federal Reserve's policy logic anchored to a simple seesaw: **Interest Rates <-> Borrowing & Spending**. To cool high inflation (too much spending chasing goods), push interest rates UP -> loans get pricier -> spending slows -> inflation eases, though unemployment may tick up (Volcker, 1979–1982). To lift a stalling recession (too little spending), push interest rates DOWN -> loans get cheaper -> families and firms borrow and spend more -> hiring recovers (2008–2009). Remember also what the Fed does NOT control: it sets monetary conditions, not federal tax laws or congressional budgets.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-transfer", title: "Trace how a central bank changes borrowing conditions: local housing-market briefing",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -699,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "Following a year in which the Federal Reserve lifted its benchmark rate by 3 percentage points to slow inflation, local builders report fewer new home starts and slower lumber price growth. Which explanation accurately connects those trends? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Following a year in which the Federal Reserve lifted its benchmark rate by 3 percentage points to slow inflation, local builders report fewer new home starts and slower lumber price growth. Which explanation accurately connects those trends? Answer with a single key word, number, tap, or card choice.",
-    "Following a year in which the Federal Reserve lifted its benchmark rate by 3 percentage points to slow inflation, local builders report fewer new home starts and slower lumber price growth. Which explanation accurately connects those trends? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, following a year in which the Federal Reserve lifted its benchmark rate by 3 percentage points to slow inflation, local builders report fewer new home starts and slower lumber price growth. Which explanation accurately connects those trends? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-fed-policy-tools-show", title: "Trace how a central bank changes borrowing conditions: show what you know",
     skillId: S_aivoSocialStudies10FedPolicyTools, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-fed-policy-tools","rubric-cards","help-cards"],
@@ -713,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "A civics journal asks for a concise explanation of how the Federal Reserve uses interest rates to address either inflation or recession, grounded in one historical case. Which response is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A civics journal asks for a concise explanation of how the Federal Reserve uses interest rates to address either inflation or recession, grounded in one historical case. Which response is accurate? Answer with a single key word, number, tap, or card choice.",
-    "A civics journal asks for a concise explanation of how the Federal Reserve uses interest rates to address either inflation or recession, grounded in one historical case. Which response is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Federal Reserve transmission flowchart, historical federal funds rate and CPI chart (1979–2023), and borrowing-cost cards on the desk, a civics journal asks for a concise explanation of how the Federal Reserve uses interest rates to address either inflation or recession, grounded in one historical case. Which response is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-instruction", title: "Document stages of persecution and genocide: worked example",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence","steps"],
@@ -725,10 +630,8 @@ const activities: Activity[] = [
   }, [
     "Historians study the Holocaust as a documented progression of deliberate state policies rather than a sudden, inexplicable outburst or an inevitable destiny. Beginning in 1933, Nazi officials used state propaganda and employment decrees to isolate Jewish citizens socially and economically before enacting the 1935 Nuremberg Laws, which formally erased citizenship rights. Escalating from legal exclusion to state-orchestrated terror in Kristallnacht (1938) and wartime ghettoization in occupied Poland (1939–1941), the regime crossed into industrialized mass murder after 1941 through Einsatzgruppen shootings and the bureaucratic coordination recorded in the 1942 Wannsee Conference minutes. At every step, documented statutes, bureaucratic memos, and diplomatic reports reveal choices made by leaders, civil servants, collaborators, bystanders, and—in vital counterexamples—rescuers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Historians study the Holocaust as a documented progression of deliberate state policies rather than a sudden, inexplicable outburst or an inevitable destiny. Beginning in 1933, Nazi officials used state propaganda and employment decrees to isolate Jewish citizens socially and economically before enacting the 1935 Nuremberg Laws, which formally erased citizenship rights. Escalating from legal exclusion to state-orchestrated terror in Kristallnacht (1938) and wartime ghettoization in occupied Poland (1939–1941), the regime crossed into industrialized mass murder after 1941 through Einsatzgruppen shootings and the bureaucratic coordination recorded in the 1942 Wannsee Conference minutes. At every step, documented statutes, bureaucratic memos, and diplomatic reports reveal choices made by leaders, civil servants, collaborators, bystanders, and—in vital counterexamples—rescuers. Listen or read along; use a key word, tap, or card when ready.",
-    "Historians study the Holocaust as a documented progression of deliberate state policies rather than a sudden, inexplicable outburst or an inevitable destiny. Beginning in 1933, Nazi officials used state propaganda and employment decrees to isolate Jewish citizens socially and economically before enacting the 1935 Nuremberg Laws, which formally erased citizenship rights. Escalating from legal exclusion to state-orchestrated terror in Kristallnacht (1938) and wartime ghettoization in occupied Poland (1939–1941), the regime crossed into industrialized mass murder after 1941 through Einsatzgruppen shootings and the bureaucratic coordination recorded in the 1942 Wannsee Conference minutes. At every step, documented statutes, bureaucratic memos, and diplomatic reports reveal choices made by leaders, civil servants, collaborators, bystanders, and—in vital counterexamples—rescuers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker mirroring the lesson board while reading aloud; no response is required yet. Say: Historians study the Holocaust as a documented progression of deliberate state policies rather than a sudden, inexplicable outburst or an inevitable destiny. Beginning in 1933, Nazi officials used state propaganda and employment decrees to isolate Jewish citizens socially and economically before enacting the 1935 Nuremberg Laws, which formally erased citizenship rights. Escalating from legal exclusion to state-orchestrated terror in Kristallnacht (1938) and wartime ghettoization in occupied Poland (1939–1941), the regime crossed into industrialized mass murder after 1941 through Einsatzgruppen shootings and the bureaucratic coordination recorded in the 1942 Wannsee Conference minutes. At every step, documented statutes, bureaucratic memos, and diplomatic reports reveal choices made by leaders, civil servants, collaborators, bystanders, and—in vital counterexamples—rescuers.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-guided", title: "Document stages of persecution and genocide: guided practice",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence","steps"],
@@ -738,10 +641,8 @@ const activities: Activity[] = [
   }, [
     "Review Steps 1 through 3 of the documented chronology. How did the 1935 Nuremberg Laws change the nature of antisemitic persecution in Germany? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Steps 1 through 3 of the documented chronology. How did the 1935 Nuremberg Laws change the nature of antisemitic persecution in Germany? Answer with a single key word, number, tap, or card choice.",
-    "Review Steps 1 through 3 of the documented chronology. How did the 1935 Nuremberg Laws change the nature of antisemitic persecution in Germany? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, review Steps 1 through 3 of the documented chronology. How did the 1935 Nuremberg Laws change the nature of antisemitic persecution in Germany? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-independent", title: "Document stages of persecution and genocide: independent check",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence"],
@@ -751,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "Why do historians treat the surviving minutes of the January 1942 Wannsee Conference as crucial primary-source evidence in documenting the Holocaust? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do historians treat the surviving minutes of the January 1942 Wannsee Conference as crucial primary-source evidence in documenting the Holocaust? Answer with a single key word, number, tap, or card choice.",
-    "Why do historians treat the surviving minutes of the January 1942 Wannsee Conference as crucial primary-source evidence in documenting the Holocaust? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, why do historians treat the surviving minutes of the January 1942 Wannsee Conference as crucial primary-source evidence in documenting the Holocaust? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-match", title: "Document stages of persecution and genocide: sort and match",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence"],
@@ -769,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Pair each documented historical record with the stage of Nazi persecution and genocide it directly evidences. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each documented historical record with the stage of Nazi persecution and genocide it directly evidences. Tap, slide, or name each matching pair.",
-    "Pair each documented historical record with the stage of Nazi persecution and genocide it directly evidences. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, pair each documented historical record with the stage of Nazi persecution and genocide it directly evidences. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-check", title: "Document stages of persecution and genocide: formative check",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence","rubric-cards"],
@@ -782,10 +679,8 @@ const activities: Activity[] = [
   }, [
     "Why do Holocaust historians emphasize that each stage from 1933 propaganda to 1942 extermination camps was NOT inevitable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do Holocaust historians emphasize that each stage from 1933 propaganda to 1942 extermination camps was NOT inevitable? Answer with a single key word, number, tap, or card choice.",
-    "Why do Holocaust historians emphasize that each stage from 1933 propaganda to 1942 extermination camps was NOT inevitable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, why do Holocaust historians emphasize that each stage from 1933 propaganda to 1942 extermination camps was NOT inevitable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-reteach", title: "Document stages of persecution and genocide: another way in",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence","steps"],
@@ -794,10 +689,8 @@ const activities: Activity[] = [
   }, [
     "When tracing the Holocaust from documentary evidence, follow the chronological chain without skipping links: Propaganda & Exclusion (1933) -> Legal Disenfranchisement (1935 Nuremberg Laws) -> Violent Terror (1938 Kristallnacht) -> Wartime Ghettoization (1939–1941) -> Industrialized Genocide (1941–1945 Einsatzgruppen and Wannsee-coordinated camps). Notice how earlier stages normalized dehumanization and stripped legal protection, making later radicalization easier for state agencies to organize—yet never automatic, because real institutions and individuals chose compliance, collaboration, indifference, or resistance at every turn. Follow the worked example step by step; replay or pause any part before continuing.",
     "When tracing the Holocaust from documentary evidence, follow the chronological chain without skipping links: Propaganda & Exclusion (1933) -> Legal Disenfranchisement (1935 Nuremberg Laws) -> Violent Terror (1938 Kristallnacht) -> Wartime Ghettoization (1939–1941) -> Industrialized Genocide (1941–1945 Einsatzgruppen and Wannsee-coordinated camps). Notice how earlier stages normalized dehumanization and stripped legal protection, making later radicalization easier for state agencies to organize—yet never automatic, because real institutions and individuals chose compliance, collaboration, indifference, or resistance at every turn. Listen or read along; use a key word, tap, or card when ready.",
-    "When tracing the Holocaust from documentary evidence, follow the chronological chain without skipping links: Propaganda & Exclusion (1933) -> Legal Disenfranchisement (1935 Nuremberg Laws) -> Violent Terror (1938 Kristallnacht) -> Wartime Ghettoization (1939–1941) -> Industrialized Genocide (1941–1945 Einsatzgruppen and Wannsee-coordinated camps). Notice how earlier stages normalized dehumanization and stripped legal protection, making later radicalization easier for state agencies to organize—yet never automatic, because real institutions and individuals chose compliance, collaboration, indifference, or resistance at every turn. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker mirroring the lesson board while reading aloud; no response is required yet. Say: When tracing the Holocaust from documentary evidence, follow the chronological chain without skipping links: Propaganda & Exclusion (1933) -> Legal Disenfranchisement (1935 Nuremberg Laws) -> Violent Terror (1938 Kristallnacht) -> Wartime Ghettoization (1939–1941) -> Industrialized Genocide (1941–1945 Einsatzgruppen and Wannsee-coordinated camps). Notice how earlier stages normalized dehumanization and stripped legal protection, making later radicalization easier for state agencies to organize—yet never automatic, because real institutions and individuals chose compliance, collaboration, indifference, or resistance at every turn.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-transfer", title: "Document stages of persecution and genocide: museum exhibit curation review",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -808,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A student curating a memorial exhibit groups the 1935 Nuremberg Laws, 1938 Kristallnacht newspapers, and the 1942 Wannsee Protocol on a single undated panel labeled 'One Overnight Event.' What historical correction is essential? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student curating a memorial exhibit groups the 1935 Nuremberg Laws, 1938 Kristallnacht newspapers, and the 1942 Wannsee Protocol on a single undated panel labeled 'One Overnight Event.' What historical correction is essential? Answer with a single key word, number, tap, or card choice.",
-    "A student curating a memorial exhibit groups the 1935 Nuremberg Laws, 1938 Kristallnacht newspapers, and the 1942 Wannsee Protocol on a single undated panel labeled 'One Overnight Event.' What historical correction is essential? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, a student curating a memorial exhibit groups the 1935 Nuremberg Laws, 1938 Kristallnacht newspapers, and the 1942 Wannsee Protocol on a single undated panel labeled 'One Overnight Event.' What historical correction is essential? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-holocaust-steps-evidence-show", title: "Document stages of persecution and genocide: show what you know",
     skillId: S_aivoSocialStudies10HolocaustStepsEvidence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-holocaust-steps-evidence","rubric-cards","help-cards"],
@@ -822,10 +713,8 @@ const activities: Activity[] = [
   }, [
     "Which evidence-based thesis accurately traces how the Holocaust unfolded without treating genocide as inevitable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which evidence-based thesis accurately traces how the Holocaust unfolded without treating genocide as inevitable? Answer with a single key word, number, tap, or card choice.",
-    "Which evidence-based thesis accurately traces how the Holocaust unfolded without treating genocide as inevitable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1933–1945 primary-source chronology packet (Nuremberg Laws, Kristallnacht dispatches, Wannsee Protocol summary), and stage-evidence tracker on the desk, which evidence-based thesis accurately traces how the Holocaust unfolded without treating genocide as inevitable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-instruction", title: "Compare legal safeguards for the same right: worked example",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare","steps"],
@@ -834,10 +723,8 @@ const activities: Activity[] = [
   }, [
     "The 1948 Universal Declaration of Human Rights sets shared global ideals, yet because it is not a self-enforcing world statute, rights gain legal teeth only through national constitutions, laws, and independent courts. Comparing how two democracies protect UDHR Article 19 (freedom of expression) reveals meaningful legal differences even between close allies. U.S. jurisprudence prioritizes an exceptionally wide shield around speech, allowing offensive ideological expression unless it meets strict thresholds such as inciting imminent lawless action. Germany's 1949 Basic Law protects free expression too, yet embeds 'militant democracy' safeguards—permitting statutory bans on hate-incitement and Nazi denial to defend human dignity (Article 1) and democratic survival. Legal comparison examines both the written clause and how courts balance competing rights in practice. Follow the worked example step by step; replay or pause any part before continuing.",
     "The 1948 Universal Declaration of Human Rights sets shared global ideals, yet because it is not a self-enforcing world statute, rights gain legal teeth only through national constitutions, laws, and independent courts. Comparing how two democracies protect UDHR Article 19 (freedom of expression) reveals meaningful legal differences even between close allies. U.S. jurisprudence prioritizes an exceptionally wide shield around speech, allowing offensive ideological expression unless it meets strict thresholds such as inciting imminent lawless action. Germany's 1949 Basic Law protects free expression too, yet embeds 'militant democracy' safeguards—permitting statutory bans on hate-incitement and Nazi denial to defend human dignity (Article 1) and democratic survival. Legal comparison examines both the written clause and how courts balance competing rights in practice. Listen or read along; use a key word, tap, or card when ready.",
-    "The 1948 Universal Declaration of Human Rights sets shared global ideals, yet because it is not a self-enforcing world statute, rights gain legal teeth only through national constitutions, laws, and independent courts. Comparing how two democracies protect UDHR Article 19 (freedom of expression) reveals meaningful legal differences even between close allies. U.S. jurisprudence prioritizes an exceptionally wide shield around speech, allowing offensive ideological expression unless it meets strict thresholds such as inciting imminent lawless action. Germany's 1949 Basic Law protects free expression too, yet embeds 'militant democracy' safeguards—permitting statutory bans on hate-incitement and Nazi denial to defend human dignity (Article 1) and democratic survival. Legal comparison examines both the written clause and how courts balance competing rights in practice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table mirroring the lesson board while reading aloud; no response is required yet. Say: The 1948 Universal Declaration of Human Rights sets shared global ideals, yet because it is not a self-enforcing world statute, rights gain legal teeth only through national constitutions, laws, and independent courts. Comparing how two democracies protect UDHR Article 19 (freedom of expression) reveals meaningful legal differences even between close allies. U.S. jurisprudence prioritizes an exceptionally wide shield around speech, allowing offensive ideological expression unless it meets strict thresholds such as inciting imminent lawless action. Germany's 1949 Basic Law protects free expression too, yet embeds 'militant democracy' safeguards—permitting statutory bans on hate-incitement and Nazi denial to defend human dignity (Article 1) and democratic survival. Legal comparison examines both the written clause and how courts balance competing rights in practice.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-guided", title: "Compare legal safeguards for the same right: guided practice",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare","steps"],
@@ -847,10 +734,8 @@ const activities: Activity[] = [
   }, [
     "Compare the U.S. and German legal summaries in the stimulus. What key difference separates how the two systems draw the legal boundary around hate speech? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the U.S. and German legal summaries in the stimulus. What key difference separates how the two systems draw the legal boundary around hate speech? Answer with a single key word, number, tap, or card choice.",
-    "Compare the U.S. and German legal summaries in the stimulus. What key difference separates how the two systems draw the legal boundary around hate speech? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, compare the U.S. and German legal summaries in the stimulus. What key difference separates how the two systems draw the legal boundary around hate speech? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-independent", title: "Compare legal safeguards for the same right: independent check",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare"],
@@ -860,10 +745,8 @@ const activities: Activity[] = [
   }, [
     "Suppose Country A includes a sweeping constitutional guarantee of 'free speech for all citizens' but lacks independent courts and routinely jails journalists under vague 'public rumor' decrees. Country B protects expression in its constitution and has an independent constitutional court that strikes down overbroad censorship laws while enforcing narrow anti-defamation rules. What does this comparison illustrate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose Country A includes a sweeping constitutional guarantee of 'free speech for all citizens' but lacks independent courts and routinely jails journalists under vague 'public rumor' decrees. Country B protects expression in its constitution and has an independent constitutional court that strikes down overbroad censorship laws while enforcing narrow anti-defamation rules. What does this comparison illustrate? Answer with a single key word, number, tap, or card choice.",
-    "Suppose Country A includes a sweeping constitutional guarantee of 'free speech for all citizens' but lacks independent courts and routinely jails journalists under vague 'public rumor' decrees. Country B protects expression in its constitution and has an independent constitutional court that strikes down overbroad censorship laws while enforcing narrow anti-defamation rules. What does this comparison illustrate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, suppose Country A includes a sweeping constitutional guarantee of 'free speech for all citizens' but lacks independent courts and routinely jails journalists under vague 'public rumor' decrees. Country B protects expression in its constitution and has an independent constitutional court that strikes down overbroad censorship laws while enforcing narrow anti-defamation rules. What does this comparison illustrate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-match", title: "Compare legal safeguards for the same right: sort and match",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare"],
@@ -878,10 +761,8 @@ const activities: Activity[] = [
   }, [
     "Match each legal document or standard to its role in protecting or bounding freedom of expression. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each legal document or standard to its role in protecting or bounding freedom of expression. Tap, slide, or name each matching pair.",
-    "Match each legal document or standard to its role in protecting or bounding freedom of expression. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, match each legal document or standard to its role in protecting or bounding freedom of expression. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-check", title: "Compare legal safeguards for the same right: formative check",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare","rubric-cards"],
@@ -891,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Why did drafters of Germany's 1949 Basic Law explicitly pair freedom of expression (Article 5) with strong protections for human dignity (Article 1) and limits on anti-democratic incitement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did drafters of Germany's 1949 Basic Law explicitly pair freedom of expression (Article 5) with strong protections for human dignity (Article 1) and limits on anti-democratic incitement? Answer with a single key word, number, tap, or card choice.",
-    "Why did drafters of Germany's 1949 Basic Law explicitly pair freedom of expression (Article 5) with strong protections for human dignity (Article 1) and limits on anti-democratic incitement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, why did drafters of Germany's 1949 Basic Law explicitly pair freedom of expression (Article 5) with strong protections for human dignity (Article 1) and limits on anti-democratic incitement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-reteach", title: "Compare legal safeguards for the same right: another way in",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare","steps"],
@@ -903,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "When comparing how two nations protect the same UDHR right, check three layers: (1) Written Text—what does each constitution or statute promise, and what explicit limits does it state? (2) Balancing Principle—what competing value does the legal system weigh (e.g., U.S. suspicion of state speech policing vs. Germany's post-Nazi protection of human dignity)? (3) Practical Enforcement—do independent courts actually hold officials to those rules? Seeing all three layers prevents mistaking broad paper promises for strong real-world protection. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing how two nations protect the same UDHR right, check three layers: (1) Written Text—what does each constitution or statute promise, and what explicit limits does it state? (2) Balancing Principle—what competing value does the legal system weigh (e.g., U.S. suspicion of state speech policing vs. Germany's post-Nazi protection of human dignity)? (3) Practical Enforcement—do independent courts actually hold officials to those rules? Seeing all three layers prevents mistaking broad paper promises for strong real-world protection. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing how two nations protect the same UDHR right, check three layers: (1) Written Text—what does each constitution or statute promise, and what explicit limits does it state? (2) Balancing Principle—what competing value does the legal system weigh (e.g., U.S. suspicion of state speech policing vs. Germany's post-Nazi protection of human dignity)? (3) Practical Enforcement—do independent courts actually hold officials to those rules? Seeing all three layers prevents mistaking broad paper promises for strong real-world protection. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing how two nations protect the same UDHR right, check three layers: (1) Written Text—what does each constitution or statute promise, and what explicit limits does it state? (2) Balancing Principle—what competing value does the legal system weigh (e.g., U.S. suspicion of state speech policing vs. Germany's post-Nazi protection of human dignity)? (3) Practical Enforcement—do independent courts actually hold officials to those rules? Seeing all three layers prevents mistaking broad paper promises for strong real-world protection.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-transfer", title: "Compare legal safeguards for the same right: international digital-platform compliance",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -917,10 +794,8 @@ const activities: Activity[] = [
   }, [
     "A social-media company operating in both the United States and Germany receives a legal order from Berlin to remove a post denying the Holocaust, while U.S. users argue the same post is lawful in the United States. Why does that legal divergence occur? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A social-media company operating in both the United States and Germany receives a legal order from Berlin to remove a post denying the Holocaust, while U.S. users argue the same post is lawful in the United States. Why does that legal divergence occur? Answer with a single key word, number, tap, or card choice.",
-    "A social-media company operating in both the United States and Germany receives a legal order from Berlin to remove a post denying the Holocaust, while U.S. users argue the same post is lawful in the United States. Why does that legal divergence occur? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, a social-media company operating in both the United States and Germany receives a legal order from Berlin to remove a post denying the Holocaust, while U.S. users argue the same post is lawful in the United States. Why does that legal divergence occur? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-human-rights-compare-show", title: "Compare legal safeguards for the same right: show what you know",
     skillId: S_aivoSocialStudies10HumanRightsCompare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-human-rights-compare","rubric-cards","help-cards"],
@@ -931,10 +806,8 @@ const activities: Activity[] = [
   }, [
     "A comparative civics paper asks how two countries' laws protect UDHR Article 19 differently. Which analytical statement is strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A comparative civics paper asks how two countries' laws protect UDHR Article 19 differently. Which analytical statement is strongest? Answer with a single key word, number, tap, or card choice.",
-    "A comparative civics paper asks how two countries' laws protect UDHR Article 19 differently. Which analytical statement is strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UDHR Article 19 text, U.S. First Amendment and German Basic Law Article 5 excerpts, and legal-safeguard comparison table on the desk, a comparative civics paper asks how two countries' laws protect UDHR Article 19 differently. Which analytical statement is strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-instruction", title: "Map authority over a local policy: worked example",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power","steps"],
@@ -943,10 +816,8 @@ const activities: Activity[] = [
   }, [
     "Effective local civic engagement depends on mapping who actually holds legal authority to change a rule before launching petitions or testimony. Local governance in the United States is divided across overlapping jurisdictions—city councils, county commissions, independent school boards, transit authorities, and state departments of transportation—each with distinct budgets and statutory powers. In Riverton's Oak Street bike-lane map, petitioning only the School Board would misdirect energy because the school district does not own city streets; the City Council holds voting and budget authority, the City DOT supplies engineering feasibility, the Advisory Board channels public comment, and the Regional MPO controls matching safety grants. Mapping decision-makers alongside advisors, funders, and implementers turns frustration into actionable civic strategy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Effective local civic engagement depends on mapping who actually holds legal authority to change a rule before launching petitions or testimony. Local governance in the United States is divided across overlapping jurisdictions—city councils, county commissions, independent school boards, transit authorities, and state departments of transportation—each with distinct budgets and statutory powers. In Riverton's Oak Street bike-lane map, petitioning only the School Board would misdirect energy because the school district does not own city streets; the City Council holds voting and budget authority, the City DOT supplies engineering feasibility, the Advisory Board channels public comment, and the Regional MPO controls matching safety grants. Mapping decision-makers alongside advisors, funders, and implementers turns frustration into actionable civic strategy. Listen or read along; use a key word, tap, or card when ready.",
-    "Effective local civic engagement depends on mapping who actually holds legal authority to change a rule before launching petitions or testimony. Local governance in the United States is divided across overlapping jurisdictions—city councils, county commissions, independent school boards, transit authorities, and state departments of transportation—each with distinct budgets and statutory powers. In Riverton's Oak Street bike-lane map, petitioning only the School Board would misdirect energy because the school district does not own city streets; the City Council holds voting and budget authority, the City DOT supplies engineering feasibility, the Advisory Board channels public comment, and the Regional MPO controls matching safety grants. Mapping decision-makers alongside advisors, funders, and implementers turns frustration into actionable civic strategy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Effective local civic engagement depends on mapping who actually holds legal authority to change a rule before launching petitions or testimony. Local governance in the United States is divided across overlapping jurisdictions—city councils, county commissions, independent school boards, transit authorities, and state departments of transportation—each with distinct budgets and statutory powers. In Riverton's Oak Street bike-lane map, petitioning only the School Board would misdirect energy because the school district does not own city streets; the City Council holds voting and budget authority, the City DOT supplies engineering feasibility, the Advisory Board channels public comment, and the Regional MPO controls matching safety grants. Mapping decision-makers alongside advisors, funders, and implementers turns frustration into actionable civic strategy.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-guided", title: "Map authority over a local policy: guided practice",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power","steps"],
@@ -956,10 +827,8 @@ const activities: Activity[] = [
   }, [
     "Using the Riverton Local Policy Power Map, which body holds the actual legal authority to vote on funding and approving the Oak Street protected bike lane? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Riverton Local Policy Power Map, which body holds the actual legal authority to vote on funding and approving the Oak Street protected bike lane? Answer with a single key word, number, tap, or card choice.",
-    "Using the Riverton Local Policy Power Map, which body holds the actual legal authority to vote on funding and approving the Oak Street protected bike lane? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, using the Riverton Local Policy Power Map, which body holds the actual legal authority to vote on funding and approving the Oak Street protected bike lane? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-independent", title: "Map authority over a local policy: independent check",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power"],
@@ -969,10 +838,8 @@ const activities: Activity[] = [
   }, [
     "Residents want to extend weekday evening bus service to a suburban community college, but the bus routes are operated by an independent County Transit Authority funded by a dedicated county sales tax. Where should riders direct their formal budget testimony first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Residents want to extend weekday evening bus service to a suburban community college, but the bus routes are operated by an independent County Transit Authority funded by a dedicated county sales tax. Where should riders direct their formal budget testimony first? Answer with a single key word, number, tap, or card choice.",
-    "Residents want to extend weekday evening bus service to a suburban community college, but the bus routes are operated by an independent County Transit Authority funded by a dedicated county sales tax. Where should riders direct their formal budget testimony first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, residents want to extend weekday evening bus service to a suburban community college, but the bus routes are operated by an independent County Transit Authority funded by a dedicated county sales tax. Where should riders direct their formal budget testimony first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-match", title: "Map authority over a local policy: sort and match",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power"],
@@ -987,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "Match each local actor on the Riverton bike-lane power map to its exact institutional role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each local actor on the Riverton bike-lane power map to its exact institutional role. Tap, slide, or name each matching pair.",
-    "Match each local actor on the Riverton bike-lane power map to its exact institutional role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, match each local actor on the Riverton bike-lane power map to its exact institutional role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-check", title: "Map authority over a local policy: formative check",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power","rubric-cards"],
@@ -1000,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Suppose students learn halfway through their Oak Street campaign that Oak Street is actually designated a *state highway* rather than a city street. How would that single jurisdictional fact reshape their power map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose students learn halfway through their Oak Street campaign that Oak Street is actually designated a *state highway* rather than a city street. How would that single jurisdictional fact reshape their power map? Answer with a single key word, number, tap, or card choice.",
-    "Suppose students learn halfway through their Oak Street campaign that Oak Street is actually designated a *state highway* rather than a city street. How would that single jurisdictional fact reshape their power map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, suppose students learn halfway through their Oak Street campaign that Oak Street is actually designated a *state highway* rather than a city street. How would that single jurisdictional fact reshape their power map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-reteach", title: "Map authority over a local policy: another way in",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power","steps"],
@@ -1012,10 +875,8 @@ const activities: Activity[] = [
   }, [
     "Before taking action on any local issue, build a four-box Power Map: (1) Decider—which elected council, commission, or board has statutory power to pass the rule or budget? (2) Advisor—which commission or board collects hearings and shapes proposals before the vote? (3) Funder—which local, regional, state, or federal office supplies grant or tax dollars? (4) Implementer—which agency staff will actually build, inspect, or enforce the policy once approved? Confusing an advisor or ally (like a school board on a city road) with the legal decider is the most common reason local petitions stall. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before taking action on any local issue, build a four-box Power Map: (1) Decider—which elected council, commission, or board has statutory power to pass the rule or budget? (2) Advisor—which commission or board collects hearings and shapes proposals before the vote? (3) Funder—which local, regional, state, or federal office supplies grant or tax dollars? (4) Implementer—which agency staff will actually build, inspect, or enforce the policy once approved? Confusing an advisor or ally (like a school board on a city road) with the legal decider is the most common reason local petitions stall. Listen or read along; use a key word, tap, or card when ready.",
-    "Before taking action on any local issue, build a four-box Power Map: (1) Decider—which elected council, commission, or board has statutory power to pass the rule or budget? (2) Advisor—which commission or board collects hearings and shapes proposals before the vote? (3) Funder—which local, regional, state, or federal office supplies grant or tax dollars? (4) Implementer—which agency staff will actually build, inspect, or enforce the policy once approved? Confusing an advisor or ally (like a school board on a city road) with the legal decider is the most common reason local petitions stall. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet mirroring the lesson board while reading aloud; no response is required yet. Say: Before taking action on any local issue, build a four-box Power Map: (1) Decider—which elected council, commission, or board has statutory power to pass the rule or budget? (2) Advisor—which commission or board collects hearings and shapes proposals before the vote? (3) Funder—which local, regional, state, or federal office supplies grant or tax dollars? (4) Implementer—which agency staff will actually build, inspect, or enforce the policy once approved? Confusing an advisor or ally (like a school board on a city road) with the legal decider is the most common reason local petitions stall.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-transfer", title: "Map authority over a local policy: high-school lunch nutrition advocacy",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1026,10 +887,8 @@ const activities: Activity[] = [
   }, [
     "Students want their public school district to source fresh produce from regional farms for cafeteria lunches. Which authority map accurately places decision, implementation, and funding roles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Students want their public school district to source fresh produce from regional farms for cafeteria lunches. Which authority map accurately places decision, implementation, and funding roles? Answer with a single key word, number, tap, or card choice.",
-    "Students want their public school district to source fresh produce from regional farms for cafeteria lunches. Which authority map accurately places decision, implementation, and funding roles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, students want their public school district to source fresh produce from regional farms for cafeteria lunches. Which authority map accurately places decision, implementation, and funding roles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-map-local-policy-power-show", title: "Map authority over a local policy: show what you know",
     skillId: S_aivoSocialStudies10MapLocalPolicyPower, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-map-local-policy-power","rubric-cards","help-cards"],
@@ -1040,10 +899,8 @@ const activities: Activity[] = [
   }, [
     "A neighborhood group wants a vacant city-owned lot turned into a shaded pocket park with evening lighting. Which power map accurately identifies who decides, who advises, who funds, and who maintains the site? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A neighborhood group wants a vacant city-owned lot turned into a shaded pocket park with evening lighting. Which power map accurately identifies who decides, who advises, who funds, and who maintains the site? Answer with a single key word, number, tap, or card choice.",
-    "A neighborhood group wants a vacant city-owned lot turned into a shaded pocket park with evening lighting. Which power map accurately identifies who decides, who advises, who funds, and who maintains the site? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful municipal authority chart, county-city-school-district jurisdiction cards, and local policy power-map worksheet on the desk, a neighborhood group wants a vacant city-owned lot turned into a shaded pocket park with evening lighting. Which power map accurately identifies who decides, who advises, who funds, and who maintains the site? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-instruction", title: "Compare three pathways after school: worked example",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare","steps"],
@@ -1052,10 +909,8 @@ const activities: Activity[] = [
   }, [
     "Comparing direct employment, trade certification, and a four-year degree honestly requires evaluating the *same time horizon* across four variables: upfront direct cost, foregone earnings (opportunity cost) during training, accumulated debt, and earnings trajectory over time. Over the first six years in the data table, the 2-year licensed trade pathway generates the highest cumulative net earnings ($238,000) with modest debt ($8,000), while direct work avoids debt completely ($222,000 net) but plateaus at a lower Year 6 wage ($40,000). The four-year bachelor's pathway trails at Year 6 ($116,000 net, $28,000 debt) because four years of reduced earnings and tuition occur upfront—yet its higher Year 6 salary ($66,000) and steeper mid-career growth can overtake earlier pathways over a 15- to 30-year horizon if the student finishes the degree in an in-demand field. Follow the worked example step by step; replay or pause any part before continuing.",
     "Comparing direct employment, trade certification, and a four-year degree honestly requires evaluating the *same time horizon* across four variables: upfront direct cost, foregone earnings (opportunity cost) during training, accumulated debt, and earnings trajectory over time. Over the first six years in the data table, the 2-year licensed trade pathway generates the highest cumulative net earnings ($238,000) with modest debt ($8,000), while direct work avoids debt completely ($222,000 net) but plateaus at a lower Year 6 wage ($40,000). The four-year bachelor's pathway trails at Year 6 ($116,000 net, $28,000 debt) because four years of reduced earnings and tuition occur upfront—yet its higher Year 6 salary ($66,000) and steeper mid-career growth can overtake earlier pathways over a 15- to 30-year horizon if the student finishes the degree in an in-demand field. Listen or read along; use a key word, tap, or card when ready.",
-    "Comparing direct employment, trade certification, and a four-year degree honestly requires evaluating the *same time horizon* across four variables: upfront direct cost, foregone earnings (opportunity cost) during training, accumulated debt, and earnings trajectory over time. Over the first six years in the data table, the 2-year licensed trade pathway generates the highest cumulative net earnings ($238,000) with modest debt ($8,000), while direct work avoids debt completely ($222,000 net) but plateaus at a lower Year 6 wage ($40,000). The four-year bachelor's pathway trails at Year 6 ($116,000 net, $28,000 debt) because four years of reduced earnings and tuition occur upfront—yet its higher Year 6 salary ($66,000) and steeper mid-career growth can overtake earlier pathways over a 15- to 30-year horizon if the student finishes the degree in an in-demand field. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Comparing direct employment, trade certification, and a four-year degree honestly requires evaluating the *same time horizon* across four variables: upfront direct cost, foregone earnings (opportunity cost) during training, accumulated debt, and earnings trajectory over time. Over the first six years in the data table, the 2-year licensed trade pathway generates the highest cumulative net earnings ($238,000) with modest debt ($8,000), while direct work avoids debt completely ($222,000 net) but plateaus at a lower Year 6 wage ($40,000). The four-year bachelor's pathway trails at Year 6 ($116,000 net, $28,000 debt) because four years of reduced earnings and tuition occur upfront—yet its higher Year 6 salary ($66,000) and steeper mid-career growth can overtake earlier pathways over a 15- to 30-year horizon if the student finishes the degree in an in-demand field.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-guided", title: "Compare three pathways after school: guided practice",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare","steps"],
@@ -1065,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Examine the 6-year comparison table. Why does the 4-year public university pathway show the lowest 6-year net figure ($116,000) despite having the highest Year 6 annual salary ($66,000)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the 6-year comparison table. Why does the 4-year public university pathway show the lowest 6-year net figure ($116,000) despite having the highest Year 6 annual salary ($66,000)? Answer with a single key word, number, tap, or card choice.",
-    "Examine the 6-year comparison table. Why does the 4-year public university pathway show the lowest 6-year net figure ($116,000) despite having the highest Year 6 annual salary ($66,000)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, examine the 6-year comparison table. Why does the 4-year public university pathway show the lowest 6-year net figure ($116,000) despite having the highest Year 6 annual salary ($66,000)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-independent", title: "Compare three pathways after school: independent check",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare"],
@@ -1078,10 +931,8 @@ const activities: Activity[] = [
   }, [
     "In the published data table, how much higher is the 2-year trade pathway's 6-year net total ($238,000) than the direct-work pathway ($222,000), and what key financial tradeoff separates them during Years 1 and 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the published data table, how much higher is the 2-year trade pathway's 6-year net total ($238,000) than the direct-work pathway ($222,000), and what key financial tradeoff separates them during Years 1 and 2? Answer with a single key word, number, tap, or card choice.",
-    "In the published data table, how much higher is the 2-year trade pathway's 6-year net total ($238,000) than the direct-work pathway ($222,000), and what key financial tradeoff separates them during Years 1 and 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, in the published data table, how much higher is the 2-year trade pathway's 6-year net total ($238,000) than the direct-work pathway ($222,000), and what key financial tradeoff separates them during Years 1 and 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-match", title: "Compare three pathways after school: sort and match",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare"],
@@ -1096,10 +947,8 @@ const activities: Activity[] = [
   }, [
     "Match each postsecondary financial concept to how it appears in a multi-year pathway comparison. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each postsecondary financial concept to how it appears in a multi-year pathway comparison. Tap, slide, or name each matching pair.",
-    "Match each postsecondary financial concept to how it appears in a multi-year pathway comparison. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, match each postsecondary financial concept to how it appears in a multi-year pathway comparison. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-check", title: "Compare three pathways after school: formative check",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare","rubric-cards"],
@@ -1109,10 +958,8 @@ const activities: Activity[] = [
   }, [
     "Why is *credential completion* one of the largest hidden financial risks when comparing a 4-year university or 2-year trade pathway against direct work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is *credential completion* one of the largest hidden financial risks when comparing a 4-year university or 2-year trade pathway against direct work? Answer with a single key word, number, tap, or card choice.",
-    "Why is *credential completion* one of the largest hidden financial risks when comparing a 4-year university or 2-year trade pathway against direct work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, why is *credential completion* one of the largest hidden financial risks when comparing a 4-year university or 2-year trade pathway against direct work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-reteach", title: "Compare three pathways after school: another way in",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare","steps"],
@@ -1121,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "When comparing pathways after high school, never rely on a single statistic like 'average college salary' or 'zero tuition today.' Build a timeline across the same years—first at 6 years, then looking ahead to 15+ years—and track four lines: (1) Direct costs paid, (2) Debt borrowed and monthly payments, (3) Foregone full-time income during training, and (4) Realistic local median wages for the *specific* occupation upon completion. That side-by-side method respects every pathway—direct work, apprenticeship/trade school, and college—based on verifiable math rather than stereotypes. Follow the worked example step by step; replay or pause any part before continuing.",
     "When comparing pathways after high school, never rely on a single statistic like 'average college salary' or 'zero tuition today.' Build a timeline across the same years—first at 6 years, then looking ahead to 15+ years—and track four lines: (1) Direct costs paid, (2) Debt borrowed and monthly payments, (3) Foregone full-time income during training, and (4) Realistic local median wages for the *specific* occupation upon completion. That side-by-side method respects every pathway—direct work, apprenticeship/trade school, and college—based on verifiable math rather than stereotypes. Listen or read along; use a key word, tap, or card when ready.",
-    "When comparing pathways after high school, never rely on a single statistic like 'average college salary' or 'zero tuition today.' Build a timeline across the same years—first at 6 years, then looking ahead to 15+ years—and track four lines: (1) Direct costs paid, (2) Debt borrowed and monthly payments, (3) Foregone full-time income during training, and (4) Realistic local median wages for the *specific* occupation upon completion. That side-by-side method respects every pathway—direct work, apprenticeship/trade school, and college—based on verifiable math rather than stereotypes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator mirroring the lesson board while reading aloud; no response is required yet. Say: When comparing pathways after high school, never rely on a single statistic like 'average college salary' or 'zero tuition today.' Build a timeline across the same years—first at 6 years, then looking ahead to 15+ years—and track four lines: (1) Direct costs paid, (2) Debt borrowed and monthly payments, (3) Foregone full-time income during training, and (4) Realistic local median wages for the *specific* occupation upon completion. That side-by-side method respects every pathway—direct work, apprenticeship/trade school, and college—based on verifiable math rather than stereotypes.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-transfer", title: "Compare three pathways after school: senior career-planning conference",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1135,10 +980,8 @@ const activities: Activity[] = [
   }, [
     "A student choosing between a paid union electrical apprenticeship (earning $38,000–$65,000 while training with minimal debt) and a private university degree requiring $95,000 in loans for an entry salary of $52,000 asks for an evidence-based comparison. Which conclusion is soundest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student choosing between a paid union electrical apprenticeship (earning $38,000–$65,000 while training with minimal debt) and a private university degree requiring $95,000 in loans for an entry salary of $52,000 asks for an evidence-based comparison. Which conclusion is soundest? Answer with a single key word, number, tap, or card choice.",
-    "A student choosing between a paid union electrical apprenticeship (earning $38,000–$65,000 while training with minimal debt) and a private university degree requiring $95,000 in loans for an entry salary of $52,000 asks for an evidence-based comparison. Which conclusion is soundest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, a student choosing between a paid union electrical apprenticeship (earning $38,000–$65,000 while training with minimal debt) and a private university degree requiring $95,000 in loans for an entry salary of $52,000 asks for an evidence-based comparison. Which conclusion is soundest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-pathway-cost-compare-show", title: "Compare three pathways after school: show what you know",
     skillId: S_aivoSocialStudies10PathwayCostCompare, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-pathway-cost-compare","rubric-cards","help-cards"],
@@ -1149,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Using the 6-year comparison table, which evidence-backed summary accurately evaluates all three pathways without oversimplifying? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 6-year comparison table, which evidence-backed summary accurately evaluates all three pathways without oversimplifying? Answer with a single key word, number, tap, or card choice.",
-    "Using the 6-year comparison table, which evidence-backed summary accurately evaluates all three pathways without oversimplifying? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Bureau of Labor Statistics (BLS) earnings-by-credential table, 6-year cash-flow comparison sheet, and debt-payoff calculator on the desk, using the 6-year comparison table, which evidence-backed summary accurately evaluates all three pathways without oversimplifying? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-instruction", title: "Read direction and scale in a population flow: worked example",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns","steps"],
@@ -1161,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "Reading a thematic population-flow map starts with decoding its visual geometry before jumping to explanations. Arrow direction reveals origin and destination, arrow width encodes scale (volume of people moving), and color or symbol coding distinguishes categories such as forced displacement versus labor migration. In Corridor 1, proportional arrows immediately overturn a widespread misconception: more than two-thirds of refugees (820,000 of 1.2 million) relocate just across the nearest border into neighboring countries rather than distant wealthy nations. Once the spatial pattern is accurately described, geographers connect it to documented push factors (armed conflict, multi-year drought) and pull or intervening factors (border proximity, shared language, port-hub job growth, or visa barriers). Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading a thematic population-flow map starts with decoding its visual geometry before jumping to explanations. Arrow direction reveals origin and destination, arrow width encodes scale (volume of people moving), and color or symbol coding distinguishes categories such as forced displacement versus labor migration. In Corridor 1, proportional arrows immediately overturn a widespread misconception: more than two-thirds of refugees (820,000 of 1.2 million) relocate just across the nearest border into neighboring countries rather than distant wealthy nations. Once the spatial pattern is accurately described, geographers connect it to documented push factors (armed conflict, multi-year drought) and pull or intervening factors (border proximity, shared language, port-hub job growth, or visa barriers). Listen or read along; use a key word, tap, or card when ready.",
-    "Reading a thematic population-flow map starts with decoding its visual geometry before jumping to explanations. Arrow direction reveals origin and destination, arrow width encodes scale (volume of people moving), and color or symbol coding distinguishes categories such as forced displacement versus labor migration. In Corridor 1, proportional arrows immediately overturn a widespread misconception: more than two-thirds of refugees (820,000 of 1.2 million) relocate just across the nearest border into neighboring countries rather than distant wealthy nations. Once the spatial pattern is accurately described, geographers connect it to documented push factors (armed conflict, multi-year drought) and pull or intervening factors (border proximity, shared language, port-hub job growth, or visa barriers). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Reading a thematic population-flow map starts with decoding its visual geometry before jumping to explanations. Arrow direction reveals origin and destination, arrow width encodes scale (volume of people moving), and color or symbol coding distinguishes categories such as forced displacement versus labor migration. In Corridor 1, proportional arrows immediately overturn a widespread misconception: more than two-thirds of refugees (820,000 of 1.2 million) relocate just across the nearest border into neighboring countries rather than distant wealthy nations. Once the spatial pattern is accurately described, geographers connect it to documented push factors (armed conflict, multi-year drought) and pull or intervening factors (border proximity, shared language, port-hub job growth, or visa barriers).",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-guided", title: "Read direction and scale in a population flow: guided practice",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns","steps"],
@@ -1174,10 +1013,8 @@ const activities: Activity[] = [
   }, [
     "Read the proportional arrow counts for Corridor 1 in the map summary. What primary spatial pattern do the arrow widths reveal about where displaced people from Conflict Basin X go? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the proportional arrow counts for Corridor 1 in the map summary. What primary spatial pattern do the arrow widths reveal about where displaced people from Conflict Basin X go? Answer with a single key word, number, tap, or card choice.",
-    "Read the proportional arrow counts for Corridor 1 in the map summary. What primary spatial pattern do the arrow widths reveal about where displaced people from Conflict Basin X go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, read the proportional arrow counts for Corridor 1 in the map summary. What primary spatial pattern do the arrow widths reveal about where displaced people from Conflict Basin X go? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-independent", title: "Read direction and scale in a population flow: independent check",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns"],
@@ -1187,10 +1024,8 @@ const activities: Activity[] = [
   }, [
     "Corridor 2 shows 450,000 adults migrating from Rural Agricultural Belt A to Coastal Hub B during a three-year drought and a 22% manufacturing expansion in Hub B. Which causal explanation aligns most closely with geographic migration theory? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Corridor 2 shows 450,000 adults migrating from Rural Agricultural Belt A to Coastal Hub B during a three-year drought and a 22% manufacturing expansion in Hub B. Which causal explanation aligns most closely with geographic migration theory? Answer with a single key word, number, tap, or card choice.",
-    "Corridor 2 shows 450,000 adults migrating from Rural Agricultural Belt A to Coastal Hub B during a three-year drought and a 22% manufacturing expansion in Hub B. Which causal explanation aligns most closely with geographic migration theory? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, corridor 2 shows 450,000 adults migrating from Rural Agricultural Belt A to Coastal Hub B during a three-year drought and a 22% manufacturing expansion in Hub B. Which causal explanation aligns most closely with geographic migration theory? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-match", title: "Read direction and scale in a population flow: sort and match",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns"],
@@ -1205,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Match each element of a population-flow analysis to its geographic function. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each element of a population-flow analysis to its geographic function. Tap, slide, or name each matching pair.",
-    "Match each element of a population-flow analysis to its geographic function. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, match each element of a population-flow analysis to its geographic function. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-check", title: "Read direction and scale in a population flow: formative check",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns","rubric-cards"],
@@ -1218,10 +1051,8 @@ const activities: Activity[] = [
   }, [
     "Why must a geographer examine *both* arrow direction and arrow width before concluding that a destination country faces a major population surge? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must a geographer examine *both* arrow direction and arrow width before concluding that a destination country faces a major population surge? Answer with a single key word, number, tap, or card choice.",
-    "Why must a geographer examine *both* arrow direction and arrow width before concluding that a destination country faces a major population surge? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, why must a geographer examine *both* arrow direction and arrow width before concluding that a destination country faces a major population surge? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-reteach", title: "Read direction and scale in a population flow: another way in",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns","steps"],
@@ -1230,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "Follow the three-step D-S-C check on any migration flow map: **D = Direction** (where do arrows begin and end—rural-to-urban, cross-border, or intercontinental?), **S = Scale** (check the proportional legend and counts so a thin long arrow does not fool you into overestimating volume), and **C = Cause** (link the documented pattern to concrete push factors at the origin, pull factors at the destination, and intervening obstacles or proximity effects along the route). Separating *what the map shows* from *why it happened* keeps spatial claims grounded in evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow the three-step D-S-C check on any migration flow map: **D = Direction** (where do arrows begin and end—rural-to-urban, cross-border, or intercontinental?), **S = Scale** (check the proportional legend and counts so a thin long arrow does not fool you into overestimating volume), and **C = Cause** (link the documented pattern to concrete push factors at the origin, pull factors at the destination, and intervening obstacles or proximity effects along the route). Separating *what the map shows* from *why it happened* keeps spatial claims grounded in evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow the three-step D-S-C check on any migration flow map: **D = Direction** (where do arrows begin and end—rural-to-urban, cross-border, or intercontinental?), **S = Scale** (check the proportional legend and counts so a thin long arrow does not fool you into overestimating volume), and **C = Cause** (link the documented pattern to concrete push factors at the origin, pull factors at the destination, and intervening obstacles or proximity effects along the route). Separating *what the map shows* from *why it happened* keeps spatial claims grounded in evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer mirroring the lesson board while reading aloud; no response is required yet. Say: Follow the three-step D-S-C check on any migration flow map: **D = Direction** (where do arrows begin and end—rural-to-urban, cross-border, or intercontinental?), **S = Scale** (check the proportional legend and counts so a thin long arrow does not fool you into overestimating volume), and **C = Cause** (link the documented pattern to concrete push factors at the origin, pull factors at the destination, and intervening obstacles or proximity effects along the route). Separating *what the map shows* from *why it happened* keeps spatial claims grounded in evidence.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-transfer", title: "Read direction and scale in a population flow: humanitarian logistics planning",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1244,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "An international relief agency reviews Corridor 1's map to allocate emergency clinics and school tents. Where does the mapped scale justify concentrating the largest immediate medical and shelter capacity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An international relief agency reviews Corridor 1's map to allocate emergency clinics and school tents. Where does the mapped scale justify concentrating the largest immediate medical and shelter capacity? Answer with a single key word, number, tap, or card choice.",
-    "An international relief agency reviews Corridor 1's map to allocate emergency clinics and school tents. Where does the mapped scale justify concentrating the largest immediate medical and shelter capacity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, an international relief agency reviews Corridor 1's map to allocate emergency clinics and school tents. Where does the mapped scale justify concentrating the largest immediate medical and shelter capacity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-population-flow-patterns-show", title: "Read direction and scale in a population flow: show what you know",
     skillId: S_aivoSocialStudies10PopulationFlowPatterns, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-population-flow-patterns","rubric-cards","help-cards"],
@@ -1258,10 +1085,8 @@ const activities: Activity[] = [
   }, [
     "Which brief geographic report accurately describes the mapped pattern in Corridor 1 and supports one cause for the destination distribution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which brief geographic report accurately describes the mapped pattern in Corridor 1 and supports one cause for the destination distribution? Answer with a single key word, number, tap, or card choice.",
-    "Which brief geographic report accurately describes the mapped pattern in Corridor 1 and supports one cause for the destination distribution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportional-arrow migration flow map, UNHCR regional displacement table, and push-pull causal analysis organizer on the desk, which brief geographic report accurately describes the mapped pattern in Corridor 1 and supports one cause for the destination distribution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-instruction", title: "Check the reach of a United Nations response: worked example",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case","steps"],
@@ -1270,10 +1095,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating a United Nations crisis response requires comparing the UN's Charter authority with the political will of its sovereign member states. Because the UN has no standing army of its own and relies on member nations for troops, funding, and Security Council authorization, its reach depends sharply on consensus—especially among the five veto-holding permanent members (P5). During the 1956 Suez Crisis, creative General Assembly diplomacy plus host-country consent allowed UNEF peacekeepers to monitor a ceasefire and troop withdrawal effectively. In stark contrast, during the 1994 Rwandan Genocide, a restrictive Chapter VI mandate and Security Council members' refusal to commit troops or authorize Chapter VII intervention left peacekeepers unable to halt mass slaughter, demonstrating that UN effectiveness rises or collapses with member-state commitment. Follow the worked example step by step; replay or pause any part before continuing.",
     "Evaluating a United Nations crisis response requires comparing the UN's Charter authority with the political will of its sovereign member states. Because the UN has no standing army of its own and relies on member nations for troops, funding, and Security Council authorization, its reach depends sharply on consensus—especially among the five veto-holding permanent members (P5). During the 1956 Suez Crisis, creative General Assembly diplomacy plus host-country consent allowed UNEF peacekeepers to monitor a ceasefire and troop withdrawal effectively. In stark contrast, during the 1994 Rwandan Genocide, a restrictive Chapter VI mandate and Security Council members' refusal to commit troops or authorize Chapter VII intervention left peacekeepers unable to halt mass slaughter, demonstrating that UN effectiveness rises or collapses with member-state commitment. Listen or read along; use a key word, tap, or card when ready.",
-    "Evaluating a United Nations crisis response requires comparing the UN's Charter authority with the political will of its sovereign member states. Because the UN has no standing army of its own and relies on member nations for troops, funding, and Security Council authorization, its reach depends sharply on consensus—especially among the five veto-holding permanent members (P5). During the 1956 Suez Crisis, creative General Assembly diplomacy plus host-country consent allowed UNEF peacekeepers to monitor a ceasefire and troop withdrawal effectively. In stark contrast, during the 1994 Rwandan Genocide, a restrictive Chapter VI mandate and Security Council members' refusal to commit troops or authorize Chapter VII intervention left peacekeepers unable to halt mass slaughter, demonstrating that UN effectiveness rises or collapses with member-state commitment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier mirroring the lesson board while reading aloud; no response is required yet. Say: Evaluating a United Nations crisis response requires comparing the UN's Charter authority with the political will of its sovereign member states. Because the UN has no standing army of its own and relies on member nations for troops, funding, and Security Council authorization, its reach depends sharply on consensus—especially among the five veto-holding permanent members (P5). During the 1956 Suez Crisis, creative General Assembly diplomacy plus host-country consent allowed UNEF peacekeepers to monitor a ceasefire and troop withdrawal effectively. In stark contrast, during the 1994 Rwandan Genocide, a restrictive Chapter VI mandate and Security Council members' refusal to commit troops or authorize Chapter VII intervention left peacekeepers unable to halt mass slaughter, demonstrating that UN effectiveness rises or collapses with member-state commitment.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-guided", title: "Check the reach of a United Nations response: guided practice",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case","steps"],
@@ -1283,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Compare Case A (1956 Suez) and Case B (1994 Rwanda) in the dossier. Why could UN peacekeepers stabilize the Suez disengagement while UNAMIR could not stop the Rwandan genocide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Case A (1956 Suez) and Case B (1994 Rwanda) in the dossier. Why could UN peacekeepers stabilize the Suez disengagement while UNAMIR could not stop the Rwandan genocide? Answer with a single key word, number, tap, or card choice.",
-    "Compare Case A (1956 Suez) and Case B (1994 Rwanda) in the dossier. Why could UN peacekeepers stabilize the Suez disengagement while UNAMIR could not stop the Rwandan genocide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, compare Case A (1956 Suez) and Case B (1994 Rwanda) in the dossier. Why could UN peacekeepers stabilize the Suez disengagement while UNAMIR could not stop the Rwandan genocide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-independent", title: "Check the reach of a United Nations response: independent check",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case"],
@@ -1296,10 +1117,8 @@ const activities: Activity[] = [
   }, [
     "Under Article 27 of the UN Charter, what happens when a proposed Chapter VII resolution imposing binding military sanctions against an aggressor receives 14 votes in favor and 1 'no' vote from a permanent Security Council member? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Under Article 27 of the UN Charter, what happens when a proposed Chapter VII resolution imposing binding military sanctions against an aggressor receives 14 votes in favor and 1 'no' vote from a permanent Security Council member? Answer with a single key word, number, tap, or card choice.",
-    "Under Article 27 of the UN Charter, what happens when a proposed Chapter VII resolution imposing binding military sanctions against an aggressor receives 14 votes in favor and 1 'no' vote from a permanent Security Council member? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, under Article 27 of the UN Charter, what happens when a proposed Chapter VII resolution imposing binding military sanctions against an aggressor receives 14 votes in favor and 1 'no' vote from a permanent Security Council member? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-match", title: "Check the reach of a United Nations response: sort and match",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case"],
@@ -1314,10 +1133,8 @@ const activities: Activity[] = [
   }, [
     "Match each UN institutional feature or action to what it enables or constrains during an international crisis. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each UN institutional feature or action to what it enables or constrains during an international crisis. Tap, slide, or name each matching pair.",
-    "Match each UN institutional feature or action to what it enables or constrains during an international crisis. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, match each UN institutional feature or action to what it enables or constrains during an international crisis. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-check", title: "Check the reach of a United Nations response: formative check",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case","rubric-cards"],
@@ -1327,10 +1144,8 @@ const activities: Activity[] = [
   }, [
     "Following the 1994 failure in Rwanda and the 1995 massacre at Srebrenica, why did UN member states adopt the 2005 'Responsibility to Protect' (R2P) framework—and what structural limit still remains? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Following the 1994 failure in Rwanda and the 1995 massacre at Srebrenica, why did UN member states adopt the 2005 'Responsibility to Protect' (R2P) framework—and what structural limit still remains? Answer with a single key word, number, tap, or card choice.",
-    "Following the 1994 failure in Rwanda and the 1995 massacre at Srebrenica, why did UN member states adopt the 2005 'Responsibility to Protect' (R2P) framework—and what structural limit still remains? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, following the 1994 failure in Rwanda and the 1995 massacre at Srebrenica, why did UN member states adopt the 2005 'Responsibility to Protect' (R2P) framework—and what structural limit still remains? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-reteach", title: "Check the reach of a United Nations response: another way in",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case","steps"],
@@ -1339,10 +1154,8 @@ const activities: Activity[] = [
   }, [
     "Judge any UN response through a realistic two-column lens: **What the UN Can Do** (convene diplomacy, verify ceasefires with host consent, coordinate global refugee and food relief, pass binding Chapter VII action *when major powers agree*) versus **What Limits the UN** (no independent army, reliance on member funding/troops, state sovereignty norms, and the P5 Security Council veto). Treating the UN as either an all-powerful world government or a useless forum misses the institutional truth: it is a tool whose reach matches what its member states authorize and resource. Follow the worked example step by step; replay or pause any part before continuing.",
     "Judge any UN response through a realistic two-column lens: **What the UN Can Do** (convene diplomacy, verify ceasefires with host consent, coordinate global refugee and food relief, pass binding Chapter VII action *when major powers agree*) versus **What Limits the UN** (no independent army, reliance on member funding/troops, state sovereignty norms, and the P5 Security Council veto). Treating the UN as either an all-powerful world government or a useless forum misses the institutional truth: it is a tool whose reach matches what its member states authorize and resource. Listen or read along; use a key word, tap, or card when ready.",
-    "Judge any UN response through a realistic two-column lens: **What the UN Can Do** (convene diplomacy, verify ceasefires with host consent, coordinate global refugee and food relief, pass binding Chapter VII action *when major powers agree*) versus **What Limits the UN** (no independent army, reliance on member funding/troops, state sovereignty norms, and the P5 Security Council veto). Treating the UN as either an all-powerful world government or a useless forum misses the institutional truth: it is a tool whose reach matches what its member states authorize and resource. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier mirroring the lesson board while reading aloud; no response is required yet. Say: Judge any UN response through a realistic two-column lens: **What the UN Can Do** (convene diplomacy, verify ceasefires with host consent, coordinate global refugee and food relief, pass binding Chapter VII action *when major powers agree*) versus **What Limits the UN** (no independent army, reliance on member funding/troops, state sovereignty norms, and the P5 Security Council veto). Treating the UN as either an all-powerful world government or a useless forum misses the institutional truth: it is a tool whose reach matches what its member states authorize and resource.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-transfer", title: "Check the reach of a United Nations response: foreign policy briefing memo",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1353,10 +1166,8 @@ const activities: Activity[] = [
   }, [
     "A veto by a permanent Security Council member blocks a Chapter VII arms embargo during a regional war. Which assessment accurately identifies what UN bodies can still do—and what they cannot do—under the Charter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A veto by a permanent Security Council member blocks a Chapter VII arms embargo during a regional war. Which assessment accurately identifies what UN bodies can still do—and what they cannot do—under the Charter? Answer with a single key word, number, tap, or card choice.",
-    "A veto by a permanent Security Council member blocks a Chapter VII arms embargo during a regional war. Which assessment accurately identifies what UN bodies can still do—and what they cannot do—under the Charter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, a veto by a permanent Security Council member blocks a Chapter VII arms embargo during a regional war. Which assessment accurately identifies what UN bodies can still do—and what they cannot do—under the Charter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-un-conflict-case-show", title: "Check the reach of a United Nations response: show what you know",
     skillId: S_aivoSocialStudies10UnConflictCase, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-un-conflict-case","rubric-cards","help-cards"],
@@ -1367,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "A high-school seminar asks you to evaluate the United Nations' response to the 1994 Rwandan crisis. Which judgment best aligns Charter authority with documented outcomes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school seminar asks you to evaluate the United Nations' response to the 1994 Rwandan crisis. Which judgment best aligns Charter authority with documented outcomes? Answer with a single key word, number, tap, or card choice.",
-    "A high-school seminar asks you to evaluate the United Nations' response to the 1994 Rwandan crisis. Which judgment best aligns Charter authority with documented outcomes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful UN Charter Chapters VI and VII excerpts, Security Council structure chart, and 1956 Suez / 1994 Rwanda case dossier on the desk, a high-school seminar asks you to evaluate the United Nations' response to the 1994 Rwandan crisis. Which judgment best aligns Charter authority with documented outcomes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-instruction", title: "Apply tax brackets to a fictional paycheck record: worked example",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation","steps"],
@@ -1379,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "U.S. federal income tax uses a progressive marginal bracket system—meaning a higher tax bracket applies only to the slice of taxable income above that threshold, never retroactively to every dollar you earned. Computing tax from a fictional W-2 follows three disciplined steps. First, subtract the standard deduction ($14,600 in our practice table) from W-2 Box 1 gross wages to get taxable income. Second, split that taxable income into bracket slices and multiply each slice by its own rate—10% on the first $11,600, 12% on dollars from $11,601 to $47,150, and 22% on dollars above $47,150. Third, add the slice taxes together to get total federal income tax, which produces a much lower effective tax rate (7.34% in the worked example) than the top marginal bracket (12%). Follow the worked example step by step; replay or pause any part before continuing.",
     "U.S. federal income tax uses a progressive marginal bracket system—meaning a higher tax bracket applies only to the slice of taxable income above that threshold, never retroactively to every dollar you earned. Computing tax from a fictional W-2 follows three disciplined steps. First, subtract the standard deduction ($14,600 in our practice table) from W-2 Box 1 gross wages to get taxable income. Second, split that taxable income into bracket slices and multiply each slice by its own rate—10% on the first $11,600, 12% on dollars from $11,601 to $47,150, and 22% on dollars above $47,150. Third, add the slice taxes together to get total federal income tax, which produces a much lower effective tax rate (7.34% in the worked example) than the top marginal bracket (12%). Listen or read along; use a key word, tap, or card when ready.",
-    "U.S. federal income tax uses a progressive marginal bracket system—meaning a higher tax bracket applies only to the slice of taxable income above that threshold, never retroactively to every dollar you earned. Computing tax from a fictional W-2 follows three disciplined steps. First, subtract the standard deduction ($14,600 in our practice table) from W-2 Box 1 gross wages to get taxable income. Second, split that taxable income into bracket slices and multiply each slice by its own rate—10% on the first $11,600, 12% on dollars from $11,601 to $47,150, and 22% on dollars above $47,150. Third, add the slice taxes together to get total federal income tax, which produces a much lower effective tax rate (7.34% in the worked example) than the top marginal bracket (12%). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator mirroring the lesson board while reading aloud; no response is required yet. Say: U.S. federal income tax uses a progressive marginal bracket system—meaning a higher tax bracket applies only to the slice of taxable income above that threshold, never retroactively to every dollar you earned. Computing tax from a fictional W-2 follows three disciplined steps. First, subtract the standard deduction ($14,600 in our practice table) from W-2 Box 1 gross wages to get taxable income. Second, split that taxable income into bracket slices and multiply each slice by its own rate—10% on the first $11,600, 12% on dollars from $11,601 to $47,150, and 22% on dollars above $47,150. Third, add the slice taxes together to get total federal income tax, which produces a much lower effective tax rate (7.34% in the worked example) than the top marginal bracket (12%).",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-guided", title: "Apply tax brackets to a fictional paycheck record: guided practice",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation","steps"],
@@ -1392,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Check Step 2 and Step 3 of the worked fictional example ($42,600 gross wages, $28,000 taxable income). Why is the total tax $3,128 rather than $3,360 (12% of $28,000)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check Step 2 and Step 3 of the worked fictional example ($42,600 gross wages, $28,000 taxable income). Why is the total tax $3,128 rather than $3,360 (12% of $28,000)? Answer with a single key word, number, tap, or card choice.",
-    "Check Step 2 and Step 3 of the worked fictional example ($42,600 gross wages, $28,000 taxable income). Why is the total tax $3,128 rather than $3,360 (12% of $28,000)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, check Step 2 and Step 3 of the worked fictional example ($42,600 gross wages, $28,000 taxable income). Why is the total tax $3,128 rather than $3,360 (12% of $28,000)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-independent", title: "Apply tax brackets to a fictional paycheck record: independent check",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation"],
@@ -1405,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "A fictional single filer's W-2 Box 1 shows $68,600 in wages. Using the practice standard deduction ($14,600) and brackets (10% up to $11,600; 12% from $11,601 to $47,150; 22% above $47,150), what is the total federal income tax owed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fictional single filer's W-2 Box 1 shows $68,600 in wages. Using the practice standard deduction ($14,600) and brackets (10% up to $11,600; 12% from $11,601 to $47,150; 22% above $47,150), what is the total federal income tax owed? Answer with a single key word, number, tap, or card choice.",
-    "A fictional single filer's W-2 Box 1 shows $68,600 in wages. Using the practice standard deduction ($14,600) and brackets (10% up to $11,600; 12% from $11,601 to $47,150; 22% above $47,150), what is the total federal income tax owed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, a fictional single filer's W-2 Box 1 shows $68,600 in wages. Using the practice standard deduction ($14,600) and brackets (10% up to $11,600; 12% from $11,601 to $47,150; 22% above $47,150), what is the total federal income tax owed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-match", title: "Apply tax brackets to a fictional paycheck record: sort and match",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation"],
@@ -1423,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "Match each federal income tax term to its accurate meaning in a W-2 bracket calculation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each federal income tax term to its accurate meaning in a W-2 bracket calculation. Tap, slide, or name each matching pair.",
-    "Match each federal income tax term to its accurate meaning in a W-2 bracket calculation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, match each federal income tax term to its accurate meaning in a W-2 bracket calculation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-check", title: "Apply tax brackets to a fictional paycheck record: formative check",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation","rubric-cards"],
@@ -1436,10 +1237,8 @@ const activities: Activity[] = [
   }, [
     "A single filer with $14,600 standard deduction earns $24,600 in W-2 Box 1 wages, giving $10,000 in taxable income. Which calculation correctly yields the federal income tax owed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A single filer with $14,600 standard deduction earns $24,600 in W-2 Box 1 wages, giving $10,000 in taxable income. Which calculation correctly yields the federal income tax owed? Answer with a single key word, number, tap, or card choice.",
-    "A single filer with $14,600 standard deduction earns $24,600 in W-2 Box 1 wages, giving $10,000 in taxable income. Which calculation correctly yields the federal income tax owed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, a single filer with $14,600 standard deduction earns $24,600 in W-2 Box 1 wages, giving $10,000 in taxable income. Which calculation correctly yields the federal income tax owed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-reteach", title: "Apply tax brackets to a fictional paycheck record: another way in",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation","steps"],
@@ -1448,10 +1247,8 @@ const activities: Activity[] = [
   }, [
     "Picture progressive tax brackets like stacking water into labeled measuring buckets. First, pour off the Standard Deduction ($14,600)—that amount pays 0% federal income tax. Next, pour the remaining Taxable Income into Bucket 1 (holds up to $11,600, taxed at 10%). Only the overflow spills into Bucket 2 (holds the next $35,550 up to $47,150, taxed at 12%). Only overflow past $47,150 spills into Bucket 3 (taxed at 22%). Moving into a higher bucket NEVER changes the tax already sitting in the lower buckets, so earning a raise always increases your after-tax take-home pay. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture progressive tax brackets like stacking water into labeled measuring buckets. First, pour off the Standard Deduction ($14,600)—that amount pays 0% federal income tax. Next, pour the remaining Taxable Income into Bucket 1 (holds up to $11,600, taxed at 10%). Only the overflow spills into Bucket 2 (holds the next $35,550 up to $47,150, taxed at 12%). Only overflow past $47,150 spills into Bucket 3 (taxed at 22%). Moving into a higher bucket NEVER changes the tax already sitting in the lower buckets, so earning a raise always increases your after-tax take-home pay. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture progressive tax brackets like stacking water into labeled measuring buckets. First, pour off the Standard Deduction ($14,600)—that amount pays 0% federal income tax. Next, pour the remaining Taxable Income into Bucket 1 (holds up to $11,600, taxed at 10%). Only the overflow spills into Bucket 2 (holds the next $35,550 up to $47,150, taxed at 12%). Only overflow past $47,150 spills into Bucket 3 (taxed at 22%). Moving into a higher bucket NEVER changes the tax already sitting in the lower buckets, so earning a raise always increases your after-tax take-home pay. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator mirroring the lesson board while reading aloud; no response is required yet. Say: Picture progressive tax brackets like stacking water into labeled measuring buckets. First, pour off the Standard Deduction ($14,600)—that amount pays 0% federal income tax. Next, pour the remaining Taxable Income into Bucket 1 (holds up to $11,600, taxed at 10%). Only the overflow spills into Bucket 2 (holds the next $35,550 up to $47,150, taxed at 12%). Only overflow past $47,150 spills into Bucket 3 (taxed at 22%). Moving into a higher bucket NEVER changes the tax already sitting in the lower buckets, so earning a raise always increases your after-tax take-home pay.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-transfer", title: "Apply tax brackets to a fictional paycheck record: evaluating a workplace raise",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1462,10 +1259,8 @@ const activities: Activity[] = [
   }, [
     "A worker whose taxable income is $46,150 receives a $2,000 raise, bringing taxable income to $48,150 (crossing the $47,150 threshold from 12% into 22%). A friend warns them to decline the raise because 'it pushes you into the 22% bracket.' What actually happens to the worker's taxes and take-home pay? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A worker whose taxable income is $46,150 receives a $2,000 raise, bringing taxable income to $48,150 (crossing the $47,150 threshold from 12% into 22%). A friend warns them to decline the raise because 'it pushes you into the 22% bracket.' What actually happens to the worker's taxes and take-home pay? Answer with a single key word, number, tap, or card choice.",
-    "A worker whose taxable income is $46,150 receives a $2,000 raise, bringing taxable income to $48,150 (crossing the $47,150 threshold from 12% into 22%). A friend warns them to decline the raise because 'it pushes you into the 22% bracket.' What actually happens to the worker's taxes and take-home pay? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, a worker whose taxable income is $46,150 receives a $2,000 raise, bringing taxable income to $48,150 (crossing the $47,150 threshold from 12% into 22%). A friend warns them to decline the raise because 'it pushes you into the 22% bracket.' What actually happens to the worker's taxes and take-home pay? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-w2-tax-computation-show", title: "Apply tax brackets to a fictional paycheck record: show what you know",
     skillId: S_aivoSocialStudies10W2TaxComputation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-w2-tax-computation","rubric-cards","help-cards"],
@@ -1476,10 +1271,8 @@ const activities: Activity[] = [
   }, [
     "A fictional W-2 shows $46,600 in Box 1 wages. After subtracting the $14,600 standard deduction, taxable income is $32,000. Which step-by-step calculation correctly finds federal income tax owed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fictional W-2 shows $46,600 in Box 1 wages. After subtracting the $14,600 standard deduction, taxable income is $32,000. Which step-by-step calculation correctly finds federal income tax owed? Answer with a single key word, number, tap, or card choice.",
-    "A fictional W-2 shows $46,600 in Box 1 wages. After subtracting the $14,600 standard deduction, taxable income is $32,000. Which step-by-step calculation correctly finds federal income tax owed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful fictional W-2 wage statement, simplified progressive tax-bracket worksheet, and marginal-versus-effective rate calculator on the desk, a fictional W-2 shows $46,600 in Box 1 wages. After subtracting the $14,600 standard deduction, taxable income is $32,000. Which step-by-step calculation correctly finds federal income tax owed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-instruction", title: "Link conditions and decisions before World War II: worked example",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links","steps"],
@@ -1488,10 +1281,8 @@ const activities: Activity[] = [
   }, [
     "The outbreak of World War II in Europe in September 1939 cannot be explained by a single isolated event; it resulted from three interacting historical forces that fed into specific leadership decisions. First, the 1919 Treaty of Versailles created lasting resentment and fragile boundaries—yet Versailles alone did not collapse German democracy, as shown by the Weimar Republic's mid-1920s recovery and the Nazis' tiny 2.6% vote share in 1928. Second, the 1929 Great Depression shattered that fragile stability, driving mass unemployment and propelling the Nazi Party to 37.3% in 1932 and Hitler into power in 1933. Third, Hitler's deliberate expansionist ideology collided with Western appeasement and League of Nations paralysis—from the Rhineland to Munich—convincing Berlin it could invade Poland in September 1939 without facing effective resistance. Follow the worked example step by step; replay or pause any part before continuing.",
     "The outbreak of World War II in Europe in September 1939 cannot be explained by a single isolated event; it resulted from three interacting historical forces that fed into specific leadership decisions. First, the 1919 Treaty of Versailles created lasting resentment and fragile boundaries—yet Versailles alone did not collapse German democracy, as shown by the Weimar Republic's mid-1920s recovery and the Nazis' tiny 2.6% vote share in 1928. Second, the 1929 Great Depression shattered that fragile stability, driving mass unemployment and propelling the Nazi Party to 37.3% in 1932 and Hitler into power in 1933. Third, Hitler's deliberate expansionist ideology collided with Western appeasement and League of Nations paralysis—from the Rhineland to Munich—convincing Berlin it could invade Poland in September 1939 without facing effective resistance. Listen or read along; use a key word, tap, or card when ready.",
-    "The outbreak of World War II in Europe in September 1939 cannot be explained by a single isolated event; it resulted from three interacting historical forces that fed into specific leadership decisions. First, the 1919 Treaty of Versailles created lasting resentment and fragile boundaries—yet Versailles alone did not collapse German democracy, as shown by the Weimar Republic's mid-1920s recovery and the Nazis' tiny 2.6% vote share in 1928. Second, the 1929 Great Depression shattered that fragile stability, driving mass unemployment and propelling the Nazi Party to 37.3% in 1932 and Hitler into power in 1933. Third, Hitler's deliberate expansionist ideology collided with Western appeasement and League of Nations paralysis—from the Rhineland to Munich—convincing Berlin it could invade Poland in September 1939 without facing effective resistance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map mirroring the lesson board while reading aloud; no response is required yet. Say: The outbreak of World War II in Europe in September 1939 cannot be explained by a single isolated event; it resulted from three interacting historical forces that fed into specific leadership decisions. First, the 1919 Treaty of Versailles created lasting resentment and fragile boundaries—yet Versailles alone did not collapse German democracy, as shown by the Weimar Republic's mid-1920s recovery and the Nazis' tiny 2.6% vote share in 1928. Second, the 1929 Great Depression shattered that fragile stability, driving mass unemployment and propelling the Nazi Party to 37.3% in 1932 and Hitler into power in 1933. Third, Hitler's deliberate expansionist ideology collided with Western appeasement and League of Nations paralysis—from the Rhineland to Munich—convincing Berlin it could invade Poland in September 1939 without facing effective resistance.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-guided", title: "Link conditions and decisions before World War II: guided practice",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links","steps"],
@@ -1501,10 +1292,8 @@ const activities: Activity[] = [
   }, [
     "Look at Links 1 and 2 in the interwar causal chain. What specific voting evidence proves that the 1919 Treaty of Versailles alone did not automatically put the Nazi Party in power? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Links 1 and 2 in the interwar causal chain. What specific voting evidence proves that the 1919 Treaty of Versailles alone did not automatically put the Nazi Party in power? Answer with a single key word, number, tap, or card choice.",
-    "Look at Links 1 and 2 in the interwar causal chain. What specific voting evidence proves that the 1919 Treaty of Versailles alone did not automatically put the Nazi Party in power? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, look at Links 1 and 2 in the interwar causal chain. What specific voting evidence proves that the 1919 Treaty of Versailles alone did not automatically put the Nazi Party in power? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-independent", title: "Link conditions and decisions before World War II: independent check",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links"],
@@ -1514,10 +1303,8 @@ const activities: Activity[] = [
   }, [
     "Why did Britain and France reverse their policy of appeasement after Germany occupied the rest of Czechoslovakia in March 1939? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Britain and France reverse their policy of appeasement after Germany occupied the rest of Czechoslovakia in March 1939? Answer with a single key word, number, tap, or card choice.",
-    "Why did Britain and France reverse their policy of appeasement after Germany occupied the rest of Czechoslovakia in March 1939? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, why did Britain and France reverse their policy of appeasement after Germany occupied the rest of Czechoslovakia in March 1939? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-match", title: "Link conditions and decisions before World War II: sort and match",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links"],
@@ -1532,10 +1319,8 @@ const activities: Activity[] = [
   }, [
     "Connect each interwar milestone to the causal role it played on the road to World War II. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Connect each interwar milestone to the causal role it played on the road to World War II. Tap, slide, or name each matching pair.",
-    "Connect each interwar milestone to the causal role it played on the road to World War II. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, connect each interwar milestone to the causal role it played on the road to World War II. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-check", title: "Link conditions and decisions before World War II: formative check",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links","rubric-cards"],
@@ -1545,10 +1330,8 @@ const activities: Activity[] = [
   }, [
     "How did the August 1939 Nazi-Soviet Non-Aggression Pact directly shape Hitler's immediate decision to invade Poland on September 1, 1939? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did the August 1939 Nazi-Soviet Non-Aggression Pact directly shape Hitler's immediate decision to invade Poland on September 1, 1939? Answer with a single key word, number, tap, or card choice.",
-    "How did the August 1939 Nazi-Soviet Non-Aggression Pact directly shape Hitler's immediate decision to invade Poland on September 1, 1939? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, how did the August 1939 Nazi-Soviet Non-Aggression Pact directly shape Hitler's immediate decision to invade Poland on September 1, 1939? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-reteach", title: "Link conditions and decisions before World War II: another way in",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links","steps"],
@@ -1557,10 +1340,8 @@ const activities: Activity[] = [
   }, [
     "Think of the path to World War II in Europe as a three-stage fuse rather than one spark: **Conditions (Versailles grievances)** -> **Catalyst (Great Depression collapsing Weimar democracy and enabling Nazi rule)** -> **Decisions (Nazi rearmament and expansionism + Western appeasement + Nazi-Soviet Pact -> invasion of Poland)**. Testing each link against dates prevents monocausal errors: Versailles lasted ten years without producing a Nazi majority, and the Depression mattered because Nazi leaders converted economic despair into an aggressive war policy while democracies hesitated to deter early treaty violations. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of the path to World War II in Europe as a three-stage fuse rather than one spark: **Conditions (Versailles grievances)** -> **Catalyst (Great Depression collapsing Weimar democracy and enabling Nazi rule)** -> **Decisions (Nazi rearmament and expansionism + Western appeasement + Nazi-Soviet Pact -> invasion of Poland)**. Testing each link against dates prevents monocausal errors: Versailles lasted ten years without producing a Nazi majority, and the Depression mattered because Nazi leaders converted economic despair into an aggressive war policy while democracies hesitated to deter early treaty violations. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of the path to World War II in Europe as a three-stage fuse rather than one spark: **Conditions (Versailles grievances)** -> **Catalyst (Great Depression collapsing Weimar democracy and enabling Nazi rule)** -> **Decisions (Nazi rearmament and expansionism + Western appeasement + Nazi-Soviet Pact -> invasion of Poland)**. Testing each link against dates prevents monocausal errors: Versailles lasted ten years without producing a Nazi majority, and the Depression mattered because Nazi leaders converted economic despair into an aggressive war policy while democracies hesitated to deter early treaty violations. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map mirroring the lesson board while reading aloud; no response is required yet. Say: Think of the path to World War II in Europe as a three-stage fuse rather than one spark: **Conditions (Versailles grievances)** -> **Catalyst (Great Depression collapsing Weimar democracy and enabling Nazi rule)** -> **Decisions (Nazi rearmament and expansionism + Western appeasement + Nazi-Soviet Pact -> invasion of Poland)**. Testing each link against dates prevents monocausal errors: Versailles lasted ten years without producing a Nazi majority, and the Depression mattered because Nazi leaders converted economic despair into an aggressive war policy while democracies hesitated to deter early treaty violations.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-transfer", title: "Link conditions and decisions before World War II: historical causation essay peer-review",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:social-studies-g10-transfer","band:9-12"],
@@ -1571,10 +1352,8 @@ const activities: Activity[] = [
   }, [
     "A classmate's essay thesis states, 'World War II started directly because of the 1919 Treaty of Versailles, with nothing important changing between 1919 and 1939.' Which revision best strengthens the causal argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate's essay thesis states, 'World War II started directly because of the 1919 Treaty of Versailles, with nothing important changing between 1919 and 1939.' Which revision best strengthens the causal argument? Answer with a single key word, number, tap, or card choice.",
-    "A classmate's essay thesis states, 'World War II started directly because of the 1919 Treaty of Versailles, with nothing important changing between 1919 and 1939.' Which revision best strengthens the causal argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, a classmate's essay thesis states, 'World War II started directly because of the 1919 Treaty of Versailles, with nothing important changing between 1919 and 1939.' Which revision best strengthens the causal argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
-  remActivity({
+  ], "9-12", "social-studies-g10", unclaimedLevels),
+  remWaveActivity({
     id: "social-studies-g10-aivo-social-studies-10-ww2-causes-links-show", title: "Link conditions and decisions before World War II: show what you know",
     skillId: S_aivoSocialStudies10Ww2CausesLinks, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-social-studies-10-ww2-causes-links","rubric-cards","help-cards"],
@@ -1585,9 +1364,7 @@ const activities: Activity[] = [
   }, [
     "Which historical explanation most accurately links the Treaty of Versailles, the Great Depression, and expansionism to the outbreak of World War II in September 1939? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which historical explanation most accurately links the Treaty of Versailles, the Great Depression, and expansionism to the outbreak of World War II in September 1939? Answer with a single key word, number, tap, or card choice.",
-    "Which historical explanation most accurately links the Treaty of Versailles, the Great Depression, and expansionism to the outbreak of World War II in September 1939? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 1919–1939 interwar causal-chain timeline, Treaty of Versailles excerpts, Great Depression German voting chart, and Munich Agreement map on the desk, which historical explanation most accurately links the Treaty of Versailles, the Great Depression, and expansionism to the outbreak of World War II in September 1939? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "social-studies-g10"),
+  ], "9-12", "social-studies-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1607,7 +1384,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social Studies · Grade 10 · Skill Lessons · Fall 2026", "9-12", "financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator; 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix; 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards"),
+  levelAdaptations: remWaveLevelAdaptations("Social Studies · Grade 10 · Skill Lessons · Fall 2026", "9-12", "financial aid offer worksheet, gift-aid versus loan sorting cards, and postsecondary budget calculator; 1885 Berlin Conference and 1916 Sykes-Picot historical maps, current ethnolinguistic boundary overlays, and conflict evaluation matrix; 1929–1933 and 2007–2010 macroeconomic timelines, policy response evidence tables, and cause-effect evaluation cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

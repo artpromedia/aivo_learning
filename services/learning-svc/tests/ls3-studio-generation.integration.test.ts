@@ -126,6 +126,50 @@ test("two approved presentations for the same grade, objective and rubric, two l
   assert.ok(t.logLines.some((line) => line.includes("lesson_serving_decided") && line.includes(seqA.generationId)));
 });
 
+test("Studio prepare and reopen share the explainer and its engagement-only ledger", { skip: SKIP }, async () => {
+  const priorFlag = process.env.AIVO_FEATURE_LESSON_EXPLAINERS;
+  process.env.AIVO_FEATURE_LESSON_EXPLAINERS = "true";
+  try {
+    t.setAi((body) => kitReplyFor(body));
+    const fam = await learner(t.h, { grade: "4" });
+    const assignment = growthAssignment(fam, "growth-table");
+    const first = await authorizeAndPrepare(t, fam, assignment);
+    const doc = lessonSequenceDocumentSchema.parse(first.body);
+    const explainer = doc.explainer;
+    assert.ok(explainer?.script && doc.explainerSessionId, t.logLines.filter((line) => line.includes("explainer")).join("\n"));
+    assert.equal(explainer.contentHash, `sha256:${doc.contentSha256}`);
+    assert.equal(explainer.firstOffer, "preview");
+    assert.equal(explainer.overview?.status, "not_applicable");
+    assert.ok(explainer.script.scenes.some((scene) => scene.kind === "worked_example"));
+    assert.ok(explainer.script.scenes.every((scene) => !scene.narratedStepId));
+    const copied = JSON.stringify(explainer.script);
+    for (const step of kitLesson("growth-table").steps) {
+      assert.ok(!copied.includes(step.prompt));
+      assert.ok(!copied.includes(step.feedback));
+    }
+
+    const [before] = await sessionsFor(fam.learnerId);
+    const event = await call(t.h, fam.parentToken, "POST", `/api/learning/lesson-shell/${doc.explainerSessionId}/explainer/events`, {
+      explainerId: explainer.explainerId,
+      eventType: "explainer_skipped",
+      clientEventId: "studio-overview-skip",
+      payload: { fromState: "offer", positionBucket: 0, surface: "web" },
+    });
+    assert.equal(event.status, 200, event.raw);
+    const again = await prepareStudio(t, fam, { assignmentId: assignment.assignmentId, occurrenceId: assignment.occurrenceId });
+    const reopened = lessonSequenceDocumentSchema.parse(again.body);
+    assert.equal(reopened.explainer?.explainerId, explainer.explainerId);
+    assert.equal(reopened.explainer?.playback.state, "skipped");
+    const [after] = await sessionsFor(fam.learnerId);
+    assert.deepEqual(after.session_data.studio.steps, before.session_data.studio.steps);
+    assert.deepEqual(after.mastery_before, before.mastery_before);
+    assert.deepEqual(after.mastery_after, before.mastery_after);
+  } finally {
+    if (priorFlag === undefined) delete process.env.AIVO_FEATURE_LESSON_EXPLAINERS;
+    else process.env.AIVO_FEATURE_LESSON_EXPLAINERS = priorFlag;
+  }
+});
+
 test("a previously unseen topic, written for this test, is generated, reviewed and published", { skip: SKIP }, async () => {
   const fam = await learner(t.h, { grade: "5" });
   const lesson = {

@@ -11,7 +11,7 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
-import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell/client";
@@ -32,7 +32,7 @@ import { speak, stopSpeaking } from "@mobile/speak";
 import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
-import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { rememberLessonCompletion, rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
@@ -67,10 +67,12 @@ import {
 import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { triggerMobileHaptic } from "@mobile/lib/lowStimulation";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
 import { StageScratchpadNative } from "@mobile/components/learner-stage/DeferredScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
+import { IdleCheckInPrompt } from "@mobile/components/IdleCheckInPrompt";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { TeachingPlanChip } from "@mobile/components/TeachingPlanChip";
@@ -181,7 +183,7 @@ function newClientEventId(): string {
  * lesson shell renders unchanged.
  */
 function LessonTutorStage({ tutorId }: { tutorId?: string }) {
-  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate } = useApp();
+  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate, registerNavGuard } = useApp();
   const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
@@ -301,6 +303,10 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
   const practiceStart = React.useRef<View>(null);
   const subjectInput = React.useRef<import("react-native").TextInput>(null);
+  const [idleCheckInOpen, setIdleCheckInOpen] = React.useState(false);
+  const handleIdleTrigger = React.useCallback(() => {
+    setIdleCheckInOpen(true);
+  }, []);
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
@@ -352,6 +358,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
     engagementAccountId: currentUser?.userId ?? "",
     engagementTenantId: currentUser?.tenantId,
+    onIdle: handleIdleTrigger,
   });
   const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
   React.useEffect(() => {
@@ -388,6 +395,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // render-phase-safe (idempotent latch, cleared when no step is active).
   const lockedShellMode = React.useRef<LearnerPresentationMode | null>(null);
   const stepActive = session.status === "inStep" || session.status === "saving";
+  const leaveGuardRelease = React.useRef<(() => void) | null>(null);
   if (!stepActive) lockedShellMode.current = null;
   else if (lockedShellMode.current === null && learner.status !== "loading") {
     lockedShellMode.current = resolution.mode;
@@ -499,7 +507,54 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
    * learner can always add or switch for this session. The list exists so
    * MAKING that change permanent routes to the adult workflow.
    */
-  const { scanning: adultConfiguredScanning } = useLearnerProfile();
+  const {
+    scanning: adultConfiguredScanning,
+    lowStimulation: profileLowStim,
+    photosensitive: profilePhotosensitive,
+    hapticsEnabled: profileHaptics,
+    extraHints: profileExtraHints,
+    calmAudioCues,
+    quietCelebration,
+    confirmBeforeSubmit: profileConfirmBeforeSubmit,
+    checkWhenUnresponsive: profileCheckWhenUnresponsive,
+    a11y: profileA11y,
+  } = useLearnerProfile();
+  const rpExtras = session.renderProfile as {
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
+    photosensitive?: boolean;
+    confirmBeforeSubmit?: boolean;
+    checkWhenUnresponsive?: boolean;
+    healthSafety?: { checkWhenUnresponsive?: boolean };
+  } | null;
+  const effectiveConfirmBeforeSubmit =
+    profileConfirmBeforeSubmit || Boolean(rpExtras?.confirmBeforeSubmit);
+  const effectiveCheckWhenUnresponsive =
+    profileCheckWhenUnresponsive ||
+    Boolean(rpExtras?.checkWhenUnresponsive) ||
+    Boolean(rpExtras?.healthSafety?.checkWhenUnresponsive);
+  const effectivePhotosensitive = profilePhotosensitive || Boolean(rpExtras?.photosensitive);
+  const effectiveLowStim =
+    profileLowStim || Boolean(session.renderProfile?.lowStimulation) || effectivePhotosensitive;
+  const effectiveReducedMotion =
+    profileA11y.reduceMotion || Boolean(session.renderProfile?.reducedMotion) || effectiveLowStim || effectivePhotosensitive;
+  const effectiveHaptics =
+    (profileHaptics || Boolean(rpExtras?.hapticsEnabled)) && !effectivePhotosensitive;
+  const effectiveExtraHints = profileExtraHints || Boolean(rpExtras?.extraHints);
+
+  const prevHapticPhaseRef = React.useRef(session.phase);
+  React.useEffect(() => {
+    if (session.phase === prevHapticPhaseRef.current) return;
+    prevHapticPhaseRef.current = session.phase;
+    if (session.phase === "right" || session.phase === "accepted") {
+      triggerMobileHaptic(effectiveHaptics, {
+        reducedMotion: effectiveReducedMotion,
+        photosensitive: effectivePhotosensitive,
+        durationMs: 25,
+      });
+    }
+  }, [session.phase, effectiveHaptics, effectiveReducedMotion, effectivePhotosensitive]);
+
   const adultRequiredMethods = React.useMemo<readonly ResponseMethod[]>(
     () => (adultConfiguredScanning ? ["aac", "switch"] : []),
     [adultConfiguredScanning],
@@ -542,10 +597,24 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       try {
         await focusSession.exit();
       } finally {
+        leaveGuardRelease.current?.();
         setScreen("home");
       }
     })().catch(() => {});
   }, [exiting, session, setScreen, focusSession]);
+
+  // RT-12: while a step is active, Back, the shell chevron, tabs and sign-out
+  // open the same end-early path as "Save and exit". Never on the welcome
+  // step or after completion.
+  const exitAndSaveRef = React.useRef(exitAndSave);
+  exitAndSaveRef.current = exitAndSave;
+  const guardStep = stepActive && session.step?.kind !== "welcome";
+  React.useEffect(() => {
+    if (!guardStep || !registerNavGuard) return;
+    const release = registerNavGuard("tutor-stage", () => "lesson-in-progress", () => exitAndSaveRef.current());
+    leaveGuardRelease.current = release;
+    return () => { release(); if (leaveGuardRelease.current === release) leaveGuardRelease.current = null; };
+  }, [guardStep, registerNavGuard]);
 
   // Read the current step aloud (accommodation-aware), one path shared by
   // the prompt card's control, the support sheet and the AAC "Again please".
@@ -585,8 +654,14 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         clientEventId: newClientEventId(),
       }).catch(() => {});
     }
-    setScreen("calm");
-  }, [offline, session.sessionId, setScreen]);
+    // RT-54: emergency help is never gated, so the lesson guard is released first; Calm
+    // learns it came from a lesson and offers the way back to it.
+    leaveGuardRelease.current?.();
+    leaveGuardRelease.current = null;
+    navigate("calm", {
+      intent: navIntent({ canonicalPath: "/learner/calm", role: "learner", screen: "calm", query: { from: "lesson" }, parentDestination: "home" }),
+    });
+  }, [offline, session.sessionId, navigate]);
 
   // AAC quick words (W2 §4.8, Non-Verbal, via the shared contract): every
   // tap speaks and logs stage_help_request `{ aac: … }` (prototype parity),
@@ -740,7 +815,39 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     </View>
   );
 
-  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
+  const stagePreferences: StagePreferences = {
+    theme: session.renderProfile?.highContrast ? "high-contrast" : "light",
+    band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle",
+    reducedMotion: effectiveReducedMotion,
+    quiet: effectiveLowStim || quietCelebration || calmAudioCues,
+    soundEnabled: false,
+    hapticsEnabled: effectiveHaptics,
+    dir: I18nManager.isRTL ? "rtl" : "ltr",
+  };
+  // RT-01 / RT-11: hand the celebration screen the REAL session (name, mode,
+  // summary, goal) and REPLACE the stage entry so Back never re-enters (and
+  // re-prepares) the lesson.
+  const goToComplete = () => {
+    const scope = { accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId };
+    rememberLessonRewards(scope, session.rewards);
+    const summary = session.summary;
+    const evidence = summary?.scored === true ? summary.independent : undefined;
+    const gradedTotal = evidence ? evidence.solo + evidence.supported : 0;
+    const profileName = learner.status === "success" && learner.data?.id === learnerId ? learner.data.firstName : undefined;
+    const learnerName = (profileName ?? currentUser?.firstName ?? "").trim() || null;
+    rememberLessonCompletion(scope, summary ? {
+      mode: sessionMode,
+      learnerName,
+      stars: summary.stars,
+      mins: summary.mins,
+      hintsUsed: summary.hintsUsed,
+      breaks: summary.breaks,
+      independent: evidence && gradedTotal > 0 ? { solo: evidence.solo, total: gradedTotal } : null,
+      goal: session.lessonGoal?.goal?.trim() || null,
+    } : null);
+    leaveGuardRelease.current?.();
+    navigate("complete", { mode: "replace", stageTutor: stageTutor ?? null });
+  };
   let body: React.ReactNode;
   let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
@@ -823,9 +930,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       const resolverErrorAction = prepareResolverErrorAction(session.errorCode, refusal);
       body = safePlanError ? (
         <View style={s.gate} testID={safePlanError.testId}>
-          <Text style={s.gateTitle}>{safePlanError.title}</Text>
+          <Text style={s.gateTitle}>{t(safePlanError.titleKey)}</Text>
           <Text style={s.gateBody} accessibilityRole="alert">
-            {safePlanError.body}
+            {t(safePlanError.bodyKey)}
           </Text>
           <ScanTarget
             onActivate={() => (safePlanError.action === "retry" ? session.start() : setScreen("home"))}
@@ -1003,16 +1110,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     const code = completionDiagnosticToken(sync?.code);
     const ref = completionDiagnosticToken(sync?.correlationId);
     const stage = completionDiagnosticToken(sync?.stage);
-    // The stage names the effect; the SQLSTATE names what the database
-    // refused (23505 duplicate, 42501 privilege, 25P02 poisoned tx …). The
-    // server already sends it and completionSync parses it; without this id
-    // the post-deploy run 36071122609 stopped one hop short of the cause.
-    const sqlstate = completionDiagnosticToken(sync?.sqlstate);
-    // The SQLSTATE says WHAT the database refused; the column says WHICH
-    // write — 23502 (NOT NULL) carries no constraint name at all, so without
-    // it the device evidence names an effect and stops. (The relation stays
-    // server-side: the wire body names no table.)
-    const column = completionDiagnosticToken(sync?.column);
+    // RT-55: SQLSTATE and column stay in the server log; they are not stamped into testIDs.
     const leaveForNow = () => {
       session.setAsideCompletion();
       setScreen("home");
@@ -1024,8 +1122,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           <View testID={code ? `lesson-complete-error-code-${code}` : undefined} collapsable={false}>
             <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
               <View testID={stage ? `lesson-complete-error-stage-${stage}` : undefined} collapsable={false}>
-                <View testID={sqlstate ? `lesson-complete-error-sqlstate-${sqlstate}` : undefined} collapsable={false}>
-                  <View testID={column ? `lesson-complete-error-column-${column}` : undefined} collapsable={false}>
                     <Text style={s.gateBody} accessibilityLiveRegion="polite">
                       {phase === "queued"
                         ? t("completeQueuedBody")
@@ -1035,8 +1131,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                             ? t("completeDeferredBody")
                             : t("completeRetryingBody")}
                     </Text>
-                  </View>
-                </View>
               </View>
             </View>
           </View>
@@ -1093,9 +1187,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                 parentDestination: "tutors",
               }),
             }) : undefined}
-            onDone={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }}
+            onDone={goToComplete}
           />
-          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }} />
+          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={goToComplete} />
         </View>
       )
     );
@@ -1124,7 +1218,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       ) : null;
     // Optional longer explanation beside (never instead of) the quick one; never a gate.
     const expandedSlot =
-      step.kind === "welcome" && session.sessionId ? <ExpandedExplanationNative sessionId={session.sessionId} purpose="preview" /> : null;
+      step.kind === "welcome" && session.sessionId ? (
+        <ExpandedExplanationNative
+          sessionId={session.sessionId}
+          purpose="preview"
+          largeText={Boolean(session.renderProfile?.largeText)}
+          reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+          tablet={wide}
+        />
+      ) : null;
     const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
     // Required supports stay visible on every step; an access-barrier answer is never a miss.
     const supportsStrip = (
@@ -1215,7 +1317,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         step={step}
         register={resolution.ageBand ?? registerFallbackForContentBand("k5")}
         presentationMode={shellPresentation.mode}
-        reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+        reducedMotion={effectiveReducedMotion}
+        lowStimulation={effectiveLowStim}
+        hapticsEnabled={effectiveHaptics}
         surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
@@ -1311,6 +1415,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
             teachingInterest={teachingInterest}
             teaching={session.teaching}
             onTeachingEvent={session.teachingEvent}
+            confirmBeforeSubmit={effectiveConfirmBeforeSubmit}
           />
         );
         const serverEnvelope =
@@ -1366,9 +1471,38 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>
-              {learnerSafeSessionErrorCopy(session.errorCode)?.body ?? t(`session.error.${session.errorCode}`)}
+              {t(learnerSafeSessionErrorCopy(session.errorCode)?.bodyKey ?? `session.error.${session.errorCode}`)}
             </Text>
           </View>
+        ) : null}
+        {effectiveExtraHints &&
+        step.kind !== "welcome" &&
+        !session.awaitingNext &&
+        ((step.hintCount ?? 0) === 0 || session.revealedHints.length < (step.hintCount ?? 0)) ? (
+          <ScanTarget onActivate={() => void session.stuck()} label={t("tryHint")}>
+            <Pressable
+              onPress={() => void session.stuck()}
+              disabled={Boolean(session.supportPending)}
+              accessibilityRole="button"
+              testID="lesson-extra-hint-btn"
+              style={{
+                alignSelf: "flex-start",
+                marginTop: 8,
+                minHeight: 44,
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                borderRadius: RADIUS.pill,
+                borderWidth: 1,
+                borderColor: C.border,
+                backgroundColor: C.card,
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontSize: 15, fontWeight: "700", fontFamily: FONT.body, color: C.primary }}>
+                {t("tryHint")}
+              </Text>
+            </Pressable>
+          </ScanTarget>
         ) : null}
         {!step.evidenceForm ? <FeedbackBanner
           phase={session.phase}
@@ -1539,6 +1673,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const supportSheet =
     supportOpen && inLesson && session.step ? (
       <SupportSheet
+        learnerId={learnerId}
         tutor={shellTutor}
         presentation={shellPresentation}
         revealedHints={session.revealedHints}
@@ -1606,8 +1741,41 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const scratchSheet =
     stageEnabled && inLesson && session.sessionId ? <StageScratchpadNative key={JSON.stringify([currentUser?.userId, currentUser?.tenantId, learnerId, session.sessionId, session.step?.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={stagePreferences} returnFocus={stageHelpRef} /> : scratchOpen && inLesson && session.sessionId ? (
       <HomeworkScratchpadSheet
+        learnerId={learnerId}
         assignmentId={session.sessionId}
+        contextText={session.step?.prompt ?? null}
+        acceptsStrokes={session.step?.kind === "ink"}
+        onTurnIn={(payload) => {
+          setScratchOpen(false);
+          if (session.step?.kind === "ink") {
+            void session.answer(
+              {
+                sceneResponse: {
+                  mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                  ...(payload.text ? { description: payload.text } : {}),
+                  strokes: payload.strokes,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+              },
+              payload.inputMode,
+            );
+          } else if (
+            (session.step?.kind === "speak" || session.step?.kind === "intake") &&
+            payload.text
+          ) {
+            void session.answer(
+              {
+                text: payload.text,
+                ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+              },
+              payload.inputMode,
+            );
+          } else if (payload.text) {
+            session.openChat(true);
+          }
+        }}
         onClose={() => setScratchOpen(false)}
+        onActivity={() => session.engagement?.noteActivity?.()}
         hitTarget={shellPresentation.vars.hitTarget}
       />
     ) : null;
@@ -1702,9 +1870,26 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {supportSheet}
       {methodSheet}
       {scratchSheet}
+      <IdleCheckInPrompt
+        open={idleCheckInOpen && inLesson && !session.onBreak}
+        learnerId={learnerId}
+        checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
+        onYes={() => {
+          setIdleCheckInOpen(false);
+          session.engagement.meaningfulInteraction("navigation");
+        }}
+        onBreak={() => {
+          setIdleCheckInOpen(false);
+          void session.startBreak();
+        }}
+        onHelp={() => {
+          setIdleCheckInOpen(false);
+          setSupportOpen(true);
+        }}
+      />
     </StudioAccess>
   );
-  return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+  const screen = stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     breadcrumb: (
       <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
         {activeTutor?.subject ?? tutorName}
@@ -1727,6 +1912,19 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {column}
     </PhoneLessonFrame>
   );
+  // Capture non-scoring learner touches (typing, drawing, AAC board composition)
+  // without claiming the responder so the 90s idle check-in timer resets on mobile.
+  return (
+    <View
+      style={{ flex: 1 }}
+      onStartShouldSetResponderCapture={() => {
+        session.engagement?.noteActivity?.();
+        return false;
+      }}
+    >
+      {screen}
+    </View>
+  );
 }
 
 /**
@@ -1736,36 +1934,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
  */
 export function learnerSafeSessionErrorCopy(
   code: string | null | undefined,
-): { title: string; body: string; action: "retry" | "home"; testId: string } | null {
+): { titleKey: string; bodyKey: string; action: "retry" | "home"; testId: string } | null {
+  // RT-30: catalog keys under learner.lesson; the call site translates.
   switch (code) {
     case "iep_goal_not_found_or_inactive":
-      return {
-        title: "This activity isn't on your list right now",
-        body: "Your learning plan was updated. Head back home to pick your next activity.",
-        action: "home",
-        testId: "tutor-error-iep-goal-inactive",
-      };
+      return { titleKey: "session.safe.iepGoalInactive.title", bodyKey: "session.safe.iepGoalInactive.body", action: "home", testId: "tutor-error-iep-goal-inactive" };
     case "iep_goal_removed_by_amendment":
-      return {
-        title: "Your learning path was updated",
-        body: "This activity has been replaced with a newer step. Head back home to continue.",
-        action: "home",
-        testId: "tutor-error-iep-goal-removed",
-      };
+      return { titleKey: "session.safe.iepGoalRemoved.title", bodyKey: "session.safe.iepGoalRemoved.body", action: "home", testId: "tutor-error-iep-goal-removed" };
     case "no_iep_version_in_force":
-      return {
-        title: "Your next activity is getting ready",
-        body: "Check back in a little while or head home to pick another activity.",
-        action: "home",
-        testId: "tutor-error-no-iep-in-force",
-      };
+      return { titleKey: "session.safe.noIepInForce.title", bodyKey: "session.safe.noIepInForce.body", action: "home", testId: "tutor-error-no-iep-in-force" };
     case "profile_temporarily_unavailable":
-      return {
-        title: "Taking a quick pause",
-        body: "Your place is saved. Try again in a moment.",
-        action: "retry",
-        testId: "tutor-error-profile-unavailable",
-      };
+      return { titleKey: "session.safe.profileUnavailable.title", bodyKey: "session.safe.profileUnavailable.body", action: "retry", testId: "tutor-error-profile-unavailable" };
     default:
       return null;
   }
@@ -1775,9 +1954,9 @@ const s = StyleSheet.create({
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, lineHeight: 20 },
-  gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtn: { marginTop: 14, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontFamily: FONT.adultBold },
-  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnSecondaryText: { color: C.ink, fontFamily: FONT.adultBold },
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.

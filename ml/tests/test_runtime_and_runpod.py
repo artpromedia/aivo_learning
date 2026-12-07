@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -39,8 +40,10 @@ from aivo_runpod.client import (  # noqa: E402
 )
 from aivo_runpod.config import (  # noqa: E402
     DEPLOYMENT_HYPOTHESES,
+    VIDEO_STARTUP_ARGV,
     DeploymentConfig,
     SecretRef,
+    SpendControls,
 )
 from aivo_runpod.drain import FakeAdmission  # noqa: E402
 from aivo_runpod.lifecycle import DeploymentLifecycle  # noqa: E402
@@ -420,6 +423,88 @@ def _execute_lifecycle(tmp_path, client):
 
 def test_valid_secure_cloud_inference_config_validates():
     assert _deployment().validate() == []
+
+
+def _video_deployment(**overrides):
+    defaults = {
+        "runtime_kind": "video",
+        "gpu_profile": "h100-pcie-80gb",
+        "adapter_digests": (DIGEST_A, DIGEST_B),
+        "spend_controls": SpendControls(2, 15, True, 3),
+        "secrets": (
+            SecretRef("AIVO_VIDEO_RUNTIME_TOKEN", "AIVO_VIDEO_RUNTIME_TOKEN"),
+            SecretRef("AIVO_TRAINING_RECEIPT_KEY_V1", "AIVO_SERVING_RECEIPT_KEY_V1"),
+        ),
+        "env": {
+            "AIVO_VIDEO_VARIANT": "i2v-a14b",
+            "AIVO_VIDEO_MODEL_VERSION": "c" * 40,
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+            "AIVO_VIDEO_ARTIFACT_DIGEST": DIGEST_B,
+            "AIVO_VIDEO_LORA_HIGH_DIGEST": DIGEST_A,
+            "AIVO_VIDEO_LORA_LOW_DIGEST": DIGEST_B,
+            **{
+                prefix + suffix: "/models/video/" + prefix.lower() + suffix.lower()
+                for prefix in ("AIVO_VIDEO_SNAPSHOT", "AIVO_VIDEO_LORA_HIGH", "AIVO_VIDEO_LORA_LOW")
+                for suffix in ("_DIR", "_DOCUMENT")
+            },
+        },
+    }
+    defaults.update(overrides)
+    return _deployment(**defaults)
+
+
+def test_video_lane_renders_its_own_image_and_startup_through_funded_executor(tmp_path):
+    from aivo_runpod.restv2 import build_create_body
+    from aivo_runpod.sync import load_config_dict
+
+    config = _video_deployment()
+    assert config.validate_for_execute() == []
+    assert load_config_dict(config.to_dict()).to_dict() == config.to_dict()
+    client = _fake()
+    client.prices[("NVIDIA H100 PCIe", "US-KS-2")] = 1.1
+    lifecycle, supervisor = funded(tmp_path, client, cap=100)
+    spec = lifecycle.render_spec(config)
+    assert spec["imageName"].startswith("ghcr.io/artpromedia/aivo-video-worker@sha256:")
+    body = build_create_body(spec, config.idempotency_key, network_volume_id="vol-ks2-cache")
+    assert body["cmd"] == list(VIDEO_STARTUP_ARGV)
+    result = lifecycle.create(config)
+    assert result.outcome == "ok"
+    assert lifecycle.operations.open_operations()
+    assert supervisor.generation is not None
+    text = replace(config, runtime_kind="text", image_repository="")
+    assert "runtimeKind" not in text.to_dict()
+    assert "dockerStartCmd" not in lifecycle.render_spec(text)
+
+
+@pytest.mark.parametrize(
+    "changes,issue",
+    [
+        ({"image_repository": "ghcr.io/artpromedia/aivo-ali-inference"}, "image-repository-workload-mismatch"),
+        ({"gpu_profile": "l40s-48gb"}, "video-runtime-requires-80gb-profile"),
+        ({"spend_controls": SpendControls()}, "spend-control-missing:maxRunHours"),
+        ({"secrets": ()}, "video-runtime-token-reference-required"),
+    ],
+)
+def test_video_lane_refuses_unsafe_configuration(changes, issue):
+    assert any(issue in item for item in _video_deployment(**changes).validate_for_execute())
+
+
+@pytest.mark.parametrize(
+    "key,value,issue",
+    [
+        ("AIVO_VIDEO_VARIANT", "ti2v-5b", "video-variant-not-qualified"),
+        ("AIVO_VIDEO_LORA_LOW_DIGEST", DIGEST_A, "video-adapter-digests-mismatch"),
+        ("AIVO_VIDEO_SNAPSHOT_DIR", "/models/../other", "video-snapshot-path-outside-mount"),
+        ("AIVO_VIDEO_LORA_HIGH_DOCUMENT", "/etc/high.json", "video-snapshot-path-outside-mount"),
+        ("HF_HUB_OFFLINE", "0", "video-offline-control-required"),
+    ],
+)
+def test_video_lane_refuses_wrong_artifacts_and_runtime_inputs(key, value, issue):
+    config = _video_deployment()
+    config = replace(config, env={**config.env, key: value})
+    assert any(issue in item for item in config.validate_for_execute())
 
 
 @pytest.mark.parametrize(

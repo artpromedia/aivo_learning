@@ -106,13 +106,16 @@ export default async function SafetyNoticePage({ params }: Params) {
               {t("resourcesTitle")}
             </h2>
             <p className="mt-2  leading-relaxed text-muted-strong">{t("unavailableEmergency")}</p>
-            <ul className="mt-2 space-y-1  font-bold text-ink">
-              {resources.hotlines.map((h) => (
-                <li key={h.name}>
-                  {h.name}: <span className="font-extrabold">{h.contact}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-2 text-sm leading-relaxed text-muted-strong">{resources.message}</p>
+            {resources.hotlines.length > 0 && (
+              <ul className="mt-2 space-y-1  font-bold text-ink">
+                {resources.hotlines.map((h) => (
+                  <li key={h.name}>
+                    {h.name}: <span className="font-extrabold">{h.contact}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
           <a href={homeHref} className="mt-5 inline-block min-h-[44px] py-2 font-semibold text-ink underline-offset-2 hover:text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
             {t("backHome")}
@@ -216,15 +219,17 @@ export default async function SafetyNoticePage({ params }: Params) {
           <h2 id="safety-notice-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted">
             {t("resourcesTitle")}
           </h2>
-          {/* The same 988 / Crisis Text Line copy the learner sees (brain/crisisResources.ts). */}
+          {/* Verified crisis resources from @aivo/aivo-intelligence-contracts (brain/crisisResources.ts). */}
           <p className="mt-2 text-sm leading-relaxed text-muted-strong">{resources.message}</p>
-          <ul className="mt-2 space-y-1 text-base font-bold text-ink">
-            {resources.hotlines.map((h) => (
-              <li key={h.name}>
-                {h.name}: <span className="font-extrabold">{h.contact}</span>
-              </li>
-            ))}
-          </ul>
+          {resources.hotlines.length > 0 && (
+            <ul className="mt-2 space-y-1 text-base font-bold text-ink">
+              {resources.hotlines.map((h) => (
+                <li key={h.name}>
+                  {h.name}: <span className="font-extrabold">{h.contact}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-2 text-muted">{t("resourcesHint")}</p>
         </section>
 

@@ -17,6 +17,7 @@
  *     durable saga → APPLIED (with a receipt) or FAILED. No fake success.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { isPastRecommendationDeadline } from "../services/progression-timing.js";
 import { explainProfileRecommendationApprovalRefusal, type TenantRole } from "@aivo/enterprise-core";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
@@ -174,6 +175,7 @@ const DECIDED_STATUSES: ReadonlySet<RecommendationStatus> = new Set([
   "DECLINED",
   "APPLYING",
   "APPLIED",
+  "FAILED",
 ]);
 
 type DecisionAction = "accept" | "amend" | "decline";
@@ -188,7 +190,7 @@ function isSameDecision(
   if (!rec.decidedBy || rec.decidedBy !== actor.actorId) return false;
   if (action === "decline") return rec.status === "DECLINED";
   const amended = rec.amendedValue !== undefined && rec.amendedValue !== null;
-  const applying: RecommendationStatus[] = ["APPLYING", "APPLIED"];
+  const applying: RecommendationStatus[] = ["APPLYING", "APPLIED", "FAILED"];
   if (action === "accept") {
     return !amended && (rec.status === "APPROVED" || applying.includes(rec.status));
   }
@@ -844,7 +846,7 @@ export function registerRecommendationRoutes(
         decidedRole: recommendation.decidedRole,
         decidedAt: recommendation.decidedAt,
       },
-      { expectStatusIn: [fromStatus] },
+      { expectStatusIn: [fromStatus], requireBeforeDeadline: true },
     );
     if (!claimed) {
       return { kind: "conflict", current: await store.get(recommendation.id) };
@@ -881,9 +883,11 @@ export function registerRecommendationRoutes(
       correlationId: request.enterpriseContext?.correlationId,
     });
     if (outcome.ok) {
-      recommendation.status = "APPLIED";
-      recommendation.appliedAt = new Date().toISOString();
       recommendation.appliedReceipt = outcome.receipt;
+      if (!outcome.receipt.details?.brainEffect) {
+        recommendation.status = "APPLIED";
+        recommendation.appliedAt = new Date().toISOString();
+      }
       return { kind: "final" };
     }
     if (outcome.reason === "stale_base_profile_version") {
@@ -936,7 +940,7 @@ export function registerRecommendationRoutes(
       context?: SanitizedApproverContext;
     } = {},
   ): Promise<void> {
-    if (opts.persist !== false) {
+    if (opts.persist !== false && recommendation.status !== "APPLYING") {
       await store.update(recommendation.id, {
         status: recommendation.status,
         amendedValue: recommendation.amendedValue,
@@ -1004,6 +1008,10 @@ export function registerRecommendationRoutes(
         void reply.code(404).send({ error: "Not found" });
         return true;
       }
+      if (current.status === "EXPIRED" || isPastRecommendationDeadline(current)) {
+        void reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+        return true;
+      }
       if (!answerDecidedState(reply, current, actor, action, target, amendedValue)) {
         // The row raced back to a decidable state (e.g. a concurrent stale
         // revert). Honest conflict rather than a silent second attempt.
@@ -1030,6 +1038,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
         return reply.code(409).send({ error: "recommendation_informational_only" });
       }
@@ -1066,6 +1077,7 @@ export function registerRecommendationRoutes(
       const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);
       if (answerApplyOutcome(reply, outcome, recommendation, actor, "accept", "APPROVED")) return;
       await finalizeDecision(request, recommendation, actor, "approved", {
+        persist: !recommendation.appliedReceipt?.details?.brainEffect || !db,
         context: sanitizedContext,
       });
       return { recommendation, result: { status: recommendation.status } };
@@ -1084,6 +1096,9 @@ export function registerRecommendationRoutes(
       }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
         return reply.code(409).send({ error: "recommendation_informational_only" });
       }
@@ -1163,6 +1178,7 @@ export function registerRecommendationRoutes(
         return;
       }
       await finalizeDecision(request, recommendation, actor, "amended", {
+        persist: !recommendation.appliedReceipt?.details?.brainEffect || !db,
         variation: validatedVariation,
         context: sanitizedContext,
       });
@@ -1182,6 +1198,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       const sanitizedContext = request.body?.context
         ? sanitizeApproverContext(request.body.context)
         : sanitizeApproverContext({ freeText: request.body?.reason });
@@ -1194,7 +1213,7 @@ export function registerRecommendationRoutes(
           currentStatus: recommendation.status,
           incomingAction: "decline",
         });
-        if (conflict.outcome === "record_post_approval_decline") {
+        if (conflict.outcome === "record_post_approval_decline" || recommendation.status === "APPLYING") {
           const recordedAt = new Date().toISOString();
           const followUp: RecordedApproverFollowUp = {
             actorId: actor.actorId,
@@ -1257,11 +1276,14 @@ export function registerRecommendationRoutes(
           updatedAt: now,
           ...(cooldownUntil ? { cooldownUntil } : {}),
         },
-        { expectStatusIn: [fromStatus] },
+        { expectStatusIn: [fromStatus], requireBeforeDeadline: true },
       );
       if (!declined) {
         const current = await store.get(recommendation.id);
         if (!current) return reply.code(404).send({ error: "Not found" });
+        if (current.status === "EXPIRED" || isPastRecommendationDeadline(current)) {
+          return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+        }
         if (!answerDecidedState(reply, current, actor, "decline", "DECLINED")) {
           void reply.code(409).send({ error: "already_decided", status: current.status });
         }

@@ -53,11 +53,15 @@ export interface UseLessonEngagementLifecycleOptions {
   store?: KeyValueStore;
   maxEvents?: number;
   isAccountActive?: (accountId: string) => boolean;
+  /** AG15/AG7: invoked when the idle timer elapses so the host can open the "Are you OK?" check-in. */
+  onIdle?: () => void;
 }
 
 export interface LessonEngagementLifecycle {
   snapshot: LifecycleStatusSnapshot;
   meaningfulInteraction: (interaction: "answer_submitted" | "support_used" | "stage_input" | "navigation") => void;
+  /** Resets the 90s idle timer on non-scoring learner activity (typing, drawing, touch, AAC). */
+  noteActivity: () => void;
   pause: (reason: EngagementReason) => void;
   resume: (reason: EngagementReason) => void;
   appState: (state: "active" | "background") => void;
@@ -208,6 +212,9 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     timer.current = null;
   }, []);
 
+  const onIdleRef = React.useRef(options.onIdle);
+  onIdleRef.current = options.onIdle;
+
   const scheduleIdle = React.useCallback(() => {
     clearIdle();
     if (!scope || !active || appBackgrounded.current || documentHidden.current) return;
@@ -215,6 +222,7 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       timer.current = null;
       idlePaused.current = true;
       void persist("engagement_paused", { reason: "idle" });
+      onIdleRef.current?.();
     }, IDLE_MS);
   }, [active, clearIdle, persist, scope, scopeKey]);
 
@@ -274,14 +282,18 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       clearIdle();
       void flush();
     };
+    const hasWindowListeners =
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function" &&
+      typeof window.removeEventListener === "function";
     document.addEventListener("visibilitychange", onVisibility);
-    if (typeof window !== "undefined") {
+    if (hasWindowListeners) {
       window.addEventListener("pagehide", onPageHide);
       window.addEventListener("online", onPageHide);
     }
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
-      if (typeof window !== "undefined") {
+      if (hasWindowListeners) {
         window.removeEventListener("pagehide", onPageHide);
         window.removeEventListener("online", onPageHide);
       }
@@ -293,11 +305,44 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     void persist("response_opportunity_presented");
   }, [active, persist, scopeKey, stepId]);
 
+  const lastActivityResetRef = React.useRef(0);
+  const noteActivity = React.useCallback(() => {
+    if (!scope || !active || idlePaused.current || appBackgrounded.current || documentHidden.current) return;
+    const now = Date.now();
+    if (now - lastActivityResetRef.current < 1000) return;
+    lastActivityResetRef.current = now;
+    scheduleIdle();
+  }, [active, scheduleIdle, scope]);
+
+  React.useEffect(() => {
+    if (
+      !scope ||
+      !active ||
+      typeof window === "undefined" ||
+      typeof window.addEventListener !== "function" ||
+      typeof window.removeEventListener !== "function"
+    ) {
+      return;
+    }
+    window.addEventListener("keydown", noteActivity, { passive: true });
+    window.addEventListener("input", noteActivity, { passive: true });
+    window.addEventListener("pointerdown", noteActivity, { passive: true });
+    window.addEventListener("pointermove", noteActivity, { passive: true });
+    window.addEventListener("touchstart", noteActivity, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", noteActivity);
+      window.removeEventListener("input", noteActivity);
+      window.removeEventListener("pointerdown", noteActivity);
+      window.removeEventListener("pointermove", noteActivity);
+      window.removeEventListener("touchstart", noteActivity);
+    };
+  }, [active, noteActivity, scope, scopeKey]);
+
   React.useEffect(() => {
     if (active && scope && !appBackgrounded.current && !documentHidden.current) scheduleIdle();
     else clearIdle();
     return clearIdle;
   }, [active, clearIdle, scheduleIdle, scopeKey]);
 
-  return { snapshot, meaningfulInteraction, pause, resume, appState, flush };
+  return { snapshot, meaningfulInteraction, noteActivity, pause, resume, appState, flush };
 }

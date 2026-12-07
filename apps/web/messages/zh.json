@@ -2737,7 +2737,8 @@
         "bufferTitle": "内置缓冲",
         "energyBody": "如果累了，就从一个轻松的步骤开始——动力会慢慢积累起来。",
         "energyTitle": "精力检查",
-        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。"
+        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。",
+        "empty": "还没有计划。你的老师或大人可以添加一个。"
       },
       "sel": {
         "sub": "没有错误答案。选一个适合你的就好。",
@@ -2775,7 +2776,8 @@
         "lowStimOff": "低刺激已关",
         "returnLesson": "回到我的课",
         "returnHome": "回到主页",
-        "offline": "你现在离线。这里的每个工具都还能用。"
+        "offline": "你现在离线。这里的每个工具都还能用。",
+        "backToLesson": "回到我的课"
       },
       "tools": {
         "breathe": {
@@ -2882,10 +2884,10 @@
       },
       "lowStim": {
         "title": "低刺激模式",
-        "body": "它会调暗平静空间，让东西都不再动。",
+        "body": "这会调暗整个应用并停止画面动态，直到你手动关闭为止。",
         "on": "低刺激已开",
         "off": "低刺激已关",
-        "scope": "这里只改平静空间。想改每个屏幕，去“我的学习设置”。"
+        "scope": "在“今天”、课程和工作室中都会保持开启，直到你在这里或“我的学习设置”中关闭。"
       },
       "aac": {
         "title": "我需要…",
@@ -2900,8 +2902,14 @@
           "quiet": "安静",
           "feelBad": "我不舒服",
           "getMyAdult": "找我的大人",
-          "imOkay": "我现在好了"
-        }
+          "imOkay": "我现在好了",
+          "feelSick": "我觉得不舒服"
+        },
+        "alertSending": "正在通知你的大人。",
+        "alertSent": "已通知你的大人。",
+        "alertSentTo": "我们已通知{recipients}。",
+        "alertQueued": "尚未发送。如果现在需要帮助，请告诉身边的大人。",
+        "alertFailed": "发送失败。请告诉身边的大人。"
       },
       "adult": {
         "title": "找我的大人",
@@ -2919,7 +2927,20 @@
         "failed": "没发出去。",
         "failedSub": "点“再试一次”，或者告诉身边的大人。",
         "pending": "{count, plural, other {有 # 条消息在等着发出去。}}",
-        "alwaysWorks": "这个按钮永远都能用，有网没网都一样。"
+        "alwaysWorks": "这个按钮永远都能用，有网没网都一样。",
+        "sentTo": "我们已通知{recipients}。",
+        "roles": {
+          "parent": "你的家长",
+          "teacher": "你的老师",
+          "supervising_teacher": "你的老师",
+          "case_manager": "你的个案负责老师",
+          "co_learning_adult": "你的学习陪伴者",
+          "school_contact": "你的学校",
+          "school_nurse": "校医",
+          "designated_reporter": "学校安全负责人",
+          "safety_moderator": "安全团队",
+          "counselor": "学校辅导员"
+        }
       }
     },
     "rewards": {
@@ -3064,7 +3085,13 @@
         "falseLabel": "错",
         "savedNote": "边做边保存。",
         "notSavedNote": "还没保存。你的答案只在这个屏幕上。"
-      }
+      },
+      "leaveTitle": "要离开这个测验吗？你的答案会保存在这台设备上。",
+      "keepGoing": "继续",
+      "leaveQuiz": "离开测验",
+      "reviewUnanswered": "你还没有回答第 {list} 题。",
+      "answerThem": "回去作答",
+      "submitAnyway": "仍然提交"
     },
     "lesson": {
       "servingPaused": {
@@ -3978,6 +4005,24 @@
           "notReady": "这节课还没准备好。你的学习内容已保存，先选别的吧。",
           "readyTitle": "你现在可以开始其中一个",
           "start": "开始{subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "这个活动现在不在你的列表里",
+            "body": "你的学习计划更新了。回到首页选下一个活动吧。"
+          },
+          "iepGoalRemoved": {
+            "title": "你的学习路线更新了",
+            "body": "这个活动换成了新的一步。回到首页继续吧。"
+          },
+          "noIepInForce": {
+            "title": "你的下一个活动正在准备",
+            "body": "过一会儿再来看看，或者回到首页选别的活动。"
+          },
+          "profileUnavailable": {
+            "title": "休息一下",
+            "body": "你的进度已保存。稍后再试一次。"
+          }
         }
       },
       "bridge": {
@@ -4018,7 +4063,14 @@
         "anotherWayUnavailable": "这一步还没有准备好另一种方法。你可以试试提示，或问问{tutor}。",
         "hintUnavailable": "这一步的提示已经全部用完。你可以问问{tutor}，也可以休息一下。",
         "failed": "刚才没有成功，请再试一次。",
-        "offline": "此帮助需要网络连接。你的学习内容已保存。"
+        "offline": "此帮助需要网络连接。你的学习内容已保存。",
+        "tooHard": "这个太难了",
+        "tooLoud": "这里太吵了",
+        "alertSending": "正在通知你的大人。",
+        "alertSent": "已通知你的大人。",
+        "alertSentTo": "我们已通知{recipients}。",
+        "alertQueued": "尚未发送。如果现在需要帮助，请告诉身边的大人。",
+        "alertFailed": "发送失败。请告诉身边的大人。"
       },
       "presym": {
         "hearIt": "听一听",
@@ -5233,6 +5285,36 @@
           "participation": "已记录你的参与。",
           "plan_recorded": "已记录你的计划。"
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "已选择：{choice}。准备好提交这个答案了吗？",
+        "changeChoice": "更改选择",
+        "confirmAction": "确认答案",
+        "dwelling": "正在确认……"
+      },
+      "idleCheckIn": {
+        "title": "你还好吗？",
+        "body": "你已经安静了一会儿。告诉我们你需要什么。",
+        "yes": "是的",
+        "needBreak": "我需要休息一下",
+        "needHelp": "我需要帮助",
+        "notifyingAdult": "正在通知你的大人……",
+        "adultNotified": "我们已经通知你的大人来查看你的情况。",
+        "adultNotifiedNames": "我们已经通知 {names} 来查看你的情况。"
+      },
+      "wordPrediction": {
+        "label": "词语建议"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "草稿本输入方式",
+        "drawTab": "手绘",
+        "keyboardTab": "打字",
+        "aacTab": "AAC 面板",
+        "keyboardLabel": "写下你的作答",
+        "keyboardPlaceholder": "输入要提交的内容……",
+        "submit": "提交作答",
+        "turnedIn": "你的作答已发送。",
+        "drawingFallback": "草稿本绘图"
       }
     },
     "scratchPad": {
@@ -5520,7 +5602,8 @@
         "queuedNotSeen": "还没发出去。还没有人看到它。",
         "noAdult": "你的账户还没有设置大人。",
         "failed": "没发出去。可以再试一次。",
-        "tryAgain": "再试一次"
+        "tryAgain": "再试一次",
+        "sentTo": "我们已通知{recipients}。"
       }
     },
     "classwork": {
@@ -5925,7 +6008,8 @@
         "adultSetBody": "由大人设置 · 想改就问问大人",
         "askFailed": "这次请求没发出去。可以再试一次。",
         "cancelFailed": "暂时没能取消这次请求。"
-      }
+      },
+      "signOut": "退出登录"
     },
     "recognition": {
       "ceremony": {
@@ -6885,7 +6969,9 @@
         "wellEmpty": "我们仍在了解最适合{name}的方式。几节课后，亮点将显示在这里。",
         "tutorMemoriesLink": "看看导师记住了什么",
         "title": "{name}的学习概览",
-        "purpose": "查看已记录的学习进度、目标和学习偏好。"
+        "purpose": "查看已记录的学习进度、目标和学习偏好。",
+        "readingRecheckTitle": "阅读掌握度需要重新核查",
+        "readingRecheckBody": "此前自报的阅读练习曾被计入阅读掌握度。系统未删除任何记录；下一次经过测评的阅读活动将自动刷新此状态。"
       },
       "progress": {
         "empty": "暂无进度数据",
@@ -7253,6 +7339,20 @@
         "cancelled": "该请求已被撤回。",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "学校保管记录申请",
+        "body": "如果孩子通过学校使用 AIVO，学校是教育与安全记录的保管方。您可直接向学校记录管理员提交查阅或销毁学校保管记录的申请。",
+        "chooseLearner": "选择学习者",
+        "requestView": "申请查阅学校记录",
+        "requestDestroy": "申请销毁学校记录",
+        "sending": "正在发送申请…",
+        "queuedViewTitle": "查阅申请已发送至学校记录管理员",
+        "queuedDestroyTitle": "销毁申请已发送至学校记录管理员",
+        "queuedNeutralNote": "学校记录管理员将作为保管方审核该申请。提交申请不代表确认存在任何记录。",
+        "custodianUnavailable": "该学习者在 AIVO 中暂未关联已指定的学校记录管理员，请直接联系学校办公室。",
+        "error": "无法向学校发送申请，请重试或直接联系学校。",
+        "rateLimited": "近期提交的学校记录申请过多，请稍后再试。"
       }
     },
     "recommendations": {
@@ -11336,7 +11436,10 @@
         "missingWeek": "目标已收到 — 只缺所在周。这个计划覆盖哪一周？",
         "missingWeekLabel": "该计划覆盖的周",
         "saveWeek": "保存本周",
-        "failed": "未能保存。没有任何更改 — 请重试。"
+        "failed": "未能保存。没有任何更改 — 请重试。",
+        "confirmWithdraw": "确定撤回此周计划吗？",
+        "confirmWithdrawBtn": "确认撤回",
+        "cancel": "取消"
       },
       "conflict": {
         "title": "两个计划覆盖同一周",
@@ -19586,7 +19689,8 @@
       "continuity": "连续性请求",
       "complianceHub": "合规",
       "wholeLearnerContent": "健康与 SEL 内容",
-      "facilitators": "协助者"
+      "facilitators": "协助者",
+      "safeguardingAccess": "保护记录访问名单"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -21728,6 +21832,40 @@
         "dpia_required": "您所在地区要求存档数据保护影响评估。",
         "version_conflict": "在此期间有人更改了政策。请重新加载后重试。"
       }
+    },
+    "safeguardingAccess": {
+      "title": "保护记录访问名单",
+      "lede": "当前获授权查阅含个人身份信息保护记录的学校教职工姓名与职务名单。",
+      "downloadCsv": "下载 CSV",
+      "printList": "打印名单",
+      "citationHeading": "供公众查阅的访问名单",
+      "citationBody": "依法维护并供公众查阅的获授权访问含个人身份信息教育与保护记录的教职工名单，依据：",
+      "tableLabel": "获授权的保护人员",
+      "colName": "姓名",
+      "colPosition": "职务",
+      "emptyTitle": "暂无已指定的在职保护联系人",
+      "emptyBody": "该校区目前尚未指定任何在职教职工为保护联系人。",
+      "positions": {
+        "designated_reporter": "指定报告人",
+        "counselor": "学校辅导员",
+        "school_nurse": "校医／学校护士",
+        "records_officer": "记录管理员"
+      }
+    },
+    "custodianDestroy": {
+      "title": "记录管理员销毁指令",
+      "body": "仅限创建该安全记录学校的在职且未被撤销授权的记录管理员可下达销毁指令。此操作不会发送家长通知，也不会显示儿童原话。",
+      "alertIdLabel": "安全记录警报 ID",
+      "alertIdPlaceholder": "输入警报 UUID",
+      "noticeCheckbox": "我确认已按 34 CFR 300.624 要求向家长发出必要通知",
+      "submit": "下达销毁指令",
+      "submitting": "正在提交销毁指令…",
+      "destroyedTitle": "已按保管方指令销毁安全记录",
+      "receiptId": "销毁回执 ID：{id}",
+      "noticeRequired": "已阻止销毁：销毁该记录前必须先确认已完成家长通知（34 CFR 300.624）。",
+      "retained": "已阻止销毁：该记录仍在法定保留期内、尚无适用规则或正在等待触发事件。",
+      "notFoundOrDenied": "在您的学校记录管理员权限范围内未找到可操作的安全记录。",
+      "error": "无法执行销毁指令，请重试。"
     }
   },
   "mobile": {
@@ -21771,7 +21909,8 @@
       "badgeLabel": "{label}，{count} 条新内容",
       "classroomSync": "课堂",
       "classwork": "课堂作业",
-      "work": "我的任务"
+      "work": "我的任务",
+      "reviewQueue": "审核队列"
     },
     "actions": {
       "close": "关闭",
@@ -21781,13 +21920,6 @@
       "discardBody": "此页面有未保存的更改。现在离开将会放弃这些更改。",
       "discardConfirm": "放弃",
       "discardCancel": "继续编辑"
-    },
-    "avatarName": {
-      "caregiver": "李奶奶",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Alvarez 老师",
-      "therapist": "David Reyes"
     },
     "badge": {
       "caregiver": "查看权限",
@@ -21801,44 +21933,33 @@
       "acceptError": "暂时无法接受此邀请，请重试。",
       "bannerSub": "点按以查看并回复",
       "decline": "拒绝",
-      "doneBody": "你现在正在支持 Liam。已通知 Sarah。",
       "doneTitle": "你已加入团队！🎉",
       "goDashboard": "前往我的仪表盘",
       "invitedAs": "以 {role} 身份受邀",
       "review": "查看",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah 邀请你来支持 Liam",
-          "blurb": "关注 Liam 的进展并送上鼓励。账单和隐私仍由 Sarah 管理。",
           "perms": [
-            "Liam 的进展（仅查看）",
             "送出鼓励",
             "家庭消息"
           ],
-          "roleLabel": "照护者",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "照护者"
         },
         "teacher": {
-          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
-          "blurb": "将课堂作业与 Liam 在 Aivo 上的学习相协调，并共同跟踪 IEP 目标。",
           "perms": [
             "进展与掌握情况",
             "IEP 目标与评估",
             "家庭消息"
           ],
-          "roleLabel": "教师",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "教师"
         },
         "therapist": {
-          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
-          "blurb": "支持 Liam 的言语目标——你的治疗目标会纳入他的 IEP。",
           "perms": [
             "治疗目标",
             "会话记录与排期",
             "家庭消息"
           ],
-          "roleLabel": "治疗师",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "治疗师"
         }
       },
       "willSee": "你将能够查看"
@@ -21876,25 +21997,29 @@
       },
       "complete": {
         "calmBreak": "休息一下，放松片刻",
-        "recap": [
-          "解出了关于钱的应用题",
-          "使用了数轴",
-          "需要时主动请求提示"
-        ],
         "recapTitle": "这是你完成的内容",
         "seeRewards": "查看我的奖励",
         "sub": "你今天展现了专注和坚持。",
-        "title": "作业完成\n做得很棒，Jordan！",
         "growth": "成长",
         "starsEarned": "获得 +{stars} 颗星 ⭐",
         "levelSuffix": "  ·  等级 {level}",
         "newBadge": "🏅 新徽章：{names}",
-        "newBadges": "🏅 新徽章：{names}"
+        "newBadges": "🏅 新徽章：{names}",
+        "titleLesson": "课程完成",
+        "titleLessonNamed": "课程完成\n做得很棒，{name}！",
+        "titleHomework": "作业完成",
+        "titleHomeworkNamed": "作业完成\n做得很棒，{name}！",
+        "backToToday": "返回今天",
+        "recapGoal": "练习内容：{goal}",
+        "recapIndependent": "{total} 题中独立完成 {solo} 题",
+        "recapMinutes": "{count, plural, other {学习了 # 分钟}}",
+        "recapHints": "{count, plural, other {用了 # 次提示}}",
+        "recapNoHints": "没用提示就完成了",
+        "recapBreaks": "{count, plural, other {休息了 # 次}}"
       },
       "home": {
         "calm": "平静",
         "coachBubble": "很高兴见到你。让我们继续一起学习吧。",
-        "greeting": "你好，Jordan！💜",
         "myStages": "我的阶段",
         "progressNote": "继续加油——你做得很好！",
         "progressTitle": "你正在进步",
@@ -21961,7 +22086,6 @@
               "title": "本周"
             }
           ],
-          "sub": "Liam 的日程",
           "title": "日历"
         },
         "home": {
@@ -22006,14 +22130,12 @@
                   "sub": "今天",
                   "title": "连续学习 5 天"
                 }
-              ],
-              "title": "Liam 最近的动态"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam 很喜欢这些",
                   "title": "送上一句加油"
                 },
                 {
@@ -22024,9 +22146,7 @@
               ],
               "title": "帮助方式"
             }
-          ],
-          "sub": "看护人 · Liam",
-          "title": "您好，Lee 奶奶"
+          ]
         },
         "messages": {
           "sections": [
@@ -22034,12 +22154,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "谢谢您的帮助！",
-                  "title": "Sarah（家长）"
+                  "sub": "谢谢您的帮助！"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam 表现很棒",
                   "title": "Aivo 辅导团队"
                 }
               ],
@@ -22115,7 +22233,6 @@
               "title": "推荐"
             }
           ],
-          "sub": "支持 Liam 的小贴士",
           "title": "资源"
         },
         "settings": {
@@ -22124,7 +22241,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Lee 奶奶",
                   "title": "个人资料"
                 },
                 {
@@ -22241,7 +22357,6 @@
           "title": "日历"
         },
         "home": {
-          "action": "为 Liam 开启学习",
           "kpis": [
             {
               "label": "连续天数",
@@ -22303,9 +22418,7 @@
               "link": "日程",
               "title": "接下来"
             }
-          ],
-          "sub": "家长 · Liam",
-          "title": "您好，Sarah"
+          ]
         },
         "learners": {
           "action": "添加学习者",
@@ -22327,8 +22440,7 @@
                   "sub": "教师、SLP、看护人",
                   "title": "由 3 人组成的关怀团队"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22358,20 +22470,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam 表现得非常好",
                   "tag": "1",
                   "title": "Johnson 老师"
                 },
                 {
                   "av": "DR",
-                  "sub": "言语进展与建议",
-                  "title": "David Reyes，SLP"
+                  "sub": "言语进展与建议"
                 }
               ],
               "title": "对话"
             }
           ],
-          "sub": "Liam 的关怀团队",
           "title": "消息"
         },
         "progress": {
@@ -22424,7 +22533,6 @@
               "title": "按科目掌握度"
             }
           ],
-          "sub": "Liam 的成长",
           "title": "进度"
         },
         "reports": {
@@ -22517,7 +22625,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "个人资料"
                 },
                 {
@@ -22616,14 +22723,12 @@
                 {
                   "av": "LH",
                   "sub": "3 天后 IEP 复审",
-                  "tag": "复审",
-                  "title": "Liam Hill"
+                  "tag": "复审"
                 },
                 {
                   "av": "MC",
                   "sub": "阅读下降了 8%",
-                  "tag": "关注",
-                  "title": "Maya Chen"
+                  "tag": "关注"
                 },
                 {
                   "av": "NP",
@@ -22651,7 +22756,6 @@
               "title": "今天"
             }
           ],
-          "sub": "Alvarez 老师 · 二年级",
           "title": "早上好"
         },
         "iep": {
@@ -22662,14 +22766,12 @@
                 {
                   "av": "LH",
                   "sub": "6 个目标 · 平均 71%",
-                  "tag": "进展顺利",
-                  "title": "Liam Hill"
+                  "tag": "进展顺利"
                 },
                 {
                   "av": "MC",
                   "sub": "5 个目标 · 待复审",
-                  "tag": "复审",
-                  "title": "Maya Chen"
+                  "tag": "复审"
                 },
                 {
                   "av": "JK",
@@ -22702,7 +22804,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "就 Liam 进行协调",
                   "title": "D. Reyes，SLP"
                 }
               ],
@@ -22747,7 +22848,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 老师",
                   "title": "个人资料"
                 },
                 {
@@ -22791,14 +22891,12 @@
                 {
                   "av": "LH",
                   "sub": "掌握度 71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "掌握度 64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22855,8 +22953,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "周一 9:00",
-                  "title": "Liam · 发音"
+                  "sub": "周一 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22905,14 +23002,12 @@
                 {
                   "av": "LH",
                   "sub": "发音",
-                  "tag": "学区",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "语言",
-                  "tag": "家长",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "家长"
                 },
                 {
                   "av": "NP",
@@ -22927,8 +23022,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "今天到期",
-                  "title": "Liam 的笔记"
+                  "sub": "今天到期"
                 },
                 {
                   "icon": "🎯",
@@ -22949,7 +23043,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "进展顺利",
                   "title": "发音 /r/ /s/"
                 },
@@ -22982,9 +23075,7 @@
                   "title": "Hill 家庭"
                 },
                 {
-                  "av": "MA",
-                  "sub": "就 Liam 进行协调",
-                  "title": "Alvarez 老师"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23006,14 +23097,12 @@
                 {
                   "icon": "📝",
                   "sub": "5 月 12 日 · 已签署",
-                  "tag": "已签署",
-                  "title": "Liam Hill · 发音"
+                  "tag": "已签署"
                 },
                 {
                   "icon": "📝",
                   "sub": "5 月 11 日 · 草稿",
-                  "tag": "草稿",
-                  "title": "Maya Chen · 语言"
+                  "tag": "草稿"
                 }
               ],
               "title": "最近"
@@ -23028,13 +23117,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "今天 · 上午 9:00",
-                  "title": "Liam Hill"
+                  "sub": "今天 · 上午 9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "今天 · 上午 10:30",
-                  "title": "Maya Chen"
+                  "sub": "今天 · 上午 10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23054,7 +23141,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes，言语语言病理学家",
                   "title": "个人资料"
                 },
                 {
@@ -23094,14 +23180,12 @@
                 {
                   "av": "LH",
                   "sub": "发音 · 每周",
-                  "tag": "学区",
-                  "title": "Liam Hill"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "语言 · 每两周",
-                  "tag": "家长",
-                  "title": "Maya Chen"
+                  "tag": "家长"
                 },
                 {
                   "av": "NP",
@@ -23241,7 +23325,19 @@
         "appleOriginElsewhere": "此订阅是通过 App Store 购买的——请在你的 iPhone 或 iPad 上管理。",
         "googleOriginElsewhere": "此订阅是通过 Google Play 购买的——请在你的 Android 设备上的 Google Play 中管理。",
         "playSwitchNoSub": "在此 Google 账号中找不到你当前的订阅。请使用购买时的 Google 账号登录后重试。",
-        "playOffersUnavailable": "Google Play 的方案选项尚未加载。请稍后再试。"
+        "playOffersUnavailable": "Google Play 的方案选项尚未加载。请稍后再试。",
+        "disclosurePeriodMonth": "月",
+        "disclosurePeriodYear": "年",
+        "disclosurePlanWithPrice": "{plan} — 每{period} {price}。",
+        "disclosurePlanLoading": "{plan} — 按{period}计费。",
+        "disclosureTrialWithPrice": "包含 {days} 天免费试用。试用结束后，除非提前取消，否则订阅将以每{period} {price} 自动续订。",
+        "disclosureTrialNoPrice": "包含 {days} 天免费试用。试用结束后，除非提前取消，否则订阅将每{period}按商店价格自动续订。",
+        "disclosureAutoRenewApple": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可随时在 App Store 账户设置中管理或取消。",
+        "disclosureAutoRenewGoogle": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可随时在 Google Play 账户设置中管理或取消。",
+        "consentStoreWithPrice": "我同意使用条款和隐私政策，并以每月 {price} 订阅，自动续订直至取消。",
+        "consentStoreTrialWithPrice": "我同意使用条款和隐私政策 — 在 {days} 天免费试用结束后，除非我取消，否则订阅将以每月 {price} 自动续订。",
+        "consentStoreDefault": "我同意使用条款、隐私政策及上述自动续订订阅条款。",
+        "manageExistingExternalIos": "此订阅在 App Store 之外管理。请通过您最初订阅的服务进行更改。"
       },
       "parentCalendar": {
         "title": "日历",
@@ -23388,7 +23484,10 @@
         "respondError": "无法{kind}此邀请——请重试。",
         "statusAccepted": "已接受",
         "statusPending": "待处理",
-        "nameUnavailable": "姓名不可用"
+        "nameUnavailable": "姓名不可用",
+        "confirmDecline": "确定拒绝此邀请吗？家庭需要重新发送邀请才能授予访问权限。",
+        "confirmDeclineBtn": "确认拒绝",
+        "cancel": "取消"
       },
       "learnerDetail": {
         "tabOverview": "概览",
@@ -23469,7 +23568,11 @@
         "progressStale": "上次测量距今超过 {days} 天，需要复核",
         "sessionsNoReview": "{total} 次会话中的 {done} 次 · 未记录复查日期",
         "sessionsNoTotal": "已进行 {done} 次会话 · 下次复查 {review}",
-        "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期"
+        "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期",
+        "feelingsTitle": "最近的心情",
+        "feelingsEmpty": "过去 14 天没有心情记录。",
+        "readingRecheckTitle": "阅读掌握度需要重新核查",
+        "readingRecheckBody": "此前自报的阅读练习曾被计入阅读掌握度。系统未删除任何记录；下一次经过测评的阅读活动将自动刷新此状态。"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",
@@ -23551,28 +23654,29 @@
         "locationHint": "创建学习者时，我们会根据此位置匹配课程体系。",
         "provisioning": "正在配置…",
         "provisionLearner": "配置学习者",
-        "students": "学生"
+        "students": "学生",
+        "unsavedDraft": "新学习者表单尚未提交。"
       },
       "learnerSurfaces": {
         "correct": " 正确。",
         "tryAgain": " 再试一次。",
         "saveFailed": "无法保存作业。",
         "title": "工作界面",
-        "sub": "支持触摸、键盘、开关、眼动追踪和语音采集的输入对等。",
+        "sub": "在这里画画、写字或做数学题。",
         "ink": "墨迹",
         "geometry": "几何",
         "math": "数学",
         "scratchpad": "草稿板",
         "captureTitle": "{surface}捕获",
-        "savedThrough": "已通过 `/api/learn/surfaces/{learnerId}` 保存。",
+        "savedThrough": "你的作品已保存到笔记本中。",
         "numberLine": "数轴",
         "expression": "表达式",
         "describeWork": "描述作业",
         "describePlaceholder": "输入你所做或尝试的内容。",
         "saveWork": "保存作业",
         "inputMethods": "输入方式",
-        "methodsEnabled": "为此学习者启用的方式。",
-        "note": "当后端能够评估时，每次保存都会返回无障碍描述和评分信号。",
+        "methodsEnabled": "你可以这样回答：",
+        "note": "你可以用触控、打字或开关来提交作品。",
         "scratchOpenFailed": "无法打开草稿板。",
         "scratchSaved": "草稿作业已保存。",
         "openScratchPad": "打开草稿板",
@@ -23674,7 +23778,7 @@
       "specialNeeds": {
         "saveError": "无法保存该辅助尝试。",
         "title": "学习支持",
-        "sub": "阅读障碍、言语、专注力和社会情感学习支持会与学习后端同步。",
+        "sub": "练习阅读、说话、专注和表达感受。",
         "dyslexia": "阅读",
         "slp": "言语",
         "ef": "专注",
@@ -23684,7 +23788,6 @@
         "speechTrialSaved": "言语练习已保存。",
         "focusStepUpdated": "专注步骤已更新。",
         "emotionCheckInSaved": "“{emotion}”签到已保存。",
-        "masteryToGate": "距离{gate}关卡还有 {pct}%",
         "blend": "拼读 {sound}",
         "gotIt": "学会了",
         "practiceAgain": "再练一次",
@@ -23692,7 +23795,25 @@
         "trialsRecorded": "已记录 {trials} 次练习",
         "recordTrial": "记录练习",
         "ok": "完成",
-        "howAreYouFeeling": "你现在感觉怎么样？"
+        "howAreYouFeeling": "你现在感觉怎么样？",
+        "speechUnavailable": "说话练习暂时还不能保存尝试。继续大声练习吧！",
+        "skillLevel": "阅读 · 第 {level} 级",
+        "hearIt": "听一听",
+        "focusEmpty": "还没有计划。你的老师或大人可以添加一个。",
+        "calmBreak": "休息一下，平静一会儿",
+        "tellGrownUp": "告诉大人",
+        "tellGrownUpBody": "找一个你信任的大人，告诉他你的感受。",
+        "messageCalming": "谢谢你告诉我。有这种感觉没关系。",
+        "messagePositive": "谢谢你告诉我！",
+        "speechPractice": "先听，再大声说出来。",
+        "feeling": {
+          "happy": "开心",
+          "calm": "平静",
+          "worried": "担心",
+          "sad": "难过",
+          "frustrated": "沮丧",
+          "tired": "累了"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "学区",
@@ -23825,7 +23946,8 @@
           "cancelled": "删除请求已取消——你的账户保持有效。",
           "requestFailed": "无法提交删除请求。",
           "cancelFailed": "无法取消删除请求。",
-          "openSettings": "在设置中请求删除账户"
+          "openSettings": "在设置中请求删除账户",
+          "storeSubscriptionNote": "删除账号不会自动取消通过 App Store 或 Google Play 购买的订阅。请在设备的订阅设置中取消订阅，以停止后续续费。"
         },
         "focusDeviceSetupTitle": "设置此设备",
         "focusDeviceSetupSub": "将此设备与学习者配对并测试其专注保护"
@@ -23852,7 +23974,23 @@
         "yourStars": "你的星星",
         "questsCompleted": "已完成任务",
         "dayStreak": "连续天数",
-        "lbNoteGrow": "重要的不是输赢 — 按自己的节奏不断成长吧！"
+        "lbNoteGrow": "重要的不是输赢 — 按自己的节奏不断成长吧！",
+        "challengeTypes": {
+          "daily": "每日",
+          "weekly": "每周",
+          "subject": "学科",
+          "practice": "练习",
+          "quest": "探险",
+          "default": "挑战"
+        },
+        "challengeStatuses": {
+          "active": "进行中",
+          "in_progress": "进行中",
+          "completed": "已完成",
+          "available": "可开始",
+          "expired": "已结束",
+          "default": "开放"
+        }
       },
       "parentNotifications": {
         "title": "通知",
@@ -23968,7 +24106,12 @@
           "continue": "继续",
           "skip": "我没有 / 暂时跳过"
         },
-        "continueToPlan": "继续选择方案"
+        "continueToPlan": "继续选择方案",
+        "pinConfirm": "请再次输入相同的 PIN，为 {who} 确认。",
+        "pinMismatch": "两次输入的 PIN 不一致。请输入新的 PIN，然后再次确认。",
+        "pinSaved": "{who} 的 PIN 已设置好。",
+        "handOff": "把设备交给 {who}",
+        "backHome": "返回首页"
       },
       "homework": {
         "genericError": "嗯,好像不太顺利——我们再试一次吧。",
@@ -24064,7 +24207,9 @@
         "saving": "保存中…",
         "unsavedScores": "您的成绩修改尚未保存。",
         "student": "学生",
-        "grade": "成绩"
+        "grade": "成绩",
+        "gradebookRecordBadge": "成绩册记录（不会发送给学生）",
+        "notesFamilyVisibility": "家长可见"
       },
       "acceptInvite": {
         "roleTeacher": "教师",
@@ -24126,7 +24271,8 @@
         "saveNote": "保存笔记",
         "draftLabel": "草稿",
         "versionLabel": "v{version}",
-        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
+        "unsavedDraft": "您的会谈记录草稿尚未保存。"
       },
       "roleReports": {
         "title": "报告",
@@ -24324,7 +24470,12 @@
         "amendWarning": "已归档一份记录（v{version}）。再次归档将创建修订并保留原件。",
         "versionConflict": "您撰写期间他人归档了记录。请先重新加载查看。",
         "versionLabel": "版本 {version}",
-        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
+        "unsavedDraft": "您的会谈记录草稿尚未保存。",
+        "confirmFileNoteWarning": "归档后该记录将被锁定在课程档案中，后续修改需要提交修订记录。",
+        "confirmFileNote": "确认归档记录",
+        "confirmFileAmendment": "确认归档修订",
+        "cancel": "取消"
       },
       "rewards": {
         "earnedHeading": "看看你已经获得了多少！",
@@ -24457,7 +24608,10 @@
         "unsavedQuestion": "您的题目尚未添加。",
         "deleteBlockedPublished": "此测验已发布。请先取消发布或归档，然后再删除。",
         "deleteConflict": "此测验在你打开后已在服务器上发生变化——已为你刷新。删除前请再次确认。",
-        "checkingImpact": "正在检查…"
+        "checkingImpact": "正在检查…",
+        "unpublishConfirm": "确认取消发布",
+        "unpublishWarning": "取消发布后，学习者将无法看到此测验，直到您重新发布。",
+        "deleteQuestionConfirm": "确认删除"
       },
       "therapistCalendar": {
         "title": "日历",
@@ -24628,7 +24782,12 @@
           "notifications": "通知",
           "sessions": "课程",
           "reports": "报告"
-        }
+        },
+        "loadingTitle": "正在检查访问权限…",
+        "loadingBody": "正在加载与您共享的内容。",
+        "unavailableTitle": "无法检查访问权限",
+        "unavailableBody": "目前无法加载您的共享设置。请稍后重试。",
+        "retry": "重试"
       },
       "learnerHome": {
         "greeting": "你好，{name}！☁️",
@@ -24729,7 +24888,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "我们无法读取这份作业",
         "ingestFailedBody": "上传没有处理成功。老师可以再发一次。",
-        "hintRequest": "你能帮我一起想想这道题吗？"
+        "hintRequest": "你能帮我一起想想这道题吗？",
+        "tellGrownUp": "告诉大人",
+        "hideGrownUpDetails": "隐藏大人信息"
       },
       "parentFocus": {
         "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
@@ -24853,7 +25014,8 @@
         "requestNotAvailableTitle": "那条请求不可用",
         "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。",
         "activeLearner": "当前学习者",
-        "allLearners": "所有学习者"
+        "allLearners": "所有学习者",
+        "unsavedObservation": "您的观察记录草稿尚未发送。"
       },
       "webHandoff": {
         "sharing": "正在打开分享选项…",
@@ -24875,7 +25037,10 @@
         "confirmed": "已于{time}在网页上确认。",
         "expired": "此确认已过期。请重新打开页面以获取新的回执。",
         "confirmationUnavailable": "无法获取确认信息",
-        "confirmationRetry": "重试确认"
+        "confirmationRetry": "重试确认",
+        "learnerTitle": "这一项需要在电脑上打开",
+        "learnerBody": "这一项需要在电脑上打开，请让大人帮忙。",
+        "learnerBackToToday": "回到今天"
       },
       "parentSuggestions": {
         "title": "建议",
@@ -25057,11 +25222,23 @@
       },
       "errorBoundary": {
         "title": "出错了",
-        "body": "别担心，你的进度会随时保存。我们再试一次。",
-        "tryAgain": "重试"
+        "body": "发生了意外情况，请重试。",
+        "tryAgain": "重试",
+        "checkUpdate": "检查更新",
+        "checkingUpdate": "正在检查更新…",
+        "updateUpToDate": "您已经是最新版本。",
+        "updateUnavailable": "此版本暂不支持应用内更新。请重试或重新打开应用。",
+        "updateError": "暂时无法检查更新，请稍后再试。",
+        "learnerTitle": "哎呀，出了点小问题。",
+        "learnerBody": "我们回到“今天”，或者请大人来帮忙吧。",
+        "learnerBackToToday": "回到今天",
+        "learnerAskGrownUp": "请大人帮忙",
+        "learnerAskGrownUpHint": "把此屏幕给家长、老师或大人看，请他们来帮忙。",
+        "learnerReadAloud": "朗读"
       },
       "pinPad": {
-        "delete": "删除"
+        "delete": "删除",
+        "refused": "这个 PIN 不对，再试一次。"
       },
       "switchScan": {
         "scanning": "扫描中 · {index}/{total}",
@@ -25074,7 +25251,9 @@
       "tutorSurface": {
         "sayOrType": "说出或输入你的答案",
         "typeAnswer": "输入你的答案",
-        "submit": "提交"
+        "submit": "提交",
+        "choiceYes": "是",
+        "choiceNotYet": "还没有"
       },
       "learnerHeader": {
         "safeSpace": "安全空间",
@@ -25376,6 +25555,22 @@
       "practiceChallenge": "练习挑战",
       "movesTried": "已尝试步数：{count}",
       "movesTriedWithTarget": "已尝试步数：{count} · 目标：{target}"
+    },
+    "legal": {
+      "title": "法律与政策",
+      "sub": "查看我们的使用条款和隐私政策。",
+      "termsOfUse": "使用条款",
+      "privacyPolicy": "隐私政策"
+    },
+    "parentalGate": {
+      "title": "请大人帮忙",
+      "subtitle": "打开网页链接前，需要由大人回答此问题。",
+      "question": "{a} × {b} 等于多少？",
+      "inputLabel": "答案",
+      "inputPlaceholder": "输入数字",
+      "wrongAnswer": "回答不正确，请试试新问题。",
+      "continue": "继续",
+      "cancel": "取消"
     }
   },
   "homeworkHelper": {
@@ -26957,7 +27152,10 @@
         "continue": "打开 IEP",
         "importedBody": "{count, plural, one {# 个条目} other {# 个条目}}已添加到该学习者的 IEP 草稿中。",
         "importNeedsEntry": "{count, plural, one {# 项服务条目} other {# 项服务条目}}需在 IEP 工作区中手动录入。"
-      }
+      },
+      "confirmDiscardDraft": "确定放弃此已保存的草稿吗？未保存的进度将被移除。",
+      "confirmDiscardBtn": "确认放弃",
+      "cancel": "取消"
     },
     "lifecycle": {
       "evidence_collecting": "◔ 等待评估",
@@ -27268,7 +27466,9 @@
         "success": "已分配个案管理者。",
         "successCreatedPlan": "已分配个案管理者 — 已为该学习者建立计划主档。",
         "receiptLabel": "已记录",
-        "done": "完成"
+        "done": "完成",
+        "planTypeLabel": "计划类型",
+        "noSchoolForPlan": "该学习者未分配学校。IEP、504 和 MTSS 计划需要学校归属；家长可在学习者支持档案中记录教学调整。"
       }
     },
     "livingCanonical": {
@@ -27512,7 +27712,28 @@
           "save": "保存目标",
           "add": "添加目标",
           "create": "创建目标",
-          "cancel": "取消"
+          "cancel": "取消",
+          "standardsLabel": "关联标准",
+          "addStandard": "+ 关联标准",
+          "noStandards": "尚未关联标准。",
+          "standardFrameworkLabel": "标准框架",
+          "standardCodeLabel": "标准代码",
+          "standardDescLabel": "说明（可选）",
+          "skillsLabel": "关联技能",
+          "addSkill": "+ 关联技能",
+          "noSkills": "尚未关联技能。",
+          "skillGraphLabel": "技能图谱",
+          "skillIdLabel": "技能 ID",
+          "removeLink": "移除",
+          "objectivesRequiredLabel": "此目标需要短期目标",
+          "objectivesHeading": "短期目标",
+          "addObjective": "+ 添加短期目标",
+          "noObjectives": "尚未记录短期目标。",
+          "objectiveStatementLabel": "短期目标说明",
+          "objectiveCriterionLabel": "达成标准",
+          "objectiveTargetDateLabel": "目标日期（可选）",
+          "createObjective": "创建短期目标",
+          "section504Notice": "504 计划记录教学调整与课堂支持，不包含 IEP 目标流程。"
         },
         "review": {
           "title": "检查并提交",
@@ -27530,7 +27751,86 @@
           "noPlanHead": "该学习者还没有 IEP 计划。必须先由学校管理员或特殊教育负责人指派个案管理者。",
           "planInForce": "该学习者的 IEP 正在生效。请通过建议或修订来更改，而不是新建草稿。",
           "underReview": "该草稿正在接受团队审核。编辑前请先重新打开。",
-          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。"
+          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。",
+          "noGoalsOn504": "504 计划不设 IEP 目标，请在此计划中记录教学调整与支持措施。"
+        },
+        "accommodations": {
+          "empty": "尚未记录教学调整",
+          "emptyBody": "请在下方添加第一项教学调整。",
+          "emptyReadOnly": "此版本尚未记录教学调整。",
+          "unmappedBannerTitle": "{count} 项未映射的教学调整",
+          "unmappedBannerBody": "已保留在正式记录中供课堂人工落实，不对应自动课程设置：",
+          "unmappedBadge": "未映射 — 课堂人工支持",
+          "nameLabel": "调整名称",
+          "frequencyLabel": "频率（可选）",
+          "descriptionLabel": "说明",
+          "contextsLabel": "适用情境（逗号分隔，可选）",
+          "settingsLabel": "适用场所（逗号分隔，可选）",
+          "save": "保存调整",
+          "add": "添加教学调整",
+          "create": "创建调整",
+          "remove": "移除",
+          "cancel": "取消",
+          "appliedBadge": "已在课程中应用：{support}",
+          "suggestedBadge": "建议：确认后应用 — {support}",
+          "suggestedBannerBody": "建议的课程设置在个案管理者确认之前不会应用到学习者的课程中。",
+          "declinedBadge": "已拒绝 — 课堂人工支持",
+          "agentCheckedBadge": "智能体核验",
+          "confirmAction": "确认",
+          "declineAction": "拒绝",
+          "confirmSaving": "正在保存…",
+          "confirmError": "无法保存决定。只有指定的个案管理者可以确认或拒绝 IEP 或 504 课程设置。"
+        },
+        "services": {
+          "empty": "尚未规定支持服务",
+          "emptyBody": "请在下方添加第一项服务。",
+          "emptyReadOnly": "此版本尚未规定支持服务。",
+          "editExistingNote": "修改或终止现有服务需通过团队建议或修订流程办理。",
+          "serviceTypeLabel": "服务类型",
+          "categoryLabel": "类别",
+          "providerRoleLabel": "服务人员角色",
+          "locationLabel": "地点",
+          "frequencyCountLabel": "每周期次数",
+          "frequencyPeriodLabel": "频率周期",
+          "minutesLabel": "每次时长（分钟）",
+          "groupSizeLabel": "分组规模",
+          "startDateLabel": "开始日期",
+          "endDateLabel": "结束日期",
+          "add": "添加服务",
+          "create": "创建服务",
+          "cancel": "取消"
+        },
+        "placement": {
+          "empty": "尚未记录安置信息",
+          "emptyBody": "请在下方记录最少限制环境（LRE）安置。",
+          "emptyReadOnly": "此版本尚未记录安置信息。",
+          "descriptionLabel": "安置说明",
+          "genEdPercentLabel": "普通班级比例 %",
+          "lreLabel": "最少限制环境（LRE）说明",
+          "nonparticipationLabel": "未参与普通班级活动的原因说明",
+          "save": "保存安置",
+          "add": "添加安置",
+          "create": "创建安置",
+          "cancel": "取消"
+        },
+        "transition": {
+          "title": "转衔计划",
+          "learnerVoiceLabel": "学习者原话（逐字保留 — 只读）",
+          "postsecondaryLabel": "毕业后目标",
+          "addGoal": "+ 添加毕业后目标",
+          "areaLabel": "领域（如升学、就业）",
+          "goalLabel": "目标",
+          "servicesLabel": "转衔服务",
+          "addService": "+ 添加转衔服务",
+          "serviceLabel": "服务",
+          "providerLabel": "提供方（可选）",
+          "timelineLabel": "时间安排（可选）",
+          "coursesLabel": "修读课程（每行一项）",
+          "ageOfMajorityLabel": "成年权利移交通知截止日（可选）",
+          "noneRecorded": "尚无记录。",
+          "remove": "移除",
+          "save": "保存转衔计划",
+          "create": "创建转衔计划"
         }
       },
       "consent": {
@@ -28355,6 +28655,58 @@
       "kind_other": "更新",
       "adoptReviewed": "将审阅的项目添加到学校草稿中",
       "adoptionResult": "添加了 {imported} 新物品。 {services} 服务需要草稿中的提供商、会话持续时间和频率。"
+    },
+    "provenance": {
+      "agentChecked": "代理已核查",
+      "agentCheckedTitle": "由自动化代理核查，未经专家签署",
+      "personSigned": "个人已签署",
+      "specialistSigned": "专家已签署",
+      "unchecked": "未核查",
+      "authorship": {
+        "agent_checked": "由代理编写并核查，未经专家审阅",
+        "human": "由人员针对此支持层级编写",
+        "generated_reviewed": "自动生成后经人员审阅",
+        "template": "带支持提示的标准模板"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "延长时间",
+      "read_aloud": "朗读",
+      "speech_to_text": "语音转文字",
+      "captions": "字幕",
+      "audio_description": "音频描述",
+      "large_text": "大号字体",
+      "high_contrast": "高对比度",
+      "reduced_motion": "减少动态效果",
+      "chunking": "分步拆分",
+      "simplified_language": "简化语言",
+      "visual_supports": "视觉支持",
+      "visual_schedule": "视觉日程表",
+      "visual_timer": "视觉计时器",
+      "first_then": "先/后提示板",
+      "transition_warnings": "切换提醒",
+      "reduced_choices": "减少选项",
+      "breaks": "定时休息",
+      "movement_breaks": "活动休息",
+      "switch_access": "开关访问",
+      "aac": "AAC 辅助沟通",
+      "keyboard_input": "键盘输入",
+      "scribe": "代写支持",
+      "alternative_response": "替代作答方式",
+      "calculator": "计算器",
+      "manipulatives": "教具操作",
+      "graphic_organizer": "图形组织器",
+      "dyslexia_font": "易读字体",
+      "low_stimulation": "低刺激模式",
+      "confirm_before_submit": "提交前确认",
+      "screen_reader": "屏幕阅读器",
+      "haptic_cues": "触觉提示",
+      "cvi_presentation": "CVI 视觉呈现",
+      "speech_optional": "可选口语",
+      "fluency_support": "流畅度支持",
+      "speech_intelligibility_support": "语音清晰度支持",
+      "declarative_language": "陈述式语言",
+      "literal_language": "直白字面语言"
     }
   },
   "integrations": {
@@ -28801,7 +29153,45 @@
     "ftcVal": "已合规",
     "guardrailsSub": "每一层都在单个令牌抵达学习者之前强制执行。点按以配置。",
     "guardrailsTitle": "面向儿童的 AI 防护措施",
-    "retention": "不可变更、防篡改、保留 7 年。每次对儿童记录的访问都会为 FERPA 记录在案。",
+    "retention": {
+      "unruledTitle": "已保留：该地区尚无适用规则",
+      "unruledBody": "仅限指定的保护联系人查阅，绝不自动删除。",
+      "ruledTitle": "保留规则",
+      "retainUntil": "保留至 {date}",
+      "deleteDue": "计划于 {date} 前销毁",
+      "custodianDecides": "由保管方决定是否销毁——绝不自动删除",
+      "pendingEventDate": "保留期限自触发事件发生时开始计算",
+      "custodianLabel": "保管方：{custodian}",
+      "custodians": {
+        "records_officer": "学校记录管理员",
+        "safety_moderator": "AIVO 安全审核员"
+      },
+      "decisionDue": "决定截止日期：{date}",
+      "decisionOverdue": "已逾期",
+      "lastReviewDate": "上次复审日期：{date}",
+      "decisionsHeading": "虐待披露保管人决定",
+      "decisionsBody": "虐待披露记录绝不会自动删除。请仅按记录编号核查每条记录，记录保留决定并设置一年内的复审日期；若持有审核员授权且已到期，可执行销毁。",
+      "decisionsLoading": "正在加载保管人决定...",
+      "decisionsEmpty": "当前没有到期的虐待披露决定。",
+      "decisionsForbidden": "您没有查看或处理这些记录的保管人权限。",
+      "decisionsError": "目前无法完成此项保管人决定。",
+      "decisionRecordId": "记录 {id}",
+      "keepButton": "保留",
+      "keepReasonLabel": "保留原因（1–500 个字符）",
+      "keepReviewDateLabel": "下次复审日期（1 年以内）",
+      "keepSubmitButton": "保存保留决定",
+      "keepSaved": "已记录保留决定。",
+      "keepInvalid": "请输入原因（1–500 个字符）以及 1 年以内的有效复审日期。",
+      "decisionDestroyButton": "销毁",
+      "decisionDestroyed": "记录已销毁（回执 {id}）。",
+      "decisionDestroyRefused": "当前无法销毁该记录（仍在保留期内、存在法律保全或尚未到达决定日期）。",
+      "keepConflict": "该记录当前状态下无法记录保留决定。",
+      "decisionNotFound": "未找到该记录，或该记录不在您的保管权限范围内。",
+      "decisionDestroyInvalid": "处理此家庭记录需要提供有效的租户编号。",
+      "destroyConfirmPrompt": "确定要永久销毁虐待披露记录 {id} 吗？此操作无法撤销。",
+      "destroyConfirmButton": "确认销毁",
+      "destroyCancelButton": "取消"
+    },
     "review": {
       "clear": "清除",
       "crisis": "危机",
@@ -29512,6 +29902,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "home": {
@@ -29610,6 +30004,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "routines": {
@@ -29674,6 +30072,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "classroom": {
@@ -29728,6 +30130,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "service": {
@@ -29895,7 +30301,12 @@
         "social_studies": "社会研究",
         "arts": "艺术",
         "world_languages": "外语",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "很大的声音",
+        "waiting": "等待",
+        "changes_in_routine": "日程变化",
+        "too_many_choices": "选择太多",
+        "being_rushed": "被催促"
       },
       "settings": {
         "home": "家里",
@@ -33777,7 +34188,12 @@
         },
         "notCounted": "{count, plural, other {# 条评审暂未计入}}",
         "note": "每个目标只显示针对它评审过的作品。完成项目并不代表所有目标都已达成。"
-      }
+      },
+      "draftChoiceTitle": "你有还没保存的修改。",
+      "keepDraft": "保留我的新修改",
+      "useSaved": "使用我保存的作品",
+      "nothingToSave": "还没有新的内容可以保存。",
+      "emptyNotSaved": "先写点什么吧。你保存的作品还在这里。"
     },
     "voice": {
       "goalSaveFailed": "暂时无法保存你的目标。",
@@ -34101,7 +34517,10 @@
         "evidence_backed_misconception": "证据表明存在共同的误解。",
         "no_check_in_evidence": "检查未发现值得担忧之处。",
         "unknown": "基于本次课堂的证据。"
-      }
+      },
+      "confirmEndSession": "确定为所有学习者结束本次实时课堂吗？",
+      "confirmEndSessionBtn": "确认结束课堂",
+      "cancel": "取消"
     },
     "offline": {
       "title": "可下载课程",
@@ -34129,7 +34548,11 @@
       "reasonNoBackgroundDownload": "下载无法在后台继续。",
       "reasonRestartNotGuaranteed": "无法保证离线重启可用。",
       "reasonStorageQuotaVaries": "存储空间因浏览器而异。",
-      "purpose": "保存所选学习材料，以便离线时使用。"
+      "purpose": "保存所选学习材料，以便离线时使用。",
+      "savedForLater": "已保存，稍后使用",
+      "clockCheck": "请检查设备的日期和时间设置，然后重新连接。",
+      "verifyUnavailable": "目前无法在此设备上验证下载内容。",
+      "storageInsufficient": "存储空间不足，无法下载。请清理空间后重试。"
     }
   },
   "oversight": {
@@ -37211,7 +37634,8 @@
     "retry": "再试一次",
     "unavailable": "现在没能取得解答。请稍后再试。",
     "verificationRequired": "核对过的解答还没准备好。请晚点再试。",
-    "readAloud": "朗读"
+    "readAloud": "朗读",
+    "tellGrownUp": "告诉大人"
   },
   "generatedLessonWorkspace": {
     "unsupported": "这个活动需要换一种方式完成。你的作答已保存。",

@@ -1,7 +1,7 @@
 {
   "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248, 0263, 0277 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
   "version": 3,
-  "contractVersion": "1.7.0",
+  "contractVersion": "1.8.0",
   "layers": [
     "ts",
     "json",
@@ -282,6 +282,56 @@
         "rollbackDeploymentId"
       ],
       "$comment": "ADR 0024: the dual-model pool ids are family members at every layer (db: migration 0263 widens the 0248 CHECK); a non-traffic stage needs no rollback target or real-data scorecard — promotion is still gated exactly like any other family member"
+    },
+    {
+      "id": "accept-aivo-image-shadow",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-image",
+        "scorecard.modelId": "aivo-image",
+        "deploymentId": "dep-aivo-image-1.0.0-shadow",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-image-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "shadow",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-image/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "CC5/CX2: this media family id is valid at shadow (migration 0477). Serving authorization is checked separately."
+    },
+    {
+      "id": "accept-aivo-video-shadow",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-video",
+        "scorecard.modelId": "aivo-video",
+        "deploymentId": "dep-aivo-video-1.0.0-shadow",
+        "modelVersion": "1.0.0",
+        "scorecard.modelVersion": "1.0.0",
+        "scorecard.scorecardId": "sc-aivo-video-1.0.0-synthetic-01",
+        "scorecard.dataOrigin": "synthetic",
+        "stage": "shadow",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-video/invoke"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "$comment": "CC5/CX2: this media family id is valid at shadow (migration 0477). Serving authorization is checked separately."
     },
     {
       "id": "reject-production-synthetic-scorecard",

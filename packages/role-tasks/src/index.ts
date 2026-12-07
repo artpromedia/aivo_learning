@@ -36,7 +36,11 @@
  *                there is nothing to do.
  */
 
-export type RoleTaskRole = "teacher" | "therapist" | "caregiver";
+/**
+ * `intervener` (a deaf-blind learner's one-to-one intervener) and
+ * `school_nurse` (DV17) carry only the kinds they act on: least privilege.
+ */
+export type RoleTaskRole = "teacher" | "therapist" | "caregiver" | "intervener" | "school_nurse";
 
 /**
  * Task kinds. Each maps onto an input its role's priority resolver already
@@ -62,7 +66,9 @@ export type RoleTaskKind =
   /** A durable caregiver observation request from a professional. */
   | "observation_requested"
   /** A durable IEP-input request addressed to this practitioner. */
-  | "iep_input_requested";
+  | "iep_input_requested"
+  /** A learner's feel_sick or unresponsive alert sent to this school nurse (D7). */
+  | "health_check_requested";
 
 export type RoleTaskCoverageVerdict = "available" | "unavailable" | "no_producer";
 
@@ -148,6 +154,8 @@ export const KINDS_BY_ROLE: Record<RoleTaskRole, readonly RoleTaskKind[]> = {
     "iep_input_requested",
   ],
   caregiver: ["observation_requested", "shared_assignment_today", "upcoming_session"],
+  intervener: ["observation_requested", "upcoming_session"],
+  school_nurse: ["health_check_requested"],
 };
 
 /**

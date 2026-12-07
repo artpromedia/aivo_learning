@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check`).
  *
  * Covers 18 skill(s) in `k12w2-speech-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave3Pack,
   skillDiagramSvg,
@@ -69,8 +68,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-ela-6-sl-6", "Choose formal wording for a public task", "Speech and Communication · Grade 6 · Skill Lessons · Fall 2026 · Grade 6", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Choose formal wording for a public task: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"This pack assesses particular speech or communication skills. A generic object choice cannot show a specific sound or communicative act, and no corresponding observation routine is authored here."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-instruction", title: "Clarify hard words for a group: worked example",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting","steps"],
@@ -80,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Middle-school presentations introduce dense academic terms packed with multiple syllables and tight consonant clusters like /str/ in 'stratosphere', /ks/ in 'approximate', or /r/ beside /l/ in 'parliament'. Listeners in the back row can miss an unfamiliar term when it rolls past inside a dense sentence without warning. Before you present—using voice, an AAC readout, sign with captions, or a partner-assisted display—flag two or three high-impact words your audience is most likely to mishear. Pairing a calm pause or syllable breakdown with a clearly displayed text label gives everyone in the room an unambiguous anchor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Middle-school presentations introduce dense academic terms packed with multiple syllables and tight consonant clusters like /str/ in 'stratosphere', /ks/ in 'approximate', or /r/ beside /l/ in 'parliament'. Listeners in the back row can miss an unfamiliar term when it rolls past inside a dense sentence without warning. Before you present—using voice, an AAC readout, sign with captions, or a partner-assisted display—flag two or three high-impact words your audience is most likely to mishear. Pairing a calm pause or syllable breakdown with a clearly displayed text label gives everyone in the room an unambiguous anchor. Listen or read along; use a key word, tap, or card when ready.",
-    "Middle-school presentations introduce dense academic terms packed with multiple syllables and tight consonant clusters like /str/ in 'stratosphere', /ks/ in 'approximate', or /r/ beside /l/ in 'parliament'. Listeners in the back row can miss an unfamiliar term when it rolls past inside a dense sentence without warning. Before you present—using voice, an AAC readout, sign with captions, or a partner-assisted display—flag two or three high-impact words your audience is most likely to mishear. Pairing a calm pause or syllable breakdown with a clearly displayed text label gives everyone in the room an unambiguous anchor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display mirroring the lesson board while reading aloud; no response is required yet. Say: Middle-school presentations introduce dense academic terms packed with multiple syllables and tight consonant clusters like /str/ in 'stratosphere', /ks/ in 'approximate', or /r/ beside /l/ in 'parliament'. Listeners in the back row can miss an unfamiliar term when it rolls past inside a dense sentence without warning. Before you present—using voice, an AAC readout, sign with captions, or a partner-assisted display—flag two or three high-impact words your audience is most likely to mishear. Pairing a calm pause or syllable breakdown with a clearly displayed text label gives everyone in the room an unambiguous anchor.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-guided", title: "Clarify hard words for a group: guided practice",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting","steps"],
@@ -94,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "Before presenting her earth-science slides on atmospheric layers, Priya flags 'stratosphere' (strat·o·sphere, starting with /str/) as a term classmates might mishear as 'atmosphere'. Which preparation step best prevents confusion for the whole group? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before presenting her earth-science slides on atmospheric layers, Priya flags 'stratosphere' (strat·o·sphere, starting with /str/) as a term classmates might mishear as 'atmosphere'. Which preparation step best prevents confusion for the whole group? Answer with a single key word, number, tap, or card choice.",
-    "Before presenting her earth-science slides on atmospheric layers, Priya flags 'stratosphere' (strat·o·sphere, starting with /str/) as a term classmates might mishear as 'atmosphere'. Which preparation step best prevents confusion for the whole group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, before presenting her earth-science slides on atmospheric layers, Priya flags 'stratosphere' (strat·o·sphere, starting with /str/) as a term classmates might mishear as 'atmosphere'. Which preparation step best prevents confusion for the whole group? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-independent", title: "Clarify hard words for a group: independent check",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting"],
@@ -109,10 +106,8 @@ const activities: Activity[] = [
   }, [
     "During a sixth-grade history briefing, Leo shares the term 'parliament' (par·lia·ment) and notices two listeners look puzzled near the back table. Which clarification step helps the audience lock onto the exact word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a sixth-grade history briefing, Leo shares the term 'parliament' (par·lia·ment) and notices two listeners look puzzled near the back table. Which clarification step helps the audience lock onto the exact word? Answer with a single key word, number, tap, or card choice.",
-    "During a sixth-grade history briefing, Leo shares the term 'parliament' (par·lia·ment) and notices two listeners look puzzled near the back table. Which clarification step helps the audience lock onto the exact word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, during a sixth-grade history briefing, Leo shares the term 'parliament' (par·lia·ment) and notices two listeners look puzzled near the back table. Which clarification step helps the audience lock onto the exact word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-match", title: "Clarify hard words for a group: sort and match",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting"],
@@ -129,10 +124,8 @@ const activities: Activity[] = [
   }, [
     "Drag each sixth-grade presentation word into the target-sound bin that matches a key sound or cluster to flag before presenting. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each sixth-grade presentation word into the target-sound bin that matches a key sound or cluster to flag before presenting. Tap, slide, or name each matching pair.",
-    "Drag each sixth-grade presentation word into the target-sound bin that matches a key sound or cluster to flag before presenting. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, drag each sixth-grade presentation word into the target-sound bin that matches a key sound or cluster to flag before presenting. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-check", title: "Clarify hard words for a group: formative check",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting","rubric-cards"],
@@ -144,10 +137,8 @@ const activities: Activity[] = [
   }, [
     "In a math showcase on balance scales, Devon plans to share 'equilibrium' (e·qui·lib·ri·um) and 'axis' (/ks/). Which speaker-card markup gives him the clearest multimodal plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a math showcase on balance scales, Devon plans to share 'equilibrium' (e·qui·lib·ri·um) and 'axis' (/ks/). Which speaker-card markup gives him the clearest multimodal plan? Answer with a single key word, number, tap, or card choice.",
-    "In a math showcase on balance scales, Devon plans to share 'equilibrium' (e·qui·lib·ri·um) and 'axis' (/ks/). Which speaker-card markup gives him the clearest multimodal plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, in a math showcase on balance scales, Devon plans to share 'equilibrium' (e·qui·lib·ri·um) and 'axis' (/ks/). Which speaker-card markup gives him the clearest multimodal plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-reteach", title: "Clarify hard words for a group: another way in",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting","steps"],
@@ -157,10 +148,8 @@ const activities: Activity[] = [
   }, [
     "Treat technical vocabulary in a group talk the way a museum curator treats a rare artifact: put a spotlight and a printed placard right beside it instead of burying it in a crowd. Scan your draft ahead of time for words with four or more syllables or tight clusters such as /str/, /ks/, or /r/–/l/ pairs. Give each flagged term a visual home on a slide, board, or caption strip, and plan a deliberate half-second breath or AAC cue right before it so listeners hear and see the exact word cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat technical vocabulary in a group talk the way a museum curator treats a rare artifact: put a spotlight and a printed placard right beside it instead of burying it in a crowd. Scan your draft ahead of time for words with four or more syllables or tight clusters such as /str/, /ks/, or /r/–/l/ pairs. Give each flagged term a visual home on a slide, board, or caption strip, and plan a deliberate half-second breath or AAC cue right before it so listeners hear and see the exact word cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat technical vocabulary in a group talk the way a museum curator treats a rare artifact: put a spotlight and a printed placard right beside it instead of burying it in a crowd. Scan your draft ahead of time for words with four or more syllables or tight clusters such as /str/, /ks/, or /r/–/l/ pairs. Give each flagged term a visual home on a slide, board, or caption strip, and plan a deliberate half-second breath or AAC cue right before it so listeners hear and see the exact word cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display mirroring the lesson board while reading aloud; no response is required yet. Say: Treat technical vocabulary in a group talk the way a museum curator treats a rare artifact: put a spotlight and a printed placard right beside it instead of burying it in a crowd. Scan your draft ahead of time for words with four or more syllables or tight clusters such as /str/, /ks/, or /r/–/l/ pairs. Give each flagged term a visual home on a slide, board, or caption strip, and plan a deliberate half-second breath or AAC cue right before it so listeners hear and see the exact word cleanly.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-transfer", title: "Clarify hard words for a group: at a robotics club showcase",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -173,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "At an after-school robotics open house, you are explaining how a 'gyroscope' keeps a rover level while hallway noise rises nearby. Which move makes that technical term unmistakable to visiting families? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an after-school robotics open house, you are explaining how a 'gyroscope' keeps a rover level while hallway noise rises nearby. Which move makes that technical term unmistakable to visiting families? Answer with a single key word, number, tap, or card choice.",
-    "At an after-school robotics open house, you are explaining how a 'gyroscope' keeps a rover level while hallway noise rises nearby. Which move makes that technical term unmistakable to visiting families? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, at an after-school robotics open house, you are explaining how a 'gyroscope' keeps a rover level while hallway noise rises nearby. Which move makes that technical term unmistakable to visiting families? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-clear-group-presenting-show", title: "Clarify hard words for a group: show what you know",
     skillId: S_aivoSpeech6ClearGroupPresenting, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-clear-group-presenting","rubric-cards","help-cards"],
@@ -189,10 +176,8 @@ const activities: Activity[] = [
   }, [
     "You are presenting a sixth-grade biology finding that relies on the term 'photosynthesis' and 'oxygen' (/ks/). Which presentation plan demonstrates complete audience-clarity preparation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are presenting a sixth-grade biology finding that relies on the term 'photosynthesis' and 'oxygen' (/ks/). Which presentation plan demonstrates complete audience-clarity preparation? Answer with a single key word, number, tap, or card choice.",
-    "You are presenting a sixth-grade biology finding that relies on the term 'photosynthesis' and 'oxygen' (/ks/). Which presentation plan demonstrates complete audience-clarity preparation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display on the desk, you are presenting a sixth-grade biology finding that relies on the term 'photosynthesis' and 'oxygen' (/ks/). Which presentation plan demonstrates complete audience-clarity preparation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-instruction", title: "Use AAC twice to move a discussion forward: worked example",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-join-group-discussion","steps"],
@@ -201,10 +186,8 @@ const activities: Activity[] = [
   }, [
     "Participating meaningfully in a middle-school group discussion takes more than dropping a single isolated comment and going quiet. With an AAC device, letterboard, keyboard, or switch setup, you can steer a group conversation with two connected moves. First, use your core and topic folders—or a pre-built note—to contribute an original on-topic point. Second, listen or follow captions closely as classmates react, then send a follow-up message that explicitly builds on, questions, or refines someone else's specific idea. Follow the worked example step by step; replay or pause any part before continuing.",
     "Participating meaningfully in a middle-school group discussion takes more than dropping a single isolated comment and going quiet. With an AAC device, letterboard, keyboard, or switch setup, you can steer a group conversation with two connected moves. First, use your core and topic folders—or a pre-built note—to contribute an original on-topic point. Second, listen or follow captions closely as classmates react, then send a follow-up message that explicitly builds on, questions, or refines someone else's specific idea. Listen or read along; use a key word, tap, or card when ready.",
-    "Participating meaningfully in a middle-school group discussion takes more than dropping a single isolated comment and going quiet. With an AAC device, letterboard, keyboard, or switch setup, you can steer a group conversation with two connected moves. First, use your core and topic folders—or a pre-built note—to contribute an original on-topic point. Second, listen or follow captions closely as classmates react, then send a follow-up message that explicitly builds on, questions, or refines someone else's specific idea. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card mirroring the lesson board while reading aloud; no response is required yet. Say: Participating meaningfully in a middle-school group discussion takes more than dropping a single isolated comment and going quiet. With an AAC device, letterboard, keyboard, or switch setup, you can steer a group conversation with two connected moves. First, use your core and topic folders—or a pre-built note—to contribute an original on-topic point. Second, listen or follow captions closely as classmates react, then send a follow-up message that explicitly builds on, questions, or refines someone else's specific idea.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-guided", title: "Use AAC twice to move a discussion forward: guided practice",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-join-group-discussion","steps"],
@@ -214,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "In the maker-space discussion above, you already used AAC to suggest adding a bench beside the courtyard path. Marcus just noted that a book-swap box needs a slanted roof for rain. Which second AAC message best moves the discussion forward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the maker-space discussion above, you already used AAC to suggest adding a bench beside the courtyard path. Marcus just noted that a book-swap box needs a slanted roof for rain. Which second AAC message best moves the discussion forward? Answer with a single key word, number, tap, or card choice.",
-    "In the maker-space discussion above, you already used AAC to suggest adding a bench beside the courtyard path. Marcus just noted that a book-swap box needs a slanted roof for rain. Which second AAC message best moves the discussion forward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, in the maker-space discussion above, you already used AAC to suggest adding a bench beside the courtyard path. Marcus just noted that a book-swap box needs a slanted roof for rain. Which second AAC message best moves the discussion forward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-independent", title: "Use AAC twice to move a discussion forward: independent check",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-join-group-discussion"],
@@ -228,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "During a sixth-grade science table talk on composting cafeteria scraps, your group is weighing bin placement. Which two-message AAC sequence shows both adding an idea and responding to a peer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a sixth-grade science table talk on composting cafeteria scraps, your group is weighing bin placement. Which two-message AAC sequence shows both adding an idea and responding to a peer? Answer with a single key word, number, tap, or card choice.",
-    "During a sixth-grade science table talk on composting cafeteria scraps, your group is weighing bin placement. Which two-message AAC sequence shows both adding an idea and responding to a peer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, during a sixth-grade science table talk on composting cafeteria scraps, your group is weighing bin placement. Which two-message AAC sequence shows both adding an idea and responding to a peer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-match", title: "Use AAC twice to move a discussion forward: sort and match",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-join-group-discussion"],
@@ -247,10 +226,8 @@ const activities: Activity[] = [
   }, [
     "Drag each AAC discussion message into the bin showing whether it adds a fresh on-topic point, responds to a peer's idea, or steps off topic. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each AAC discussion message into the bin showing whether it adds a fresh on-topic point, responds to a peer's idea, or steps off topic. Tap, slide, or name each matching pair.",
-    "Drag each AAC discussion message into the bin showing whether it adds a fresh on-topic point, responds to a peer's idea, or steps off topic. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, drag each AAC discussion message into the bin showing whether it adds a fresh on-topic point, responds to a peer's idea, or steps off topic. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-check", title: "Use AAC twice to move a discussion forward: formative check",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-join-group-discussion","rubric-cards"],
@@ -261,10 +238,8 @@ const activities: Activity[] = [
   }, [
     "While you are composing your second AAC response in a noisy social-studies group, two classmates begin switching to the next worksheet item. Which AAC strategy helps you keep your turn without giving up your point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While you are composing your second AAC response in a noisy social-studies group, two classmates begin switching to the next worksheet item. Which AAC strategy helps you keep your turn without giving up your point? Answer with a single key word, number, tap, or card choice.",
-    "While you are composing your second AAC response in a noisy social-studies group, two classmates begin switching to the next worksheet item. Which AAC strategy helps you keep your turn without giving up your point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, while you are composing your second AAC response in a noisy social-studies group, two classmates begin switching to the next worksheet item. Which AAC strategy helps you keep your turn without giving up your point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-reteach", title: "Use AAC twice to move a discussion forward: another way in",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-join-group-discussion","steps"],
@@ -273,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Think of a small-group discussion as a two-pass relay rather than a solo speech. Pass 1 puts your own idea on the table using topic words from your AAC folder or keyboard ('I think we should test taller ramps'). Pass 2 links directly to a teammate's words using a connector button such as 'Building on...', 'I disagree with... because...', or 'One question about that...'. Keeping a one-tap 'Hold on, I have a reply' button on your home bar protects your composing time so both messages land right where they belong. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a small-group discussion as a two-pass relay rather than a solo speech. Pass 1 puts your own idea on the table using topic words from your AAC folder or keyboard ('I think we should test taller ramps'). Pass 2 links directly to a teammate's words using a connector button such as 'Building on...', 'I disagree with... because...', or 'One question about that...'. Keeping a one-tap 'Hold on, I have a reply' button on your home bar protects your composing time so both messages land right where they belong. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a small-group discussion as a two-pass relay rather than a solo speech. Pass 1 puts your own idea on the table using topic words from your AAC folder or keyboard ('I think we should test taller ramps'). Pass 2 links directly to a teammate's words using a connector button such as 'Building on...', 'I disagree with... because...', or 'One question about that...'. Keeping a one-tap 'Hold on, I have a reply' button on your home bar protects your composing time so both messages land right where they belong. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a small-group discussion as a two-pass relay rather than a solo speech. Pass 1 puts your own idea on the table using topic words from your AAC folder or keyboard ('I think we should test taller ramps'). Pass 2 links directly to a teammate's words using a connector button such as 'Building on...', 'I disagree with... because...', or 'One question about that...'. Keeping a one-tap 'Hold on, I have a reply' button on your home bar protects your composing time so both messages land right where they belong.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-transfer", title: "Use AAC twice to move a discussion forward: at a school library book-club table",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -288,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "At a lunchtime library club, you already used AAC to nominate a graphic novel for next month's read. A clubmate says the library only owns two copies. Which second AAC message responds constructively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a lunchtime library club, you already used AAC to nominate a graphic novel for next month's read. A clubmate says the library only owns two copies. Which second AAC message responds constructively? Answer with a single key word, number, tap, or card choice.",
-    "At a lunchtime library club, you already used AAC to nominate a graphic novel for next month's read. A clubmate says the library only owns two copies. Which second AAC message responds constructively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, at a lunchtime library club, you already used AAC to nominate a graphic novel for next month's read. A clubmate says the library only owns two copies. Which second AAC message responds constructively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-join-group-discussion-show", title: "Use AAC twice to move a discussion forward: show what you know",
     skillId: S_aivoSpeech6JoinGroupDiscussion, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-join-group-discussion","rubric-cards","help-cards"],
@@ -303,10 +274,8 @@ const activities: Activity[] = [
   }, [
     "In a sixth-grade advisory group planning a community food drive, which pair of AAC turns demonstrates contributing an original point and extending a classmate's reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a sixth-grade advisory group planning a community food drive, which pair of AAC turns demonstrates contributing an original point and extending a classmate's reasoning? Answer with a single key word, number, tap, or card choice.",
-    "In a sixth-grade advisory group planning a community food drive, which pair of AAC turns demonstrates contributing an original point and extending a classmate's reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card on the desk, in a sixth-grade advisory group planning a community food drive, which pair of AAC turns demonstrates contributing an original point and extending a classmate's reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-instruction", title: "Combine a stored greeting with a new answer: worked example",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh","steps"],
@@ -315,10 +284,8 @@ const activities: Activity[] = [
   }, [
     "Real middle-school conversations move between predictable openings and unpredictable follow-ups. Pre-stored AAC phrases shine for greetings, getting attention, or asking a partner to wait, because a single tap opens the exchange smoothly. Once your partner answers with something specific—like mentioning a rescheduled game or asking which lab partner you want—switching to fresh core words or typing lets you answer the exact situation instead of settling for a generic button. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real middle-school conversations move between predictable openings and unpredictable follow-ups. Pre-stored AAC phrases shine for greetings, getting attention, or asking a partner to wait, because a single tap opens the exchange smoothly. Once your partner answers with something specific—like mentioning a rescheduled game or asking which lab partner you want—switching to fresh core words or typing lets you answer the exact situation instead of settling for a generic button. Listen or read along; use a key word, tap, or card when ready.",
-    "Real middle-school conversations move between predictable openings and unpredictable follow-ups. Pre-stored AAC phrases shine for greetings, getting attention, or asking a partner to wait, because a single tap opens the exchange smoothly. Once your partner answers with something specific—like mentioning a rescheduled game or asking which lab partner you want—switching to fresh core words or typing lets you answer the exact situation instead of settling for a generic button. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard mirroring the lesson board while reading aloud; no response is required yet. Say: Real middle-school conversations move between predictable openings and unpredictable follow-ups. Pre-stored AAC phrases shine for greetings, getting attention, or asking a partner to wait, because a single tap opens the exchange smoothly. Once your partner answers with something specific—like mentioning a rescheduled game or asking which lab partner you want—switching to fresh core words or typing lets you answer the exact situation instead of settling for a generic button.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-guided", title: "Combine a stored greeting with a new answer: guided practice",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh","steps"],
@@ -328,10 +295,8 @@ const activities: Activity[] = [
   }, [
     "In the hallway, Jordan uses a saved AAC greeting: 'Hey, what's up?' His friend replies, 'Not much—did you see they moved band practice to Thursday?' Which next step best mixes stored efficiency with fresh message building? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the hallway, Jordan uses a saved AAC greeting: 'Hey, what's up?' His friend replies, 'Not much—did you see they moved band practice to Thursday?' Which next step best mixes stored efficiency with fresh message building? Answer with a single key word, number, tap, or card choice.",
-    "In the hallway, Jordan uses a saved AAC greeting: 'Hey, what's up?' His friend replies, 'Not much—did you see they moved band practice to Thursday?' Which next step best mixes stored efficiency with fresh message building? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, in the hallway, Jordan uses a saved AAC greeting: 'Hey, what's up?' His friend replies, 'Not much—did you see they moved band practice to Thursday?' Which next step best mixes stored efficiency with fresh message building? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-independent", title: "Combine a stored greeting with a new answer: independent check",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh"],
@@ -342,10 +307,8 @@ const activities: Activity[] = [
   }, [
     "You walk up to the media-center desk to ask about borrowing a tripod for a video project. Which AAC workflow cleanly blends a stored opener with a freshly tailored request? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You walk up to the media-center desk to ask about borrowing a tripod for a video project. Which AAC workflow cleanly blends a stored opener with a freshly tailored request? Answer with a single key word, number, tap, or card choice.",
-    "You walk up to the media-center desk to ask about borrowing a tripod for a video project. Which AAC workflow cleanly blends a stored opener with a freshly tailored request? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, you walk up to the media-center desk to ask about borrowing a tripod for a video project. Which AAC workflow cleanly blends a stored opener with a freshly tailored request? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-match", title: "Combine a stored greeting with a new answer: sort and match",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh"],
@@ -361,10 +324,8 @@ const activities: Activity[] = [
   }, [
     "Sort each conversational piece into either the Best as a Saved Phrase bin or the Best Built Fresh bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each conversational piece into either the Best as a Saved Phrase bin or the Best Built Fresh bin. Tap, slide, or name each matching pair.",
-    "Sort each conversational piece into either the Best as a Saved Phrase bin or the Best Built Fresh bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, sort each conversational piece into either the Best as a Saved Phrase bin or the Best Built Fresh bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-check", title: "Combine a stored greeting with a new answer: formative check",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh","rubric-cards"],
@@ -375,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "At the start of science lab, Ms. Ortega greets Maya and asks which microscope slide she chose to sketch. Maya taps her stored 'Good morning, Ms. Ortega.' What should she do next on her device? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the start of science lab, Ms. Ortega greets Maya and asks which microscope slide she chose to sketch. Maya taps her stored 'Good morning, Ms. Ortega.' What should she do next on her device? Answer with a single key word, number, tap, or card choice.",
-    "At the start of science lab, Ms. Ortega greets Maya and asks which microscope slide she chose to sketch. Maya taps her stored 'Good morning, Ms. Ortega.' What should she do next on her device? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, at the start of science lab, Ms. Ortega greets Maya and asks which microscope slide she chose to sketch. Maya taps her stored 'Good morning, Ms. Ortega.' What should she do next on her device? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-reteach", title: "Combine a stored greeting with a new answer: another way in",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh","steps"],
@@ -387,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "Think of your AAC system like a backpack with an outer zipper pocket and a main compartment. The outer pocket holds your saved greetings, polite openers, and wait-cues—always in the exact same spot for easy access. The main compartment holds your core vocabulary and keyboard for custom details nobody could predict yesterday. Starting with the outer pocket and shifting smoothly into the main compartment keeps your conversation both natural and unmistakably yours. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your AAC system like a backpack with an outer zipper pocket and a main compartment. The outer pocket holds your saved greetings, polite openers, and wait-cues—always in the exact same spot for easy access. The main compartment holds your core vocabulary and keyboard for custom details nobody could predict yesterday. Starting with the outer pocket and shifting smoothly into the main compartment keeps your conversation both natural and unmistakably yours. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your AAC system like a backpack with an outer zipper pocket and a main compartment. The outer pocket holds your saved greetings, polite openers, and wait-cues—always in the exact same spot for easy access. The main compartment holds your core vocabulary and keyboard for custom details nobody could predict yesterday. Starting with the outer pocket and shifting smoothly into the main compartment keeps your conversation both natural and unmistakably yours. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your AAC system like a backpack with an outer zipper pocket and a main compartment. The outer pocket holds your saved greetings, polite openers, and wait-cues—always in the exact same spot for easy access. The main compartment holds your core vocabulary and keyboard for custom details nobody could predict yesterday. Starting with the outer pocket and shifting smoothly into the main compartment keeps your conversation both natural and unmistakably yours.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-transfer", title: "Combine a stored greeting with a new answer: at a neighborhood community center",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -402,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Signing in at a Saturday rec-center art workshop, the coordinator greets you and asks whether you want clay or watercolor supplies. Which hybrid AAC exchange handles both the greeting and the specific choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Signing in at a Saturday rec-center art workshop, the coordinator greets you and asks whether you want clay or watercolor supplies. Which hybrid AAC exchange handles both the greeting and the specific choice? Answer with a single key word, number, tap, or card choice.",
-    "Signing in at a Saturday rec-center art workshop, the coordinator greets you and asks whether you want clay or watercolor supplies. Which hybrid AAC exchange handles both the greeting and the specific choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, signing in at a Saturday rec-center art workshop, the coordinator greets you and asks whether you want clay or watercolor supplies. Which hybrid AAC exchange handles both the greeting and the specific choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-mix-stored-and-fresh-show", title: "Combine a stored greeting with a new answer: show what you know",
     skillId: S_aivoSpeech6MixStoredAndFresh, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-mix-stored-and-fresh","rubric-cards","help-cards"],
@@ -417,10 +372,8 @@ const activities: Activity[] = [
   }, [
     "During lunch, a classmate sits down and asks what you thought of the morning assembly's drumline. Which AAC combination shows fluent mixing of stored phrases and freshly generated language? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During lunch, a classmate sits down and asks what you thought of the morning assembly's drumline. Which AAC combination shows fluent mixing of stored phrases and freshly generated language? Answer with a single key word, number, tap, or card choice.",
-    "During lunch, a classmate sits down and asks what you thought of the morning assembly's drumline. Which AAC combination shows fluent mixing of stored phrases and freshly generated language? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard on the desk, during lunch, a classmate sits down and asks what you thought of the morning assembly's drumline. Which AAC combination shows fluent mixing of stored phrases and freshly generated language? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-instruction", title: "Use a recording to choose a clearer version: worked example",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-review-own-recording","steps"],
@@ -430,10 +383,8 @@ const activities: Activity[] = [
   }, [
     "Listening back to a practice recording—whether your own private clip or a modeled audio track—is a practical way to spot where a listener might confuse two similar-sounding words, not a test of how your voice 'should' sound. In English, tiny sound contrasts such as /s/ versus /z/ ('price' vs. 'prize'), /r/ versus /l/ ('grass' vs. 'glass'), or /th/ versus /t/ ('three' vs. 'tree') can change a sentence's meaning completely. When you notice a spot that sounded ambiguous on playback, you are in charge of the next move: try a clearer version with an SLP if you choose, add a caption or slide label, rephrase with a synonym, or deliver the key word via AAC. Follow the worked example step by step; replay or pause any part before continuing.",
     "Listening back to a practice recording—whether your own private clip or a modeled audio track—is a practical way to spot where a listener might confuse two similar-sounding words, not a test of how your voice 'should' sound. In English, tiny sound contrasts such as /s/ versus /z/ ('price' vs. 'prize'), /r/ versus /l/ ('grass' vs. 'glass'), or /th/ versus /t/ ('three' vs. 'tree') can change a sentence's meaning completely. When you notice a spot that sounded ambiguous on playback, you are in charge of the next move: try a clearer version with an SLP if you choose, add a caption or slide label, rephrase with a synonym, or deliver the key word via AAC. Listen or read along; use a key word, tap, or card when ready.",
-    "Listening back to a practice recording—whether your own private clip or a modeled audio track—is a practical way to spot where a listener might confuse two similar-sounding words, not a test of how your voice 'should' sound. In English, tiny sound contrasts such as /s/ versus /z/ ('price' vs. 'prize'), /r/ versus /l/ ('grass' vs. 'glass'), or /th/ versus /t/ ('three' vs. 'tree') can change a sentence's meaning completely. When you notice a spot that sounded ambiguous on playback, you are in charge of the next move: try a clearer version with an SLP if you choose, add a caption or slide label, rephrase with a synonym, or deliver the key word via AAC. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards mirroring the lesson board while reading aloud; no response is required yet. Say: Listening back to a practice recording—whether your own private clip or a modeled audio track—is a practical way to spot where a listener might confuse two similar-sounding words, not a test of how your voice 'should' sound. In English, tiny sound contrasts such as /s/ versus /z/ ('price' vs. 'prize'), /r/ versus /l/ ('grass' vs. 'glass'), or /th/ versus /t/ ('three' vs. 'tree') can change a sentence's meaning completely. When you notice a spot that sounded ambiguous on playback, you are in charge of the next move: try a clearer version with an SLP if you choose, add a caption or slide label, rephrase with a synonym, or deliver the key word via AAC.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-guided", title: "Use a recording to choose a clearer version: guided practice",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-review-own-recording","steps"],
@@ -444,10 +395,8 @@ const activities: Activity[] = [
   }, [
     "Replaying a private recording of his science-fair intro, Tariq hears 'The glass bridge held ten bricks' sound close to 'The grass bridge held ten bricks' (/l/ vs. /r/). Which follow-up step directly improves listener clarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Replaying a private recording of his science-fair intro, Tariq hears 'The glass bridge held ten bricks' sound close to 'The grass bridge held ten bricks' (/l/ vs. /r/). Which follow-up step directly improves listener clarity? Answer with a single key word, number, tap, or card choice.",
-    "Replaying a private recording of his science-fair intro, Tariq hears 'The glass bridge held ten bricks' sound close to 'The grass bridge held ten bricks' (/l/ vs. /r/). Which follow-up step directly improves listener clarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, replaying a private recording of his science-fair intro, Tariq hears 'The glass bridge held ten bricks' sound close to 'The grass bridge held ten bricks' (/l/ vs. /r/). Which follow-up step directly improves listener clarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-independent", title: "Use a recording to choose a clearer version: independent check",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-review-own-recording"],
@@ -459,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "In a modeled book-trailer recording, the sentence 'She won third prize' sounds like 'She won third price' because the ending consonant shifted between /z/ and /s/. What specific sound detail explains the mix-up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a modeled book-trailer recording, the sentence 'She won third prize' sounds like 'She won third price' because the ending consonant shifted between /z/ and /s/. What specific sound detail explains the mix-up? Answer with a single key word, number, tap, or card choice.",
-    "In a modeled book-trailer recording, the sentence 'She won third prize' sounds like 'She won third price' because the ending consonant shifted between /z/ and /s/. What specific sound detail explains the mix-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, in a modeled book-trailer recording, the sentence 'She won third prize' sounds like 'She won third price' because the ending consonant shifted between /z/ and /s/. What specific sound detail explains the mix-up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-match", title: "Use a recording to choose a clearer version: sort and match",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-review-own-recording"],
@@ -479,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Drag each easily confused word pair from a playback check into the phoneme-contrast bin that separates the two words. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each easily confused word pair from a playback check into the phoneme-contrast bin that separates the two words. Tap, slide, or name each matching pair.",
-    "Drag each easily confused word pair from a playback check into the phoneme-contrast bin that separates the two words. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, drag each easily confused word pair from a playback check into the phoneme-contrast bin that separates the two words. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-check", title: "Use a recording to choose a clearer version: formative check",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-review-own-recording","rubric-cards"],
@@ -494,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "After reviewing a practice clip for a podcast assignment, Elena notices one word ('thread' vs. 'tread', /th/ vs. /t/) sounded unclear. Which self-directed response keeps her confident and clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reviewing a practice clip for a podcast assignment, Elena notices one word ('thread' vs. 'tread', /th/ vs. /t/) sounded unclear. Which self-directed response keeps her confident and clear? Answer with a single key word, number, tap, or card choice.",
-    "After reviewing a practice clip for a podcast assignment, Elena notices one word ('thread' vs. 'tread', /th/ vs. /t/) sounded unclear. Which self-directed response keeps her confident and clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, after reviewing a practice clip for a podcast assignment, Elena notices one word ('thread' vs. 'tread', /th/ vs. /t/) sounded unclear. Which self-directed response keeps her confident and clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-reteach", title: "Use a recording to choose a clearer version: another way in",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-review-own-recording","steps"],
@@ -507,10 +450,8 @@ const activities: Activity[] = [
   }, [
     "Listening to a recording works best when you act like a supportive sound editor rather than a harsh critic. Pick just one short sentence and ask a single neutral question: 'Could a listener who does not have my script hear a different word here?' If 'prize' could sound like 'price' (/z/ vs. /s/) or 'rate' could sound like 'late' (/r/ vs. /l/), mark that one word and choose the repair that fits you best—a calm second take (with SLP support if you want it), a clearer synonym, on-screen captions, or an AAC readout. Follow the worked example step by step; replay or pause any part before continuing.",
     "Listening to a recording works best when you act like a supportive sound editor rather than a harsh critic. Pick just one short sentence and ask a single neutral question: 'Could a listener who does not have my script hear a different word here?' If 'prize' could sound like 'price' (/z/ vs. /s/) or 'rate' could sound like 'late' (/r/ vs. /l/), mark that one word and choose the repair that fits you best—a calm second take (with SLP support if you want it), a clearer synonym, on-screen captions, or an AAC readout. Listen or read along; use a key word, tap, or card when ready.",
-    "Listening to a recording works best when you act like a supportive sound editor rather than a harsh critic. Pick just one short sentence and ask a single neutral question: 'Could a listener who does not have my script hear a different word here?' If 'prize' could sound like 'price' (/z/ vs. /s/) or 'rate' could sound like 'late' (/r/ vs. /l/), mark that one word and choose the repair that fits you best—a calm second take (with SLP support if you want it), a clearer synonym, on-screen captions, or an AAC readout. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards mirroring the lesson board while reading aloud; no response is required yet. Say: Listening to a recording works best when you act like a supportive sound editor rather than a harsh critic. Pick just one short sentence and ask a single neutral question: 'Could a listener who does not have my script hear a different word here?' If 'prize' could sound like 'price' (/z/ vs. /s/) or 'rate' could sound like 'late' (/r/ vs. /l/), mark that one word and choose the repair that fits you best—a calm second take (with SLP support if you want it), a clearer synonym, on-screen captions, or an AAC readout.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-transfer", title: "Use a recording to choose a clearer version: recording a club video intro",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -523,10 +464,8 @@ const activities: Activity[] = [
   }, [
     "While editing a video welcome for the school robotics channel, you replay your clip and realize 'metal frame' sounded close to 'medal frame', and 'load' sounded close to 'road'. What is the most effective editor's fix? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While editing a video welcome for the school robotics channel, you replay your clip and realize 'metal frame' sounded close to 'medal frame', and 'load' sounded close to 'road'. What is the most effective editor's fix? Answer with a single key word, number, tap, or card choice.",
-    "While editing a video welcome for the school robotics channel, you replay your clip and realize 'metal frame' sounded close to 'medal frame', and 'load' sounded close to 'road'. What is the most effective editor's fix? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, while editing a video welcome for the school robotics channel, you replay your clip and realize 'metal frame' sounded close to 'medal frame', and 'load' sounded close to 'road'. What is the most effective editor's fix? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-review-own-recording-show", title: "Use a recording to choose a clearer version: show what you know",
     skillId: S_aivoSpeech6ReviewOwnRecording, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-review-own-recording","rubric-cards","help-cards"],
@@ -539,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "A student replays a private narration draft containing 'Collect three samples from the creek' and notices 'three' sounded like 'tree' (/th/ vs. /t/). Which plan shows constructive self-review without self-criticism? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student replays a private narration draft containing 'Collect three samples from the creek' and notices 'three' sounded like 'tree' (/th/ vs. /t/). Which plan shows constructive self-review without self-criticism? Answer with a single key word, number, tap, or card choice.",
-    "A student replays a private narration draft containing 'Collect three samples from the creek' and notices 'three' sounded like 'tree' (/th/ vs. /t/). Which plan shows constructive self-review without self-criticism? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful an optional private audio-playback clip or modeled recording, listener-clarity checklist cards, minimal-pair cards (/r/-/l/, /s/-/z/, /th/-/t/), and text/AAC repair cards on the desk, a student replays a private narration draft containing 'Collect three samples from the creek' and notices 'three' sounded like 'tree' (/th/ vs. /t/). Which plan shows constructive self-review without self-criticism? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-instruction", title: "Choose whether to explain a communication need: worked example",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line","steps"],
@@ -551,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Meeting a new teacher, joining a sixth-grade club, or partnering with a new labmate can bring up a real decision: do you want to tell people how to support your communication, and if so, how much do you want to share? Stuttering, using AAC, or needing extra pause time is simply a normal way people communicate—never something to hide or apologize for. At the same time, your privacy belongs to you. Preparing one or two short lines ahead of time lets you choose freely in each setting whether to self-disclose directly, ask for a specific listener support without naming a diagnosis, show a card, or keep personal details private. Follow the worked example step by step; replay or pause any part before continuing.",
     "Meeting a new teacher, joining a sixth-grade club, or partnering with a new labmate can bring up a real decision: do you want to tell people how to support your communication, and if so, how much do you want to share? Stuttering, using AAC, or needing extra pause time is simply a normal way people communicate—never something to hide or apologize for. At the same time, your privacy belongs to you. Preparing one or two short lines ahead of time lets you choose freely in each setting whether to self-disclose directly, ask for a specific listener support without naming a diagnosis, show a card, or keep personal details private. Listen or read along; use a key word, tap, or card when ready.",
-    "Meeting a new teacher, joining a sixth-grade club, or partnering with a new labmate can bring up a real decision: do you want to tell people how to support your communication, and if so, how much do you want to share? Stuttering, using AAC, or needing extra pause time is simply a normal way people communicate—never something to hide or apologize for. At the same time, your privacy belongs to you. Preparing one or two short lines ahead of time lets you choose freely in each setting whether to self-disclose directly, ask for a specific listener support without naming a diagnosis, show a card, or keep personal details private. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips mirroring the lesson board while reading aloud; no response is required yet. Say: Meeting a new teacher, joining a sixth-grade club, or partnering with a new labmate can bring up a real decision: do you want to tell people how to support your communication, and if so, how much do you want to share? Stuttering, using AAC, or needing extra pause time is simply a normal way people communicate—never something to hide or apologize for. At the same time, your privacy belongs to you. Preparing one or two short lines ahead of time lets you choose freely in each setting whether to self-disclose directly, ask for a specific listener support without naming a diagnosis, show a card, or keep personal details private.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-guided", title: "Choose whether to explain a communication need: guided practice",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line","steps"],
@@ -564,10 +499,8 @@ const activities: Activity[] = [
   }, [
     "On the first day of a new elective, Omar wants his lab partner to wait patiently instead of guessing his words, and he feels comfortable mentioning his stutter directly. Which line fits his goal clearly and respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On the first day of a new elective, Omar wants his lab partner to wait patiently instead of guessing his words, and he feels comfortable mentioning his stutter directly. Which line fits his goal clearly and respectfully? Answer with a single key word, number, tap, or card choice.",
-    "On the first day of a new elective, Omar wants his lab partner to wait patiently instead of guessing his words, and he feels comfortable mentioning his stutter directly. Which line fits his goal clearly and respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, on the first day of a new elective, Omar wants his lab partner to wait patiently instead of guessing his words, and he feels comfortable mentioning his stutter directly. Which line fits his goal clearly and respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-independent", title: "Choose whether to explain a communication need: independent check",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line"],
@@ -578,10 +511,8 @@ const activities: Activity[] = [
   }, [
     "Before a group check-in with a substitute teacher, Tessa wants extra wait time when answering, but she prefers NOT to share any personal information about her communication profile. Which option honors her privacy while still getting support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a group check-in with a substitute teacher, Tessa wants extra wait time when answering, but she prefers NOT to share any personal information about her communication profile. Which option honors her privacy while still getting support? Answer with a single key word, number, tap, or card choice.",
-    "Before a group check-in with a substitute teacher, Tessa wants extra wait time when answering, but she prefers NOT to share any personal information about her communication profile. Which option honors her privacy while still getting support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, before a group check-in with a substitute teacher, Tessa wants extra wait time when answering, but she prefers NOT to share any personal information about her communication profile. Which option honors her privacy while still getting support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-match", title: "Choose whether to explain a communication need: sort and match",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line"],
@@ -597,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "Sort each student communication statement into the self-advocacy approach bin it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each student communication statement into the self-advocacy approach bin it represents. Tap, slide, or name each matching pair.",
-    "Sort each student communication statement into the self-advocacy approach bin it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, sort each student communication statement into the self-advocacy approach bin it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-check", title: "Choose whether to explain a communication need: formative check",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line","rubric-cards"],
@@ -611,10 +540,8 @@ const activities: Activity[] = [
   }, [
     "During a hallway chat, a friendly classmate accidentally finishes Andre's sentence while Andre is mid-word. Which response calmly sets a helpful boundary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a hallway chat, a friendly classmate accidentally finishes Andre's sentence while Andre is mid-word. Which response calmly sets a helpful boundary? Answer with a single key word, number, tap, or card choice.",
-    "During a hallway chat, a friendly classmate accidentally finishes Andre's sentence while Andre is mid-word. Which response calmly sets a helpful boundary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, during a hallway chat, a friendly classmate accidentally finishes Andre's sentence while Andre is mid-word. Which response calmly sets a helpful boundary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-reteach", title: "Choose whether to explain a communication need: another way in",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line","steps"],
@@ -623,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "Self-advocacy is a dial you control, not an all-or-nothing switch. On days or in spaces where sharing openly feels freeing, a crisp, matter-of-fact disclosure ('I stutter, so give me a second') often takes pressure off both you and your listener. On days when you prefer privacy, a support-only boundary ('Please wait until I finish typing or speaking') works just as well—and choosing not to explain anything at all is equally valid. Writing two favorite options on an index card or AAC tile means you never have to invent words on the spot. Follow the worked example step by step; replay or pause any part before continuing.",
     "Self-advocacy is a dial you control, not an all-or-nothing switch. On days or in spaces where sharing openly feels freeing, a crisp, matter-of-fact disclosure ('I stutter, so give me a second') often takes pressure off both you and your listener. On days when you prefer privacy, a support-only boundary ('Please wait until I finish typing or speaking') works just as well—and choosing not to explain anything at all is equally valid. Writing two favorite options on an index card or AAC tile means you never have to invent words on the spot. Listen or read along; use a key word, tap, or card when ready.",
-    "Self-advocacy is a dial you control, not an all-or-nothing switch. On days or in spaces where sharing openly feels freeing, a crisp, matter-of-fact disclosure ('I stutter, so give me a second') often takes pressure off both you and your listener. On days when you prefer privacy, a support-only boundary ('Please wait until I finish typing or speaking') works just as well—and choosing not to explain anything at all is equally valid. Writing two favorite options on an index card or AAC tile means you never have to invent words on the spot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips mirroring the lesson board while reading aloud; no response is required yet. Say: Self-advocacy is a dial you control, not an all-or-nothing switch. On days or in spaces where sharing openly feels freeing, a crisp, matter-of-fact disclosure ('I stutter, so give me a second') often takes pressure off both you and your listener. On days when you prefer privacy, a support-only boundary ('Please wait until I finish typing or speaking') works just as well—and choosing not to explain anything at all is equally valid. Writing two favorite options on an index card or AAC tile means you never have to invent words on the spot.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-transfer", title: "Choose whether to explain a communication need: at a neighborhood job-shadow visit",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -638,10 +563,8 @@ const activities: Activity[] = [
   }, [
     "You are visiting a local veterinary clinic for a career-day Q&A and want the vet tech to know you use an AAC app and occasional speech so she gives you space to ask questions. Which opening works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are visiting a local veterinary clinic for a career-day Q&A and want the vet tech to know you use an AAC app and occasional speech so she gives you space to ask questions. Which opening works best? Answer with a single key word, number, tap, or card choice.",
-    "You are visiting a local veterinary clinic for a career-day Q&A and want the vet tech to know you use an AAC app and occasional speech so she gives you space to ask questions. Which opening works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, you are visiting a local veterinary clinic for a career-day Q&A and want the vet tech to know you use an AAC app and occasional speech so she gives you space to ask questions. Which opening works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-self-disclosure-line-show", title: "Choose whether to explain a communication need: show what you know",
     skillId: S_aivoSpeech6SelfDisclosureLine, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-self-disclosure-line","rubric-cards","help-cards"],
@@ -653,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Which statement reflects healthy middle-school decision-making about self-disclosure and communication support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement reflects healthy middle-school decision-making about self-disclosure and communication support? Answer with a single key word, number, tap, or card choice.",
-    "Which statement reflects healthy middle-school decision-making about self-disclosure and communication support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful self-advocacy menu cards (direct disclosure, support-only line, written/AAC card, and privacy/pass option) and middle-school scenario strips on the desk, which statement reflects healthy middle-school decision-making about self-disclosure and communication support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-instruction", title: "Compare a week of voice-use patterns: worked example",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-track-voice-habits","steps"],
@@ -665,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Just like tracking sleep or stretching helps athletes notice what keeps their muscles comfortable, comparing a few days of voice-use patterns helps you spot what supports your voice and what leaves your throat feeling tired. Using a private log—or examining a sample practice week—you can look for links among hydration, noisy spaces like gyms or cafeterias, short quiet breaks, and non-vocal options such as gestures, typing, or AAC. This kind of tracking is for personal awareness, never for diagnosing a medical condition; if a voice ever feels persistently hoarse or painful, checking in with a trusted adult, SLP, or healthcare provider is the smart move. Follow the worked example step by step; replay or pause any part before continuing.",
     "Just like tracking sleep or stretching helps athletes notice what keeps their muscles comfortable, comparing a few days of voice-use patterns helps you spot what supports your voice and what leaves your throat feeling tired. Using a private log—or examining a sample practice week—you can look for links among hydration, noisy spaces like gyms or cafeterias, short quiet breaks, and non-vocal options such as gestures, typing, or AAC. This kind of tracking is for personal awareness, never for diagnosing a medical condition; if a voice ever feels persistently hoarse or painful, checking in with a trusted adult, SLP, or healthcare provider is the smart move. Listen or read along; use a key word, tap, or card when ready.",
-    "Just like tracking sleep or stretching helps athletes notice what keeps their muscles comfortable, comparing a few days of voice-use patterns helps you spot what supports your voice and what leaves your throat feeling tired. Using a private log—or examining a sample practice week—you can look for links among hydration, noisy spaces like gyms or cafeterias, short quiet breaks, and non-vocal options such as gestures, typing, or AAC. This kind of tracking is for personal awareness, never for diagnosing a medical condition; if a voice ever feels persistently hoarse or painful, checking in with a trusted adult, SLP, or healthcare provider is the smart move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips mirroring the lesson board while reading aloud; no response is required yet. Say: Just like tracking sleep or stretching helps athletes notice what keeps their muscles comfortable, comparing a few days of voice-use patterns helps you spot what supports your voice and what leaves your throat feeling tired. Using a private log—or examining a sample practice week—you can look for links among hydration, noisy spaces like gyms or cafeterias, short quiet breaks, and non-vocal options such as gestures, typing, or AAC. This kind of tracking is for personal awareness, never for diagnosing a medical condition; if a voice ever feels persistently hoarse or painful, checking in with a trusted adult, SLP, or healthcare provider is the smart move.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-guided", title: "Compare a week of voice-use patterns: guided practice",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-track-voice-habits","steps"],
@@ -678,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at the five-day practice log above. Which pair of habits most consistently appears on the days when the student's voice felt steady, comfortable, or relaxed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at the five-day practice log above. Which pair of habits most consistently appears on the days when the student's voice felt steady, comfortable, or relaxed? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at the five-day practice log above. Which pair of habits most consistently appears on the days when the student's voice felt steady, comfortable, or relaxed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, look closely at the five-day practice log above. Which pair of habits most consistently appears on the days when the student's voice felt steady, comfortable, or relaxed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-independent", title: "Compare a week of voice-use patterns: independent check",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-track-voice-habits"],
@@ -692,10 +609,8 @@ const activities: Activity[] = [
   }, [
     "In the sample week, both Monday and Wednesday ended with a scratchy or tight throat. What common pattern shows up across those two days? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the sample week, both Monday and Wednesday ended with a scratchy or tight throat. What common pattern shows up across those two days? Answer with a single key word, number, tap, or card choice.",
-    "In the sample week, both Monday and Wednesday ended with a scratchy or tight throat. What common pattern shows up across those two days? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, in the sample week, both Monday and Wednesday ended with a scratchy or tight throat. What common pattern shows up across those two days? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-match", title: "Compare a week of voice-use patterns: sort and match",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-track-voice-habits"],
@@ -711,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Sort each daily habit into either the Supports Voice Comfort bin or the Increases Voice Effort bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each daily habit into either the Supports Voice Comfort bin or the Increases Voice Effort bin. Tap, slide, or name each matching pair.",
-    "Sort each daily habit into either the Supports Voice Comfort bin or the Increases Voice Effort bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, sort each daily habit into either the Supports Voice Comfort bin or the Increases Voice Effort bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-check", title: "Compare a week of voice-use patterns: formative check",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-track-voice-habits","rubric-cards"],
@@ -725,10 +638,8 @@ const activities: Activity[] = [
   }, [
     "After noticing on a private log that her throat feels tired every Thursday after outdoor soccer practice, Nadia wants to test one realistic adjustment next Thursday. Which plan directly applies what her log showed? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After noticing on a private log that her throat feels tired every Thursday after outdoor soccer practice, Nadia wants to test one realistic adjustment next Thursday. Which plan directly applies what her log showed? Answer with a single key word, number, tap, or card choice.",
-    "After noticing on a private log that her throat feels tired every Thursday after outdoor soccer practice, Nadia wants to test one realistic adjustment next Thursday. Which plan directly applies what her log showed? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, after noticing on a private log that her throat feels tired every Thursday after outdoor soccer practice, Nadia wants to test one realistic adjustment next Thursday. Which plan directly applies what her log showed? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-reteach", title: "Compare a week of voice-use patterns: another way in",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-track-voice-habits","steps"],
@@ -737,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "When you look at a week of voice notes, search for simple 'Before -> After' pairs instead of judging yourself. Column 1 records everyday inputs: How much water did I drink? Did I shout over loud rooms, or did I move closer, use a mic, gesture, or text? Column 2 records how my throat felt later: easy and steady, or dry and tired? Spotting just one clear pair—like low water plus bleachers cheering leading to scratchiness—gives you a gentle habit to adjust next week, and remember to tell a parent, nurse, or SLP if hoarseness sticks around. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you look at a week of voice notes, search for simple 'Before -> After' pairs instead of judging yourself. Column 1 records everyday inputs: How much water did I drink? Did I shout over loud rooms, or did I move closer, use a mic, gesture, or text? Column 2 records how my throat felt later: easy and steady, or dry and tired? Spotting just one clear pair—like low water plus bleachers cheering leading to scratchiness—gives you a gentle habit to adjust next week, and remember to tell a parent, nurse, or SLP if hoarseness sticks around. Listen or read along; use a key word, tap, or card when ready.",
-    "When you look at a week of voice notes, search for simple 'Before -> After' pairs instead of judging yourself. Column 1 records everyday inputs: How much water did I drink? Did I shout over loud rooms, or did I move closer, use a mic, gesture, or text? Column 2 records how my throat felt later: easy and steady, or dry and tired? Spotting just one clear pair—like low water plus bleachers cheering leading to scratchiness—gives you a gentle habit to adjust next week, and remember to tell a parent, nurse, or SLP if hoarseness sticks around. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips mirroring the lesson board while reading aloud; no response is required yet. Say: When you look at a week of voice notes, search for simple 'Before -> After' pairs instead of judging yourself. Column 1 records everyday inputs: How much water did I drink? Did I shout over loud rooms, or did I move closer, use a mic, gesture, or text? Column 2 records how my throat felt later: easy and steady, or dry and tired? Spotting just one clear pair—like low water plus bleachers cheering leading to scratchiness—gives you a gentle habit to adjust next week, and remember to tell a parent, nurse, or SLP if hoarseness sticks around.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-transfer", title: "Compare a week of voice-use patterns: during weekend band camp",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -752,10 +661,8 @@ const activities: Activity[] = [
   }, [
     "At a noisy all-day weekend camp, your throat starts feeling dry and effortful by midday. Drawing on voice-habit patterns, which afternoon adjustment best protects comfort? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a noisy all-day weekend camp, your throat starts feeling dry and effortful by midday. Drawing on voice-habit patterns, which afternoon adjustment best protects comfort? Answer with a single key word, number, tap, or card choice.",
-    "At a noisy all-day weekend camp, your throat starts feeling dry and effortful by midday. Drawing on voice-habit patterns, which afternoon adjustment best protects comfort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, at a noisy all-day weekend camp, your throat starts feeling dry and effortful by midday. Drawing on voice-habit patterns, which afternoon adjustment best protects comfort? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-track-voice-habits-show", title: "Compare a week of voice-use patterns: show what you know",
     skillId: S_aivoSpeech6TrackVoiceHabits, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-track-voice-habits","rubric-cards","help-cards"],
@@ -767,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "A sixth grader reviews a five-day voice-use log and notices discomfort on loud, low-water days—and then notices hoarseness still lingering a full week later even on quiet days. Which response is both pattern-smart and health-safe? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sixth grader reviews a five-day voice-use log and notices discomfort on loud, low-water days—and then notices hoarseness still lingering a full week later even on quiet days. Which response is both pattern-smart and health-safe? Answer with a single key word, number, tap, or card choice.",
-    "A sixth grader reviews a five-day voice-use log and notices discomfort on loud, low-water days—and then notices hoarseness still lingering a full week later even on quiet days. Which response is both pattern-smart and health-safe? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful a sample 5-day voice-comfort practice log, hydration and voice-rest icon cards, and noisy-setting strategy strips on the desk, a sixth grader reviews a five-day voice-use log and notices discomfort on loud, low-water days—and then notices hoarseness still lingering a full week later even on quiet days. Which response is both pattern-smart and health-safe? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-instruction", title: "Switch to a mode that fits the moment: worked example",
     skillId: S_aivoSpeech6UseAllModes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-use-all-modes","steps"],
@@ -779,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Every skilled communicator—whether they rely mostly on AAC, speech, sign, or a blend of all three—switches modes depending on the environment and the partner. An AAC tablet speaker might work smoothly in a quiet classroom yet get drowned out beside a roaring bus engine, while a pointed gesture works across a noisy gym yet fails if your partner has their back turned. Treating every mode as an equal, valid tool lets you pick the best fit first and pivot smoothly whenever a partner misses your message. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every skilled communicator—whether they rely mostly on AAC, speech, sign, or a blend of all three—switches modes depending on the environment and the partner. An AAC tablet speaker might work smoothly in a quiet classroom yet get drowned out beside a roaring bus engine, while a pointed gesture works across a noisy gym yet fails if your partner has their back turned. Treating every mode as an equal, valid tool lets you pick the best fit first and pivot smoothly whenever a partner misses your message. Listen or read along; use a key word, tap, or card when ready.",
-    "Every skilled communicator—whether they rely mostly on AAC, speech, sign, or a blend of all three—switches modes depending on the environment and the partner. An AAC tablet speaker might work smoothly in a quiet classroom yet get drowned out beside a roaring bus engine, while a pointed gesture works across a noisy gym yet fails if your partner has their back turned. Treating every mode as an equal, valid tool lets you pick the best fit first and pivot smoothly whenever a partner misses your message. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every skilled communicator—whether they rely mostly on AAC, speech, sign, or a blend of all three—switches modes depending on the environment and the partner. An AAC tablet speaker might work smoothly in a quiet classroom yet get drowned out beside a roaring bus engine, while a pointed gesture works across a noisy gym yet fails if your partner has their back turned. Treating every mode as an equal, valid tool lets you pick the best fit first and pivot smoothly whenever a partner misses your message.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-guided", title: "Switch to a mode that fits the moment: guided practice",
     skillId: S_aivoSpeech6UseAllModes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-use-all-modes","steps"],
@@ -792,10 +695,8 @@ const activities: Activity[] = [
   }, [
     "During a loud pep assembly in the gym, Mia's AAC tablet speaker cannot be heard over the bleachers, and she wants to ask her friend seated next to her to save her seat while she gets water. Which mode switch fits the moment best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a loud pep assembly in the gym, Mia's AAC tablet speaker cannot be heard over the bleachers, and she wants to ask her friend seated next to her to save her seat while she gets water. Which mode switch fits the moment best? Answer with a single key word, number, tap, or card choice.",
-    "During a loud pep assembly in the gym, Mia's AAC tablet speaker cannot be heard over the bleachers, and she wants to ask her friend seated next to her to save her seat while she gets water. Which mode switch fits the moment best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, during a loud pep assembly in the gym, Mia's AAC tablet speaker cannot be heard over the bleachers, and she wants to ask her friend seated next to her to save her seat while she gets water. Which mode switch fits the moment best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-independent", title: "Switch to a mode that fits the moment: independent check",
     skillId: S_aivoSpeech6UseAllModes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-use-all-modes"],
@@ -806,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "On an outdoor field trip in bright sunlight, Sam's tablet battery drops to zero right when he needs to tell a chaperone he dropped his permission slip by the fountain. Which backup mode keeps his message clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On an outdoor field trip in bright sunlight, Sam's tablet battery drops to zero right when he needs to tell a chaperone he dropped his permission slip by the fountain. Which backup mode keeps his message clear? Answer with a single key word, number, tap, or card choice.",
-    "On an outdoor field trip in bright sunlight, Sam's tablet battery drops to zero right when he needs to tell a chaperone he dropped his permission slip by the fountain. Which backup mode keeps his message clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, on an outdoor field trip in bright sunlight, Sam's tablet battery drops to zero right when he needs to tell a chaperone he dropped his permission slip by the fountain. Which backup mode keeps his message clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-match", title: "Switch to a mode that fits the moment: sort and match",
     skillId: S_aivoSpeech6UseAllModes, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-use-all-modes"],
@@ -825,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Match each real middle-school setting to the communication-mode choice that fits the environment best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real middle-school setting to the communication-mode choice that fits the environment best. Tap, slide, or name each matching pair.",
-    "Match each real middle-school setting to the communication-mode choice that fits the environment best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, match each real middle-school setting to the communication-mode choice that fits the environment best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-check", title: "Switch to a mode that fits the moment: formative check",
     skillId: S_aivoSpeech6UseAllModes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-use-all-modes","rubric-cards"],
@@ -839,10 +736,8 @@ const activities: Activity[] = [
   }, [
     "In art class, Noah gestures toward the sink and vocalizes to ask his tablemate for a clean water cup, but his tablemate thinks Noah is pointing at the drying rack. What is Noah's strongest next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In art class, Noah gestures toward the sink and vocalizes to ask his tablemate for a clean water cup, but his tablemate thinks Noah is pointing at the drying rack. What is Noah's strongest next move? Answer with a single key word, number, tap, or card choice.",
-    "In art class, Noah gestures toward the sink and vocalizes to ask his tablemate for a clean water cup, but his tablemate thinks Noah is pointing at the drying rack. What is Noah's strongest next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, in art class, Noah gestures toward the sink and vocalizes to ask his tablemate for a clean water cup, but his tablemate thinks Noah is pointing at the drying rack. What is Noah's strongest next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-reteach", title: "Switch to a mode that fits the moment: another way in",
     skillId: S_aivoSpeech6UseAllModes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-use-all-modes","steps"],
@@ -851,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "Think of communication modes like tools on a multi-tool: none is 'better' than another, and each shines in different conditions. Ask two quick questions about the moment: (1) Can my partner hear clearly, or is it noisy/quiet-only? (2) Can my partner see me right now? If your first mode hits a snag—glare, noise, low battery, or a misread gesture—pivoting immediately to a second mode (text, paper card, AAC speech, sign, or voice) gets your meaning across without missing a beat. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of communication modes like tools on a multi-tool: none is 'better' than another, and each shines in different conditions. Ask two quick questions about the moment: (1) Can my partner hear clearly, or is it noisy/quiet-only? (2) Can my partner see me right now? If your first mode hits a snag—glare, noise, low battery, or a misread gesture—pivoting immediately to a second mode (text, paper card, AAC speech, sign, or voice) gets your meaning across without missing a beat. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of communication modes like tools on a multi-tool: none is 'better' than another, and each shines in different conditions. Ask two quick questions about the moment: (1) Can my partner hear clearly, or is it noisy/quiet-only? (2) Can my partner see me right now? If your first mode hits a snag—glare, noise, low battery, or a misread gesture—pivoting immediately to a second mode (text, paper card, AAC speech, sign, or voice) gets your meaning across without missing a beat. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of communication modes like tools on a multi-tool: none is 'better' than another, and each shines in different conditions. Ask two quick questions about the moment: (1) Can my partner hear clearly, or is it noisy/quiet-only? (2) Can my partner see me right now? If your first mode hits a snag—glare, noise, low battery, or a misread gesture—pivoting immediately to a second mode (text, paper card, AAC speech, sign, or voice) gets your meaning across without missing a beat.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-transfer", title: "Switch to a mode that fits the moment: at a crowded museum gift shop",
     skillId: S_aivoSpeech6UseAllModes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -866,10 +759,8 @@ const activities: Activity[] = [
   }, [
     "Inside a bustling museum shop, your cousin is two aisles away looking for you while background music plays loudly. Your phone/AAC text screen is too far to read from across the room. Which multimodal sequence solves the distance problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inside a bustling museum shop, your cousin is two aisles away looking for you while background music plays loudly. Your phone/AAC text screen is too far to read from across the room. Which multimodal sequence solves the distance problem? Answer with a single key word, number, tap, or card choice.",
-    "Inside a bustling museum shop, your cousin is two aisles away looking for you while background music plays loudly. Your phone/AAC text screen is too far to read from across the room. Which multimodal sequence solves the distance problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, inside a bustling museum shop, your cousin is two aisles away looking for you while background music plays loudly. Your phone/AAC text screen is too far to read from across the room. Which multimodal sequence solves the distance problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-use-all-modes-show", title: "Switch to a mode that fits the moment: show what you know",
     skillId: S_aivoSpeech6UseAllModes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-use-all-modes","rubric-cards","help-cards"],
@@ -881,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "Which student demonstrates flexible, confident multimodal communication during a sixth-grade science lab? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which student demonstrates flexible, confident multimodal communication during a sixth-grade science lab? Answer with a single key word, number, tap, or card choice.",
-    "Which student demonstrates flexible, confident multimodal communication during a sixth-grade science lab? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal toolkit cards (AAC speech output, text display, gesture/sign, paper backup board, vocalization, pointing) and school-environment scenario cards on the desk, which student demonstrates flexible, confident multimodal communication during a sixth-grade science lab? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-instruction", title: "Choose a comfortable preparation for a performance: worked example",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing","steps"],
@@ -893,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Before presenting a slideshow, acting in a middle-school skit, or singing with chorus, a calm two-minute preparation helps both your body and your setup feel ready. If you plan to use your voice, gentle warm-ups—like relaxed breathing, a sip of water, easy low-effort hums, or light slides within a comfortable pitch range—wake up vocal coordination without pushing. If you are presenting via AAC, sign, captions, or a partner mic, checking device volume, battery, visual notes, and calm breathing serves the exact same preparation purpose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before presenting a slideshow, acting in a middle-school skit, or singing with chorus, a calm two-minute preparation helps both your body and your setup feel ready. If you plan to use your voice, gentle warm-ups—like relaxed breathing, a sip of water, easy low-effort hums, or light slides within a comfortable pitch range—wake up vocal coordination without pushing. If you are presenting via AAC, sign, captions, or a partner mic, checking device volume, battery, visual notes, and calm breathing serves the exact same preparation purpose. Listen or read along; use a key word, tap, or card when ready.",
-    "Before presenting a slideshow, acting in a middle-school skit, or singing with chorus, a calm two-minute preparation helps both your body and your setup feel ready. If you plan to use your voice, gentle warm-ups—like relaxed breathing, a sip of water, easy low-effort hums, or light slides within a comfortable pitch range—wake up vocal coordination without pushing. If you are presenting via AAC, sign, captions, or a partner mic, checking device volume, battery, visual notes, and calm breathing serves the exact same preparation purpose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) mirroring the lesson board while reading aloud; no response is required yet. Say: Before presenting a slideshow, acting in a middle-school skit, or singing with chorus, a calm two-minute preparation helps both your body and your setup feel ready. If you plan to use your voice, gentle warm-ups—like relaxed breathing, a sip of water, easy low-effort hums, or light slides within a comfortable pitch range—wake up vocal coordination without pushing. If you are presenting via AAC, sign, captions, or a partner mic, checking device volume, battery, visual notes, and calm breathing serves the exact same preparation purpose.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-guided", title: "Choose a comfortable preparation for a performance: guided practice",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing","steps"],
@@ -906,10 +793,8 @@ const activities: Activity[] = [
   }, [
     "Ten minutes before sixth-grade drama showcase, Hannah notices her throat feels stiff from sitting quietly in math class. Which preparation choice gently gets her ready for her spoken lines? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ten minutes before sixth-grade drama showcase, Hannah notices her throat feels stiff from sitting quietly in math class. Which preparation choice gently gets her ready for her spoken lines? Answer with a single key word, number, tap, or card choice.",
-    "Ten minutes before sixth-grade drama showcase, Hannah notices her throat feels stiff from sitting quietly in math class. Which preparation choice gently gets her ready for her spoken lines? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, ten minutes before sixth-grade drama showcase, Hannah notices her throat feels stiff from sitting quietly in math class. Which preparation choice gently gets her ready for her spoken lines? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-independent", title: "Choose a comfortable preparation for a performance: independent check",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing"],
@@ -920,10 +805,8 @@ const activities: Activity[] = [
   }, [
     "Before presenting a science-fair poster using his AAC tablet and a few spoken transition words, Carlos wants a balanced pre-presentation check. Which routine prepares both his comfort and his setup? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before presenting a science-fair poster using his AAC tablet and a few spoken transition words, Carlos wants a balanced pre-presentation check. Which routine prepares both his comfort and his setup? Answer with a single key word, number, tap, or card choice.",
-    "Before presenting a science-fair poster using his AAC tablet and a few spoken transition words, Carlos wants a balanced pre-presentation check. Which routine prepares both his comfort and his setup? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, before presenting a science-fair poster using his AAC tablet and a few spoken transition words, Carlos wants a balanced pre-presentation check. Which routine prepares both his comfort and his setup? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-match", title: "Choose a comfortable preparation for a performance: sort and match",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing"],
@@ -939,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Drag each pre-performance action into either the Comfortable, Helpful Prep bin or the Straining or Unhelpful Habit bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each pre-performance action into either the Comfortable, Helpful Prep bin or the Straining or Unhelpful Habit bin. Tap, slide, or name each matching pair.",
-    "Drag each pre-performance action into either the Comfortable, Helpful Prep bin or the Straining or Unhelpful Habit bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, drag each pre-performance action into either the Comfortable, Helpful Prep bin or the Straining or Unhelpful Habit bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-check", title: "Choose a comfortable preparation for a performance: formative check",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing","rubric-cards"],
@@ -953,10 +834,8 @@ const activities: Activity[] = [
   }, [
     "During chorus warm-ups, an extreme high pitch glide makes Mateo's throat feel tight and uncomfortable. What is the healthiest decision for Mateo to make right then? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During chorus warm-ups, an extreme high pitch glide makes Mateo's throat feel tight and uncomfortable. What is the healthiest decision for Mateo to make right then? Answer with a single key word, number, tap, or card choice.",
-    "During chorus warm-ups, an extreme high pitch glide makes Mateo's throat feel tight and uncomfortable. What is the healthiest decision for Mateo to make right then? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, during chorus warm-ups, an extreme high pitch glide makes Mateo's throat feel tight and uncomfortable. What is the healthiest decision for Mateo to make right then? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-reteach", title: "Choose a comfortable preparation for a performance: another way in",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing","steps"],
@@ -965,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Compare vocal and presentation prep to warming up before a jog: nobody starts a track workout with an all-out sprint on cold muscles. A healthy pre-performance routine stays easy and completely under your control. Start with comfort basics—a sip of water and unclenched shoulders—then add either gentle humming and light pitch slides (if speaking/singing) or a smooth audio/AAC/visual check (for any presentation mode). If any warm-up ever feels scratchy or strained, dial it back immediately or switch to a non-vocal option. Follow the worked example step by step; replay or pause any part before continuing.",
     "Compare vocal and presentation prep to warming up before a jog: nobody starts a track workout with an all-out sprint on cold muscles. A healthy pre-performance routine stays easy and completely under your control. Start with comfort basics—a sip of water and unclenched shoulders—then add either gentle humming and light pitch slides (if speaking/singing) or a smooth audio/AAC/visual check (for any presentation mode). If any warm-up ever feels scratchy or strained, dial it back immediately or switch to a non-vocal option. Listen or read along; use a key word, tap, or card when ready.",
-    "Compare vocal and presentation prep to warming up before a jog: nobody starts a track workout with an all-out sprint on cold muscles. A healthy pre-performance routine stays easy and completely under your control. Start with comfort basics—a sip of water and unclenched shoulders—then add either gentle humming and light pitch slides (if speaking/singing) or a smooth audio/AAC/visual check (for any presentation mode). If any warm-up ever feels scratchy or strained, dial it back immediately or switch to a non-vocal option. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) mirroring the lesson board while reading aloud; no response is required yet. Say: Compare vocal and presentation prep to warming up before a jog: nobody starts a track workout with an all-out sprint on cold muscles. A healthy pre-performance routine stays easy and completely under your control. Start with comfort basics—a sip of water and unclenched shoulders—then add either gentle humming and light pitch slides (if speaking/singing) or a smooth audio/AAC/visual check (for any presentation mode). If any warm-up ever feels scratchy or strained, dial it back immediately or switch to a non-vocal option.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-transfer", title: "Choose a comfortable preparation for a performance: backstage at a community poetry night",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -980,10 +857,8 @@ const activities: Activity[] = [
   }, [
     "Backstage at a neighborhood library open-mic, you have five calm minutes before sharing a poem via voice or AAC readout. Which preparation routine sets you up smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Backstage at a neighborhood library open-mic, you have five calm minutes before sharing a poem via voice or AAC readout. Which preparation routine sets you up smoothly? Answer with a single key word, number, tap, or card choice.",
-    "Backstage at a neighborhood library open-mic, you have five calm minutes before sharing a poem via voice or AAC readout. Which preparation routine sets you up smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, backstage at a neighborhood library open-mic, you have five calm minutes before sharing a poem via voice or AAC readout. Which preparation routine sets you up smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-aivo-speech-6-warmup-before-performing-show", title: "Choose a comfortable preparation for a performance: show what you know",
     skillId: S_aivoSpeech6WarmupBeforePerforming, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-speech-6-warmup-before-performing","rubric-cards","help-cards"],
@@ -995,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "Which plan best reflects safe, student-centered preparation before a sixth-grade presentation or performance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which plan best reflects safe, student-centered preparation before a sixth-grade presentation or performance? Answer with a single key word, number, tap, or card choice.",
-    "Which plan best reflects safe, student-centered preparation before a sixth-grade presentation or performance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful pre-performance comfort checklist cards, gentle vocal warm-up guides (easy hums, lip trills, breath resets), and presentation-setup cards (mic, AAC volume check, slides) on the desk, which plan best reflects safe, student-centered preparation before a sixth-grade presentation or performance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-instruction", title: "Develop a class point with another person's reasoning: worked example",
     skillId: S_ccssEla6Sl1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1","steps"],
@@ -1007,10 +880,8 @@ const activities: Activity[] = [
   }, [
     "In a sixth-grade seminar, strong discussion is not a row of disconnected speeches—it is collaborative thinking where classmates test and expand one another's reasoning. Whether you join via voice, AAC, sign, or shared written notes, a complete collaborative move links two parts: your own clear claim about the issue and a direct engagement with a partner's reason. You might extend a peer's logic with a new consequence, or respectfully test a gap in their plan so the whole group arrives at a sharper conclusion. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a sixth-grade seminar, strong discussion is not a row of disconnected speeches—it is collaborative thinking where classmates test and expand one another's reasoning. Whether you join via voice, AAC, sign, or shared written notes, a complete collaborative move links two parts: your own clear claim about the issue and a direct engagement with a partner's reason. You might extend a peer's logic with a new consequence, or respectfully test a gap in their plan so the whole group arrives at a sharper conclusion. Listen or read along; use a key word, tap, or card when ready.",
-    "In a sixth-grade seminar, strong discussion is not a row of disconnected speeches—it is collaborative thinking where classmates test and expand one another's reasoning. Whether you join via voice, AAC, sign, or shared written notes, a complete collaborative move links two parts: your own clear claim about the issue and a direct engagement with a partner's reason. You might extend a peer's logic with a new consequence, or respectfully test a gap in their plan so the whole group arrives at a sharper conclusion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips mirroring the lesson board while reading aloud; no response is required yet. Say: In a sixth-grade seminar, strong discussion is not a row of disconnected speeches—it is collaborative thinking where classmates test and expand one another's reasoning. Whether you join via voice, AAC, sign, or shared written notes, a complete collaborative move links two parts: your own clear claim about the issue and a direct engagement with a partner's reason. You might extend a peer's logic with a new consequence, or respectfully test a gap in their plan so the whole group arrives at a sharper conclusion.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-guided", title: "Develop a class point with another person's reasoning: guided practice",
     skillId: S_ccssEla6Sl1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1","steps"],
@@ -1020,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "Looking at the quiet-study lounge seminar excerpt, Ava argued that a lunchtime lounge helps busy students finish homework, and Ben asked how seating limits would work. Which contribution best builds on both peers' reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at the quiet-study lounge seminar excerpt, Ava argued that a lunchtime lounge helps busy students finish homework, and Ben asked how seating limits would work. Which contribution best builds on both peers' reasoning? Answer with a single key word, number, tap, or card choice.",
-    "Looking at the quiet-study lounge seminar excerpt, Ava argued that a lunchtime lounge helps busy students finish homework, and Ben asked how seating limits would work. Which contribution best builds on both peers' reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, looking at the quiet-study lounge seminar excerpt, Ava argued that a lunchtime lounge helps busy students finish homework, and Ben asked how seating limits would work. Which contribution best builds on both peers' reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-independent", title: "Develop a class point with another person's reasoning: independent check",
     skillId: S_ccssEla6Sl1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1"],
@@ -1034,10 +903,8 @@ const activities: Activity[] = [
   }, [
     "During a reading discussion on a novel about a coastal town, Jamal claims the main character hid the map to protect her brother. Which partner response constructively tests Jamal's reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a reading discussion on a novel about a coastal town, Jamal claims the main character hid the map to protect her brother. Which partner response constructively tests Jamal's reasoning? Answer with a single key word, number, tap, or card choice.",
-    "During a reading discussion on a novel about a coastal town, Jamal claims the main character hid the map to protect her brother. Which partner response constructively tests Jamal's reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, during a reading discussion on a novel about a coastal town, Jamal claims the main character hid the map to protect her brother. Which partner response constructively tests Jamal's reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-match", title: "Develop a class point with another person's reasoning: sort and match",
     skillId: S_ccssEla6Sl1, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1"],
@@ -1053,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Sort each seminar comment into the discussion move bin that describes what it does. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each seminar comment into the discussion move bin that describes what it does. Tap, slide, or name each matching pair.",
-    "Sort each seminar comment into the discussion move bin that describes what it does. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, sort each seminar comment into the discussion move bin that describes what it does. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-check", title: "Develop a class point with another person's reasoning: formative check",
     skillId: S_ccssEla6Sl1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1","rubric-cards"],
@@ -1067,10 +932,8 @@ const activities: Activity[] = [
   }, [
     "In a paired science discussion, your partner claims plastic mulch is always better than wood chips because it blocks weeds completely. Which response builds on their reasoning while testing a trade-off? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a paired science discussion, your partner claims plastic mulch is always better than wood chips because it blocks weeds completely. Which response builds on their reasoning while testing a trade-off? Answer with a single key word, number, tap, or card choice.",
-    "In a paired science discussion, your partner claims plastic mulch is always better than wood chips because it blocks weeds completely. Which response builds on their reasoning while testing a trade-off? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, in a paired science discussion, your partner claims plastic mulch is always better than wood chips because it blocks weeds completely. Which response builds on their reasoning while testing a trade-off? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-reteach", title: "Develop a class point with another person's reasoning: another way in",
     skillId: S_ccssEla6Sl1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1","steps"],
@@ -1079,10 +942,8 @@ const activities: Activity[] = [
   }, [
     "Picture a class discussion like constructing a bridge from both riverbanks at once. If you only state your own opinion without naming what a partner just said, the two halves never meet in the middle. Use a two-step connector—spoken, signed, typed, or selected on AAC: first name the specific piece of your partner's reasoning ('Your point about...'), then either add a new layer ('...also connects to...') or test an edge case ('...makes me ask what happens when...'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a class discussion like constructing a bridge from both riverbanks at once. If you only state your own opinion without naming what a partner just said, the two halves never meet in the middle. Use a two-step connector—spoken, signed, typed, or selected on AAC: first name the specific piece of your partner's reasoning ('Your point about...'), then either add a new layer ('...also connects to...') or test an edge case ('...makes me ask what happens when...'). Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a class discussion like constructing a bridge from both riverbanks at once. If you only state your own opinion without naming what a partner just said, the two halves never meet in the middle. Use a two-step connector—spoken, signed, typed, or selected on AAC: first name the specific piece of your partner's reasoning ('Your point about...'), then either add a new layer ('...also connects to...') or test an edge case ('...makes me ask what happens when...'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a class discussion like constructing a bridge from both riverbanks at once. If you only state your own opinion without naming what a partner just said, the two halves never meet in the middle. Use a two-step connector—spoken, signed, typed, or selected on AAC: first name the specific piece of your partner's reasoning ('Your point about...'), then either add a new layer ('...also connects to...') or test an edge case ('...makes me ask what happens when...').",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-transfer", title: "Develop a class point with another person's reasoning: at a student council committee meeting",
     skillId: S_ccssEla6Sl1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1094,10 +955,8 @@ const activities: Activity[] = [
   }, [
     "In a student council planning talk, a seventh grader suggests hosting a Friday game night to raise funds for library robotics kits. Which contribution develops that point using collaborative reasoning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a student council planning talk, a seventh grader suggests hosting a Friday game night to raise funds for library robotics kits. Which contribution develops that point using collaborative reasoning? Answer with a single key word, number, tap, or card choice.",
-    "In a student council planning talk, a seventh grader suggests hosting a Friday game night to raise funds for library robotics kits. Which contribution develops that point using collaborative reasoning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, in a student council planning talk, a seventh grader suggests hosting a Friday game night to raise funds for library robotics kits. Which contribution develops that point using collaborative reasoning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1-show", title: "Develop a class point with another person's reasoning: show what you know",
     skillId: S_ccssEla6Sl1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1","rubric-cards","help-cards"],
@@ -1109,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "A sixth-grade social-studies group debates whether ancient trade routes helped small villages more than they hurt them. A peer argues trade brought iron tools that improved farming. Which follow-up best develops the class point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sixth-grade social-studies group debates whether ancient trade routes helped small villages more than they hurt them. A peer argues trade brought iron tools that improved farming. Which follow-up best develops the class point? Answer with a single key word, number, tap, or card choice.",
-    "A sixth-grade social-studies group debates whether ancient trade routes helped small villages more than they hurt them. A peer argues trade brought iron tools that improved farming. Which follow-up best develops the class point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 6 seminar discussion cards, claim-and-reasoning anchor frames ('I agree with your point about..., and...', 'Your reason makes me wonder if...'), and AAC/written response strips on the desk, a sixth-grade social-studies group debates whether ancient trade routes helped small villages more than they hurt them. A peer argues trade brought iron tools that improved farming. Which follow-up best develops the class point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-instruction", title: "Bring evidence that tests a discussion idea: worked example",
     skillId: S_ccssEla6Sl1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1a","steps"],
@@ -1121,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Coming prepared to a sixth-grade discussion means more than just finishing the reading—it means pulling out specific source details ahead of time so you can probe and reflect on ideas with facts rather than guesses. When a classmate offers a claim that clashes with the text, pointing directly to a page, number, or quote lets you ask a calm, evidence-backed question that helps the whole group rethink the point. You can share that evidence aloud, via AAC, by holding up a highlighted note card, or by pointing to a shared screen excerpt. Follow the worked example step by step; replay or pause any part before continuing.",
     "Coming prepared to a sixth-grade discussion means more than just finishing the reading—it means pulling out specific source details ahead of time so you can probe and reflect on ideas with facts rather than guesses. When a classmate offers a claim that clashes with the text, pointing directly to a page, number, or quote lets you ask a calm, evidence-backed question that helps the whole group rethink the point. You can share that evidence aloud, via AAC, by holding up a highlighted note card, or by pointing to a shared screen excerpt. Listen or read along; use a key word, tap, or card when ready.",
-    "Coming prepared to a sixth-grade discussion means more than just finishing the reading—it means pulling out specific source details ahead of time so you can probe and reflect on ideas with facts rather than guesses. When a classmate offers a claim that clashes with the text, pointing directly to a page, number, or quote lets you ask a calm, evidence-backed question that helps the whole group rethink the point. You can share that evidence aloud, via AAC, by holding up a highlighted note card, or by pointing to a shared screen excerpt. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards mirroring the lesson board while reading aloud; no response is required yet. Say: Coming prepared to a sixth-grade discussion means more than just finishing the reading—it means pulling out specific source details ahead of time so you can probe and reflect on ideas with facts rather than guesses. When a classmate offers a claim that clashes with the text, pointing directly to a page, number, or quote lets you ask a calm, evidence-backed question that helps the whole group rethink the point. You can share that evidence aloud, via AAC, by holding up a highlighted note card, or by pointing to a shared screen excerpt.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-guided", title: "Bring evidence that tests a discussion idea: guided practice",
     skillId: S_ccssEla6Sl1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1a","steps"],
@@ -1134,10 +989,8 @@ const activities: Activity[] = [
   }, [
     "In the pollinator-strip discussion above, a peer claims native flowers will double groundskeeping costs and barely help bees. Which prepared contribution uses the source facts to probe that claim effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the pollinator-strip discussion above, a peer claims native flowers will double groundskeeping costs and barely help bees. Which prepared contribution uses the source facts to probe that claim effectively? Answer with a single key word, number, tap, or card choice.",
-    "In the pollinator-strip discussion above, a peer claims native flowers will double groundskeeping costs and barely help bees. Which prepared contribution uses the source facts to probe that claim effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, in the pollinator-strip discussion above, a peer claims native flowers will double groundskeeping costs and barely help bees. Which prepared contribution uses the source facts to probe that claim effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-independent", title: "Bring evidence that tests a discussion idea: independent check",
     skillId: S_ccssEla6Sl1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1a"],
@@ -1148,10 +1001,8 @@ const activities: Activity[] = [
   }, [
     "Before a literature seminar on a historical-fiction story, you highlight a diary entry where the narrator secretly mails half her bakery wages home. During talk, a peer says the narrator only cares about buying a bicycle. Which probing move uses your prepared evidence best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a literature seminar on a historical-fiction story, you highlight a diary entry where the narrator secretly mails half her bakery wages home. During talk, a peer says the narrator only cares about buying a bicycle. Which probing move uses your prepared evidence best? Answer with a single key word, number, tap, or card choice.",
-    "Before a literature seminar on a historical-fiction story, you highlight a diary entry where the narrator secretly mails half her bakery wages home. During talk, a peer says the narrator only cares about buying a bicycle. Which probing move uses your prepared evidence best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, before a literature seminar on a historical-fiction story, you highlight a diary entry where the narrator secretly mails half her bakery wages home. During talk, a peer says the narrator only cares about buying a bicycle. Which probing move uses your prepared evidence best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-match", title: "Bring evidence that tests a discussion idea: sort and match",
     skillId: S_ccssEla6Sl1a, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1a"],
@@ -1167,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Sort each discussion remark into either the Uses Prepared Evidence to Probe bin or the Opinion Without Source Reference bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each discussion remark into either the Uses Prepared Evidence to Probe bin or the Opinion Without Source Reference bin. Tap, slide, or name each matching pair.",
-    "Sort each discussion remark into either the Uses Prepared Evidence to Probe bin or the Opinion Without Source Reference bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, sort each discussion remark into either the Uses Prepared Evidence to Probe bin or the Opinion Without Source Reference bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-check", title: "Bring evidence that tests a discussion idea: formative check",
     skillId: S_ccssEla6Sl1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1a","rubric-cards"],
@@ -1181,10 +1030,8 @@ const activities: Activity[] = [
   }, [
     "Preparing for a sixth-grade science talk on school recycling contamination, which note-card setup makes it easiest to contribute evidence during the conversation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Preparing for a sixth-grade science talk on school recycling contamination, which note-card setup makes it easiest to contribute evidence during the conversation? Answer with a single key word, number, tap, or card choice.",
-    "Preparing for a sixth-grade science talk on school recycling contamination, which note-card setup makes it easiest to contribute evidence during the conversation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, preparing for a sixth-grade science talk on school recycling contamination, which note-card setup makes it easiest to contribute evidence during the conversation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-reteach", title: "Bring evidence that tests a discussion idea: another way in",
     skillId: S_ccssEla6Sl1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1a","steps"],
@@ -1193,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Tag It, Ask It' habit whenever you prepare for a discussion. Before class starts, tag just two concrete details in the reading—a number, a direct line from a character, or a documented outcome—along with where to find them. Then jot one neutral question underneath: 'Given [fact], how should our group rethink [idea]?' Bringing two tagged facts lets you contribute thoughtfully via speech, AAC, sign, or shared notes without having to memorize the whole article. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Tag It, Ask It' habit whenever you prepare for a discussion. Before class starts, tag just two concrete details in the reading—a number, a direct line from a character, or a documented outcome—along with where to find them. Then jot one neutral question underneath: 'Given [fact], how should our group rethink [idea]?' Bringing two tagged facts lets you contribute thoughtfully via speech, AAC, sign, or shared notes without having to memorize the whole article. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Tag It, Ask It' habit whenever you prepare for a discussion. Before class starts, tag just two concrete details in the reading—a number, a direct line from a character, or a documented outcome—along with where to find them. Then jot one neutral question underneath: 'Given [fact], how should our group rethink [idea]?' Bringing two tagged facts lets you contribute thoughtfully via speech, AAC, sign, or shared notes without having to memorize the whole article. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Tag It, Ask It' habit whenever you prepare for a discussion. Before class starts, tag just two concrete details in the reading—a number, a direct line from a character, or a documented outcome—along with where to find them. Then jot one neutral question underneath: 'Given [fact], how should our group rethink [idea]?' Bringing two tagged facts lets you contribute thoughtfully via speech, AAC, sign, or shared notes without having to memorize the whole article.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-transfer", title: "Bring evidence that tests a discussion idea: at a neighborhood youth parks forum",
     skillId: S_ccssEla6Sl1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1208,10 +1053,8 @@ const activities: Activity[] = [
   }, [
     "Before a community parks meeting about replacing gravel paths with paved trails, you read a town accessibility memo noting wheelchair users could not cross loose gravel after rain. A speaker claims gravel works fine for everyone. How do you probe with prepared evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a community parks meeting about replacing gravel paths with paved trails, you read a town accessibility memo noting wheelchair users could not cross loose gravel after rain. A speaker claims gravel works fine for everyone. How do you probe with prepared evidence? Answer with a single key word, number, tap, or card choice.",
-    "Before a community parks meeting about replacing gravel paths with paved trails, you read a town accessibility memo noting wheelchair users could not cross loose gravel after rain. A speaker claims gravel works fine for everyone. How do you probe with prepared evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, before a community parks meeting about replacing gravel paths with paved trails, you read a town accessibility memo noting wheelchair users could not cross loose gravel after rain. A speaker claims gravel works fine for everyone. How do you probe with prepared evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1a-show", title: "Bring evidence that tests a discussion idea: show what you know",
     skillId: S_ccssEla6Sl1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1a","rubric-cards","help-cards"],
@@ -1223,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "A sixth-grade group reads an article stating ancient Roman concrete hardened underwater because volcanic ash reacted with seawater. A teammate claims ancient buildings survived purely because Roman builders stacked thicker stone blocks. Which response demonstrates strong prepared probing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sixth-grade group reads an article stating ancient Roman concrete hardened underwater because volcanic ash reacted with seawater. A teammate claims ancient buildings survived purely because Roman builders stacked thicker stone blocks. Which response demonstrates strong prepared probing? Answer with a single key word, number, tap, or card choice.",
-    "A sixth-grade group reads an article stating ancient Roman concrete hardened underwater because volcanic ash reacted with seawater. A teammate claims ancient buildings survived purely because Roman builders stacked thicker stone blocks. Which response demonstrates strong prepared probing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful annotated source excerpts, sticky-note evidence tags, probing-question starters ('Page 2 notes..., so how does that affect...?'), and AAC/written note cards on the desk, a sixth-grade group reads an article stating ancient Roman concrete hardened underwater because volcanic ash reacted with seawater. A teammate claims ancient buildings survived purely because Roman builders stacked thicker stone blocks. Which response demonstrates strong prepared probing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-instruction", title: "Set a group goal and check-in: worked example",
     skillId: S_ccssEla6Sl1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1b","steps"],
@@ -1235,10 +1076,8 @@ const activities: Activity[] = [
   }, [
     "Collegial middle-school group work succeeds when everyone knows three things before diving in: how the group will treat each other's turns, what exact result the group aims to produce, and who handles which accessible role. Accessible roles honor every learner's strengths—whether someone participates by speaking, typing shared notes, running an AAC display, pulling source citations, or monitoring a visual progress board. Naming a concrete halfway check-in keeps the team moving steadily toward its shared deadline without panic or leaving anyone behind. Follow the worked example step by step; replay or pause any part before continuing.",
     "Collegial middle-school group work succeeds when everyone knows three things before diving in: how the group will treat each other's turns, what exact result the group aims to produce, and who handles which accessible role. Accessible roles honor every learner's strengths—whether someone participates by speaking, typing shared notes, running an AAC display, pulling source citations, or monitoring a visual progress board. Naming a concrete halfway check-in keeps the team moving steadily toward its shared deadline without panic or leaving anyone behind. Listen or read along; use a key word, tap, or card when ready.",
-    "Collegial middle-school group work succeeds when everyone knows three things before diving in: how the group will treat each other's turns, what exact result the group aims to produce, and who handles which accessible role. Accessible roles honor every learner's strengths—whether someone participates by speaking, typing shared notes, running an AAC display, pulling source citations, or monitoring a visual progress board. Naming a concrete halfway check-in keeps the team moving steadily toward its shared deadline without panic or leaving anyone behind. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board mirroring the lesson board while reading aloud; no response is required yet. Say: Collegial middle-school group work succeeds when everyone knows three things before diving in: how the group will treat each other's turns, what exact result the group aims to produce, and who handles which accessible role. Accessible roles honor every learner's strengths—whether someone participates by speaking, typing shared notes, running an AAC display, pulling source citations, or monitoring a visual progress board. Naming a concrete halfway check-in keeps the team moving steadily toward its shared deadline without panic or leaving anyone behind.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-guided", title: "Set a group goal and check-in: guided practice",
     skillId: S_ccssEla6Sl1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1b","steps"],
@@ -1248,10 +1087,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Solar Oven Group Charter above. Before debating foil versus black paper, which opening move best launches the collegial discussion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Solar Oven Group Charter above. Before debating foil versus black paper, which opening move best launches the collegial discussion? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Solar Oven Group Charter above. Before debating foil versus black paper, which opening move best launches the collegial discussion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, look at the Solar Oven Group Charter above. Before debating foil versus black paper, which opening move best launches the collegial discussion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-independent", title: "Set a group goal and check-in: independent check",
     skillId: S_ccssEla6Sl1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1b"],
@@ -1262,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "In a four-person sixth-grade history group, one teammate uses an AAC tablet to compose contributions and another prefers typing shared notes rather than drawing posters. How should the group assign roles collegially? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a four-person sixth-grade history group, one teammate uses an AAC tablet to compose contributions and another prefers typing shared notes rather than drawing posters. How should the group assign roles collegially? Answer with a single key word, number, tap, or card choice.",
-    "In a four-person sixth-grade history group, one teammate uses an AAC tablet to compose contributions and another prefers typing shared notes rather than drawing posters. How should the group assign roles collegially? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, in a four-person sixth-grade history group, one teammate uses an AAC tablet to compose contributions and another prefers typing shared notes rather than drawing posters. How should the group assign roles collegially? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-match", title: "Set a group goal and check-in: sort and match",
     skillId: S_ccssEla6Sl1b, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1b"],
@@ -1281,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Sort each group-planning item into the charter category bin where it belongs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each group-planning item into the charter category bin where it belongs. Tap, slide, or name each matching pair.",
-    "Sort each group-planning item into the charter category bin where it belongs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, sort each group-planning item into the charter category bin where it belongs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-check", title: "Set a group goal and check-in: formative check",
     skillId: S_ccssEla6Sl1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1b","rubric-cards"],
@@ -1295,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a sixth-grade lab-planning talk, the group has spent twelve minutes picking poster border colors and still has not chosen its test variables. Which check-in statement applies the group's charter respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a sixth-grade lab-planning talk, the group has spent twelve minutes picking poster border colors and still has not chosen its test variables. Which check-in statement applies the group's charter respectfully? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a sixth-grade lab-planning talk, the group has spent twelve minutes picking poster border colors and still has not chosen its test variables. Which check-in statement applies the group's charter respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, halfway through a sixth-grade lab-planning talk, the group has spent twelve minutes picking poster border colors and still has not chosen its test variables. Which check-in statement applies the group's charter respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-reteach", title: "Set a group goal and check-in: another way in",
     skillId: S_ccssEla6Sl1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1b","steps"],
@@ -1307,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "A smooth group talk rests on four simple legs—Norms, Goal, Roles, and Check-In. Norms protect fair turns across voice, AAC, sign, and written input. The Goal names the exact finish line ('three evidence cards ready by Friday'). Roles divide the workload so every teammate has a meaningful, accessible job instead of sitting sidelined. Finally, one planned Check-In halfway through gives everyone a calm moment to see what is done and what still needs attention. Follow the worked example step by step; replay or pause any part before continuing.",
     "A smooth group talk rests on four simple legs—Norms, Goal, Roles, and Check-In. Norms protect fair turns across voice, AAC, sign, and written input. The Goal names the exact finish line ('three evidence cards ready by Friday'). Roles divide the workload so every teammate has a meaningful, accessible job instead of sitting sidelined. Finally, one planned Check-In halfway through gives everyone a calm moment to see what is done and what still needs attention. Listen or read along; use a key word, tap, or card when ready.",
-    "A smooth group talk rests on four simple legs—Norms, Goal, Roles, and Check-In. Norms protect fair turns across voice, AAC, sign, and written input. The Goal names the exact finish line ('three evidence cards ready by Friday'). Roles divide the workload so every teammate has a meaningful, accessible job instead of sitting sidelined. Finally, one planned Check-In halfway through gives everyone a calm moment to see what is done and what still needs attention. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board mirroring the lesson board while reading aloud; no response is required yet. Say: A smooth group talk rests on four simple legs—Norms, Goal, Roles, and Check-In. Norms protect fair turns across voice, AAC, sign, and written input. The Goal names the exact finish line ('three evidence cards ready by Friday'). Roles divide the workload so every teammate has a meaningful, accessible job instead of sitting sidelined. Finally, one planned Check-In halfway through gives everyone a calm moment to see what is done and what still needs attention.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-transfer", title: "Set a group goal and check-in: planning a middle-school robotics scrimmage",
     skillId: S_ccssEla6Sl1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1322,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Four sixth graders have two after-school sessions to prepare a robot inspection checklist and pit-table sign. Which opening plan sets up fair teamwork and on-time completion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Four sixth graders have two after-school sessions to prepare a robot inspection checklist and pit-table sign. Which opening plan sets up fair teamwork and on-time completion? Answer with a single key word, number, tap, or card choice.",
-    "Four sixth graders have two after-school sessions to prepare a robot inspection checklist and pit-table sign. Which opening plan sets up fair teamwork and on-time completion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, four sixth graders have two after-school sessions to prepare a robot inspection checklist and pit-table sign. Which opening plan sets up fair teamwork and on-time completion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1b-show", title: "Set a group goal and check-in: show what you know",
     skillId: S_ccssEla6Sl1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1b","rubric-cards","help-cards"],
@@ -1337,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "Which description best shows a sixth-grade team following collegial rules, setting a clear goal, and using accessible roles with a check-in? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which description best shows a sixth-grade team following collegial rules, setting a clear goal, and using accessible roles with a check-in? Answer with a single key word, number, tap, or card choice.",
-    "Which description best shows a sixth-grade team following collegial rules, setting a clear goal, and using accessible roles with a check-in? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful collegial discussion agreement cards, accessible group-role cards (evidence-checker, visual recorder, turn-keeper, AAC/slide presenter), and a milestone check-in board on the desk, which description best shows a sixth-grade team following collegial rules, setting a clear goal, and using accessible roles with a check-in? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-instruction", title: "Answer a discussion question with useful detail: worked example",
     skillId: S_ccssEla6Sl1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1c","steps"],
@@ -1349,10 +1174,8 @@ const activities: Activity[] = [
   }, [
     "Good middle-school discussions run on sharp questions and detailed answers—not vague 'huh?' prompts or bare one-word replies. Asking a specific question zooms in on one clear piece of a peer's idea, such as a measurement, a cause, or a step in a story. Answering with elaboration means giving your direct answer plus at least one concrete detail, example, or reason that helps the whole group understand the topic more deeply, whether you communicate via speech, AAC, sign, or shared written notes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Good middle-school discussions run on sharp questions and detailed answers—not vague 'huh?' prompts or bare one-word replies. Asking a specific question zooms in on one clear piece of a peer's idea, such as a measurement, a cause, or a step in a story. Answering with elaboration means giving your direct answer plus at least one concrete detail, example, or reason that helps the whole group understand the topic more deeply, whether you communicate via speech, AAC, sign, or shared written notes. Listen or read along; use a key word, tap, or card when ready.",
-    "Good middle-school discussions run on sharp questions and detailed answers—not vague 'huh?' prompts or bare one-word replies. Asking a specific question zooms in on one clear piece of a peer's idea, such as a measurement, a cause, or a step in a story. Answering with elaboration means giving your direct answer plus at least one concrete detail, example, or reason that helps the whole group understand the topic more deeply, whether you communicate via speech, AAC, sign, or shared written notes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips mirroring the lesson board while reading aloud; no response is required yet. Say: Good middle-school discussions run on sharp questions and detailed answers—not vague 'huh?' prompts or bare one-word replies. Asking a specific question zooms in on one clear piece of a peer's idea, such as a measurement, a cause, or a step in a story. Answering with elaboration means giving your direct answer plus at least one concrete detail, example, or reason that helps the whole group understand the topic more deeply, whether you communicate via speech, AAC, sign, or shared written notes.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-guided", title: "Answer a discussion question with useful detail: guided practice",
     skillId: S_ccssEla6Sl1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1c","steps"],
@@ -1362,10 +1185,8 @@ const activities: Activity[] = [
   }, [
     "Based on Nia's weather-station observation above, which follow-up question zeroes in on a specific part of her finding to invite useful detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on Nia's weather-station observation above, which follow-up question zeroes in on a specific part of her finding to invite useful detail? Answer with a single key word, number, tap, or card choice.",
-    "Based on Nia's weather-station observation above, which follow-up question zeroes in on a specific part of her finding to invite useful detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, based on Nia's weather-station observation above, which follow-up question zeroes in on a specific part of her finding to invite useful detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-independent", title: "Answer a discussion question with useful detail: independent check",
     skillId: S_ccssEla6Sl1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1c"],
@@ -1376,10 +1197,8 @@ const activities: Activity[] = [
   }, [
     "In a social-studies talk on ancient canal irrigation, a classmate asks you: 'How did farmers keep silt from clogging those narrow ditches?' Which answer provides useful elaboration that adds to the discussion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a social-studies talk on ancient canal irrigation, a classmate asks you: 'How did farmers keep silt from clogging those narrow ditches?' Which answer provides useful elaboration that adds to the discussion? Answer with a single key word, number, tap, or card choice.",
-    "In a social-studies talk on ancient canal irrigation, a classmate asks you: 'How did farmers keep silt from clogging those narrow ditches?' Which answer provides useful elaboration that adds to the discussion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, in a social-studies talk on ancient canal irrigation, a classmate asks you: 'How did farmers keep silt from clogging those narrow ditches?' Which answer provides useful elaboration that adds to the discussion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-match", title: "Answer a discussion question with useful detail: sort and match",
     skillId: S_ccssEla6Sl1c, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1c"],
@@ -1395,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Drag each discussion turn into the bin that matches its contribution quality. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each discussion turn into the bin that matches its contribution quality. Tap, slide, or name each matching pair.",
-    "Drag each discussion turn into the bin that matches its contribution quality. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, drag each discussion turn into the bin that matches its contribution quality. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-check", title: "Answer a discussion question with useful detail: formative check",
     skillId: S_ccssEla6Sl1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1c","rubric-cards"],
@@ -1409,10 +1226,8 @@ const activities: Activity[] = [
   }, [
     "During a literature circle, a peer asks why the main character hesitated before signing the neighborhood petition. Which response answers specifically and adds depth to the group's talk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a literature circle, a peer asks why the main character hesitated before signing the neighborhood petition. Which response answers specifically and adds depth to the group's talk? Answer with a single key word, number, tap, or card choice.",
-    "During a literature circle, a peer asks why the main character hesitated before signing the neighborhood petition. Which response answers specifically and adds depth to the group's talk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, during a literature circle, a peer asks why the main character hesitated before signing the neighborhood petition. Which response answers specifically and adds depth to the group's talk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-reteach", title: "Answer a discussion question with useful detail: another way in",
     skillId: S_ccssEla6Sl1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1c","steps"],
@@ -1421,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Zoom In -> Add Two' pattern for middle-school Q&A. When asking a question, zoom in on one exact piece of a classmate's point—a cause, number, character choice, or step ('Why did the temperature drop right after...?'). When answering a question—aloud, via AAC, sign, or typing—give your direct answer and add one concrete piece of supporting detail plus how it connects to the group's topic. That simple expansion turns a dead-end exchange into real inquiry. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Zoom In -> Add Two' pattern for middle-school Q&A. When asking a question, zoom in on one exact piece of a classmate's point—a cause, number, character choice, or step ('Why did the temperature drop right after...?'). When answering a question—aloud, via AAC, sign, or typing—give your direct answer and add one concrete piece of supporting detail plus how it connects to the group's topic. That simple expansion turns a dead-end exchange into real inquiry. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Zoom In -> Add Two' pattern for middle-school Q&A. When asking a question, zoom in on one exact piece of a classmate's point—a cause, number, character choice, or step ('Why did the temperature drop right after...?'). When answering a question—aloud, via AAC, sign, or typing—give your direct answer and add one concrete piece of supporting detail plus how it connects to the group's topic. That simple expansion turns a dead-end exchange into real inquiry. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Zoom In -> Add Two' pattern for middle-school Q&A. When asking a question, zoom in on one exact piece of a classmate's point—a cause, number, character choice, or step ('Why did the temperature drop right after...?'). When answering a question—aloud, via AAC, sign, or typing—give your direct answer and add one concrete piece of supporting detail plus how it connects to the group's topic. That simple expansion turns a dead-end exchange into real inquiry.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-transfer", title: "Answer a discussion question with useful detail: during a museum curator Q&A",
     skillId: S_ccssEla6Sl1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1436,10 +1249,8 @@ const activities: Activity[] = [
   }, [
     "At a science-museum exhibit on deep-sea vents, the educator mentions tube worms survive without sunlight. Which follow-up question draws out useful detail relevant to the exhibit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a science-museum exhibit on deep-sea vents, the educator mentions tube worms survive without sunlight. Which follow-up question draws out useful detail relevant to the exhibit? Answer with a single key word, number, tap, or card choice.",
-    "At a science-museum exhibit on deep-sea vents, the educator mentions tube worms survive without sunlight. Which follow-up question draws out useful detail relevant to the exhibit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, at a science-museum exhibit on deep-sea vents, the educator mentions tube worms survive without sunlight. Which follow-up question draws out useful detail relevant to the exhibit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1c-show", title: "Answer a discussion question with useful detail: show what you know",
     skillId: S_ccssEla6Sl1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1c","rubric-cards","help-cards"],
@@ -1451,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "During a sixth-grade math talk on comparing unit prices, a peer asks: 'Why did you divide by 16 ounces instead of 2 boxes?' Which reply shows clear elaboration that helps the whole class? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a sixth-grade math talk on comparing unit prices, a peer asks: 'Why did you divide by 16 ounces instead of 2 boxes?' Which reply shows clear elaboration that helps the whole class? Answer with a single key word, number, tap, or card choice.",
-    "During a sixth-grade math talk on comparing unit prices, a peer asks: 'Why did you divide by 16 ounces instead of 2 boxes?' Which reply shows clear elaboration that helps the whole class? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful specific-question starter cards ('Which part of...?', 'What detail explains...?'), elaboration graphic organizer (Direct Answer + Specific Detail + Link to Topic), and AAC/text strips on the desk, during a sixth-grade math talk on comparing unit prices, a peer asks: 'Why did you divide by 16 ounces instead of 2 boxes?' Which reply shows clear elaboration that helps the whole class? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-instruction", title: "Restate two viewpoints fairly: worked example",
     skillId: S_ccssEla6Sl1d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1d","steps"],
@@ -1463,10 +1272,8 @@ const activities: Activity[] = [
   }, [
     "Wrapping up a multi-perspective discussion takes intellectual fairness: you need to restate viewpoints you disagree with just as accurately as the ones you favor. Fair paraphrasing means putting each speaker's core reason into your own clear words without twisting, mocking, or exaggerating it, and then naming the exact point where the two views diverge. Whether you share your recap aloud, via AAC, in sign, or on a shared graphic organizer, a fair restatement proves you truly understood everyone in the room. Follow the worked example step by step; replay or pause any part before continuing.",
     "Wrapping up a multi-perspective discussion takes intellectual fairness: you need to restate viewpoints you disagree with just as accurately as the ones you favor. Fair paraphrasing means putting each speaker's core reason into your own clear words without twisting, mocking, or exaggerating it, and then naming the exact point where the two views diverge. Whether you share your recap aloud, via AAC, in sign, or on a shared graphic organizer, a fair restatement proves you truly understood everyone in the room. Listen or read along; use a key word, tap, or card when ready.",
-    "Wrapping up a multi-perspective discussion takes intellectual fairness: you need to restate viewpoints you disagree with just as accurately as the ones you favor. Fair paraphrasing means putting each speaker's core reason into your own clear words without twisting, mocking, or exaggerating it, and then naming the exact point where the two views diverge. Whether you share your recap aloud, via AAC, in sign, or on a shared graphic organizer, a fair restatement proves you truly understood everyone in the room. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards mirroring the lesson board while reading aloud; no response is required yet. Say: Wrapping up a multi-perspective discussion takes intellectual fairness: you need to restate viewpoints you disagree with just as accurately as the ones you favor. Fair paraphrasing means putting each speaker's core reason into your own clear words without twisting, mocking, or exaggerating it, and then naming the exact point where the two views diverge. Whether you share your recap aloud, via AAC, in sign, or on a shared graphic organizer, a fair restatement proves you truly understood everyone in the room.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-guided", title: "Restate two viewpoints fairly: guided practice",
     skillId: S_ccssEla6Sl1d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1d","steps"],
@@ -1476,10 +1283,8 @@ const activities: Activity[] = [
   }, [
     "Using the School Calendar Seminar Notes above, which summary fairly restates both viewpoints in fresh words and pinpoints where they differ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the School Calendar Seminar Notes above, which summary fairly restates both viewpoints in fresh words and pinpoints where they differ? Answer with a single key word, number, tap, or card choice.",
-    "Using the School Calendar Seminar Notes above, which summary fairly restates both viewpoints in fresh words and pinpoints where they differ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, using the School Calendar Seminar Notes above, which summary fairly restates both viewpoints in fresh words and pinpoints where they differ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-independent", title: "Restate two viewpoints fairly: independent check",
     skillId: S_ccssEla6Sl1d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1d"],
@@ -1490,10 +1295,8 @@ const activities: Activity[] = [
   }, [
     "After a literature talk, Group A believes the town council should rebuild the flooded pier in steel, while Group B wants to convert the shoreline into a natural marsh park. Which paraphrase represents Group B fairly without taking sides? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a literature talk, Group A believes the town council should rebuild the flooded pier in steel, while Group B wants to convert the shoreline into a natural marsh park. Which paraphrase represents Group B fairly without taking sides? Answer with a single key word, number, tap, or card choice.",
-    "After a literature talk, Group A believes the town council should rebuild the flooded pier in steel, while Group B wants to convert the shoreline into a natural marsh park. Which paraphrase represents Group B fairly without taking sides? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, after a literature talk, Group A believes the town council should rebuild the flooded pier in steel, while Group B wants to convert the shoreline into a natural marsh park. Which paraphrase represents Group B fairly without taking sides? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-match", title: "Restate two viewpoints fairly: sort and match",
     skillId: S_ccssEla6Sl1d, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1d"],
@@ -1509,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Sort each discussion recap line into either the Fair, Accurate Paraphrase bin or the Biased or Distorted Summary bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each discussion recap line into either the Fair, Accurate Paraphrase bin or the Biased or Distorted Summary bin. Tap, slide, or name each matching pair.",
-    "Sort each discussion recap line into either the Fair, Accurate Paraphrase bin or the Biased or Distorted Summary bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, sort each discussion recap line into either the Fair, Accurate Paraphrase bin or the Biased or Distorted Summary bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-check", title: "Restate two viewpoints fairly: formative check",
     skillId: S_ccssEla6Sl1d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1d","rubric-cards"],
@@ -1523,10 +1324,8 @@ const activities: Activity[] = [
   }, [
     "In a science debate over replacing paper towels in restrooms with electric hand dryers, Priya agrees with electric dryers, yet her job is to paraphrase the paper-towel viewpoint first. Which move shows genuine perspective-taking? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a science debate over replacing paper towels in restrooms with electric hand dryers, Priya agrees with electric dryers, yet her job is to paraphrase the paper-towel viewpoint first. Which move shows genuine perspective-taking? Answer with a single key word, number, tap, or card choice.",
-    "In a science debate over replacing paper towels in restrooms with electric hand dryers, Priya agrees with electric dryers, yet her job is to paraphrase the paper-towel viewpoint first. Which move shows genuine perspective-taking? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, in a science debate over replacing paper towels in restrooms with electric hand dryers, Priya agrees with electric dryers, yet her job is to paraphrase the paper-towel viewpoint first. Which move shows genuine perspective-taking? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-reteach", title: "Restate two viewpoints fairly: another way in",
     skillId: S_ccssEla6Sl1d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-1d","steps"],
@@ -1535,10 +1334,8 @@ const activities: Activity[] = [
   }, [
     "A great check for a fair paraphrase is the 'Nod Test': if the person who holds that view heard or read your summary, would they nod and say, 'Yes, that is what I meant'? To pass the Nod Test across two viewpoints, use three quick parts: (1) State Viewpoint A's main reason in neutral words, (2) State Viewpoint B's main reason in neutral words, and (3) Name the exact priority or trade-off where the two perspectives split. Follow the worked example step by step; replay or pause any part before continuing.",
     "A great check for a fair paraphrase is the 'Nod Test': if the person who holds that view heard or read your summary, would they nod and say, 'Yes, that is what I meant'? To pass the Nod Test across two viewpoints, use three quick parts: (1) State Viewpoint A's main reason in neutral words, (2) State Viewpoint B's main reason in neutral words, and (3) Name the exact priority or trade-off where the two perspectives split. Listen or read along; use a key word, tap, or card when ready.",
-    "A great check for a fair paraphrase is the 'Nod Test': if the person who holds that view heard or read your summary, would they nod and say, 'Yes, that is what I meant'? To pass the Nod Test across two viewpoints, use three quick parts: (1) State Viewpoint A's main reason in neutral words, (2) State Viewpoint B's main reason in neutral words, and (3) Name the exact priority or trade-off where the two perspectives split. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards mirroring the lesson board while reading aloud; no response is required yet. Say: A great check for a fair paraphrase is the 'Nod Test': if the person who holds that view heard or read your summary, would they nod and say, 'Yes, that is what I meant'? To pass the Nod Test across two viewpoints, use three quick parts: (1) State Viewpoint A's main reason in neutral words, (2) State Viewpoint B's main reason in neutral words, and (3) Name the exact priority or trade-off where the two perspectives split.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-transfer", title: "Restate two viewpoints fairly: mediating a club budget vote",
     skillId: S_ccssEla6Sl1d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1550,10 +1347,8 @@ const activities: Activity[] = [
   }, [
     "In an art-and-photography club vote, half the members want to spend the club budget on a new digital camera lens, while the other half want extra canvases and acrylic paints for everyone. Which recap helps the club see both perspectives clearly before voting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In an art-and-photography club vote, half the members want to spend the club budget on a new digital camera lens, while the other half want extra canvases and acrylic paints for everyone. Which recap helps the club see both perspectives clearly before voting? Answer with a single key word, number, tap, or card choice.",
-    "In an art-and-photography club vote, half the members want to spend the club budget on a new digital camera lens, while the other half want extra canvases and acrylic paints for everyone. Which recap helps the club see both perspectives clearly before voting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, in an art-and-photography club vote, half the members want to spend the club budget on a new digital camera lens, while the other half want extra canvases and acrylic paints for everyone. Which recap helps the club see both perspectives clearly before voting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-1d-show", title: "Restate two viewpoints fairly: show what you know",
     skillId: S_ccssEla6Sl1d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-1d","rubric-cards","help-cards"],
@@ -1565,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "Two sixth-grade groups discuss whether middle-schoolers should receive daily homework. Group 1 cites skill reinforcement for math concepts; Group 2 cites evening family time, sports, and sleep. Which closing reflection best demonstrates fair multi-perspective paraphrasing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two sixth-grade groups discuss whether middle-schoolers should receive daily homework. Group 1 cites skill reinforcement for math concepts; Group 2 cites evening family time, sports, and sleep. Which closing reflection best demonstrates fair multi-perspective paraphrasing? Answer with a single key word, number, tap, or card choice.",
-    "Two sixth-grade groups discuss whether middle-schoolers should receive daily homework. Group 1 cites skill reinforcement for math concepts; Group 2 cites evening family time, sports, and sleep. Which closing reflection best demonstrates fair multi-perspective paraphrasing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column perspective comparison maps, fair-paraphrase starter strips ('From one perspective..., while another view emphasizes...'), and AAC/written summary cards on the desk, two sixth-grade groups discuss whether middle-schoolers should receive daily homework. Group 1 cites skill reinforcement for math concepts; Group 2 cites evening family time, sports, and sleep. Which closing reflection best demonstrates fair multi-perspective paraphrasing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-instruction", title: "Explain what different media add to a topic: worked example",
     skillId: S_ccssEla6Sl2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-2","steps"],
@@ -1577,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Middle-school topics rarely arrive in just one format—you meet charts, diagrams, photographs, and spoken or captioned accounts all exploring the same issue. Each medium contributes something distinct: a data table proves measurable change over time, a labeled diagram shows physical mechanics you cannot see from the surface, and a spoken or captioned witness account shares lived impact or real-world context. Interpreting each format and explaining what unique piece it adds turns separate clues into a complete picture. Follow the worked example step by step; replay or pause any part before continuing.",
     "Middle-school topics rarely arrive in just one format—you meet charts, diagrams, photographs, and spoken or captioned accounts all exploring the same issue. Each medium contributes something distinct: a data table proves measurable change over time, a labeled diagram shows physical mechanics you cannot see from the surface, and a spoken or captioned witness account shares lived impact or real-world context. Interpreting each format and explaining what unique piece it adds turns separate clues into a complete picture. Listen or read along; use a key word, tap, or card when ready.",
-    "Middle-school topics rarely arrive in just one format—you meet charts, diagrams, photographs, and spoken or captioned accounts all exploring the same issue. Each medium contributes something distinct: a data table proves measurable change over time, a labeled diagram shows physical mechanics you cannot see from the surface, and a spoken or captioned witness account shares lived impact or real-world context. Interpreting each format and explaining what unique piece it adds turns separate clues into a complete picture. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards mirroring the lesson board while reading aloud; no response is required yet. Say: Middle-school topics rarely arrive in just one format—you meet charts, diagrams, photographs, and spoken or captioned accounts all exploring the same issue. Each medium contributes something distinct: a data table proves measurable change over time, a labeled diagram shows physical mechanics you cannot see from the surface, and a spoken or captioned witness account shares lived impact or real-world context. Interpreting each format and explaining what unique piece it adds turns separate clues into a complete picture.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-guided", title: "Explain what different media add to a topic: guided practice",
     skillId: S_ccssEla6Sl2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-2","steps"],
@@ -1590,10 +1381,8 @@ const activities: Activity[] = [
   }, [
     "Review the Cedar Creek Watershed Briefing above. What distinct understanding does the labeled root diagram add that the clarity-depth numbers table alone does NOT show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Cedar Creek Watershed Briefing above. What distinct understanding does the labeled root diagram add that the clarity-depth numbers table alone does NOT show? Answer with a single key word, number, tap, or card choice.",
-    "Review the Cedar Creek Watershed Briefing above. What distinct understanding does the labeled root diagram add that the clarity-depth numbers table alone does NOT show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, review the Cedar Creek Watershed Briefing above. What distinct understanding does the labeled root diagram add that the clarity-depth numbers table alone does NOT show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-independent", title: "Explain what different media add to a topic: independent check",
     skillId: S_ccssEla6Sl2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-2"],
@@ -1604,10 +1393,8 @@ const activities: Activity[] = [
   }, [
     "In the Cedar Creek briefing, how does Ranger Alvarez's captioned audio account expand your understanding beyond the clarity table and root diagram? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Cedar Creek briefing, how does Ranger Alvarez's captioned audio account expand your understanding beyond the clarity table and root diagram? Answer with a single key word, number, tap, or card choice.",
-    "In the Cedar Creek briefing, how does Ranger Alvarez's captioned audio account expand your understanding beyond the clarity table and root diagram? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, in the Cedar Creek briefing, how does Ranger Alvarez's captioned audio account expand your understanding beyond the clarity table and root diagram? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-match", title: "Explain what different media add to a topic: sort and match",
     skillId: S_ccssEla6Sl2, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-2"],
@@ -1623,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "Match each media format from a sixth-grade news report on solar microgrids to the kind of information it contributes most clearly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each media format from a sixth-grade news report on solar microgrids to the kind of information it contributes most clearly. Tap, slide, or name each matching pair.",
-    "Match each media format from a sixth-grade news report on solar microgrids to the kind of information it contributes most clearly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, match each media format from a sixth-grade news report on solar microgrids to the kind of information it contributes most clearly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-check", title: "Explain what different media add to a topic: formative check",
     skillId: S_ccssEla6Sl2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-2","rubric-cards"],
@@ -1637,10 +1422,8 @@ const activities: Activity[] = [
   }, [
     "During a geography lesson on bridge engineering, you examine a historical photograph of a wooden covered bridge alongside a short audio clip from an engineer explaining truss triangles. Why are both media valuable together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a geography lesson on bridge engineering, you examine a historical photograph of a wooden covered bridge alongside a short audio clip from an engineer explaining truss triangles. Why are both media valuable together? Answer with a single key word, number, tap, or card choice.",
-    "During a geography lesson on bridge engineering, you examine a historical photograph of a wooden covered bridge alongside a short audio clip from an engineer explaining truss triangles. Why are both media valuable together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, during a geography lesson on bridge engineering, you examine a historical photograph of a wooden covered bridge alongside a short audio clip from an engineer explaining truss triangles. Why are both media valuable together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-reteach", title: "Explain what different media add to a topic: another way in",
     skillId: S_ccssEla6Sl2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-2","steps"],
@@ -1649,10 +1432,8 @@ const activities: Activity[] = [
   }, [
     "When a topic arrives across multiple media, ask one sharp question for each piece: 'What would I lose if this one format disappeared?' Lose the numbers chart, and you lose proof of how much or how often something changed. Lose the visual diagram or map, and you lose spatial layout or how parts fit together. Lose the spoken or captioned account, and you lose human perspective and on-the-ground context. Naming each format's unique job shows strong multimodal comprehension. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a topic arrives across multiple media, ask one sharp question for each piece: 'What would I lose if this one format disappeared?' Lose the numbers chart, and you lose proof of how much or how often something changed. Lose the visual diagram or map, and you lose spatial layout or how parts fit together. Lose the spoken or captioned account, and you lose human perspective and on-the-ground context. Naming each format's unique job shows strong multimodal comprehension. Listen or read along; use a key word, tap, or card when ready.",
-    "When a topic arrives across multiple media, ask one sharp question for each piece: 'What would I lose if this one format disappeared?' Lose the numbers chart, and you lose proof of how much or how often something changed. Lose the visual diagram or map, and you lose spatial layout or how parts fit together. Lose the spoken or captioned account, and you lose human perspective and on-the-ground context. Naming each format's unique job shows strong multimodal comprehension. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards mirroring the lesson board while reading aloud; no response is required yet. Say: When a topic arrives across multiple media, ask one sharp question for each piece: 'What would I lose if this one format disappeared?' Lose the numbers chart, and you lose proof of how much or how often something changed. Lose the visual diagram or map, and you lose spatial layout or how parts fit together. Lose the spoken or captioned account, and you lose human perspective and on-the-ground context. Naming each format's unique job shows strong multimodal comprehension.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-transfer", title: "Explain what different media add to a topic: exploring a local history museum display",
     skillId: S_ccssEla6Sl2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1664,10 +1445,8 @@ const activities: Activity[] = [
   }, [
     "At a city transit museum, an exhibit on 1920s streetcars pairs a route map of old neighborhoods with a captioned recording of a former conductor describing snowy morning shifts. What does combining both media clarify? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a city transit museum, an exhibit on 1920s streetcars pairs a route map of old neighborhoods with a captioned recording of a former conductor describing snowy morning shifts. What does combining both media clarify? Answer with a single key word, number, tap, or card choice.",
-    "At a city transit museum, an exhibit on 1920s streetcars pairs a route map of old neighborhoods with a captioned recording of a former conductor describing snowy morning shifts. What does combining both media clarify? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, at a city transit museum, an exhibit on 1920s streetcars pairs a route map of old neighborhoods with a captioned recording of a former conductor describing snowy morning shifts. What does combining both media clarify? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-2-show", title: "Explain what different media add to a topic: show what you know",
     skillId: S_ccssEla6Sl2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-2","rubric-cards","help-cards"],
@@ -1679,10 +1458,8 @@ const activities: Activity[] = [
   }, [
     "Studying school cafeteria food waste, a sixth grader views (1) a pie chart showing 38% of unopened milk cartons are tossed, (2) a photo of a cramped share-table corner, and (3) a captioned student interview explaining lunch lines leave little time to reach the table. Which interpretation synthesizes all three media accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Studying school cafeteria food waste, a sixth grader views (1) a pie chart showing 38% of unopened milk cartons are tossed, (2) a photo of a cramped share-table corner, and (3) a captioned student interview explaining lunch lines leave little time to reach the table. Which interpretation synthesizes all three media accurately? Answer with a single key word, number, tap, or card choice.",
-    "Studying school cafeteria food waste, a sixth grader views (1) a pie chart showing 38% of unopened milk cartons are tossed, (2) a photo of a cramped share-table corner, and (3) a captioned student interview explaining lunch lines leave little time to reach the table. Which interpretation synthesizes all three media accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimodal watershed briefing sheet (stream-clarity table, riparian root diagram, captioned ranger interview transcript) and media-contribution organizer cards on the desk, studying school cafeteria food waste, a sixth grader views (1) a pie chart showing 38% of unopened milk cartons are tossed, (2) a photo of a cramped share-table corner, and (3) a captioned student interview explaining lunch lines leave little time to reach the table. Which interpretation synthesizes all three media accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-instruction", title: "Sort claims by the support the speaker gives: worked example",
     skillId: S_ccssEla6Sl3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-3","steps"],
@@ -1691,10 +1468,8 @@ const activities: Activity[] = [
   }, [
     "When you listen to—or read captions of—a persuasive talk, not every sentence carries equal proof. Skilled sixth-grade listeners map a speaker's argument into two clean columns: claims backed by concrete reasons and verifiable evidence (counts, surveys, direct observations) versus claims that rely only on sweeping guesses or personal opinion. Separating supported points from unsupported leaps lets you decide which parts of a speech earn your agreement and which parts still need real evidence before you buy in. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you listen to—or read captions of—a persuasive talk, not every sentence carries equal proof. Skilled sixth-grade listeners map a speaker's argument into two clean columns: claims backed by concrete reasons and verifiable evidence (counts, surveys, direct observations) versus claims that rely only on sweeping guesses or personal opinion. Separating supported points from unsupported leaps lets you decide which parts of a speech earn your agreement and which parts still need real evidence before you buy in. Listen or read along; use a key word, tap, or card when ready.",
-    "When you listen to—or read captions of—a persuasive talk, not every sentence carries equal proof. Skilled sixth-grade listeners map a speaker's argument into two clean columns: claims backed by concrete reasons and verifiable evidence (counts, surveys, direct observations) versus claims that rely only on sweeping guesses or personal opinion. Separating supported points from unsupported leaps lets you decide which parts of a speech earn your agreement and which parts still need real evidence before you buy in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: When you listen to—or read captions of—a persuasive talk, not every sentence carries equal proof. Skilled sixth-grade listeners map a speaker's argument into two clean columns: claims backed by concrete reasons and verifiable evidence (counts, surveys, direct observations) versus claims that rely only on sweeping guesses or personal opinion. Separating supported points from unsupported leaps lets you decide which parts of a speech earn your agreement and which parts still need real evidence before you buy in.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-guided", title: "Sort claims by the support the speaker gives: guided practice",
     skillId: S_ccssEla6Sl3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-3","steps"],
@@ -1704,10 +1479,8 @@ const activities: Activity[] = [
   }, [
     "Examine the four claims in the bike-rack speech transcript above. Which claim is clearly backed by concrete evidence rather than an unsupported generalization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the four claims in the bike-rack speech transcript above. Which claim is clearly backed by concrete evidence rather than an unsupported generalization? Answer with a single key word, number, tap, or card choice.",
-    "Examine the four claims in the bike-rack speech transcript above. Which claim is clearly backed by concrete evidence rather than an unsupported generalization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, examine the four claims in the bike-rack speech transcript above. Which claim is clearly backed by concrete evidence rather than an unsupported generalization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-independent", title: "Sort claims by the support the speaker gives: independent check",
     skillId: S_ccssEla6Sl3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-3"],
@@ -1718,10 +1491,8 @@ const activities: Activity[] = [
   }, [
     "Why does Claim 4 ('Everybody knows bikes are way cooler than walking, so nobody really uses the crosswalk anymore') belong in the 'Needs Support / Unsupported' column of your two-column map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Claim 4 ('Everybody knows bikes are way cooler than walking, so nobody really uses the crosswalk anymore') belong in the 'Needs Support / Unsupported' column of your two-column map? Answer with a single key word, number, tap, or card choice.",
-    "Why does Claim 4 ('Everybody knows bikes are way cooler than walking, so nobody really uses the crosswalk anymore') belong in the 'Needs Support / Unsupported' column of your two-column map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, why does Claim 4 ('Everybody knows bikes are way cooler than walking, so nobody really uses the crosswalk anymore') belong in the 'Needs Support / Unsupported' column of your two-column map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-match", title: "Sort claims by the support the speaker gives: sort and match",
     skillId: S_ccssEla6Sl3, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-3"],
@@ -1737,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "Drag each spoken claim from a sixth-grade school-assembly talk into either the Backed by Evidence bin or the Unsupported Claim bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each spoken claim from a sixth-grade school-assembly talk into either the Backed by Evidence bin or the Unsupported Claim bin. Tap, slide, or name each matching pair.",
-    "Drag each spoken claim from a sixth-grade school-assembly talk into either the Backed by Evidence bin or the Unsupported Claim bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, drag each spoken claim from a sixth-grade school-assembly talk into either the Backed by Evidence bin or the Unsupported Claim bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-check", title: "Sort claims by the support the speaker gives: formative check",
     skillId: S_ccssEla6Sl3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-3","rubric-cards"],
@@ -1751,10 +1520,8 @@ const activities: Activity[] = [
   }, [
     "In the bike-rack talk, Claim 3 cites an 82% satisfaction result from the spring transit survey after U-bars were added. How should a critical listener classify Claim 3 on their two-column map? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the bike-rack talk, Claim 3 cites an 82% satisfaction result from the spring transit survey after U-bars were added. How should a critical listener classify Claim 3 on their two-column map? Answer with a single key word, number, tap, or card choice.",
-    "In the bike-rack talk, Claim 3 cites an 82% satisfaction result from the spring transit survey after U-bars were added. How should a critical listener classify Claim 3 on their two-column map? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, in the bike-rack talk, Claim 3 cites an 82% satisfaction result from the spring transit survey after U-bars were added. How should a critical listener classify Claim 3 on their two-column map? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-reteach", title: "Sort claims by the support the speaker gives: another way in",
     skillId: S_ccssEla6Sl3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-3","steps"],
@@ -1763,10 +1530,8 @@ const activities: Activity[] = [
   }, [
     "Draw a vertical line down a page to make a 'Proof Check' T-chart. On the left side, write 'Backed by Reasons & Evidence'—claims that answer 'How do you know?' with a count, study, concrete example, or verified observation. On the right side, write 'Still Needs Proof'—claims propped up only by absolute words like 'always', 'never', 'everybody knows', or big predictions with no numbers attached. Notice that one speech often lands items on BOTH sides of the chart! Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a vertical line down a page to make a 'Proof Check' T-chart. On the left side, write 'Backed by Reasons & Evidence'—claims that answer 'How do you know?' with a count, study, concrete example, or verified observation. On the right side, write 'Still Needs Proof'—claims propped up only by absolute words like 'always', 'never', 'everybody knows', or big predictions with no numbers attached. Notice that one speech often lands items on BOTH sides of the chart! Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a vertical line down a page to make a 'Proof Check' T-chart. On the left side, write 'Backed by Reasons & Evidence'—claims that answer 'How do you know?' with a count, study, concrete example, or verified observation. On the right side, write 'Still Needs Proof'—claims propped up only by absolute words like 'always', 'never', 'everybody knows', or big predictions with no numbers attached. Notice that one speech often lands items on BOTH sides of the chart! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a vertical line down a page to make a 'Proof Check' T-chart. On the left side, write 'Backed by Reasons & Evidence'—claims that answer 'How do you know?' with a count, study, concrete example, or verified observation. On the right side, write 'Still Needs Proof'—claims propped up only by absolute words like 'always', 'never', 'everybody knows', or big predictions with no numbers attached. Notice that one speech often lands items on BOTH sides of the chart!",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-transfer", title: "Sort claims by the support the speaker gives: watching a community-center town hall",
     skillId: S_ccssEla6Sl3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1778,10 +1543,8 @@ const activities: Activity[] = [
   }, [
     "At a local park meeting, a speaker claims: (A) 'Installing three motion-sensor lights along the trail cut evening maintenance calls by half last year,' and (B) 'Adding a snack kiosk will definitely become the most famous landmark in the whole state.' How do you sort these two claims? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a local park meeting, a speaker claims: (A) 'Installing three motion-sensor lights along the trail cut evening maintenance calls by half last year,' and (B) 'Adding a snack kiosk will definitely become the most famous landmark in the whole state.' How do you sort these two claims? Answer with a single key word, number, tap, or card choice.",
-    "At a local park meeting, a speaker claims: (A) 'Installing three motion-sensor lights along the trail cut evening maintenance calls by half last year,' and (B) 'Adding a snack kiosk will definitely become the most famous landmark in the whole state.' How do you sort these two claims? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, at a local park meeting, a speaker claims: (A) 'Installing three motion-sensor lights along the trail cut evening maintenance calls by half last year,' and (B) 'Adding a snack kiosk will definitely become the most famous landmark in the whole state.' How do you sort these two claims? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-3-show", title: "Sort claims by the support the speaker gives: show what you know",
     skillId: S_ccssEla6Sl3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-3","rubric-cards","help-cards"],
@@ -1793,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Listen to or read a classmate's argument for longer passing periods: 'Forty-two sixth graders reported arriving late from the west gym wing on our Tuesday tally, and everyone knows teachers secretly want ten-minute hallways too.' Which evaluation accurately delineates the argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Listen to or read a classmate's argument for longer passing periods: 'Forty-two sixth graders reported arriving late from the west gym wing on our Tuesday tally, and everyone knows teachers secretly want ten-minute hallways too.' Which evaluation accurately delineates the argument? Answer with a single key word, number, tap, or card choice.",
-    "Listen to or read a classmate's argument for longer passing periods: 'Forty-two sixth graders reported arriving late from the west gym wing on our Tuesday tally, and everyone knows teachers secretly want ten-minute hallways too.' Which evaluation accurately delineates the argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-column Claim-Support Map (Supported by Reasons/Evidence vs. Unsupported / Needs Proof), student-council speech transcript, and color-coded highlighter strips on the desk, listen to or read a classmate's argument for longer passing periods: 'Forty-two sixth graders reported arriving late from the west gym wing on our Tuesday tally, and everyone knows teachers secretly want ten-minute hallways too.' Which evaluation accurately delineates the argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-instruction", title: "Make a claim and its support easy to follow: worked example",
     skillId: S_ccssEla6Sl4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-4","steps"],
@@ -1805,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "Presenting claims and findings clearly in Grade 6 is about making your logic effortless for listeners to follow—and doing so in a communication style that fits you. Organize your talk like stepping stones: open with your main claim, group your strongest facts and examples in a sequence that builds smoothly, and finish with a crisp takeaway. You can help your audience notice what matters most through signpost phrases ('Our biggest finding is...'), a deliberate pause, bold slide text, steady comfortable volume, or AAC and captions—and looking toward your audience's general direction or display works just as well as direct eye contact. Follow the worked example step by step; replay or pause any part before continuing.",
     "Presenting claims and findings clearly in Grade 6 is about making your logic effortless for listeners to follow—and doing so in a communication style that fits you. Organize your talk like stepping stones: open with your main claim, group your strongest facts and examples in a sequence that builds smoothly, and finish with a crisp takeaway. You can help your audience notice what matters most through signpost phrases ('Our biggest finding is...'), a deliberate pause, bold slide text, steady comfortable volume, or AAC and captions—and looking toward your audience's general direction or display works just as well as direct eye contact. Listen or read along; use a key word, tap, or card when ready.",
-    "Presenting claims and findings clearly in Grade 6 is about making your logic effortless for listeners to follow—and doing so in a communication style that fits you. Organize your talk like stepping stones: open with your main claim, group your strongest facts and examples in a sequence that builds smoothly, and finish with a crisp takeaway. You can help your audience notice what matters most through signpost phrases ('Our biggest finding is...'), a deliberate pause, bold slide text, steady comfortable volume, or AAC and captions—and looking toward your audience's general direction or display works just as well as direct eye contact. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes mirroring the lesson board while reading aloud; no response is required yet. Say: Presenting claims and findings clearly in Grade 6 is about making your logic effortless for listeners to follow—and doing so in a communication style that fits you. Organize your talk like stepping stones: open with your main claim, group your strongest facts and examples in a sequence that builds smoothly, and finish with a crisp takeaway. You can help your audience notice what matters most through signpost phrases ('Our biggest finding is...'), a deliberate pause, bold slide text, steady comfortable volume, or AAC and captions—and looking toward your audience's general direction or display works just as well as direct eye contact.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-guided", title: "Make a claim and its support easy to follow: guided practice",
     skillId: S_ccssEla6Sl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-4","steps"],
@@ -1818,10 +1577,8 @@ const activities: Activity[] = [
   }, [
     "Review the four steps of the Rain-Barrel presentation outline above. If a presenter starts with Step 4, jumps to a joke about frogs, then mentions Step 2 without stating Step 1, what happens to the presentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the four steps of the Rain-Barrel presentation outline above. If a presenter starts with Step 4, jumps to a joke about frogs, then mentions Step 2 without stating Step 1, what happens to the presentation? Answer with a single key word, number, tap, or card choice.",
-    "Review the four steps of the Rain-Barrel presentation outline above. If a presenter starts with Step 4, jumps to a joke about frogs, then mentions Step 2 without stating Step 1, what happens to the presentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, review the four steps of the Rain-Barrel presentation outline above. If a presenter starts with Step 4, jumps to a joke about frogs, then mentions Step 2 without stating Step 1, what happens to the presentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-independent", title: "Make a claim and its support easy to follow: independent check",
     skillId: S_ccssEla6Sl4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-4"],
@@ -1832,10 +1589,8 @@ const activities: Activity[] = [
   }, [
     "Devon prefers glancing near his presentation board and using his AAC readout with bold slide headers rather than holding direct eye contact with classmates. Which delivery setup best stresses his main findings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon prefers glancing near his presentation board and using his AAC readout with bold slide headers rather than holding direct eye contact with classmates. Which delivery setup best stresses his main findings? Answer with a single key word, number, tap, or card choice.",
-    "Devon prefers glancing near his presentation board and using his AAC readout with bold slide headers rather than holding direct eye contact with classmates. Which delivery setup best stresses his main findings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, devon prefers glancing near his presentation board and using his AAC readout with bold slide headers rather than holding direct eye contact with classmates. Which delivery setup best stresses his main findings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-match", title: "Make a claim and its support easy to follow: sort and match",
     skillId: S_ccssEla6Sl4, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-4"],
@@ -1851,10 +1606,8 @@ const activities: Activity[] = [
   }, [
     "Sort each presentation move into either the Strengthens Clarity & Logical Flow bin or the Clouds Main Ideas bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each presentation move into either the Strengthens Clarity & Logical Flow bin or the Clouds Main Ideas bin. Tap, slide, or name each matching pair.",
-    "Sort each presentation move into either the Strengthens Clarity & Logical Flow bin or the Clouds Main Ideas bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, sort each presentation move into either the Strengthens Clarity & Logical Flow bin or the Clouds Main Ideas bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-check", title: "Make a claim and its support easy to follow: formative check",
     skillId: S_ccssEla6Sl4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-4","rubric-cards"],
@@ -1865,10 +1618,8 @@ const activities: Activity[] = [
   }, [
     "During a sixth-grade science showcase on bridge shapes, Maya has four cards: (A) 'Triangles held 1,200 grams.' (B) 'Claim: Triangular trusses support more load than open squares.' (C) 'Squares sagged at 450 grams.' (D) 'Takeaway: Diagonal bracing nearly tripled bridge capacity.' Which sequence presents her argument most logically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a sixth-grade science showcase on bridge shapes, Maya has four cards: (A) 'Triangles held 1,200 grams.' (B) 'Claim: Triangular trusses support more load than open squares.' (C) 'Squares sagged at 450 grams.' (D) 'Takeaway: Diagonal bracing nearly tripled bridge capacity.' Which sequence presents her argument most logically? Answer with a single key word, number, tap, or card choice.",
-    "During a sixth-grade science showcase on bridge shapes, Maya has four cards: (A) 'Triangles held 1,200 grams.' (B) 'Claim: Triangular trusses support more load than open squares.' (C) 'Squares sagged at 450 grams.' (D) 'Takeaway: Diagonal bracing nearly tripled bridge capacity.' Which sequence presents her argument most logically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, during a sixth-grade science showcase on bridge shapes, Maya has four cards: (A) 'Triangles held 1,200 grams.' (B) 'Claim: Triangular trusses support more load than open squares.' (C) 'Squares sagged at 450 grams.' (D) 'Takeaway: Diagonal bracing nearly tripled bridge capacity.' Which sequence presents her argument most logically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-reteach", title: "Make a claim and its support easy to follow: another way in",
     skillId: S_ccssEla6Sl4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-4","steps"],
@@ -1877,10 +1628,8 @@ const activities: Activity[] = [
   }, [
     "Think of a clear presentation like a well-marked trail: hikers need a trailhead sign (your Claim), numbered mileposts (your Facts in logical order), and a viewpoint overlook (your Takeaway). To spotlight the trail markers for your audience, choose the delivery cues that work naturally for you—facing the group or display, checking comfortable room volume or AAC amplification, pausing briefly after each milepost, and displaying three-word bold headers so nobody has to guess which point is the main idea. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a clear presentation like a well-marked trail: hikers need a trailhead sign (your Claim), numbered mileposts (your Facts in logical order), and a viewpoint overlook (your Takeaway). To spotlight the trail markers for your audience, choose the delivery cues that work naturally for you—facing the group or display, checking comfortable room volume or AAC amplification, pausing briefly after each milepost, and displaying three-word bold headers so nobody has to guess which point is the main idea. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a clear presentation like a well-marked trail: hikers need a trailhead sign (your Claim), numbered mileposts (your Facts in logical order), and a viewpoint overlook (your Takeaway). To spotlight the trail markers for your audience, choose the delivery cues that work naturally for you—facing the group or display, checking comfortable room volume or AAC amplification, pausing briefly after each milepost, and displaying three-word bold headers so nobody has to guess which point is the main idea. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a clear presentation like a well-marked trail: hikers need a trailhead sign (your Claim), numbered mileposts (your Facts in logical order), and a viewpoint overlook (your Takeaway). To spotlight the trail markers for your audience, choose the delivery cues that work naturally for you—facing the group or display, checking comfortable room volume or AAC amplification, pausing briefly after each milepost, and displaying three-word bold headers so nobody has to guess which point is the main idea.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-transfer", title: "Make a claim and its support easy to follow: presenting a pitch to the school librarian",
     skillId: S_ccssEla6Sl4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -1892,10 +1641,8 @@ const activities: Activity[] = [
   }, [
     "You have three minutes to present a proposal to the school librarian recommending a student-run audiobook listening corner. Which presentation structure and emphasis plan makes your findings easiest to follow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have three minutes to present a proposal to the school librarian recommending a student-run audiobook listening corner. Which presentation structure and emphasis plan makes your findings easiest to follow? Answer with a single key word, number, tap, or card choice.",
-    "You have three minutes to present a proposal to the school librarian recommending a student-run audiobook listening corner. Which presentation structure and emphasis plan makes your findings easiest to follow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, you have three minutes to present a proposal to the school librarian recommending a student-run audiobook listening corner. Which presentation structure and emphasis plan makes your findings easiest to follow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-4-show", title: "Make a claim and its support easy to follow: show what you know",
     skillId: S_ccssEla6Sl4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-4","rubric-cards","help-cards"],
@@ -1907,10 +1654,8 @@ const activities: Activity[] = [
   }, [
     "Which sixth-grade presentation plan demonstrates strong logical sequencing, pertinent evidence, and accessible emphasis on main ideas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sixth-grade presentation plan demonstrates strong logical sequencing, pertinent evidence, and accessible emphasis on main ideas? Answer with a single key word, number, tap, or card choice.",
-    "Which sixth-grade presentation plan demonstrates strong logical sequencing, pertinent evidence, and accessible emphasis on main ideas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-order presentation outline strips (Opening Claim -> Ordered Evidence -> Key Takeaway), emphasis-cue cards (pause, signpost phrase, slide highlight, AAC/caption cue), and speaker notes on the desk, which sixth-grade presentation plan demonstrates strong logical sequencing, pertinent evidence, and accessible emphasis on main ideas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-instruction", title: "Explain a detail with a display and another medium: worked example",
     skillId: S_ccssEla6Sl5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-5","steps"],
@@ -1919,10 +1664,8 @@ const activities: Activity[] = [
   }, [
     "Adding multimedia to a sixth-grade presentation is not about decorating slides with spinning animations or random music—it is about solving a real understanding problem for your audience. When a concept is tricky to grasp from words alone, pairing a clean labeled visual display with a short second medium (like a captioned audio clip, short time-lapse, data graphic, or tactile model) clarifies the exact detail listeners might otherwise miss. Always include captions or alt descriptions so every audience member—including deaf, hard-of-hearing, blind, or AAC-using peers—benefits equally. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adding multimedia to a sixth-grade presentation is not about decorating slides with spinning animations or random music—it is about solving a real understanding problem for your audience. When a concept is tricky to grasp from words alone, pairing a clean labeled visual display with a short second medium (like a captioned audio clip, short time-lapse, data graphic, or tactile model) clarifies the exact detail listeners might otherwise miss. Always include captions or alt descriptions so every audience member—including deaf, hard-of-hearing, blind, or AAC-using peers—benefits equally. Listen or read along; use a key word, tap, or card when ready.",
-    "Adding multimedia to a sixth-grade presentation is not about decorating slides with spinning animations or random music—it is about solving a real understanding problem for your audience. When a concept is tricky to grasp from words alone, pairing a clean labeled visual display with a short second medium (like a captioned audio clip, short time-lapse, data graphic, or tactile model) clarifies the exact detail listeners might otherwise miss. Always include captions or alt descriptions so every audience member—including deaf, hard-of-hearing, blind, or AAC-using peers—benefits equally. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Adding multimedia to a sixth-grade presentation is not about decorating slides with spinning animations or random music—it is about solving a real understanding problem for your audience. When a concept is tricky to grasp from words alone, pairing a clean labeled visual display with a short second medium (like a captioned audio clip, short time-lapse, data graphic, or tactile model) clarifies the exact detail listeners might otherwise miss. Always include captions or alt descriptions so every audience member—including deaf, hard-of-hearing, blind, or AAC-using peers—benefits equally.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-guided", title: "Explain a detail with a display and another medium: guided practice",
     skillId: S_ccssEla6Sl5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-5","steps"],
@@ -1932,10 +1675,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Echolocation Planning Board above. Why does pairing the labeled wave diagram with the short captioned audio clip clarify the concept better than adding decorative cave clipart and loud background rock music? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Echolocation Planning Board above. Why does pairing the labeled wave diagram with the short captioned audio clip clarify the concept better than adding decorative cave clipart and loud background rock music? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Echolocation Planning Board above. Why does pairing the labeled wave diagram with the short captioned audio clip clarify the concept better than adding decorative cave clipart and loud background rock music? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, look at the Echolocation Planning Board above. Why does pairing the labeled wave diagram with the short captioned audio clip clarify the concept better than adding decorative cave clipart and loud background rock music? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-independent", title: "Explain a detail with a display and another medium: independent check",
     skillId: S_ccssEla6Sl5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-5"],
@@ -1946,10 +1687,8 @@ const activities: Activity[] = [
   }, [
     "Presenting on how a pipe organ produces low versus high pitches, your classmates seem confused about how pipe length changes sound. Which multimedia pairing makes that relationship unmistakably clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Presenting on how a pipe organ produces low versus high pitches, your classmates seem confused about how pipe length changes sound. Which multimedia pairing makes that relationship unmistakably clear? Answer with a single key word, number, tap, or card choice.",
-    "Presenting on how a pipe organ produces low versus high pitches, your classmates seem confused about how pipe length changes sound. Which multimedia pairing makes that relationship unmistakably clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, presenting on how a pipe organ produces low versus high pitches, your classmates seem confused about how pipe length changes sound. Which multimedia pairing makes that relationship unmistakably clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-match", title: "Explain a detail with a display and another medium: sort and match",
     skillId: S_ccssEla6Sl5, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-5"],
@@ -1965,10 +1704,8 @@ const activities: Activity[] = [
   }, [
     "Drag each multimedia choice into either the Clarifies a Confusing Detail bin or the Decorative / Distracting Media bin. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each multimedia choice into either the Clarifies a Confusing Detail bin or the Decorative / Distracting Media bin. Tap, slide, or name each matching pair.",
-    "Drag each multimedia choice into either the Clarifies a Confusing Detail bin or the Decorative / Distracting Media bin. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, drag each multimedia choice into either the Clarifies a Confusing Detail bin or the Decorative / Distracting Media bin. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-check", title: "Explain a detail with a display and another medium: formative check",
     skillId: S_ccssEla6Sl5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-5","rubric-cards"],
@@ -1979,10 +1716,8 @@ const activities: Activity[] = [
   }, [
     "Samira adds a short audio clip of a heart valve's lub-dub rhythm to her labeled human-heart diagram slide. What essential accessibility step ensures every classmate can learn from that audio clip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Samira adds a short audio clip of a heart valve's lub-dub rhythm to her labeled human-heart diagram slide. What essential accessibility step ensures every classmate can learn from that audio clip? Answer with a single key word, number, tap, or card choice.",
-    "Samira adds a short audio clip of a heart valve's lub-dub rhythm to her labeled human-heart diagram slide. What essential accessibility step ensures every classmate can learn from that audio clip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, samira adds a short audio clip of a heart valve's lub-dub rhythm to her labeled human-heart diagram slide. What essential accessibility step ensures every classmate can learn from that audio clip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-reteach", title: "Explain a detail with a display and another medium: another way in",
     skillId: S_ccssEla6Sl5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-5","steps"],
@@ -1991,10 +1726,8 @@ const activities: Activity[] = [
   }, [
     "Before adding any graphic, image, audio clip, or animation to a presentation, run the 'Two-Medium Clarity Test.' First, circle the ONE confusing detail in your talk that words alone cannot easily unpack. Second, pick a labeled visual display that maps the parts cleanly. Third, add a short, purposeful second medium—such as a captioned sound clip, motion clip, or physical demo—that brings that exact detail to life without cluttering the slide or drowning out your message. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before adding any graphic, image, audio clip, or animation to a presentation, run the 'Two-Medium Clarity Test.' First, circle the ONE confusing detail in your talk that words alone cannot easily unpack. Second, pick a labeled visual display that maps the parts cleanly. Third, add a short, purposeful second medium—such as a captioned sound clip, motion clip, or physical demo—that brings that exact detail to life without cluttering the slide or drowning out your message. Listen or read along; use a key word, tap, or card when ready.",
-    "Before adding any graphic, image, audio clip, or animation to a presentation, run the 'Two-Medium Clarity Test.' First, circle the ONE confusing detail in your talk that words alone cannot easily unpack. Second, pick a labeled visual display that maps the parts cleanly. Third, add a short, purposeful second medium—such as a captioned sound clip, motion clip, or physical demo—that brings that exact detail to life without cluttering the slide or drowning out your message. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Before adding any graphic, image, audio clip, or animation to a presentation, run the 'Two-Medium Clarity Test.' First, circle the ONE confusing detail in your talk that words alone cannot easily unpack. Second, pick a labeled visual display that maps the parts cleanly. Third, add a short, purposeful second medium—such as a captioned sound clip, motion clip, or physical demo—that brings that exact detail to life without cluttering the slide or drowning out your message.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-transfer", title: "Explain a detail with a display and another medium: explaining a community recycling machine",
     skillId: S_ccssEla6Sl5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -2006,10 +1739,8 @@ const activities: Activity[] = [
   }, [
     "At a school Earth-Day booth, you need to explain how an optical sorter separates clear plastic bottles from blue bottles on a conveyor belt. Which multimedia combo makes the sorting mechanism clear to visitors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a school Earth-Day booth, you need to explain how an optical sorter separates clear plastic bottles from blue bottles on a conveyor belt. Which multimedia combo makes the sorting mechanism clear to visitors? Answer with a single key word, number, tap, or card choice.",
-    "At a school Earth-Day booth, you need to explain how an optical sorter separates clear plastic bottles from blue bottles on a conveyor belt. Which multimedia combo makes the sorting mechanism clear to visitors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, at a school Earth-Day booth, you need to explain how an optical sorter separates clear plastic bottles from blue bottles on a conveyor belt. Which multimedia combo makes the sorting mechanism clear to visitors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-5-show", title: "Explain a detail with a display and another medium: show what you know",
     skillId: S_ccssEla6Sl5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-5","rubric-cards","help-cards"],
@@ -2021,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "For a sixth-grade geography presentation explaining why tsunami waves grow taller near shallow coastlines, which multimedia plan demonstrates purposeful, accessible design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a sixth-grade geography presentation explaining why tsunami waves grow taller near shallow coastlines, which multimedia plan demonstrates purposeful, accessible design? Answer with a single key word, number, tap, or card choice.",
-    "For a sixth-grade geography presentation explaining why tsunami waves grow taller near shallow coastlines, which multimedia plan demonstrates purposeful, accessible design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful multimedia presentation planning cards, labeled diagram samples, captioned audio/video clip cards, and audience-clarity checklists on the desk, for a sixth-grade geography presentation explaining why tsunami waves grow taller near shallow coastlines, which multimedia plan demonstrates purposeful, accessible design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-instruction", title: "Choose formal wording for a public task: worked example",
     skillId: S_ccssEla6Sl6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-6","steps"],
@@ -2033,10 +1762,8 @@ const activities: Activity[] = [
   }, [
     "Skilled communicators shift their wording depending on who is listening and what the task requires—just like wearing sneakers to gym class and lab goggles during chemistry. Casual peer wording, family phrases, and home dialects belong proudly in everyday community life and carry warmth and identity. When a public task calls for formal English—such as addressing a school board, interviewing a local official, or recording an official science showcase—swapping slang and vague fillers for precise, formal vocabulary makes your same smart idea land clearly with that audience, whether delivered via speech, AAC, sign, or writing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Skilled communicators shift their wording depending on who is listening and what the task requires—just like wearing sneakers to gym class and lab goggles during chemistry. Casual peer wording, family phrases, and home dialects belong proudly in everyday community life and carry warmth and identity. When a public task calls for formal English—such as addressing a school board, interviewing a local official, or recording an official science showcase—swapping slang and vague fillers for precise, formal vocabulary makes your same smart idea land clearly with that audience, whether delivered via speech, AAC, sign, or writing. Listen or read along; use a key word, tap, or card when ready.",
-    "Skilled communicators shift their wording depending on who is listening and what the task requires—just like wearing sneakers to gym class and lab goggles during chemistry. Casual peer wording, family phrases, and home dialects belong proudly in everyday community life and carry warmth and identity. When a public task calls for formal English—such as addressing a school board, interviewing a local official, or recording an official science showcase—swapping slang and vague fillers for precise, formal vocabulary makes your same smart idea land clearly with that audience, whether delivered via speech, AAC, sign, or writing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards mirroring the lesson board while reading aloud; no response is required yet. Say: Skilled communicators shift their wording depending on who is listening and what the task requires—just like wearing sneakers to gym class and lab goggles during chemistry. Casual peer wording, family phrases, and home dialects belong proudly in everyday community life and carry warmth and identity. When a public task calls for formal English—such as addressing a school board, interviewing a local official, or recording an official science showcase—swapping slang and vague fillers for precise, formal vocabulary makes your same smart idea land clearly with that audience, whether delivered via speech, AAC, sign, or writing.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-guided", title: "Choose formal wording for a public task: guided practice",
     skillId: S_ccssEla6Sl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-6","steps"],
@@ -2046,10 +1773,8 @@ const activities: Activity[] = [
   }, [
     "Compare the Casual Peer Version and the Formal Public Version on the Register Shift Card above. Which specific wording change best illustrates adapting the explanation for a formal principal and parent board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the Casual Peer Version and the Formal Public Version on the Register Shift Card above. Which specific wording change best illustrates adapting the explanation for a formal principal and parent board? Answer with a single key word, number, tap, or card choice.",
-    "Compare the Casual Peer Version and the Formal Public Version on the Register Shift Card above. Which specific wording change best illustrates adapting the explanation for a formal principal and parent board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, compare the Casual Peer Version and the Formal Public Version on the Register Shift Card above. Which specific wording change best illustrates adapting the explanation for a formal principal and parent board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-independent", title: "Choose formal wording for a public task: independent check",
     skillId: S_ccssEla6Sl6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-6"],
@@ -2060,10 +1785,8 @@ const activities: Activity[] = [
   }, [
     "In a hallway chat, Darius tells a friend: 'My robot arm kinda glitched out 'cause the wire popped loose, no biggie.' Now he must explain the exact same issue to the district robotics judges. Which formal adaptation keeps his meaning while fitting the judging task? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a hallway chat, Darius tells a friend: 'My robot arm kinda glitched out 'cause the wire popped loose, no biggie.' Now he must explain the exact same issue to the district robotics judges. Which formal adaptation keeps his meaning while fitting the judging task? Answer with a single key word, number, tap, or card choice.",
-    "In a hallway chat, Darius tells a friend: 'My robot arm kinda glitched out 'cause the wire popped loose, no biggie.' Now he must explain the exact same issue to the district robotics judges. Which formal adaptation keeps his meaning while fitting the judging task? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, in a hallway chat, Darius tells a friend: 'My robot arm kinda glitched out 'cause the wire popped loose, no biggie.' Now he must explain the exact same issue to the district robotics judges. Which formal adaptation keeps his meaning while fitting the judging task? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-match", title: "Choose formal wording for a public task: sort and match",
     skillId: S_ccssEla6Sl6, type: "drag_drop", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-6"],
@@ -2079,10 +1802,8 @@ const activities: Activity[] = [
   }, [
     "Drag each sixth-grade explanation into the register bin that matches its wording and audience fit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Drag each sixth-grade explanation into the register bin that matches its wording and audience fit. Tap, slide, or name each matching pair.",
-    "Drag each sixth-grade explanation into the register bin that matches its wording and audience fit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, drag each sixth-grade explanation into the register bin that matches its wording and audience fit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-check", title: "Choose formal wording for a public task: formative check",
     skillId: S_ccssEla6Sl6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-6","rubric-cards"],
@@ -2093,10 +1814,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately explains how formal English relates to a student's casual speech or home dialect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately explains how formal English relates to a student's casual speech or home dialect? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately explains how formal English relates to a student's casual speech or home dialect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, which statement accurately explains how formal English relates to a student's casual speech or home dialect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-reteach", title: "Choose formal wording for a public task: another way in",
     skillId: S_ccssEla6Sl6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-6-sl-6","steps"],
@@ -2105,10 +1824,8 @@ const activities: Activity[] = [
   }, [
     "Adapting for a formal public task never means changing who you are—it means selecting the wording coat that fits the room. Take your natural draft explanation and run a three-spot scan: (1) Trade casual openers ('Yo', 'Hey guys', 'Like') for a clear public framing ('Our team observed...'), (2) Swap vague words ('stuff', 'kinda', 'super cool') for accurate nouns and verbs ('materials', 'measured', 'effective'), and (3) Verify that your core idea stayed 100% intact. Then point out which words shifted and why. Follow the worked example step by step; replay or pause any part before continuing.",
     "Adapting for a formal public task never means changing who you are—it means selecting the wording coat that fits the room. Take your natural draft explanation and run a three-spot scan: (1) Trade casual openers ('Yo', 'Hey guys', 'Like') for a clear public framing ('Our team observed...'), (2) Swap vague words ('stuff', 'kinda', 'super cool') for accurate nouns and verbs ('materials', 'measured', 'effective'), and (3) Verify that your core idea stayed 100% intact. Then point out which words shifted and why. Listen or read along; use a key word, tap, or card when ready.",
-    "Adapting for a formal public task never means changing who you are—it means selecting the wording coat that fits the room. Take your natural draft explanation and run a three-spot scan: (1) Trade casual openers ('Yo', 'Hey guys', 'Like') for a clear public framing ('Our team observed...'), (2) Swap vague words ('stuff', 'kinda', 'super cool') for accurate nouns and verbs ('materials', 'measured', 'effective'), and (3) Verify that your core idea stayed 100% intact. Then point out which words shifted and why. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards mirroring the lesson board while reading aloud; no response is required yet. Say: Adapting for a formal public task never means changing who you are—it means selecting the wording coat that fits the room. Take your natural draft explanation and run a three-spot scan: (1) Trade casual openers ('Yo', 'Hey guys', 'Like') for a clear public framing ('Our team observed...'), (2) Swap vague words ('stuff', 'kinda', 'super cool') for accurate nouns and verbs ('materials', 'measured', 'effective'), and (3) Verify that your core idea stayed 100% intact. Then point out which words shifted and why.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-transfer", title: "Choose formal wording for a public task: addressing a city library board",
     skillId: S_ccssEla6Sl6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:speech-g6-transfer","band:6-8"],
@@ -2120,10 +1837,8 @@ const activities: Activity[] = [
   }, [
     "A sixth grader wants to turn this casual club note—'The teen corner is super cramped and the chargers are busted, so we need new outlets'—into a brief formal request for the city library trustees. Which revision fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sixth grader wants to turn this casual club note—'The teen corner is super cramped and the chargers are busted, so we need new outlets'—into a brief formal request for the city library trustees. Which revision fits best? Answer with a single key word, number, tap, or card choice.",
-    "A sixth grader wants to turn this casual club note—'The teen corner is super cramped and the chargers are busted, so we need new outlets'—into a brief formal request for the city library trustees. Which revision fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, a sixth grader wants to turn this casual club note—'The teen corner is super cramped and the chargers are busted, so we need new outlets'—into a brief formal request for the city library trustees. Which revision fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
-  remActivity({
+  ], "6-8", "speech-g6", unclaimedLevels),
+  remWaveActivity({
     id: "speech-g6-ccss-ela-6-sl-6-show", title: "Choose formal wording for a public task: show what you know",
     skillId: S_ccssEla6Sl6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-6-sl-6","rubric-cards","help-cards"],
@@ -2135,9 +1850,7 @@ const activities: Activity[] = [
   }, [
     "You revise a peer explanation—'The filter thingy trapped way more sand when we packed the gravel tighter'—into 'Compacting the gravel layer significantly increased the filter's sand-trapping efficiency.' Which reflection accurately identifies what changed and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You revise a peer explanation—'The filter thingy trapped way more sand when we packed the gravel tighter'—into 'Compacting the gravel layer significantly increased the filter's sand-trapping efficiency.' Which reflection accurately identifies what changed and why? Answer with a single key word, number, tap, or card choice.",
-    "You revise a peer explanation—'The filter thingy trapped way more sand when we packed the gravel tighter'—into 'Compacting the gravel layer significantly increased the filter's sand-trapping efficiency.' Which reflection accurately identifies what changed and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register comparison cards (Casual Peer Talk vs. Formal Public Task), wording-swap strips, and AAC/written revision boards on the desk, you revise a peer explanation—'The filter thingy trapped way more sand when we packed the gravel tighter'—into 'Compacting the gravel layer significantly increased the filter's sand-trapping efficiency.' Which reflection accurately identifies what changed and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "6-8", "speech-g6"),
+  ], "6-8", "speech-g6", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -2157,7 +1870,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Speech and Communication · Grade 6 · Skill Lessons · Fall 2026", "6-8", "presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display; an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card; an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard"),
+  levelAdaptations: remWaveLevelAdaptations("Speech and Communication · Grade 6 · Skill Lessons · Fall 2026", "6-8", "presentation vocabulary cue cards marked with syllable dots and consonant clusters (/r/, /l/, /s/, /str/, /ks/), slide callout strips, and an AAC or caption display; an AAC device or communication board with topic vocabulary, turn-taking markers ('I have a point', 'Building on that'), and a small-group discussion prompt card; an AAC device or mock layout with a Saved Phrases bar (greetings, transitions, openers) alongside core-word pages and an on-screen keyboard", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

@@ -57,6 +57,7 @@ export { cstaCodingK2 } from "./seeds/csta-coding-k2.js";
 export { cstaCoding3To12 } from "./seeds/csta-coding-3-12.js";
 export { ashaSpeechEarly } from "./seeds/asha-speech-early.js";
 export { ashaSpeechSchoolAge } from "./seeds/asha-speech-school-age.js";
+export { aivoEarlyLearningGraph, EARLY_LEARNING_SKILLS, type EarlyLearningSkill } from "./seeds/early-learning.js";
 export { caselSelK2 } from "./seeds/casel-sel-k2.js";
 export { caselSel3To12 } from "./seeds/casel-sel-3-12.js";
 export { ncasMusicK2 } from "./seeds/ncas-music-k2.js";

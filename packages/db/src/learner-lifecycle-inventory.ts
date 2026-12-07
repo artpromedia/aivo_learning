@@ -4,6 +4,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["aacSyncState", "aac_sync_state", ["learner_id"], "review_required"],
   ["aacVocabulary", "aac_vocabulary", ["learner_id"], "review_required"],
   [
+    "aacVocabularyLocaleRepairs",
+    "aac_vocabulary_locale_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "accessBarrierEvents",
     "access_barrier_events",
     ["learner_id"],
@@ -349,6 +355,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["deletionRequests", "deletion_requests", ["learner_id"], "review_required"],
   [
+    "disabilityCategoryRepairs",
+    "disability_category_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "districtAdminInvites",
     "district_admin_invites",
     ["learner_id"],
@@ -480,6 +492,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "homeSchoolDailySheets",
+    "home_school_daily_sheets",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "homeworkArtifacts",
     "homework_artifacts",
     ["learner_id"],
@@ -586,6 +604,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerAdultAlertRecipients",
+    "learner_adult_alert_recipients",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerAdultAlerts",
+    "learner_adult_alerts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerAffiliationHistory",
     "learner_affiliation_history",
     ["learner_id"],
@@ -643,6 +673,13 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "learnerInterestSignals",
     "learner_interest_signals",
+    ["learner_id"],
+    "review_required",
+  ],
+  // DB-24 (0499): which learners an intervener works with.
+  [
+    "learnerIntervenerAssignments",
+    "learner_intervener_assignments",
     ["learner_id"],
     "review_required",
   ],
@@ -739,6 +776,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerReflections", "learner_reflections", ["learner_id"], "learning-svc/export+erase"],
+  [
+    "learnerSelfDeterminationCheckins",
+    "learner_self_determination_checkins",
+    ["learner_id"],
+    "review_required",
+  ],
   ["learnerSettings", "learner_settings", ["learner_id"], "review_required"],
   [
     "learnerSkillMastery",
@@ -778,6 +821,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerSupportCardRevisions", "learner_support_card_revisions", ["learner_id"], "learning-svc/export+erase"],
+  [
+    "learnerSupportEvidence",
+    "learner_support_evidence",
+    ["learner_id"],
+    "review_required",
+  ],
   ["learnerTeachers", "learner_teachers", ["learner_id"], "review_required"],
   [
     "learnerThemeUses",
@@ -788,6 +837,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "learnerTherapists",
     "learner_therapists",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerTrialRecords",
+    "learner_trial_records",
     ["learner_id"],
     "review_required",
   ],
@@ -1104,6 +1159,23 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Safeguarding (0477, DB-08): disclosure excerpts and the log of who read
+  // them. Retention is counsel's decision (D14).
+  [
+    "safetyDisclosureExcerptReads",
+    "safety_disclosure_excerpt_reads",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "safetyDisclosureExcerpts",
+    "safety_disclosure_excerpts",
+    ["learner_id"],
+    "review_required",
+  ],
+  // 0501 (CC17): the child a kept family safety record is about, once the
+  // learner row is gone. Kept and destroyed with the records (D14).
+  ["safetyRecordSubjects", "safety_record_subjects", ["learner_id"], "review_required"],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
   // School support team (0429): family-svc's staff memberships, their notes
   // (scoped to the membership) and the membership audit trail. No family-svc
@@ -1132,6 +1204,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "spedAccommodationConfirmations",
+    "sped_accommodation_confirmations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedAccommodationUnmapped",
+    "sped_accommodation_unmapped",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "spedAccommodations",
     "sped_accommodations",
     ["learner_id"],
@@ -1155,6 +1239,30 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "spedAssistiveTechnology",
     "sped_assistive_technology",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorEvents",
+    "sped_behavior_events",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorIncidents",
+    "sped_behavior_incidents",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorPlans",
+    "sped_behavior_plans",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedBehaviorSessions",
+    "sped_behavior_sessions",
     ["learner_id"],
     "review_required",
   ],
@@ -1200,6 +1308,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "spedLifecycleTransitions",
     "sped_lifecycle_transitions",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedMeasurementPlanRuleRepairs",
+    "sped_measurement_plan_rule_repairs",
     ["learner_id"],
     "review_required",
   ],
@@ -1295,6 +1409,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "spedSupplementaryAids",
     "sped_supplementary_aids",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedTaskAnalyses",
+    "sped_task_analyses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedTaskAnalysisSteps",
+    "sped_task_analysis_steps",
     ["learner_id"],
     "review_required",
   ],

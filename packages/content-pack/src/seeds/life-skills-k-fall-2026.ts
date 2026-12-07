@@ -18,7 +18,7 @@
  * life-skills routines.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const HANDWASH_STEPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 100'><g font-family='sans-serif' font-size='8' text-anchor='middle'><rect x='4' y='4' width='70' height='80' rx='6' fill='#eef6ff' stroke='#369' stroke-width='2'/><path d='M24 26 h18 v8 h-8 v6' fill='none' stroke='#369' stroke-width='3'/><path d='M34 44 q-2 8 0 12 M30 46 q-1 6 0 9 M38 46 q1 6 0 9' stroke='#5af' stroke-width='2' fill='none'/><text x='39' y='76'>1. Water on</text><rect x='84' y='4' width='70' height='80' rx='6' fill='#fef6ea' stroke='#a70' stroke-width='2'/><rect x='106' y='22' width='16' height='24' rx='3' fill='#fc6' stroke='#a70'/><rect x='110' y='16' width='8' height='7' fill='#a70'/><ellipse cx='134' cy='44' rx='5' ry='3' fill='#fda'/><text x='119' y='76'>2. Soap</text><rect x='164' y='4' width='70' height='80' rx='6' fill='#f2fbee' stroke='#470' stroke-width='2'/><ellipse cx='190' cy='34' rx='11' ry='7' fill='#fc9' stroke='#963'/><ellipse cx='206' cy='38' rx='11' ry='7' fill='#fc9' stroke='#963'/><circle cx='186' cy='22' r='4' fill='none' stroke='#7bd'/><circle cx='200' cy='18' r='3' fill='none' stroke='#7bd'/><circle cx='212' cy='24' r='4' fill='none' stroke='#7bd'/><text x='199' y='76'>3. Scrub, bubbles</text><rect x='244' y='4' width='70' height='80' rx='6' fill='#fdf0f4' stroke='#a07' stroke-width='2'/><rect x='262' y='18' width='34' height='30' rx='3' fill='#fff' stroke='#a07' stroke-width='2'/><line x1='262' y1='28' x2='296' y2='28' stroke='#a07'/><line x1='262' y1='38' x2='296' y2='38' stroke='#a07'/><text x='279' y='76'>4. Dry hands</text></g></svg>`;
 const BACKPACK_ITEMS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><path d='M40 40 q0 -18 25 -18 q25 0 25 18 v50 q0 8 -8 8 h-34 q-8 0 -8 -8 z' fill='#e66' stroke='#922' stroke-width='2'/><rect x='52' y='58' width='26' height='22' rx='4' fill='#fbb' stroke='#922'/><path d='M52 22 q13 -14 26 0' fill='none' stroke='#922' stroke-width='3'/><text x='65' y='106' font-size='8' text-anchor='middle' font-family='sans-serif'>Backpack</text><rect x='120' y='24' width='40' height='24' rx='4' fill='#6b6' stroke='#252' stroke-width='2'/><line x1='120' y1='32' x2='160' y2='32' stroke='#252'/><text x='140' y='60' font-size='8' text-anchor='middle' font-family='sans-serif'>Lunchbox</text><rect x='180' y='20' width='30' height='38' rx='2' fill='#7ae' stroke='#247' stroke-width='2'/><line x1='185' y1='30' x2='205' y2='30' stroke='#fff' stroke-width='2'/><line x1='185' y1='38' x2='205' y2='38' stroke='#fff' stroke-width='2'/><text x='195' y='70' font-size='8' text-anchor='middle' font-family='sans-serif'>Folder</text><rect x='226' y='22' width='14' height='34' rx='6' fill='#9cf' stroke='#369' stroke-width='2'/><rect x='229' y='16' width='8' height='7' fill='#369'/><text x='233' y='70' font-size='8' text-anchor='middle' font-family='sans-serif'>Bottle</text></svg>`;
@@ -866,7 +866,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const lifeSkillsKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const lifeSkillsKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

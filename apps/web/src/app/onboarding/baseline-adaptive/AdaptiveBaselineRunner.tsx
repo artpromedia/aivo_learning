@@ -77,6 +77,17 @@ import { learnerNameParam } from "@/lib/onboarding/learner-name";
 import { getConsentStatus, grantConsent } from "@/lib/api";
 import { AiUseDisclosure } from "@/components/consent/AiUseDisclosure";
 import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
+import {
+  CommunicationBoard,
+  StudioCommunicationContext,
+  type CommunicationBoardSymbol,
+} from "@aivo/studio-slices/web/access";
+import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import {
+  LearnerAccessInputProvider,
+  useLearnerAccessTarget,
+} from "@/components/learner/access/LearnerAccessInputProvider";
+import type { ChoiceShellOptionDecoratorProps } from "@/components/assessment/choice-shell";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
 const BREAK_EVERY = 5;
@@ -206,6 +217,54 @@ const DISCOVERY_THEMES: ReadonlyArray<{
   { id: "sports", label: "Sports", surfaceClass: "bg-sky-50/70", badgeClass: "border-sky-200 bg-sky-50 text-sky-900" },
   { id: "art", label: "Art", surfaceClass: "bg-amber-50/70", badgeClass: "border-amber-200 bg-amber-50 text-amber-900" },
 ];
+
+function BaselineAACOptionDecorator({
+  option,
+  disabled,
+  onActivate,
+  children,
+}: ChoiceShellOptionDecoratorProps) {
+  const access = useLearnerAccessTarget(
+    `baseline-choice-${option.id}`,
+    option.label,
+    onActivate,
+    !disabled,
+  );
+  return <>{children({ ref: access.ref, highlighted: access.isHighlighted })}</>;
+}
+
+function BaselineAccessButton({
+  targetId,
+  label,
+  disabled,
+  onClick,
+  className,
+  testId,
+  children,
+}: {
+  targetId: string;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+  className: string;
+  testId?: string;
+  children: React.ReactNode;
+}) {
+  const access = useLearnerAccessTarget(targetId, label, onClick, !disabled);
+  return (
+    <button
+      ref={access.ref}
+      type="button"
+      data-testid={testId}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(className, access.isHighlighted && "ring-[3px] ring-action ring-offset-2")}
+    >
+      {children}
+    </button>
+  );
+}
 
 function LegacyAdaptiveBaselineRunner({
   context = "parent",
@@ -356,6 +415,44 @@ function LegacyAdaptiveBaselineRunner({
   // Server-resolved adult/official access context (presentation only).
   const [accessContext, setAccessContext] = React.useState<BaselineAccessContextWire | null>(null);
   const [accessContextMessage, setAccessContextMessage] = React.useState<string | null>(null);
+  const [aacBoard, setAacBoard] = React.useState<{
+    locale: string;
+    symbols: CommunicationBoardSymbol[];
+  }>({ locale: "en", symbols: [] });
+  const [aacSequence, setAacSequence] = React.useState<Array<{ id: string; label: string }>>([]);
+  const aacModeActive = responseMode === "aac" || Boolean(accessContext?.requiresAAC);
+  React.useEffect(() => {
+    if (!aacModeActive || !learnerId || typeof fetch !== "function") return;
+    let live = true;
+    void (async () => {
+      try {
+        const res = await fetch(
+          apiUrl(
+            `/api/bff/assessment/api/assessments/accessibility-preferences/${encodeURIComponent(learnerId)}/aac-board`,
+          ),
+          { headers: { accept: "application/json", ...authHeaders() }, cache: "no-store" },
+        );
+        if (!res || !res.ok || typeof res.json !== "function") return;
+        const doc = (await res.json()) as {
+          locale?: unknown;
+          symbols?: unknown;
+        } | null;
+        if (!live || !doc) return;
+        const boardLocale = typeof doc.locale === "string" && doc.locale ? doc.locale : "en";
+        const symbols = Array.isArray(doc.symbols)
+          ? (doc.symbols as CommunicationBoardSymbol[]).filter(
+              (s) => s && typeof s.id === "string" && typeof s.label === "string",
+            )
+          : [];
+        setAacBoard({ locale: boardLocale, symbols });
+      } catch {
+        // Local core vocabulary remains available if the saved board is offline.
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [aacModeActive, learnerId]);
   // Child theme choice + plain/neutral option, respecting reducedMotion.
   const [discoveryTheme, setDiscoveryTheme] = React.useState<DiscoveryThemeId>("plain");
   const [themePickerOpen, setThemePickerOpen] = React.useState(false);
@@ -452,7 +549,12 @@ function LegacyAdaptiveBaselineRunner({
     readAloudUsedForItem.current = false;
     activeOperationId.current = null;
     setSupportOpened(false);
+    setAacSequence([]);
   }, []);
+
+  React.useEffect(() => {
+    setAacSequence([]);
+  }, [item?.servedItemId]);
 
   React.useEffect(() => {
     if (typeof document === "undefined") return;
@@ -605,7 +707,7 @@ function LegacyAdaptiveBaselineRunner({
     setConnectionLost(null);
     setAccessContextMessage(null);
     setPhase("loading");
-    const wireResponseMode =
+    const wireResponseMode: "touch" | "keyboard" | "speech" | "partner" | "aac" | null =
       responseMode === "switch"
         ? "keyboard"
         : (responseMode as "touch" | "keyboard" | "speech" | "partner" | "aac" | null);
@@ -2086,72 +2188,124 @@ function LegacyAdaptiveBaselineRunner({
                 )}
               </div>
             )}
-            <ChoiceShell
-              className="mt-4"
-              labelledBy={item?.servedItemId ? `baseline-item-prompt-${item.servedItemId}` : "baseline-item-prompt"}
-              disabled={busy}
-              reducedMotion={reducedMotion}
-              selectedId={pendingChoice}
-              heldId={connectionLost && pendingChoice ? pendingChoice : null}
-              options={(item?.choices ?? []).map((c) => ({
-                id: c.id,
-                label: c.label,
-                testId: `baseline-choice-${c.id}`,
-                speakTestId: `baseline-choice-speak-${c.id}`,
-                speakAriaLabel: t("speakChoice", { label: c.label }),
-              }))}
-              onSelect={(choiceId) => {
-                if (firstActionAt.current === null) {
-                  firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
-                } else if (pendingChoice !== null && pendingChoice !== choiceId) {
-                  selectionRevisionCount.current += 1;
-                }
-                setPendingChoice(choiceId);
-              }}
-              onSpeak={
-                readAloud !== "off" && !readAloudBlocked
-                  ? (option) => speak(option.label, item)
-                  : undefined
+            <LearnerAccessInputProvider
+              learnerId={learnerId ?? undefined}
+              inputMethodOverride={responseMode === "switch" ? "switch_1" : undefined}
+              enabledOverride={
+                showBreak || themePickerOpen || Boolean(connectionLost) || busy
+                  ? false
+                  : responseMode === "switch"
+                    ? true
+                    : undefined
               }
-            />
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                disabled={!pendingChoice || busy}
-                onClick={() => void commit()}
-                className={cn(
-                  "min-h-[52px] rounded-xl px-7 font-heading text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                  pendingChoice && !busy
-                    ? "bg-action text-action-fg"
-                    : "cursor-not-allowed bg-surface-hover text-muted",
-                )}
-              >
-                {t("confirmAnswer")} <Check className="ms-1 inline size-5" aria-hidden />
-              </button>
-              <button
-                type="button"
-                data-testid="baseline-skip"
+            >
+              <ChoiceShell
+                className="mt-4"
+                labelledBy={item?.servedItemId ? `baseline-item-prompt-${item.servedItemId}` : "baseline-item-prompt"}
                 disabled={busy}
-                onClick={() => void skip()}
-                className="min-h-[52px] rounded-xl border-2 border-default bg-card px-5 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("skipThisOne")}
-              </button>
-              <button
-                type="button"
-                data-testid="baseline-cant-access-skip"
-                disabled={busy}
-                onClick={() =>
-                  void skip(undefined, undefined, t("cantAccessToast"), {
-                    kind: "input-method-unavailable",
-                    ...(responseMode ? { responseMode } : {}),
-                  })
+                reducedMotion={reducedMotion}
+                selectedId={pendingChoice}
+                heldId={connectionLost && pendingChoice ? pendingChoice : null}
+                OptionDecorator={BaselineAACOptionDecorator}
+                options={(item?.choices ?? []).map((c) => ({
+                  id: c.id,
+                  label: c.label,
+                  testId: `baseline-choice-${c.id}`,
+                  speakTestId: `baseline-choice-speak-${c.id}`,
+                  speakAriaLabel: t("speakChoice", { label: c.label }),
+                }))}
+                onSelect={(choiceId) => {
+                  if (firstActionAt.current === null) {
+                    firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
+                  } else if (pendingChoice !== null && pendingChoice !== choiceId) {
+                    selectionRevisionCount.current += 1;
+                  }
+                  setPendingChoice(choiceId);
+                }}
+                onSpeak={
+                  readAloud !== "off" && !readAloudBlocked
+                    ? (option) => speak(option.label, item)
+                    : undefined
                 }
-                className="min-h-[48px] rounded-xl border border-default bg-surface px-4 text-sm font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("cantAccessItem")}
-              </button>
-            </div>
+              />
+              {aacModeActive && (
+                <div
+                  className="mt-4 rounded-lg border border-default bg-surface p-3"
+                  data-testid="baseline-aac-board"
+                >
+                  <StudioCommunicationContext.Provider
+                    value={{ saved: aacBoard.symbols, locale: aacBoard.locale, aac: true }}
+                  >
+                    <CommunicationBoard
+                      fringe={(item?.choices ?? []).map((c) => ({
+                        id: `choice:${c.id}`,
+                        label: c.label,
+                      }))}
+                      sequence={aacSequence}
+                      onChange={(nextSeq) => {
+                        setAacSequence(nextSeq);
+                        const last = nextSeq[nextSeq.length - 1];
+                        if (!last) return;
+                        const byId = last.id.startsWith("choice:")
+                          ? (item?.choices ?? []).find((c) => `choice:${c.id}` === last.id)
+                          : (item?.choices ?? []).find(
+                              (c) => c.label.trim().toLowerCase() === last.label.trim().toLowerCase(),
+                            );
+                        if (byId) {
+                          if (firstActionAt.current === null) {
+                            firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
+                          } else if (pendingChoice !== null && pendingChoice !== byId.id) {
+                            selectionRevisionCount.current += 1;
+                          }
+                          setPendingChoice(byId.id);
+                        }
+                      }}
+                    />
+                  </StudioCommunicationContext.Provider>
+                </div>
+              )}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <BaselineAccessButton
+                  targetId="baseline-confirm-answer"
+                  label={t("confirmAnswer")}
+                  disabled={!pendingChoice || busy}
+                  onClick={() => void commit()}
+                  className={cn(
+                    "min-h-[52px] rounded-xl px-7 font-heading text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                    pendingChoice && !busy
+                      ? "bg-action text-action-fg"
+                      : "cursor-not-allowed bg-surface-hover text-muted",
+                  )}
+                >
+                  {t("confirmAnswer")} <Check className="ms-1 inline size-5" aria-hidden />
+                </BaselineAccessButton>
+                <BaselineAccessButton
+                  targetId="baseline-skip"
+                  testId="baseline-skip"
+                  label={t("skipThisOne")}
+                  disabled={busy}
+                  onClick={() => void skip()}
+                  className="min-h-[52px] rounded-xl border-2 border-default bg-card px-5 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("skipThisOne")}
+                </BaselineAccessButton>
+                <BaselineAccessButton
+                  targetId="baseline-cant-access-skip"
+                  testId="baseline-cant-access-skip"
+                  label={t("cantAccessItem")}
+                  disabled={busy}
+                  onClick={() =>
+                    void skip(undefined, undefined, t("cantAccessToast"), {
+                      kind: "input-method-unavailable",
+                      ...(responseMode ? { responseMode } : {}),
+                    })
+                  }
+                  className="min-h-[48px] rounded-xl border border-default bg-surface px-4 text-sm font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("cantAccessItem")}
+                </BaselineAccessButton>
+              </div>
+            </LearnerAccessInputProvider>
             {skipWarning && (
               <p
                 data-testid="baseline-skip-warning"

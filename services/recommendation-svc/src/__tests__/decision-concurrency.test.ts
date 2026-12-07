@@ -243,7 +243,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     const winner = r1.statusCode === 200 ? r1 : r2;
     const loser = r1.statusCode === 409 ? r1 : r2;
     expect((winner.json() as { recommendation: { status: string } }).recommendation.status).toBe(
-      "APPLIED",
+      "APPLYING",
     );
     const conflict = loser.json() as { error: string; status: string; decidedBy?: string };
     expect(conflict.error).toBe("already_decided");
@@ -259,8 +259,22 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(revisionsAfter).toBe(revisionsBefore + 1);
 
     const row = await store.get(rec.id);
-    expect(row?.status).toBe("APPLIED");
+    expect(row?.status).toBe("APPLYING");
     expect(row?.appliedReceipt).toBeTruthy();
+  });
+
+  it("refuses to claim a legacy progression row after the deadline passed since the read", async () => {
+    const rec = await store.create(baseRec("delivery_level_change", { subjectKey: "math", to: "5" }, {
+      policyVersion: "candidate-policy-v2",
+      expiresAt: null,
+    }));
+    expect((await store.get(rec.id))?.status).toBe("PENDING");
+    await db.update(profileRecommendationsV2).set({ createdAt: new Date(Date.now() - 14 * 86_400_000) })
+      .where(eq(profileRecommendationsV2.id, rec.id));
+    await expect(store.update(rec.id, { status: "APPLYING" }, {
+      expectStatusIn: ["PENDING"], requireBeforeDeadline: true,
+    })).resolves.toBeNull();
+    expect((await store.get(rec.id))?.status).toBe("PENDING");
   });
 
   it("a replay of the SAME decision by the same actor is idempotent (200 alreadyDecided)", async () => {
@@ -281,7 +295,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(replay.statusCode).toBe(200);
     const body = replay.json() as { alreadyDecided?: boolean; recommendation: { status: string } };
     expect(body.alreadyDecided).toBe(true);
-    expect(body.recommendation.status).toBe("APPLIED");
+    expect(body.recommendation.status).toBe("APPLYING");
   });
 
   it("stale base profile version answers 409 stale_recommendation and leaves the row PENDING", async () => {
@@ -550,7 +564,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     });
     expect(teacher.statusCode).toBe(200);
     expect((teacher.json() as { recommendation: { status: string } }).recommendation.status).toBe(
-      "APPLIED",
+      "APPLYING",
     );
   });
 

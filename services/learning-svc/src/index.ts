@@ -24,6 +24,8 @@ import {
 import { registerLessonReserveRoutes } from "./routes/lesson-reserve.js";
 import { nightlyReserveFillOnce } from "./services/lesson-reserve-runner.js";
 import { sweepReserveOnce } from "./services/lesson-reserve.js";
+import { LESSON_OVERVIEW_CATALOG_PREWARM_JOB, prewarmReviewedAuthoredOverviews } from "./services/lesson-overview-prewarm.js";
+import { explainerVideoModeEnabled } from "./services/lesson-explanations.js";
 import {
   CLASS_OBJECTIVE_SIGNAL_SWEEP_JOB,
   classObjectiveSignalsEnabled,
@@ -330,6 +332,19 @@ export async function buildApp() {
       },
     });
     app.addHook("onClose", async () => reserveSweepHandle.stop());
+
+    if (explainerVideoModeEnabled()) {
+      const catalogOverviewHandle = startSafeCron({
+        jobName: LESSON_OVERVIEW_CATALOG_PREWARM_JOB,
+        periodMs: 24 * 60 * 60 * 1000,
+        tickIntervalMs: 15 * 60 * 1000,
+        lock: createDrizzleAdvisoryLock(dbAny),
+        ledger: createDrizzleLedger(dbAny),
+        log: learningRouteLog.logger as never,
+        run: () => prewarmReviewedAuthoredOverviews(db),
+      });
+      app.addHook("onClose", async () => catalogOverviewHandle.stop());
+    }
 
     // DV11 (audit I3): daily class objective status signals to
     // recommendation-svc for parent and teacher cards. Off unless

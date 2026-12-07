@@ -7,13 +7,26 @@ import { IDLE_MS, useLessonEngagementLifecycle } from "@/lib/lesson-shell/redtea
 
 const scope = { accountId: "a", tenantId: "t", learnerId: "l", sessionId: "s" };
 
-function LifecycleHarness({ store }: { store: ReturnType<typeof createMemoryStore> }) {
+function LifecycleHarness({
+  store,
+  onIdle,
+  onReady,
+}: {
+  store: ReturnType<typeof createMemoryStore>;
+  onIdle?: () => void;
+  onReady?: (api: ReturnType<typeof useLessonEngagementLifecycle>) => void;
+}) {
   const engagement = useLessonEngagementLifecycle({
     ...scope,
     active: true,
     online: false,
     store,
+    onIdle,
   });
+
+  React.useEffect(() => {
+    onReady?.(engagement);
+  }, [engagement, onReady]);
 
   React.useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -91,5 +104,35 @@ describe("mobile shared engagement lifecycle alias", () => {
     const events = JSON.parse(raw ?? "{}").runs[0].events.map(({ event }: { event: { type: string; reason?: string } }) => event);
     expect(events.some((event: { type: string; reason?: string }) =>
       event.type === "engagement_paused" && event.reason === "idle")).toBe(false);
+  });
+
+  it("mounts safely under React Native (no window.addEventListener) and resets the 90s idle timer on noteActivity()", async () => {
+    jest.useFakeTimers();
+    const store = createMemoryStore();
+    const onIdle = jest.fn();
+    let api: ReturnType<typeof useLessonEngagementLifecycle> | null = null;
+    render(
+      <LifecycleHarness
+        store={store}
+        onIdle={onIdle}
+        onReady={(next) => {
+          api = next;
+        }}
+      />,
+    );
+
+    await act(async () => { await jest.advanceTimersByTimeAsync(60_000); });
+    expect(onIdle).not.toHaveBeenCalled();
+
+    // Touch/draw/AAC activity on mobile resets the 90s idle timer.
+    act(() => {
+      api?.noteActivity();
+    });
+    await act(async () => { await jest.advanceTimersByTimeAsync(60_000); });
+    expect(onIdle).not.toHaveBeenCalled();
+
+    // Only a full 90s of real inactivity triggers idle.
+    await act(async () => { await jest.advanceTimersByTimeAsync(30_000); });
+    expect(onIdle).toHaveBeenCalledTimes(1);
   });
 });

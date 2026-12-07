@@ -41,7 +41,14 @@ export const LearnerRecordExportSchema = z.object({
     .nullable(),
   progress: z.object({ series: rows, probes: rows, alignments: rows }),
   brain: z.object({ state: rows, traces: rows, profile: rows, interactions: rows, adapters: rows }),
-  learn: z.object({ efPlans: rows, slpTrials: rows, selCheckins: rows, surfaces: rows, goalProgress: rows }),
+  learn: z.object({
+    efPlans: rows,
+    slpTrials: rows,
+    selCheckins: rows,
+    surfaces: rows,
+    goalProgress: rows,
+    masteryRechecks: rows.optional(),
+  }),
   transition: z.object({ plans: rows, activities: rows, exitOutcomes: rows }),
   consent: z.object({ ledger: z.unknown() }),
   generatedAt: z.string().datetime(),
@@ -104,6 +111,7 @@ export async function exportLearnerData(db: Db, actor: Actor, learnerId: string)
       selCheckins: await db.select().from(s.selCheckins).where(and(eq(s.selCheckins.tenantId, tid), eq(s.selCheckins.learnerId, learnerId))),
       surfaces: await db.select().from(s.surfaceSubmissions).where(and(eq(s.surfaceSubmissions.tenantId, tid), eq(s.surfaceSubmissions.learnerId, learnerId))),
       goalProgress: await db.select().from(s.iepGoalProgress).where(and(eq(s.iepGoalProgress.tenantId, tid), eq(s.iepGoalProgress.learnerId, learnerId))),
+      masteryRechecks: await db.select().from(s.specialNeedsMasteryRechecks).where(and(eq(s.specialNeedsMasteryRechecks.tenantId, tid), eq(s.specialNeedsMasteryRechecks.learnerId, learnerId))),
     },
     transition: {
       plans: await db.select().from(s.transitionPlans).where(and(eq(s.transitionPlans.tenantId, tid), eq(s.transitionPlans.learnerId, learnerId))),
@@ -231,6 +239,7 @@ export async function eraseLearnerData(db: Db, actor: Actor, learnerId: string):
   await db.delete(s.slpTrials).where(and(eq(s.slpTrials.tenantId, tid), eq(s.slpTrials.learnerId, learnerId)));
   await db.delete(s.selCheckins).where(and(eq(s.selCheckins.tenantId, tid), eq(s.selCheckins.learnerId, learnerId)));
   await db.delete(s.surfaceSubmissions).where(and(eq(s.surfaceSubmissions.tenantId, tid), eq(s.surfaceSubmissions.learnerId, learnerId)));
+  await db.delete(s.specialNeedsMasteryRechecks).where(and(eq(s.specialNeedsMasteryRechecks.tenantId, tid), eq(s.specialNeedsMasteryRechecks.learnerId, learnerId)));
   // trust/safety (learner-identifiable)
   await db.delete(s.guardrailEvents).where(and(eq(s.guardrailEvents.tenantId, tid), eq(s.guardrailEvents.learnerId, learnerId)));
   await db.delete(s.guardrailReviews).where(and(eq(s.guardrailReviews.tenantId, tid), eq(s.guardrailReviews.learnerId, learnerId)));

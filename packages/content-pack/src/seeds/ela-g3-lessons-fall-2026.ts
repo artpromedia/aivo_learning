@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 36 skill(s) in `ccss-ela-1-8`, `k12w1-reading-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -105,8 +104,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-ela-3-rl-9", "Same author, same characters, new book", "Reading and Language Arts · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Same author, same characters, new book: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The reading activities require responses to print or language that an object choice alone cannot show. This pack has no separately authored early-literacy observation routine for those constructs."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-instruction", title: "A full range of word strategies: worked example",
     skillId: S_ccssEla3L4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4","steps"],
@@ -115,10 +116,8 @@ const activities: Activity[] = [
   }, [
     "Strong third-grade readers do not rely on just one trick when an unfamiliar or multiple-meaning word shows up; they switch smoothly among four word strategies. Start by reading the surrounding sentence for context clues, like seeing that 'fragile' describes ancient tiles handled carefully. If context leaves you unsure, check for prefixes, suffixes, or familiar root words—such as splitting 'uncoated' into 'un-' plus 'coated.' When two meanings still seem possible, open a glossary or dictionary to confirm the exact sense that fits the passage. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong third-grade readers do not rely on just one trick when an unfamiliar or multiple-meaning word shows up; they switch smoothly among four word strategies. Start by reading the surrounding sentence for context clues, like seeing that 'fragile' describes ancient tiles handled carefully. If context leaves you unsure, check for prefixes, suffixes, or familiar root words—such as splitting 'uncoated' into 'un-' plus 'coated.' When two meanings still seem possible, open a glossary or dictionary to confirm the exact sense that fits the passage. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong third-grade readers do not rely on just one trick when an unfamiliar or multiple-meaning word shows up; they switch smoothly among four word strategies. Start by reading the surrounding sentence for context clues, like seeing that 'fragile' describes ancient tiles handled carefully. If context leaves you unsure, check for prefixes, suffixes, or familiar root words—such as splitting 'uncoated' into 'un-' plus 'coated.' When two meanings still seem possible, open a glossary or dictionary to confirm the exact sense that fits the passage. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary mirroring the lesson board while reading aloud; no response is required yet. Say: Strong third-grade readers do not rely on just one trick when an unfamiliar or multiple-meaning word shows up; they switch smoothly among four word strategies. Start by reading the surrounding sentence for context clues, like seeing that 'fragile' describes ancient tiles handled carefully. If context leaves you unsure, check for prefixes, suffixes, or familiar root words—such as splitting 'uncoated' into 'un-' plus 'coated.' When two meanings still seem possible, open a glossary or dictionary to confirm the exact sense that fits the passage.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-guided", title: "A full range of word strategies: guided practice",
     skillId: S_ccssEla3L4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4","steps"],
@@ -128,10 +127,8 @@ const activities: Activity[] = [
   }, [
     "You want to figure out what 'uncoated' means in 'Restoring the Roman Mosaic'. Which strategy sequence works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to figure out what 'uncoated' means in 'Restoring the Roman Mosaic'. Which strategy sequence works best? Answer with a single key word, number, tap, or card choice.",
-    "You want to figure out what 'uncoated' means in 'Restoring the Roman Mosaic'. Which strategy sequence works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, you want to figure out what 'uncoated' means in 'Restoring the Roman Mosaic'. Which strategy sequence works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-independent", title: "A full range of word strategies: independent check",
     skillId: S_ccssEla3L4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4"],
@@ -141,10 +138,8 @@ const activities: Activity[] = [
   }, [
     "In 'Restoring the Roman Mosaic', the text says specialists 'restored a fragile mosaic tile floor.' If sentence clues alone only tell you 'restored' is something careful workers do, what should you try next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Restoring the Roman Mosaic', the text says specialists 'restored a fragile mosaic tile floor.' If sentence clues alone only tell you 'restored' is something careful workers do, what should you try next? Answer with a single key word, number, tap, or card choice.",
-    "In 'Restoring the Roman Mosaic', the text says specialists 'restored a fragile mosaic tile floor.' If sentence clues alone only tell you 'restored' is something careful workers do, what should you try next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, in 'Restoring the Roman Mosaic', the text says specialists 'restored a fragile mosaic tile floor.' If sentence clues alone only tell you 'restored' is something careful workers do, what should you try next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-match", title: "A full range of word strategies: sort and match",
     skillId: S_ccssEla3L4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4"],
@@ -159,10 +154,8 @@ const activities: Activity[] = [
   }, [
     "Match each Grade 3 word puzzle to the strategy that unlocks it most effectively. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Grade 3 word puzzle to the strategy that unlocks it most effectively. Tap, slide, or name each matching pair.",
-    "Match each Grade 3 word puzzle to the strategy that unlocks it most effectively. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, match each Grade 3 word puzzle to the strategy that unlocks it most effectively. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-check", title: "A full range of word strategies: formative check",
     skillId: S_ccssEla3L4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4","rubric-cards"],
@@ -172,10 +165,8 @@ const activities: Activity[] = [
   }, [
     "A science article states, 'Copper wires conduct electricity smoothly across the circuit.' Context tells you 'conduct' is an action wires perform with electricity, yet you remember 'conduct' also means leading an orchestra. What is your next step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science article states, 'Copper wires conduct electricity smoothly across the circuit.' Context tells you 'conduct' is an action wires perform with electricity, yet you remember 'conduct' also means leading an orchestra. What is your next step? Answer with a single key word, number, tap, or card choice.",
-    "A science article states, 'Copper wires conduct electricity smoothly across the circuit.' Context tells you 'conduct' is an action wires perform with electricity, yet you remember 'conduct' also means leading an orchestra. What is your next step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, a science article states, 'Copper wires conduct electricity smoothly across the circuit.' Context tells you 'conduct' is an action wires perform with electricity, yet you remember 'conduct' also means leading an orchestra. What is your next step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-reteach", title: "A full range of word strategies: another way in",
     skillId: S_ccssEla3L4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4","steps"],
@@ -184,10 +175,8 @@ const activities: Activity[] = [
   }, [
     "Place your four-step word-strategy bookmark beside the passage and test strategies in order like keys on a keyring. Key 1 is Context: read the whole sentence before and after the word. Key 2 is Affixes: peel off prefixes like 'un-' or 're-' and suffixes like '-less' or '-able.' Key 3 is Roots: spot a known family word hiding inside. Key 4 is Reference: open the glossary when multiple meanings compete, and always reread the sentence to verify your choice makes complete sense. Follow the worked example step by step; replay or pause any part before continuing.",
     "Place your four-step word-strategy bookmark beside the passage and test strategies in order like keys on a keyring. Key 1 is Context: read the whole sentence before and after the word. Key 2 is Affixes: peel off prefixes like 'un-' or 're-' and suffixes like '-less' or '-able.' Key 3 is Roots: spot a known family word hiding inside. Key 4 is Reference: open the glossary when multiple meanings compete, and always reread the sentence to verify your choice makes complete sense. Listen or read along; use a key word, tap, or card when ready.",
-    "Place your four-step word-strategy bookmark beside the passage and test strategies in order like keys on a keyring. Key 1 is Context: read the whole sentence before and after the word. Key 2 is Affixes: peel off prefixes like 'un-' or 're-' and suffixes like '-less' or '-able.' Key 3 is Roots: spot a known family word hiding inside. Key 4 is Reference: open the glossary when multiple meanings compete, and always reread the sentence to verify your choice makes complete sense. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary mirroring the lesson board while reading aloud; no response is required yet. Say: Place your four-step word-strategy bookmark beside the passage and test strategies in order like keys on a keyring. Key 1 is Context: read the whole sentence before and after the word. Key 2 is Affixes: peel off prefixes like 'un-' or 're-' and suffixes like '-less' or '-able.' Key 3 is Roots: spot a known family word hiding inside. Key 4 is Reference: open the glossary when multiple meanings compete, and always reread the sentence to verify your choice makes complete sense.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-transfer", title: "A full range of word strategies: aquarium exhibit placard",
     skillId: S_ccssEla3L4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -198,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "At an aquarium, a sign reads: 'Moon jellies have translucent bells, so visitors can see right through their pale bodies.' You do not recognize 'translucent' right away. Which strategy sequence settles its meaning accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At an aquarium, a sign reads: 'Moon jellies have translucent bells, so visitors can see right through their pale bodies.' You do not recognize 'translucent' right away. Which strategy sequence settles its meaning accurately? Answer with a single key word, number, tap, or card choice.",
-    "At an aquarium, a sign reads: 'Moon jellies have translucent bells, so visitors can see right through their pale bodies.' You do not recognize 'translucent' right away. Which strategy sequence settles its meaning accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, at an aquarium, a sign reads: 'Moon jellies have translucent bells, so visitors can see right through their pale bodies.' You do not recognize 'translucent' right away. Which strategy sequence settles its meaning accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4-show", title: "A full range of word strategies: show what you know",
     skillId: S_ccssEla3L4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4","rubric-cards","help-cards"],
@@ -212,10 +199,8 @@ const activities: Activity[] = [
   }, [
     "While reading a craft guide, Mia meets the sentence: 'Score the cardboard lightly with a butter knife before folding.' Context shows it is a step before folding, not a sports point. Which explanation best shows flexible word-strategy use? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reading a craft guide, Mia meets the sentence: 'Score the cardboard lightly with a butter knife before folding.' Context shows it is a step before folding, not a sports point. Which explanation best shows flexible word-strategy use? Answer with a single key word, number, tap, or card choice.",
-    "While reading a craft guide, Mia meets the sentence: 'Score the cardboard lightly with a butter knife before folding.' Context shows it is a step before folding, not a sports point. Which explanation best shows flexible word-strategy use? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary on the desk, while reading a craft guide, Mia meets the sentence: 'Score the cardboard lightly with a butter knife before folding.' Context shows it is a step before folding, not a sports point. Which explanation best shows flexible word-strategy use? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-instruction", title: "Context clues at grade 3: worked example",
     skillId: S_ccssEla3L4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4a","steps"],
@@ -224,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Sentence-level context clues are hints authors weave right around an unfamiliar or multiple-meaning word. Watch for four clue types: an action or description clue, a contrast clue, an example clue, or a restatement right next door. In 'The Keeper of Point Reyes Light', we know 'gale' means a very strong wind because 'howling gusts bent the coastal cypress trees.' Context also locks down multiple-meaning words like 'current', showing whether the sentence talks about moving water or something happening today. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sentence-level context clues are hints authors weave right around an unfamiliar or multiple-meaning word. Watch for four clue types: an action or description clue, a contrast clue, an example clue, or a restatement right next door. In 'The Keeper of Point Reyes Light', we know 'gale' means a very strong wind because 'howling gusts bent the coastal cypress trees.' Context also locks down multiple-meaning words like 'current', showing whether the sentence talks about moving water or something happening today. Listen or read along; use a key word, tap, or card when ready.",
-    "Sentence-level context clues are hints authors weave right around an unfamiliar or multiple-meaning word. Watch for four clue types: an action or description clue, a contrast clue, an example clue, or a restatement right next door. In 'The Keeper of Point Reyes Light', we know 'gale' means a very strong wind because 'howling gusts bent the coastal cypress trees.' Context also locks down multiple-meaning words like 'current', showing whether the sentence talks about moving water or something happening today. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards mirroring the lesson board while reading aloud; no response is required yet. Say: Sentence-level context clues are hints authors weave right around an unfamiliar or multiple-meaning word. Watch for four clue types: an action or description clue, a contrast clue, an example clue, or a restatement right next door. In 'The Keeper of Point Reyes Light', we know 'gale' means a very strong wind because 'howling gusts bent the coastal cypress trees.' Context also locks down multiple-meaning words like 'current', showing whether the sentence talks about moving water or something happening today.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-guided", title: "Context clues at grade 3: guided practice",
     skillId: S_ccssEla3L4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4a","steps"],
@@ -237,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "In 'The Keeper of Point Reyes Light', what does the word 'gale' mean, and which clue in the sentence proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'The Keeper of Point Reyes Light', what does the word 'gale' mean, and which clue in the sentence proves it? Answer with a single key word, number, tap, or card choice.",
-    "In 'The Keeper of Point Reyes Light', what does the word 'gale' mean, and which clue in the sentence proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, in 'The Keeper of Point Reyes Light', what does the word 'gale' mean, and which clue in the sentence proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-independent", title: "Context clues at grade 3: independent check",
     skillId: S_ccssEla3L4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4a"],
@@ -250,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "The word 'vessel' can mean either a hollow container like a pitcher or a boat. In 'The Keeper of Point Reyes Light', which meaning fits and what clue decides it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The word 'vessel' can mean either a hollow container like a pitcher or a boat. In 'The Keeper of Point Reyes Light', which meaning fits and what clue decides it? Answer with a single key word, number, tap, or card choice.",
-    "The word 'vessel' can mean either a hollow container like a pitcher or a boat. In 'The Keeper of Point Reyes Light', which meaning fits and what clue decides it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, the word 'vessel' can mean either a hollow container like a pitcher or a boat. In 'The Keeper of Point Reyes Light', which meaning fits and what clue decides it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-match", title: "Context clues at grade 3: sort and match",
     skillId: S_ccssEla3L4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4a"],
@@ -268,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "Match each underlined target word's sentence context to the meaning the surrounding clues establish. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each underlined target word's sentence context to the meaning the surrounding clues establish. Tap, slide, or name each matching pair.",
-    "Match each underlined target word's sentence context to the meaning the surrounding clues establish. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, match each underlined target word's sentence context to the meaning the surrounding clues establish. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-check", title: "Context clues at grade 3: formative check",
     skillId: S_ccssEla3L4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4a","rubric-cards"],
@@ -281,10 +258,8 @@ const activities: Activity[] = [
   }, [
     "Read this sentence from the passage again: 'Even when the strong ocean current pulled southward, the lantern's bright beam guided boats past the hidden rocks.' Which meaning of 'current' fits here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this sentence from the passage again: 'Even when the strong ocean current pulled southward, the lantern's bright beam guided boats past the hidden rocks.' Which meaning of 'current' fits here? Answer with a single key word, number, tap, or card choice.",
-    "Read this sentence from the passage again: 'Even when the strong ocean current pulled southward, the lantern's bright beam guided boats past the hidden rocks.' Which meaning of 'current' fits here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, read this sentence from the passage again: 'Even when the strong ocean current pulled southward, the lantern's bright beam guided boats past the hidden rocks.' Which meaning of 'current' fits here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-reteach", title: "Context clues at grade 3: another way in",
     skillId: S_ccssEla3L4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4a","steps"],
@@ -293,10 +268,8 @@ const activities: Activity[] = [
   }, [
     "Lay a strip of highlighting tape over the unknown word so it disappears for a moment. Read the rest of the sentence aloud with a blank in its place: 'a small wooden ___ rode the high swells while its captain watched.' Ask yourself, 'What kind of object has a captain and rides ocean swells?' Your brain immediately fills in 'boat' or 'ship.' Lifting the tape reveals 'vessel'—and proves the surrounding clues carried the exact meaning all along. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay a strip of highlighting tape over the unknown word so it disappears for a moment. Read the rest of the sentence aloud with a blank in its place: 'a small wooden ___ rode the high swells while its captain watched.' Ask yourself, 'What kind of object has a captain and rides ocean swells?' Your brain immediately fills in 'boat' or 'ship.' Lifting the tape reveals 'vessel'—and proves the surrounding clues carried the exact meaning all along. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay a strip of highlighting tape over the unknown word so it disappears for a moment. Read the rest of the sentence aloud with a blank in its place: 'a small wooden ___ rode the high swells while its captain watched.' Ask yourself, 'What kind of object has a captain and rides ocean swells?' Your brain immediately fills in 'boat' or 'ship.' Lifting the tape reveals 'vessel'—and proves the surrounding clues carried the exact meaning all along. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards mirroring the lesson board while reading aloud; no response is required yet. Say: Lay a strip of highlighting tape over the unknown word so it disappears for a moment. Read the rest of the sentence aloud with a blank in its place: 'a small wooden ___ rode the high swells while its captain watched.' Ask yourself, 'What kind of object has a captain and rides ocean swells?' Your brain immediately fills in 'boat' or 'ship.' Lifting the tape reveals 'vessel'—and proves the surrounding clues carried the exact meaning all along.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-transfer", title: "Context clues at grade 3: bicycle shop bulletin",
     skillId: S_ccssEla3L4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -307,10 +280,8 @@ const activities: Activity[] = [
   }, [
     "A bike-shop poster states: 'Always check your brake pads before riding down a steep incline; worn pads cannot grip the wheel rim.' What does 'incline' mean based on the sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bike-shop poster states: 'Always check your brake pads before riding down a steep incline; worn pads cannot grip the wheel rim.' What does 'incline' mean based on the sentence? Answer with a single key word, number, tap, or card choice.",
-    "A bike-shop poster states: 'Always check your brake pads before riding down a steep incline; worn pads cannot grip the wheel rim.' What does 'incline' mean based on the sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, a bike-shop poster states: 'Always check your brake pads before riding down a steep incline; worn pads cannot grip the wheel rim.' What does 'incline' mean based on the sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4a-show", title: "Context clues at grade 3: show what you know",
     skillId: S_ccssEla3L4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4a","rubric-cards","help-cards"],
@@ -321,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence: 'After heavy rain, muddy water spilled over the river's grassy bank.' Which choice gives the right meaning of 'bank' AND the deciding clue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the sentence: 'After heavy rain, muddy water spilled over the river's grassy bank.' Which choice gives the right meaning of 'bank' AND the deciding clue? Answer with a single key word, number, tap, or card choice.",
-    "Read the sentence: 'After heavy rain, muddy water spilled over the river's grassy bank.' Which choice gives the right meaning of 'bank' AND the deciding clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards on the desk, read the sentence: 'After heavy rain, muddy water spilled over the river's grassy bank.' Which choice gives the right meaning of 'bank' AND the deciding clue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-instruction", title: "Affix changes, predicted: worked example",
     skillId: S_ccssEla3L4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4b","steps"],
@@ -332,10 +301,8 @@ const activities: Activity[] = [
   }, [
     "When a known prefix or suffix attaches to a base word you already know, you can predict the new word's exact meaning like solving a puzzle equation. Prefixes sit at the front: 'dis-' flips a meaning to the opposite ('agreeable' becomes 'disagreeable'), and 'pre-' means before ('heat' becomes 'preheat'). Suffixes sit at the end: '-able' means able to be ('washable' means able to be washed), and '-less' means without ('careless' means without care). Tracking how each affix shifts the base word lets you read and define complex Grade 3 words with confidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a known prefix or suffix attaches to a base word you already know, you can predict the new word's exact meaning like solving a puzzle equation. Prefixes sit at the front: 'dis-' flips a meaning to the opposite ('agreeable' becomes 'disagreeable'), and 'pre-' means before ('heat' becomes 'preheat'). Suffixes sit at the end: '-able' means able to be ('washable' means able to be washed), and '-less' means without ('careless' means without care). Tracking how each affix shifts the base word lets you read and define complex Grade 3 words with confidence. Listen or read along; use a key word, tap, or card when ready.",
-    "When a known prefix or suffix attaches to a base word you already know, you can predict the new word's exact meaning like solving a puzzle equation. Prefixes sit at the front: 'dis-' flips a meaning to the opposite ('agreeable' becomes 'disagreeable'), and 'pre-' means before ('heat' becomes 'preheat'). Suffixes sit at the end: '-able' means able to be ('washable' means able to be washed), and '-less' means without ('careless' means without care). Tracking how each affix shifts the base word lets you read and define complex Grade 3 words with confidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles mirroring the lesson board while reading aloud; no response is required yet. Say: When a known prefix or suffix attaches to a base word you already know, you can predict the new word's exact meaning like solving a puzzle equation. Prefixes sit at the front: 'dis-' flips a meaning to the opposite ('agreeable' becomes 'disagreeable'), and 'pre-' means before ('heat' becomes 'preheat'). Suffixes sit at the end: '-able' means able to be ('washable' means able to be washed), and '-less' means without ('careless' means without care). Tracking how each affix shifts the base word lets you read and define complex Grade 3 words with confidence.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-guided", title: "Affix changes, predicted: guided practice",
     skillId: S_ccssEla3L4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4b","steps"],
@@ -344,10 +311,8 @@ const activities: Activity[] = [
   }, [
     "You know 'agreeable' means pleasant or easy to agree with. Adding the prefix 'dis-' forms 'disagreeable'. What does 'disagreeable' mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You know 'agreeable' means pleasant or easy to agree with. Adding the prefix 'dis-' forms 'disagreeable'. What does 'disagreeable' mean? Answer with a single key word, number, tap, or card choice.",
-    "You know 'agreeable' means pleasant or easy to agree with. Adding the prefix 'dis-' forms 'disagreeable'. What does 'disagreeable' mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, you know 'agreeable' means pleasant or easy to agree with. Adding the prefix 'dis-' forms 'disagreeable'. What does 'disagreeable' mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-independent", title: "Affix changes, predicted: independent check",
     skillId: S_ccssEla3L4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4b"],
@@ -356,10 +321,8 @@ const activities: Activity[] = [
   }, [
     "Devon made a careless mistake on his map when he forgot to label the river. How does the suffix '-less' transform the base word 'care'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon made a careless mistake on his map when he forgot to label the river. How does the suffix '-less' transform the base word 'care'? Answer with a single key word, number, tap, or card choice.",
-    "Devon made a careless mistake on his map when he forgot to label the river. How does the suffix '-less' transform the base word 'care'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, devon made a careless mistake on his map when he forgot to label the river. How does the suffix '-less' transform the base word 'care'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-match", title: "Affix changes, predicted: sort and match",
     skillId: S_ccssEla3L4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4b"],
@@ -373,10 +336,8 @@ const activities: Activity[] = [
   }, [
     "Match each affixed word to the predicted meaning built from its base word and affix. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each affixed word to the predicted meaning built from its base word and affix. Tap, slide, or name each matching pair.",
-    "Match each affixed word to the predicted meaning built from its base word and affix. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, match each affixed word to the predicted meaning built from its base word and affix. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-check", title: "Affix changes, predicted: formative check",
     skillId: S_ccssEla3L4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4b","rubric-cards"],
@@ -385,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "A lunchbox label advertises 'reusable silicone bags.' How do the prefix 're-' and the suffix '-able' work together on the base word 'use'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lunchbox label advertises 'reusable silicone bags.' How do the prefix 're-' and the suffix '-able' work together on the base word 'use'? Answer with a single key word, number, tap, or card choice.",
-    "A lunchbox label advertises 'reusable silicone bags.' How do the prefix 're-' and the suffix '-able' work together on the base word 'use'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, a lunchbox label advertises 'reusable silicone bags.' How do the prefix 're-' and the suffix '-able' work together on the base word 'use'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-reteach", title: "Affix changes, predicted: another way in",
     skillId: S_ccssEla3L4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4b","steps"],
@@ -396,10 +355,8 @@ const activities: Activity[] = [
   }, [
     "Build the word right on your desk with three color-coded tiles: blue for prefixes, white for the base word, and green for suffixes. Place the white tile 'break' down first and say its meaning aloud. Snap the green tile '-able' onto the right end: 'breakable' means able to break. Now snap the blue tile 'un-' onto the front: 'unbreakable' flips it to NOT able to break. Reading from the white base outward makes every affix change crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build the word right on your desk with three color-coded tiles: blue for prefixes, white for the base word, and green for suffixes. Place the white tile 'break' down first and say its meaning aloud. Snap the green tile '-able' onto the right end: 'breakable' means able to break. Now snap the blue tile 'un-' onto the front: 'unbreakable' flips it to NOT able to break. Reading from the white base outward makes every affix change crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Build the word right on your desk with three color-coded tiles: blue for prefixes, white for the base word, and green for suffixes. Place the white tile 'break' down first and say its meaning aloud. Snap the green tile '-able' onto the right end: 'breakable' means able to break. Now snap the blue tile 'un-' onto the front: 'unbreakable' flips it to NOT able to break. Reading from the white base outward makes every affix change crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Build the word right on your desk with three color-coded tiles: blue for prefixes, white for the base word, and green for suffixes. Place the white tile 'break' down first and say its meaning aloud. Snap the green tile '-able' onto the right end: 'breakable' means able to break. Now snap the blue tile 'un-' onto the front: 'unbreakable' flips it to NOT able to break. Reading from the white base outward makes every affix change crystal clear.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-transfer", title: "Affix changes, predicted: school cooking club",
     skillId: S_ccssEla3L4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -409,10 +366,8 @@ const activities: Activity[] = [
   }, [
     "The recipe card instructs: 'Use unsalted butter and premeasure the oats before mixing.' What does 'premeasure' ask the cooking team to do? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The recipe card instructs: 'Use unsalted butter and premeasure the oats before mixing.' What does 'premeasure' ask the cooking team to do? Answer with a single key word, number, tap, or card choice.",
-    "The recipe card instructs: 'Use unsalted butter and premeasure the oats before mixing.' What does 'premeasure' ask the cooking team to do? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, the recipe card instructs: 'Use unsalted butter and premeasure the oats before mixing.' What does 'premeasure' ask the cooking team to do? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4b-show", title: "Affix changes, predicted: show what you know",
     skillId: S_ccssEla3L4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4b","rubric-cards","help-cards"],
@@ -422,10 +377,8 @@ const activities: Activity[] = [
   }, [
     "Look at the pair 'spot' and 'spotless' in the sentence: 'After scrubbing the science tables, the lab looked spotless.' What does the suffix '-less' tell you about the tables? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the pair 'spot' and 'spotless' in the sentence: 'After scrubbing the science tables, the lab looked spotless.' What does the suffix '-less' tell you about the tables? Answer with a single key word, number, tap, or card choice.",
-    "Look at the pair 'spot' and 'spotless' in the sentence: 'After scrubbing the science tables, the lab looked spotless.' What does the suffix '-less' tell you about the tables? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles on the desk, look at the pair 'spot' and 'spotless' in the sentence: 'After scrubbing the science tables, the lab looked spotless.' What does the suffix '-less' tell you about the tables? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-instruction", title: "Root families, further afield: worked example",
     skillId: S_ccssEla3L4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4c","steps"],
@@ -433,10 +386,8 @@ const activities: Activity[] = [
   }, [
     "Words in the same root family do not always look or sound identical—sometimes a few letters shift when endings change! Even so, a familiar root word can unlock a less obvious cousin. Think of 'company' and 'companion': both grow from the same root idea of sharing time together, so a companion is someone who keeps you company on a journey. Spotting the hidden root inside pairs like 'medicine/medical', 'sign/signature', and 'heal/health' helps you figure out dozens of richer Grade 3 words. Follow the worked example step by step; replay or pause any part before continuing.",
     "Words in the same root family do not always look or sound identical—sometimes a few letters shift when endings change! Even so, a familiar root word can unlock a less obvious cousin. Think of 'company' and 'companion': both grow from the same root idea of sharing time together, so a companion is someone who keeps you company on a journey. Spotting the hidden root inside pairs like 'medicine/medical', 'sign/signature', and 'heal/health' helps you figure out dozens of richer Grade 3 words. Listen or read along; use a key word, tap, or card when ready.",
-    "Words in the same root family do not always look or sound identical—sometimes a few letters shift when endings change! Even so, a familiar root word can unlock a less obvious cousin. Think of 'company' and 'companion': both grow from the same root idea of sharing time together, so a companion is someone who keeps you company on a journey. Spotting the hidden root inside pairs like 'medicine/medical', 'sign/signature', and 'heal/health' helps you figure out dozens of richer Grade 3 words. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks mirroring the lesson board while reading aloud; no response is required yet. Say: Words in the same root family do not always look or sound identical—sometimes a few letters shift when endings change! Even so, a familiar root word can unlock a less obvious cousin. Think of 'company' and 'companion': both grow from the same root idea of sharing time together, so a companion is someone who keeps you company on a journey. Spotting the hidden root inside pairs like 'medicine/medical', 'sign/signature', and 'heal/health' helps you figure out dozens of richer Grade 3 words.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-guided", title: "Root families, further afield: guided practice",
     skillId: S_ccssEla3L4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4c","steps"],
@@ -445,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "You know the word 'company' means people spending time together. In the sentence 'Grandma brought her loyal dog as her hiking companion,' what does 'companion' mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You know the word 'company' means people spending time together. In the sentence 'Grandma brought her loyal dog as her hiking companion,' what does 'companion' mean? Answer with a single key word, number, tap, or card choice.",
-    "You know the word 'company' means people spending time together. In the sentence 'Grandma brought her loyal dog as her hiking companion,' what does 'companion' mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, you know the word 'company' means people spending time together. In the sentence 'Grandma brought her loyal dog as her hiking companion,' what does 'companion' mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-independent", title: "Root families, further afield: independent check",
     skillId: S_ccssEla3L4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4c"],
@@ -457,10 +406,8 @@ const activities: Activity[] = [
   }, [
     "The museum displayed an early 'medical' kit beside glass bottles of herbal 'medicine'. How does the known word 'medicine' unlock 'medical'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The museum displayed an early 'medical' kit beside glass bottles of herbal 'medicine'. How does the known word 'medicine' unlock 'medical'? Answer with a single key word, number, tap, or card choice.",
-    "The museum displayed an early 'medical' kit beside glass bottles of herbal 'medicine'. How does the known word 'medicine' unlock 'medical'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, the museum displayed an early 'medical' kit beside glass bottles of herbal 'medicine'. How does the known word 'medicine' unlock 'medical'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-match", title: "Root families, further afield: sort and match",
     skillId: S_ccssEla3L4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4c"],
@@ -474,10 +421,8 @@ const activities: Activity[] = [
   }, [
     "Match each less obvious family member to the known root word and core meaning threaded through both. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each less obvious family member to the known root word and core meaning threaded through both. Tap, slide, or name each matching pair.",
-    "Match each less obvious family member to the known root word and core meaning threaded through both. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, match each less obvious family member to the known root word and core meaning threaded through both. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-check", title: "Root families, further afield: formative check",
     skillId: S_ccssEla3L4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4c","rubric-cards"],
@@ -486,10 +431,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word family 'divide', 'divided', and 'division'. Even though the ending spelling changes, what single core meaning threads through all three words? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word family 'divide', 'divided', and 'division'. Even though the ending spelling changes, what single core meaning threads through all three words? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word family 'divide', 'divided', and 'division'. Even though the ending spelling changes, what single core meaning threads through all three words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, look at the word family 'divide', 'divided', and 'division'. Even though the ending spelling changes, what single core meaning threads through all three words? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-reteach", title: "Root families, further afield: another way in",
     skillId: S_ccssEla3L4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4c","steps"],
@@ -497,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "Write two family words stacked right on top of each other—'company' over 'companion', or 'sign' over 'signature'—and highlight the matching letters at the front in yellow. Say both words aloud slowly to notice how the vowel or ending sound shifts even though the root meaning stays steady. When you see 'companion', let the yellow chunk 'compan-' remind you of 'company', and thread that shared meaning right into your sentence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write two family words stacked right on top of each other—'company' over 'companion', or 'sign' over 'signature'—and highlight the matching letters at the front in yellow. Say both words aloud slowly to notice how the vowel or ending sound shifts even though the root meaning stays steady. When you see 'companion', let the yellow chunk 'compan-' remind you of 'company', and thread that shared meaning right into your sentence. Listen or read along; use a key word, tap, or card when ready.",
-    "Write two family words stacked right on top of each other—'company' over 'companion', or 'sign' over 'signature'—and highlight the matching letters at the front in yellow. Say both words aloud slowly to notice how the vowel or ending sound shifts even though the root meaning stays steady. When you see 'companion', let the yellow chunk 'compan-' remind you of 'company', and thread that shared meaning right into your sentence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks mirroring the lesson board while reading aloud; no response is required yet. Say: Write two family words stacked right on top of each other—'company' over 'companion', or 'sign' over 'signature'—and highlight the matching letters at the front in yellow. Say both words aloud slowly to notice how the vowel or ending sound shifts even though the root meaning stays steady. When you see 'companion', let the yellow chunk 'compan-' remind you of 'company', and thread that shared meaning right into your sentence.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-transfer", title: "Root families, further afield: town park dedication plaque",
     skillId: S_ccssEla3L4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -510,10 +451,8 @@ const activities: Activity[] = [
   }, [
     "A bronze sign beside a newly planted oak reads: 'This memorial garden honors longtime librarian Mr. Okafor.' Using the related word 'memory', what is a 'memorial' garden? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bronze sign beside a newly planted oak reads: 'This memorial garden honors longtime librarian Mr. Okafor.' Using the related word 'memory', what is a 'memorial' garden? Answer with a single key word, number, tap, or card choice.",
-    "A bronze sign beside a newly planted oak reads: 'This memorial garden honors longtime librarian Mr. Okafor.' Using the related word 'memory', what is a 'memorial' garden? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, a bronze sign beside a newly planted oak reads: 'This memorial garden honors longtime librarian Mr. Okafor.' Using the related word 'memory', what is a 'memorial' garden? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4c-show", title: "Root families, further afield: show what you know",
     skillId: S_ccssEla3L4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4c","rubric-cards","help-cards"],
@@ -523,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Look at the group of words: 'sign', 'signal', and 'signature'. Which statement accurately explains the root-family thread connecting all three? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the group of words: 'sign', 'signal', and 'signature'. Which statement accurately explains the root-family thread connecting all three? Answer with a single key word, number, tap, or card choice.",
-    "Look at the group of words: 'sign', 'signal', and 'signature'. Which statement accurately explains the root-family thread connecting all three? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful root-family tree mats, letter-tile sets, and colored highlighters for tracing shared root chunks on the desk, look at the group of words: 'sign', 'signal', and 'signature'. Which statement accurately explains the root-family thread connecting all three? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-instruction", title: "Pin down the precise meaning: worked example",
     skillId: S_ccssEla3L4d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4d","steps"],
@@ -535,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Context clues often give you a rough idea of a word, yet a glossary or beginning dictionary pins down its exact meaning—especially when one spelling holds several different senses. Look at the dictionary entry for 'pitch': it lists four numbered definitions along with each word's part of speech (noun or verb). To pick the right sense, test each numbered definition inside the original sentence and check whether both the meaning and the part of speech match. Rejecting senses that clash ensures precision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Context clues often give you a rough idea of a word, yet a glossary or beginning dictionary pins down its exact meaning—especially when one spelling holds several different senses. Look at the dictionary entry for 'pitch': it lists four numbered definitions along with each word's part of speech (noun or verb). To pick the right sense, test each numbered definition inside the original sentence and check whether both the meaning and the part of speech match. Rejecting senses that clash ensures precision. Listen or read along; use a key word, tap, or card when ready.",
-    "Context clues often give you a rough idea of a word, yet a glossary or beginning dictionary pins down its exact meaning—especially when one spelling holds several different senses. Look at the dictionary entry for 'pitch': it lists four numbered definitions along with each word's part of speech (noun or verb). To pick the right sense, test each numbered definition inside the original sentence and check whether both the meaning and the part of speech match. Rejecting senses that clash ensures precision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks mirroring the lesson board while reading aloud; no response is required yet. Say: Context clues often give you a rough idea of a word, yet a glossary or beginning dictionary pins down its exact meaning—especially when one spelling holds several different senses. Look at the dictionary entry for 'pitch': it lists four numbered definitions along with each word's part of speech (noun or verb). To pick the right sense, test each numbered definition inside the original sentence and check whether both the meaning and the part of speech match. Rejecting senses that clash ensures precision.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-guided", title: "Pin down the precise meaning: guided practice",
     skillId: S_ccssEla3L4d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4d","steps"],
@@ -548,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence: 'Before sunset, the scout troop worked together to pitch two canvas tents on level ground.' Which dictionary sense of 'pitch' fits here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the sentence: 'Before sunset, the scout troop worked together to pitch two canvas tents on level ground.' Which dictionary sense of 'pitch' fits here? Answer with a single key word, number, tap, or card choice.",
-    "Read the sentence: 'Before sunset, the scout troop worked together to pitch two canvas tents on level ground.' Which dictionary sense of 'pitch' fits here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, read the sentence: 'Before sunset, the scout troop worked together to pitch two canvas tents on level ground.' Which dictionary sense of 'pitch' fits here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-independent", title: "Pin down the precise meaning: independent check",
     skillId: S_ccssEla3L4d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4d"],
@@ -561,10 +494,8 @@ const activities: Activity[] = [
   }, [
     "A coastal weather report says: 'Fishing boats returned to the calm harbor ahead of the squall.' Which dictionary sense of 'harbor' matches, and why does the other sense not fit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A coastal weather report says: 'Fishing boats returned to the calm harbor ahead of the squall.' Which dictionary sense of 'harbor' matches, and why does the other sense not fit? Answer with a single key word, number, tap, or card choice.",
-    "A coastal weather report says: 'Fishing boats returned to the calm harbor ahead of the squall.' Which dictionary sense of 'harbor' matches, and why does the other sense not fit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, a coastal weather report says: 'Fishing boats returned to the calm harbor ahead of the squall.' Which dictionary sense of 'harbor' matches, and why does the other sense not fit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-match", title: "Pin down the precise meaning: sort and match",
     skillId: S_ccssEla3L4d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4d"],
@@ -579,10 +510,8 @@ const activities: Activity[] = [
   }, [
     "Match each sentence using 'pitch' or 'harbor' to the exact numbered sense from the dictionary excerpt. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sentence using 'pitch' or 'harbor' to the exact numbered sense from the dictionary excerpt. Tap, slide, or name each matching pair.",
-    "Match each sentence using 'pitch' or 'harbor' to the exact numbered sense from the dictionary excerpt. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, match each sentence using 'pitch' or 'harbor' to the exact numbered sense from the dictionary excerpt. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-check", title: "Pin down the precise meaning: formative check",
     skillId: S_ccssEla3L4d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4d","rubric-cards"],
@@ -592,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence: 'Boatwrights heated dark pine pitch to keep seawater out of the hull.' Why does Sense 1 of 'pitch' NOT fit this sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the sentence: 'Boatwrights heated dark pine pitch to keep seawater out of the hull.' Why does Sense 1 of 'pitch' NOT fit this sentence? Answer with a single key word, number, tap, or card choice.",
-    "Read the sentence: 'Boatwrights heated dark pine pitch to keep seawater out of the hull.' Why does Sense 1 of 'pitch' NOT fit this sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, read the sentence: 'Boatwrights heated dark pine pitch to keep seawater out of the hull.' Why does Sense 1 of 'pitch' NOT fit this sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-reteach", title: "Pin down the precise meaning: another way in",
     skillId: S_ccssEla3L4d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-4d","steps"],
@@ -604,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "Use the Swap-and-Check test whenever a dictionary gives you numbered senses. Read the sentence aloud, stop at the target word, and substitute Definition 1 word for word. If 'the scout troop worked to musical sound two canvas tents' sounds nonsensical, cross out Sense 1 on your bookmark and test Sense 2, then Sense 3. The definition that makes the sentence sound completely accurate—and matches noun versus verb—is your winner. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the Swap-and-Check test whenever a dictionary gives you numbered senses. Read the sentence aloud, stop at the target word, and substitute Definition 1 word for word. If 'the scout troop worked to musical sound two canvas tents' sounds nonsensical, cross out Sense 1 on your bookmark and test Sense 2, then Sense 3. The definition that makes the sentence sound completely accurate—and matches noun versus verb—is your winner. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the Swap-and-Check test whenever a dictionary gives you numbered senses. Read the sentence aloud, stop at the target word, and substitute Definition 1 word for word. If 'the scout troop worked to musical sound two canvas tents' sounds nonsensical, cross out Sense 1 on your bookmark and test Sense 2, then Sense 3. The definition that makes the sentence sound completely accurate—and matches noun versus verb—is your winner. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks mirroring the lesson board while reading aloud; no response is required yet. Say: Use the Swap-and-Check test whenever a dictionary gives you numbered senses. Read the sentence aloud, stop at the target word, and substitute Definition 1 word for word. If 'the scout troop worked to musical sound two canvas tents' sounds nonsensical, cross out Sense 1 on your bookmark and test Sense 2, then Sense 3. The definition that makes the sentence sound completely accurate—and matches noun versus verb—is your winner.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-transfer", title: "Pin down the precise meaning: digital science glossary lookup",
     skillId: S_ccssEla3L4d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -618,10 +543,8 @@ const activities: Activity[] = [
   }, [
     "A digital glossary lists two senses for 'deposit': (1) verb: to put money into a bank account; (2) verb: to drop and leave behind sand, soil, or rock. Which sense fits 'Slow-moving rivers deposit rich silt along the valley floor'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A digital glossary lists two senses for 'deposit': (1) verb: to put money into a bank account; (2) verb: to drop and leave behind sand, soil, or rock. Which sense fits 'Slow-moving rivers deposit rich silt along the valley floor'? Answer with a single key word, number, tap, or card choice.",
-    "A digital glossary lists two senses for 'deposit': (1) verb: to put money into a bank account; (2) verb: to drop and leave behind sand, soil, or rock. Which sense fits 'Slow-moving rivers deposit rich silt along the valley floor'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, a digital glossary lists two senses for 'deposit': (1) verb: to put money into a bank account; (2) verb: to drop and leave behind sand, soil, or rock. Which sense fits 'Slow-moving rivers deposit rich silt along the valley floor'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-4d-show", title: "Pin down the precise meaning: show what you know",
     skillId: S_ccssEla3L4d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-4d","rubric-cards","help-cards"],
@@ -632,10 +555,8 @@ const activities: Activity[] = [
   }, [
     "Look back at the dictionary entry for 'harbor'. Which explanation accurately pins down the meaning in 'The hollow oak tree can harbor owls during winter storms'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look back at the dictionary entry for 'harbor'. Which explanation accurately pins down the meaning in 'The hollow oak tree can harbor owls during winter storms'? Answer with a single key word, number, tap, or card choice.",
-    "Look back at the dictionary entry for 'harbor'. Which explanation accurately pins down the meaning in 'The hollow oak tree can harbor owls during winter storms'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful beginning print dictionary, digital glossary tablet cards, and numbered sense-matching bookmarks on the desk, look back at the dictionary entry for 'harbor'. Which explanation accurately pins down the meaning in 'The hollow oak tree can harbor owls during winter storms'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-instruction", title: "Word relationships, grade 3 depth: worked example",
     skillId: S_ccssEla3L5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5","steps"],
@@ -644,10 +565,8 @@ const activities: Activity[] = [
   }, [
     "Words live in rich neighborhoods where small swaps change what a sentence truly communicates. Three relationships matter deeply in third grade: figurative expressions add vivid pictures beyond literal words, character-trait relatives carry different feelings (like 'careful' versus 'stingy'), and certainty verbs tell how sure someone really is (like 'suspected' versus 'knew'). Comparing near-relatives side by side lets you notice the exact shade of meaning an author chose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Words live in rich neighborhoods where small swaps change what a sentence truly communicates. Three relationships matter deeply in third grade: figurative expressions add vivid pictures beyond literal words, character-trait relatives carry different feelings (like 'careful' versus 'stingy'), and certainty verbs tell how sure someone really is (like 'suspected' versus 'knew'). Comparing near-relatives side by side lets you notice the exact shade of meaning an author chose. Listen or read along; use a key word, tap, or card when ready.",
-    "Words live in rich neighborhoods where small swaps change what a sentence truly communicates. Three relationships matter deeply in third grade: figurative expressions add vivid pictures beyond literal words, character-trait relatives carry different feelings (like 'careful' versus 'stingy'), and certainty verbs tell how sure someone really is (like 'suspected' versus 'knew'). Comparing near-relatives side by side lets you notice the exact shade of meaning an author chose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart mirroring the lesson board while reading aloud; no response is required yet. Say: Words live in rich neighborhoods where small swaps change what a sentence truly communicates. Three relationships matter deeply in third grade: figurative expressions add vivid pictures beyond literal words, character-trait relatives carry different feelings (like 'careful' versus 'stingy'), and certainty verbs tell how sure someone really is (like 'suspected' versus 'knew'). Comparing near-relatives side by side lets you notice the exact shade of meaning an author chose.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-guided", title: "Word relationships, grade 3 depth: guided practice",
     skillId: S_ccssEla3L5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5","steps"],
@@ -657,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Compare Pair B1 ('careful with money') and Pair B2 ('stingy with money') in the Sentence Comparison Lab. How does swapping 'careful' for 'stingy' change the message? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Pair B1 ('careful with money') and Pair B2 ('stingy with money') in the Sentence Comparison Lab. How does swapping 'careful' for 'stingy' change the message? Answer with a single key word, number, tap, or card choice.",
-    "Compare Pair B1 ('careful with money') and Pair B2 ('stingy with money') in the Sentence Comparison Lab. How does swapping 'careful' for 'stingy' change the message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, compare Pair B1 ('careful with money') and Pair B2 ('stingy with money') in the Sentence Comparison Lab. How does swapping 'careful' for 'stingy' change the message? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-independent", title: "Word relationships, grade 3 depth: independent check",
     skillId: S_ccssEla3L5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Look at Pair C1 and Pair C2 in the Sentence Comparison Lab. What changes when the author swaps 'suspected' for 'knew'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Pair C1 and Pair C2 in the Sentence Comparison Lab. What changes when the author swaps 'suspected' for 'knew'? Answer with a single key word, number, tap, or card choice.",
-    "Look at Pair C1 and Pair C2 in the Sentence Comparison Lab. What changes when the author swaps 'suspected' for 'knew'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, look at Pair C1 and Pair C2 in the Sentence Comparison Lab. What changes when the author swaps 'suspected' for 'knew'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-match", title: "Word relationships, grade 3 depth: sort and match",
     skillId: S_ccssEla3L5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5"],
@@ -688,10 +603,8 @@ const activities: Activity[] = [
   }, [
     "Match each sentence swap to the type of word relationship that shifted its meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sentence swap to the type of word relationship that shifted its meaning. Tap, slide, or name each matching pair.",
-    "Match each sentence swap to the type of word relationship that shifted its meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, match each sentence swap to the type of word relationship that shifted its meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-check", title: "Word relationships, grade 3 depth: formative check",
     skillId: S_ccssEla3L5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5","rubric-cards"],
@@ -701,10 +614,8 @@ const activities: Activity[] = [
   }, [
     "In Pair A2, calling Liam 'a clam during the meeting' uses a figurative relationship. What extra meaning does 'a clam' add beyond 'quiet'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Pair A2, calling Liam 'a clam during the meeting' uses a figurative relationship. What extra meaning does 'a clam' add beyond 'quiet'? Answer with a single key word, number, tap, or card choice.",
-    "In Pair A2, calling Liam 'a clam during the meeting' uses a figurative relationship. What extra meaning does 'a clam' add beyond 'quiet'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, in Pair A2, calling Liam 'a clam during the meeting' uses a figurative relationship. What extra meaning does 'a clam' add beyond 'quiet'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-reteach", title: "Word relationships, grade 3 depth: another way in",
     skillId: S_ccssEla3L5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5","steps"],
@@ -713,10 +624,8 @@ const activities: Activity[] = [
   }, [
     "Lay two sentence strips one directly above the other and circle the ONLY word that changed. Ask three quick check questions: First, did a literal word turn into a word picture? Second, did a trait word flip from admiring to critical? Third, did a thinking verb move up or down the certainty ladder? Answering those three questions shows you immediately how the swap reshaped the reader's takeaway. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay two sentence strips one directly above the other and circle the ONLY word that changed. Ask three quick check questions: First, did a literal word turn into a word picture? Second, did a trait word flip from admiring to critical? Third, did a thinking verb move up or down the certainty ladder? Answering those three questions shows you immediately how the swap reshaped the reader's takeaway. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay two sentence strips one directly above the other and circle the ONLY word that changed. Ask three quick check questions: First, did a literal word turn into a word picture? Second, did a trait word flip from admiring to critical? Third, did a thinking verb move up or down the certainty ladder? Answering those three questions shows you immediately how the swap reshaped the reader's takeaway. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart mirroring the lesson board while reading aloud; no response is required yet. Say: Lay two sentence strips one directly above the other and circle the ONLY word that changed. Ask three quick check questions: First, did a literal word turn into a word picture? Second, did a trait word flip from admiring to critical? Third, did a thinking verb move up or down the certainty ladder? Answering those three questions shows you immediately how the swap reshaped the reader's takeaway.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-transfer", title: "Word relationships, grade 3 depth: book club character notes",
     skillId: S_ccssEla3L5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -727,10 +636,8 @@ const activities: Activity[] = [
   }, [
     "In a book review draft, Samir first wrote 'The detective was nosy,' then revised it to 'The detective was observant.' How did Samir's word swap change the reader's view of the detective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a book review draft, Samir first wrote 'The detective was nosy,' then revised it to 'The detective was observant.' How did Samir's word swap change the reader's view of the detective? Answer with a single key word, number, tap, or card choice.",
-    "In a book review draft, Samir first wrote 'The detective was nosy,' then revised it to 'The detective was observant.' How did Samir's word swap change the reader's view of the detective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, in a book review draft, Samir first wrote 'The detective was nosy,' then revised it to 'The detective was observant.' How did Samir's word swap change the reader's view of the detective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5-show", title: "Word relationships, grade 3 depth: show what you know",
     skillId: S_ccssEla3L5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5","rubric-cards","help-cards"],
@@ -741,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "A writer wants to show that Elena is completely sure it will rain AND feels excited rather than worried. Which revision best uses word relationships to show both ideas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer wants to show that Elena is completely sure it will rain AND feels excited rather than worried. Which revision best uses word relationships to show both ideas? Answer with a single key word, number, tap, or card choice.",
-    "A writer wants to show that Elena is completely sure it will rain AND feels excited rather than worried. Which revision best uses word relationships to show both ideas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sentence-comparison strips, word-swap cards (figurative phrases, trait words, certainty verbs), and a meaning-shift chart on the desk, a writer wants to show that Elena is completely sure it will rain AND feels excited rather than worried. Which revision best uses word relationships to show both ideas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-instruction", title: "Literal or figurative? Decide in context: worked example",
     skillId: S_ccssEla3L5a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5a","steps"],
@@ -753,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "The very same words can be literal in one sentence and nonliteral—or figurative—in another! Literal language means exactly what the dictionary says word for word: walking down icy porch stairs really means moving your feet down physical steps. Nonliteral language creates a fresh idea beyond the exact words: when a class 'takes steps' to cut paper waste, they are making a practical plan of action. Always read the whole sentence to decide whether the phrase is literal or figurative. Follow the worked example step by step; replay or pause any part before continuing.",
     "The very same words can be literal in one sentence and nonliteral—or figurative—in another! Literal language means exactly what the dictionary says word for word: walking down icy porch stairs really means moving your feet down physical steps. Nonliteral language creates a fresh idea beyond the exact words: when a class 'takes steps' to cut paper waste, they are making a practical plan of action. Always read the whole sentence to decide whether the phrase is literal or figurative. Listen or read along; use a key word, tap, or card when ready.",
-    "The very same words can be literal in one sentence and nonliteral—or figurative—in another! Literal language means exactly what the dictionary says word for word: walking down icy porch stairs really means moving your feet down physical steps. Nonliteral language creates a fresh idea beyond the exact words: when a class 'takes steps' to cut paper waste, they are making a practical plan of action. Always read the whole sentence to decide whether the phrase is literal or figurative. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards mirroring the lesson board while reading aloud; no response is required yet. Say: The very same words can be literal in one sentence and nonliteral—or figurative—in another! Literal language means exactly what the dictionary says word for word: walking down icy porch stairs really means moving your feet down physical steps. Nonliteral language creates a fresh idea beyond the exact words: when a class 'takes steps' to cut paper waste, they are making a practical plan of action. Always read the whole sentence to decide whether the phrase is literal or figurative.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-guided", title: "Literal or figurative? Decide in context: guided practice",
     skillId: S_ccssEla3L5a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5a","steps"],
@@ -766,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 2: 'Our class will take steps to cut paper waste by reusing scrap sheets.' Is 'take steps' literal or nonliteral here, and what does it mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 2: 'Our class will take steps to cut paper waste by reusing scrap sheets.' Is 'take steps' literal or nonliteral here, and what does it mean? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 2: 'Our class will take steps to cut paper waste by reusing scrap sheets.' Is 'take steps' literal or nonliteral here, and what does it mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, look at Sentence 2: 'Our class will take steps to cut paper waste by reusing scrap sheets.' Is 'take steps' literal or nonliteral here, and what does it mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-independent", title: "Literal or figurative? Decide in context: independent check",
     skillId: S_ccssEla3L5a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5a"],
@@ -779,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "Compare Sentences 3 and 4 in 'Two Uses of the Same Phrase'. What does 'break the ice' mean in Sentence 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Sentences 3 and 4 in 'Two Uses of the Same Phrase'. What does 'break the ice' mean in Sentence 4? Answer with a single key word, number, tap, or card choice.",
-    "Compare Sentences 3 and 4 in 'Two Uses of the Same Phrase'. What does 'break the ice' mean in Sentence 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, compare Sentences 3 and 4 in 'Two Uses of the Same Phrase'. What does 'break the ice' mean in Sentence 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-match", title: "Literal or figurative? Decide in context: sort and match",
     skillId: S_ccssEla3L5a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5a"],
@@ -797,10 +696,8 @@ const activities: Activity[] = [
   }, [
     "Sort each sentence into Literal meaning or Nonliteral meaning based on how the bolded phrase is used. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each sentence into Literal meaning or Nonliteral meaning based on how the bolded phrase is used. Tap, slide, or name each matching pair.",
-    "Sort each sentence into Literal meaning or Nonliteral meaning based on how the bolded phrase is used. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, sort each sentence into Literal meaning or Nonliteral meaning based on how the bolded phrase is used. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-check", title: "Literal or figurative? Decide in context: formative check",
     skillId: S_ccssEla3L5a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5a","rubric-cards"],
@@ -810,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence: 'Right before stepping onto the stage, Leo got cold feet and asked to wait backstage.' What does the nonliteral phrase 'got cold feet' mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the sentence: 'Right before stepping onto the stage, Leo got cold feet and asked to wait backstage.' What does the nonliteral phrase 'got cold feet' mean? Answer with a single key word, number, tap, or card choice.",
-    "Read the sentence: 'Right before stepping onto the stage, Leo got cold feet and asked to wait backstage.' What does the nonliteral phrase 'got cold feet' mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, read the sentence: 'Right before stepping onto the stage, Leo got cold feet and asked to wait backstage.' What does the nonliteral phrase 'got cold feet' mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-reteach", title: "Literal or figurative? Decide in context: another way in",
     skillId: S_ccssEla3L5a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5a","steps"],
@@ -822,10 +717,8 @@ const activities: Activity[] = [
   }, [
     "Try the Picture-It-Literally sketch test on a small dry-erase board! Draw what 'lend a hand' would look like if it were literal—someone detaching their hand and handing it over—and you will laugh because that cannot happen in real life. That cartoon mismatch is your signal that the phrase is nonliteral. Then ask, 'What real-life meaning does the speaker intend?'—helping someone with a job. Follow the worked example step by step; replay or pause any part before continuing.",
     "Try the Picture-It-Literally sketch test on a small dry-erase board! Draw what 'lend a hand' would look like if it were literal—someone detaching their hand and handing it over—and you will laugh because that cannot happen in real life. That cartoon mismatch is your signal that the phrase is nonliteral. Then ask, 'What real-life meaning does the speaker intend?'—helping someone with a job. Listen or read along; use a key word, tap, or card when ready.",
-    "Try the Picture-It-Literally sketch test on a small dry-erase board! Draw what 'lend a hand' would look like if it were literal—someone detaching their hand and handing it over—and you will laugh because that cannot happen in real life. That cartoon mismatch is your signal that the phrase is nonliteral. Then ask, 'What real-life meaning does the speaker intend?'—helping someone with a job. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards mirroring the lesson board while reading aloud; no response is required yet. Say: Try the Picture-It-Literally sketch test on a small dry-erase board! Draw what 'lend a hand' would look like if it were literal—someone detaching their hand and handing it over—and you will laugh because that cannot happen in real life. That cartoon mismatch is your signal that the phrase is nonliteral. Then ask, 'What real-life meaning does the speaker intend?'—helping someone with a job.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-transfer", title: "Literal or figurative? Decide in context: school newsletter update",
     skillId: S_ccssEla3L5a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -836,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "The principal's newsletter reads: 'The safety committee is taking steps to add bright crosswalk signs before autumn.' What is the committee actually doing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The principal's newsletter reads: 'The safety committee is taking steps to add bright crosswalk signs before autumn.' What is the committee actually doing? Answer with a single key word, number, tap, or card choice.",
-    "The principal's newsletter reads: 'The safety committee is taking steps to add bright crosswalk signs before autumn.' What is the committee actually doing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, the principal's newsletter reads: 'The safety committee is taking steps to add bright crosswalk signs before autumn.' What is the committee actually doing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5a-show", title: "Literal or figurative? Decide in context: show what you know",
     skillId: S_ccssEla3L5a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5a","rubric-cards","help-cards"],
@@ -850,10 +741,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses the phrase 'piece of cake' in a NONLITERAL way, and what does it mean there? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence uses the phrase 'piece of cake' in a NONLITERAL way, and what does it mean there? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence uses the phrase 'piece of cake' in a NONLITERAL way, and what does it mean there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-pocket sorting mat (Literal / Nonliteral), context sentence cards, and dry-erase sketch boards on the desk, which sentence uses the phrase 'piece of cake' in a NONLITERAL way, and what does it mean there? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-instruction", title: "Words for the people around you: worked example",
     skillId: S_ccssEla3L5b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5b","steps"],
@@ -861,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "Personality and character words come alive when you connect them to real people and concrete actions you can actually observe. Calling a neighbor 'helpful' or 'friendly' is a strong start, and third graders can go even deeper with precise words like 'considerate', 'resourceful', 'dependable', and 'patient.' Every trait word must be earned by real behavior—for example, someone earns the word 'considerate' by turning down a noisy tablet when a family member is resting. Follow the worked example step by step; replay or pause any part before continuing.",
     "Personality and character words come alive when you connect them to real people and concrete actions you can actually observe. Calling a neighbor 'helpful' or 'friendly' is a strong start, and third graders can go even deeper with precise words like 'considerate', 'resourceful', 'dependable', and 'patient.' Every trait word must be earned by real behavior—for example, someone earns the word 'considerate' by turning down a noisy tablet when a family member is resting. Listen or read along; use a key word, tap, or card when ready.",
-    "Personality and character words come alive when you connect them to real people and concrete actions you can actually observe. Calling a neighbor 'helpful' or 'friendly' is a strong start, and third graders can go even deeper with precise words like 'considerate', 'resourceful', 'dependable', and 'patient.' Every trait word must be earned by real behavior—for example, someone earns the word 'considerate' by turning down a noisy tablet when a family member is resting. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards mirroring the lesson board while reading aloud; no response is required yet. Say: Personality and character words come alive when you connect them to real people and concrete actions you can actually observe. Calling a neighbor 'helpful' or 'friendly' is a strong start, and third graders can go even deeper with precise words like 'considerate', 'resourceful', 'dependable', and 'patient.' Every trait word must be earned by real behavior—for example, someone earns the word 'considerate' by turning down a noisy tablet when a family member is resting.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-guided", title: "Words for the people around you: guided practice",
     skillId: S_ccssEla3L5b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5b","steps"],
@@ -873,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "When Mateo saw his younger sister studying for a math quiz, he put on headphones and spoke softly so she could focus. Which trait word best fits Mateo, and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When Mateo saw his younger sister studying for a math quiz, he put on headphones and spoke softly so she could focus. Which trait word best fits Mateo, and why? Answer with a single key word, number, tap, or card choice.",
-    "When Mateo saw his younger sister studying for a math quiz, he put on headphones and spoke softly so she could focus. Which trait word best fits Mateo, and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, when Mateo saw his younger sister studying for a math quiz, he put on headphones and spoke softly so she could focus. Which trait word best fits Mateo, and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-independent", title: "Words for the people around you: independent check",
     skillId: S_ccssEla3L5b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5b"],
@@ -885,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Which real-life classroom action best shows that a student is 'resourceful'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which real-life classroom action best shows that a student is 'resourceful'? Answer with a single key word, number, tap, or card choice.",
-    "Which real-life classroom action best shows that a student is 'resourceful'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, which real-life classroom action best shows that a student is 'resourceful'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-match", title: "Words for the people around you: sort and match",
     skillId: S_ccssEla3L5b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5b"],
@@ -902,10 +785,8 @@ const activities: Activity[] = [
   }, [
     "Match each real-life action to the character trait word that that behavior earns. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each real-life action to the character trait word that that behavior earns. Tap, slide, or name each matching pair.",
-    "Match each real-life action to the character trait word that that behavior earns. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, match each real-life action to the character trait word that that behavior earns. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-check", title: "Words for the people around you: formative check",
     skillId: S_ccssEla3L5b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5b","rubric-cards"],
@@ -914,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "Ms. Sato always remembers which book series each student enjoys and sets aside new arrivals on a special shelf. Which trait word and evidence pair fits her best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Ms. Sato always remembers which book series each student enjoys and sets aside new arrivals on a special shelf. Which trait word and evidence pair fits her best? Answer with a single key word, number, tap, or card choice.",
-    "Ms. Sato always remembers which book series each student enjoys and sets aside new arrivals on a special shelf. Which trait word and evidence pair fits her best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, ms. Sato always remembers which book series each student enjoys and sets aside new arrivals on a special shelf. Which trait word and evidence pair fits her best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-reteach", title: "Words for the people around you: another way in",
     skillId: S_ccssEla3L5b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5b","steps"],
@@ -925,10 +804,8 @@ const activities: Activity[] = [
   }, [
     "Make a two-column Trait-to-Proof chart on notebook paper: write the Trait Word on the left and 'What You Would See or Hear' on the right. A trait word is never just a label; it is a summary of visible actions. If the left column says 'dependable', the right column must show a concrete habit like returning borrowed tools cleanly and keeping promises. Checking the proof column makes choosing the exact right word easy. Follow the worked example step by step; replay or pause any part before continuing.",
     "Make a two-column Trait-to-Proof chart on notebook paper: write the Trait Word on the left and 'What You Would See or Hear' on the right. A trait word is never just a label; it is a summary of visible actions. If the left column says 'dependable', the right column must show a concrete habit like returning borrowed tools cleanly and keeping promises. Checking the proof column makes choosing the exact right word easy. Listen or read along; use a key word, tap, or card when ready.",
-    "Make a two-column Trait-to-Proof chart on notebook paper: write the Trait Word on the left and 'What You Would See or Hear' on the right. A trait word is never just a label; it is a summary of visible actions. If the left column says 'dependable', the right column must show a concrete habit like returning borrowed tools cleanly and keeping promises. Checking the proof column makes choosing the exact right word easy. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards mirroring the lesson board while reading aloud; no response is required yet. Say: Make a two-column Trait-to-Proof chart on notebook paper: write the Trait Word on the left and 'What You Would See or Hear' on the right. A trait word is never just a label; it is a summary of visible actions. If the left column says 'dependable', the right column must show a concrete habit like returning borrowed tools cleanly and keeping promises. Checking the proof column makes choosing the exact right word easy.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-transfer", title: "Words for the people around you: neighborhood park cleanup",
     skillId: S_ccssEla3L5b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -938,10 +815,8 @@ const activities: Activity[] = [
   }, [
     "Every Saturday this month, Jordan has brought extra gloves, stayed until the final trash bag was tied, and never missed a shift. Which trait word accurately describes Jordan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Every Saturday this month, Jordan has brought extra gloves, stayed until the final trash bag was tied, and never missed a shift. Which trait word accurately describes Jordan? Answer with a single key word, number, tap, or card choice.",
-    "Every Saturday this month, Jordan has brought extra gloves, stayed until the final trash bag was tied, and never missed a shift. Which trait word accurately describes Jordan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, every Saturday this month, Jordan has brought extra gloves, stayed until the final trash bag was tied, and never missed a shift. Which trait word accurately describes Jordan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5b-show", title: "Words for the people around you: show what you know",
     skillId: S_ccssEla3L5b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5b","rubric-cards","help-cards"],
@@ -951,10 +826,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a classmate describes her uncle as 'patient'. Which real-life action would give the strongest evidence for that word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a classmate describes her uncle as 'patient'. Which real-life action would give the strongest evidence for that word? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a classmate describes her uncle as 'patient'. Which real-life action would give the strongest evidence for that word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful character-trait word bank (considerate, resourceful, dependable, patient, generous, observant) and real-life action cards on the desk, suppose a classmate describes her uncle as 'patient'. Which real-life action would give the strongest evidence for that word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-instruction", title: "Knew, believed, or just suspected?: worked example",
     skillId: S_ccssEla3L5c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5c","steps"],
@@ -963,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Authors choose state-of-mind verbs carefully to signal how much proof a character actually has! Think of a five-rung certainty ladder from top to bottom. At the top sits 'knew'—backed by direct proof you saw or verified yourself. Below it is 'believed' (strong trust or confidence), then 'suspected' (a hunch built on indirect clues), then 'heard' (information passed along by someone else), and at the base sits 'wondered' (an open question without an answer yet). Follow the worked example step by step; replay or pause any part before continuing.",
     "Authors choose state-of-mind verbs carefully to signal how much proof a character actually has! Think of a five-rung certainty ladder from top to bottom. At the top sits 'knew'—backed by direct proof you saw or verified yourself. Below it is 'believed' (strong trust or confidence), then 'suspected' (a hunch built on indirect clues), then 'heard' (information passed along by someone else), and at the base sits 'wondered' (an open question without an answer yet). Listen or read along; use a key word, tap, or card when ready.",
-    "Authors choose state-of-mind verbs carefully to signal how much proof a character actually has! Think of a five-rung certainty ladder from top to bottom. At the top sits 'knew'—backed by direct proof you saw or verified yourself. Below it is 'believed' (strong trust or confidence), then 'suspected' (a hunch built on indirect clues), then 'heard' (information passed along by someone else), and at the base sits 'wondered' (an open question without an answer yet). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards mirroring the lesson board while reading aloud; no response is required yet. Say: Authors choose state-of-mind verbs carefully to signal how much proof a character actually has! Think of a five-rung certainty ladder from top to bottom. At the top sits 'knew'—backed by direct proof you saw or verified yourself. Below it is 'believed' (strong trust or confidence), then 'suspected' (a hunch built on indirect clues), then 'heard' (information passed along by someone else), and at the base sits 'wondered' (an open question without an answer yet).",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-guided", title: "Knew, believed, or just suspected?: guided practice",
     skillId: S_ccssEla3L5c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5c","steps"],
@@ -976,10 +847,8 @@ const activities: Activity[] = [
   }, [
     "Which list orders these three state-of-mind words from MOST certain to LEAST certain? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which list orders these three state-of-mind words from MOST certain to LEAST certain? Answer with a single key word, number, tap, or card choice.",
-    "Which list orders these three state-of-mind words from MOST certain to LEAST certain? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, which list orders these three state-of-mind words from MOST certain to LEAST certain? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-independent", title: "Knew, believed, or just suspected?: independent check",
     skillId: S_ccssEla3L5c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5c"],
@@ -989,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Look at Clue 2 in 'The Missing Garden Trowel': Devon only saw muddy paw prints near the shed, not the animal itself. Which verb matches Devon's level of evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Clue 2 in 'The Missing Garden Trowel': Devon only saw muddy paw prints near the shed, not the animal itself. Which verb matches Devon's level of evidence? Answer with a single key word, number, tap, or card choice.",
-    "Look at Clue 2 in 'The Missing Garden Trowel': Devon only saw muddy paw prints near the shed, not the animal itself. Which verb matches Devon's level of evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, look at Clue 2 in 'The Missing Garden Trowel': Devon only saw muddy paw prints near the shed, not the animal itself. Which verb matches Devon's level of evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-match", title: "Knew, believed, or just suspected?: sort and match",
     skillId: S_ccssEla3L5c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5c"],
@@ -1007,10 +874,8 @@ const activities: Activity[] = [
   }, [
     "Match each character's evidence from 'The Missing Garden Trowel' to the state-of-mind word that fits it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each character's evidence from 'The Missing Garden Trowel' to the state-of-mind word that fits it best. Tap, slide, or name each matching pair.",
-    "Match each character's evidence from 'The Missing Garden Trowel' to the state-of-mind word that fits it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, match each character's evidence from 'The Missing Garden Trowel' to the state-of-mind word that fits it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-check", title: "Knew, believed, or just suspected?: formative check",
     skillId: S_ccssEla3L5c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5c","rubric-cards"],
@@ -1020,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "Why does 'heard' fit Clue 3 better than 'knew'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does 'heard' fit Clue 3 better than 'knew'? Answer with a single key word, number, tap, or card choice.",
-    "Why does 'heard' fit Clue 3 better than 'knew'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, why does 'heard' fit Clue 3 better than 'knew'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-reteach", title: "Knew, believed, or just suspected?: another way in",
     skillId: S_ccssEla3L5c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-5c","steps"],
@@ -1032,10 +895,8 @@ const activities: Activity[] = [
   }, [
     "Draw five stairs on a sticky note and label the top step 'knew' and the bottom step 'wondered'. Ask one simple question about the character: 'What proof is in their hand right now?' Direct proof you saw or tested goes on step 5 ('knew'); a strong opinion goes on step 4 ('believed'); a single clue or hunch goes on step 3 ('suspected'); secondhand news goes on step 2 ('heard'); and a pure question goes on step 1 ('wondered'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw five stairs on a sticky note and label the top step 'knew' and the bottom step 'wondered'. Ask one simple question about the character: 'What proof is in their hand right now?' Direct proof you saw or tested goes on step 5 ('knew'); a strong opinion goes on step 4 ('believed'); a single clue or hunch goes on step 3 ('suspected'); secondhand news goes on step 2 ('heard'); and a pure question goes on step 1 ('wondered'). Listen or read along; use a key word, tap, or card when ready.",
-    "Draw five stairs on a sticky note and label the top step 'knew' and the bottom step 'wondered'. Ask one simple question about the character: 'What proof is in their hand right now?' Direct proof you saw or tested goes on step 5 ('knew'); a strong opinion goes on step 4 ('believed'); a single clue or hunch goes on step 3 ('suspected'); secondhand news goes on step 2 ('heard'); and a pure question goes on step 1 ('wondered'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw five stairs on a sticky note and label the top step 'knew' and the bottom step 'wondered'. Ask one simple question about the character: 'What proof is in their hand right now?' Direct proof you saw or tested goes on step 5 ('knew'); a strong opinion goes on step 4 ('believed'); a single clue or hunch goes on step 3 ('suspected'); secondhand news goes on step 2 ('heard'); and a pure question goes on step 1 ('wondered').",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-transfer", title: "Knew, believed, or just suspected?: backyard birdwatching log",
     skillId: S_ccssEla3L5c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1046,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "While watching the oak tree, Aria took a clear photo of a red-tailed hawk landing on its nest. Which certainty word belongs in her field journal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While watching the oak tree, Aria took a clear photo of a red-tailed hawk landing on its nest. Which certainty word belongs in her field journal? Answer with a single key word, number, tap, or card choice.",
-    "While watching the oak tree, Aria took a clear photo of a red-tailed hawk landing on its nest. Which certainty word belongs in her field journal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, while watching the oak tree, Aria took a clear photo of a red-tailed hawk landing on its nest. Which certainty word belongs in her field journal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-5c-show", title: "Knew, believed, or just suspected?: show what you know",
     skillId: S_ccssEla3L5c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-5c","rubric-cards","help-cards"],
@@ -1060,10 +919,8 @@ const activities: Activity[] = [
   }, [
     "During science lab, Marcus sees tiny brown crumbs beside the lunch cubbies and thinks a chipmunk may have sneaked through the propped door, though he has not seen one. Which sentence picks and defends the best certainty word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During science lab, Marcus sees tiny brown crumbs beside the lunch cubbies and thinks a chipmunk may have sneaked through the propped door, though he has not seen one. Which sentence picks and defends the best certainty word? Answer with a single key word, number, tap, or card choice.",
-    "During science lab, Marcus sees tiny brown crumbs beside the lunch cubbies and thinks a chipmunk may have sneaked through the propped door, though he has not seen one. Which sentence picks and defends the best certainty word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-rung certainty ladder (Knew -> Believed -> Suspected -> Heard -> Wondered) and clue-strength cards on the desk, during science lab, Marcus sees tiny brown crumbs beside the lunch cubbies and thinks a chipmunk may have sneaked through the propped door, though he has not seen one. Which sentence picks and defends the best certainty word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-instruction", title: "Talk like a grade 3 book: worked example",
     skillId: S_ccssEla3L6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-6","steps"],
@@ -1072,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Grade 3 readers and writers weave together three kinds of strong vocabulary: everyday conversational words, general academic words used across school subjects (like 'compare' and 'observe'), and domain-specific words tied to one subject (like 'condensation' and 'habitat'). Just as important are spatial words ('beneath', 'beside', 'alongside') that show WHERE things sit, and temporal words ('during', 'afterward', 'meanwhile') that show WHEN events happen. Putting all three together makes your explanations sharp and crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade 3 readers and writers weave together three kinds of strong vocabulary: everyday conversational words, general academic words used across school subjects (like 'compare' and 'observe'), and domain-specific words tied to one subject (like 'condensation' and 'habitat'). Just as important are spatial words ('beneath', 'beside', 'alongside') that show WHERE things sit, and temporal words ('during', 'afterward', 'meanwhile') that show WHEN events happen. Putting all three together makes your explanations sharp and crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade 3 readers and writers weave together three kinds of strong vocabulary: everyday conversational words, general academic words used across school subjects (like 'compare' and 'observe'), and domain-specific words tied to one subject (like 'condensation' and 'habitat'). Just as important are spatial words ('beneath', 'beside', 'alongside') that show WHERE things sit, and temporal words ('during', 'afterward', 'meanwhile') that show WHEN events happen. Putting all three together makes your explanations sharp and crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template mirroring the lesson board while reading aloud; no response is required yet. Say: Grade 3 readers and writers weave together three kinds of strong vocabulary: everyday conversational words, general academic words used across school subjects (like 'compare' and 'observe'), and domain-specific words tied to one subject (like 'condensation' and 'habitat'). Just as important are spatial words ('beneath', 'beside', 'alongside') that show WHERE things sit, and temporal words ('during', 'afterward', 'meanwhile') that show WHEN events happen. Putting all three together makes your explanations sharp and crystal clear.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-guided", title: "Talk like a grade 3 book: guided practice",
     skillId: S_ccssEla3L6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-6","steps"],
@@ -1085,10 +940,8 @@ const activities: Activity[] = [
   }, [
     "In 'Terrarium Lab Log — Week 2', which word signals WHERE the pebble layer was placed inside the jar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Terrarium Lab Log — Week 2', which word signals WHERE the pebble layer was placed inside the jar? Answer with a single key word, number, tap, or card choice.",
-    "In 'Terrarium Lab Log — Week 2', which word signals WHERE the pebble layer was placed inside the jar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, in 'Terrarium Lab Log — Week 2', which word signals WHERE the pebble layer was placed inside the jar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-independent", title: "Talk like a grade 3 book: independent check",
     skillId: S_ccssEla3L6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-6"],
@@ -1098,10 +951,8 @@ const activities: Activity[] = [
   }, [
     "Look at the last sentence of 'Terrarium Lab Log — Week 2'. What does the science domain word 'condensation' refer to in the log? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the last sentence of 'Terrarium Lab Log — Week 2'. What does the science domain word 'condensation' refer to in the log? Answer with a single key word, number, tap, or card choice.",
-    "Look at the last sentence of 'Terrarium Lab Log — Week 2'. What does the science domain word 'condensation' refer to in the log? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, look at the last sentence of 'Terrarium Lab Log — Week 2'. What does the science domain word 'condensation' refer to in the log? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-match", title: "Talk like a grade 3 book: sort and match",
     skillId: S_ccssEla3L6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-6"],
@@ -1116,10 +967,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Grade 3 word from our lab notebook into its vocabulary role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Grade 3 word from our lab notebook into its vocabulary role. Tap, slide, or name each matching pair.",
-    "Sort each Grade 3 word from our lab notebook into its vocabulary role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, sort each Grade 3 word from our lab notebook into its vocabulary role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-check", title: "Talk like a grade 3 book: formative check",
     skillId: S_ccssEla3L6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-6","rubric-cards"],
@@ -1129,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence accurately uses BOTH a spatial signal word and a general academic word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence accurately uses BOTH a spatial signal word and a general academic word? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence accurately uses BOTH a spatial signal word and a general academic word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, which sentence accurately uses BOTH a spatial signal word and a general academic word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-reteach", title: "Talk like a grade 3 book: another way in",
     skillId: S_ccssEla3L6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-l-6","steps"],
@@ -1141,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "Sort new vocabulary into three desk bins: a Clock bin for When words ('during', 'meanwhile', 'afterward'), a Map-Pin bin for Where words ('beneath', 'alongside', 'between'), and a School-Book bin for academic and subject words ('compare', 'observe', 'condensation'). When you write or read a sentence, tap the Clock or Map-Pin bin to verify that your listener can picture exactly when and where the action took place. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort new vocabulary into three desk bins: a Clock bin for When words ('during', 'meanwhile', 'afterward'), a Map-Pin bin for Where words ('beneath', 'alongside', 'between'), and a School-Book bin for academic and subject words ('compare', 'observe', 'condensation'). When you write or read a sentence, tap the Clock or Map-Pin bin to verify that your listener can picture exactly when and where the action took place. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort new vocabulary into three desk bins: a Clock bin for When words ('during', 'meanwhile', 'afterward'), a Map-Pin bin for Where words ('beneath', 'alongside', 'between'), and a School-Book bin for academic and subject words ('compare', 'observe', 'condensation'). When you write or read a sentence, tap the Clock or Map-Pin bin to verify that your listener can picture exactly when and where the action took place. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template mirroring the lesson board while reading aloud; no response is required yet. Say: Sort new vocabulary into three desk bins: a Clock bin for When words ('during', 'meanwhile', 'afterward'), a Map-Pin bin for Where words ('beneath', 'alongside', 'between'), and a School-Book bin for academic and subject words ('compare', 'observe', 'condensation'). When you write or read a sentence, tap the Clock or Map-Pin bin to verify that your listener can picture exactly when and where the action took place.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-transfer", title: "Talk like a grade 3 book: school garden sprouting log",
     skillId: S_ccssEla3L6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1155,10 +1000,8 @@ const activities: Activity[] = [
   }, [
     "Noah writes in his garden log: '___ soaking the bean seeds overnight, we planted them one inch ___ the damp soil so they could germinate.' Which pair of words fits accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah writes in his garden log: '___ soaking the bean seeds overnight, we planted them one inch ___ the damp soil so they could germinate.' Which pair of words fits accurately? Answer with a single key word, number, tap, or card choice.",
-    "Noah writes in his garden log: '___ soaking the bean seeds overnight, we planted them one inch ___ the damp soil so they could germinate.' Which pair of words fits accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, noah writes in his garden log: '___ soaking the bean seeds overnight, we planted them one inch ___ the damp soil so they could germinate.' Which pair of words fits accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-l-6-show", title: "Talk like a grade 3 book: show what you know",
     skillId: S_ccssEla3L6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-l-6","rubric-cards","help-cards"],
@@ -1169,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Which Grade 3 lab sentence uses a temporal word, a spatial word, and a domain word accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which Grade 3 lab sentence uses a temporal word, a spatial word, and a domain word accurately? Answer with a single key word, number, tap, or card choice.",
-    "Which Grade 3 lab sentence uses a temporal word, a spatial word, and a domain word accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin vocabulary cards (Academic, Subject-Specific, Time/Space Signals) and a science journal template on the desk, which Grade 3 lab sentence uses a temporal word, a spatial word, and a domain word accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-instruction", title: "Grade 3 word analysis, start to finish: worked example",
     skillId: S_ccssEla3Rf3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3","steps"],
@@ -1180,10 +1021,8 @@ const activities: Activity[] = [
   }, [
     "Third-grade texts mix long affixed words, multisyllabic words, and tricky irregular words right inside the same paragraph. Instead of guessing from the first letter, pick the decoding tool that matches the word's shape. If you spot a prefix or suffix like in 'unpredictable', peel off the affixes first. If there are no affixes—like in 'volcano'—mark the vowels and divide into syllables; and if a word breaks regular phonics rules like 'island', recognize its memorized heart-part. Follow the worked example step by step; replay or pause any part before continuing.",
     "Third-grade texts mix long affixed words, multisyllabic words, and tricky irregular words right inside the same paragraph. Instead of guessing from the first letter, pick the decoding tool that matches the word's shape. If you spot a prefix or suffix like in 'unpredictable', peel off the affixes first. If there are no affixes—like in 'volcano'—mark the vowels and divide into syllables; and if a word breaks regular phonics rules like 'island', recognize its memorized heart-part. Listen or read along; use a key word, tap, or card when ready.",
-    "Third-grade texts mix long affixed words, multisyllabic words, and tricky irregular words right inside the same paragraph. Instead of guessing from the first letter, pick the decoding tool that matches the word's shape. If you spot a prefix or suffix like in 'unpredictable', peel off the affixes first. If there are no affixes—like in 'volcano'—mark the vowels and divide into syllables; and if a word breaks regular phonics rules like 'island', recognize its memorized heart-part. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Third-grade texts mix long affixed words, multisyllabic words, and tricky irregular words right inside the same paragraph. Instead of guessing from the first letter, pick the decoding tool that matches the word's shape. If you spot a prefix or suffix like in 'unpredictable', peel off the affixes first. If there are no affixes—like in 'volcano'—mark the vowels and divide into syllables; and if a word breaks regular phonics rules like 'island', recognize its memorized heart-part.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-guided", title: "Grade 3 word analysis, start to finish: guided practice",
     skillId: S_ccssEla3Rf3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3","steps"],
@@ -1192,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "You meet the long word 'unpredictable' in a weather article. Which step-by-step word-analysis plan cracks it cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You meet the long word 'unpredictable' in a weather article. Which step-by-step word-analysis plan cracks it cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You meet the long word 'unpredictable' in a weather article. Which step-by-step word-analysis plan cracks it cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, you meet the long word 'unpredictable' in a weather article. Which step-by-step word-analysis plan cracks it cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-independent", title: "Grade 3 word analysis, start to finish: independent check",
     skillId: S_ccssEla3Rf3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3"],
@@ -1204,10 +1041,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word 'volcano'. It has no prefix or suffix and follows regular vowel patterns. Which decoding strategy matches its shape best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word 'volcano'. It has no prefix or suffix and follows regular vowel patterns. Which decoding strategy matches its shape best? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word 'volcano'. It has no prefix or suffix and follows regular vowel patterns. Which decoding strategy matches its shape best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, look at the word 'volcano'. It has no prefix or suffix and follows regular vowel patterns. Which decoding strategy matches its shape best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-match", title: "Grade 3 word analysis, start to finish: sort and match",
     skillId: S_ccssEla3Rf3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3"],
@@ -1221,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Match each unpracticed Grade 3 word to the primary decoding strategy that fits its shape. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each unpracticed Grade 3 word to the primary decoding strategy that fits its shape. Tap, slide, or name each matching pair.",
-    "Match each unpracticed Grade 3 word to the primary decoding strategy that fits its shape. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, match each unpracticed Grade 3 word to the primary decoding strategy that fits its shape. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-check", title: "Grade 3 word analysis, start to finish: formative check",
     skillId: S_ccssEla3Rf3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3","rubric-cards"],
@@ -1233,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "How can combining affix stripping and syllable chunking help you decode the word 'misunderstanding'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can combining affix stripping and syllable chunking help you decode the word 'misunderstanding'? Answer with a single key word, number, tap, or card choice.",
-    "How can combining affix stripping and syllable chunking help you decode the word 'misunderstanding'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, how can combining affix stripping and syllable chunking help you decode the word 'misunderstanding'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-reteach", title: "Grade 3 word analysis, start to finish: another way in",
     skillId: S_ccssEla3Rf3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3","steps"],
@@ -1244,10 +1075,8 @@ const activities: Activity[] = [
   }, [
     "Before sounding out a big word, pause for a two-second Word-Shape Scan on your toolkit mat. Ask three quick questions: (1) Can I box a prefix or suffix? (2) Can I slice between two words or syllable chunks? (3) Is there a silent or rule-breaking heart-part? Physically drawing boxes around affixes and slash marks between syllables turns a scary twelve-letter word into small, friendly pieces you already know how to read. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before sounding out a big word, pause for a two-second Word-Shape Scan on your toolkit mat. Ask three quick questions: (1) Can I box a prefix or suffix? (2) Can I slice between two words or syllable chunks? (3) Is there a silent or rule-breaking heart-part? Physically drawing boxes around affixes and slash marks between syllables turns a scary twelve-letter word into small, friendly pieces you already know how to read. Listen or read along; use a key word, tap, or card when ready.",
-    "Before sounding out a big word, pause for a two-second Word-Shape Scan on your toolkit mat. Ask three quick questions: (1) Can I box a prefix or suffix? (2) Can I slice between two words or syllable chunks? (3) Is there a silent or rule-breaking heart-part? Physically drawing boxes around affixes and slash marks between syllables turns a scary twelve-letter word into small, friendly pieces you already know how to read. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before sounding out a big word, pause for a two-second Word-Shape Scan on your toolkit mat. Ask three quick questions: (1) Can I box a prefix or suffix? (2) Can I slice between two words or syllable chunks? (3) Is there a silent or rule-breaking heart-part? Physically drawing boxes around affixes and slash marks between syllables turns a scary twelve-letter word into small, friendly pieces you already know how to read.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-transfer", title: "Grade 3 word analysis, start to finish: natural history exhibit panel",
     skillId: S_ccssEla3Rf3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1257,10 +1086,8 @@ const activities: Activity[] = [
   }, [
     "A fossil display sign uses the word 'reconstruct'. Which combined analysis steps help you read and understand it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fossil display sign uses the word 'reconstruct'. Which combined analysis steps help you read and understand it? Answer with a single key word, number, tap, or card choice.",
-    "A fossil display sign uses the word 'reconstruct'. Which combined analysis steps help you read and understand it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, a fossil display sign uses the word 'reconstruct'. Which combined analysis steps help you read and understand it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3-show", title: "Grade 3 word analysis, start to finish: show what you know",
     skillId: S_ccssEla3Rf3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3","rubric-cards","help-cards"],
@@ -1270,10 +1097,8 @@ const activities: Activity[] = [
   }, [
     "A student faces three different words on a page: 'rebuilding', 'adventure', and 'island'. Which plan matches the right strategy to each word's shape? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student faces three different words on a page: 'rebuilding', 'adventure', and 'island'. Which plan matches the right strategy to each word's shape? Answer with a single key word, number, tap, or card choice.",
-    "A student faces three different words on a page: 'rebuilding', 'adventure', and 'island'. Which plan matches the right strategy to each word's shape? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful word-analysis toolkit mat (Affix Strip, Syllable Chunk, Pattern Check, Heart-Part), dry-erase markers, and word cards on the desk, a student faces three different words on a page: 'rebuilding', 'adventure', and 'island'. Which plan matches the right strategy to each word's shape? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-instruction", title: "What prefixes and suffixes mean: worked example",
     skillId: S_ccssEla3Rf3a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3a","steps"],
@@ -1281,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "Prefixes and derivational suffixes are meaningful word parts that attach to base words to create brand-new words. Common prefixes sit up front: 'dis-' and 'un-' mean not or opposite, 're-' means again, 'mis-' means wrongly, and 'non-' means not. Derivational suffixes sit at the end and often change how the word works in a sentence: '-ful' means full of ('hopeful'), '-less' means without ('fearless'), '-ness' names a state or quality ('kindness'), and '-ly' tells how an action happens ('quietly'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Prefixes and derivational suffixes are meaningful word parts that attach to base words to create brand-new words. Common prefixes sit up front: 'dis-' and 'un-' mean not or opposite, 're-' means again, 'mis-' means wrongly, and 'non-' means not. Derivational suffixes sit at the end and often change how the word works in a sentence: '-ful' means full of ('hopeful'), '-less' means without ('fearless'), '-ness' names a state or quality ('kindness'), and '-ly' tells how an action happens ('quietly'). Listen or read along; use a key word, tap, or card when ready.",
-    "Prefixes and derivational suffixes are meaningful word parts that attach to base words to create brand-new words. Common prefixes sit up front: 'dis-' and 'un-' mean not or opposite, 're-' means again, 'mis-' means wrongly, and 'non-' means not. Derivational suffixes sit at the end and often change how the word works in a sentence: '-ful' means full of ('hopeful'), '-less' means without ('fearless'), '-ness' names a state or quality ('kindness'), and '-ly' tells how an action happens ('quietly'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Prefixes and derivational suffixes are meaningful word parts that attach to base words to create brand-new words. Common prefixes sit up front: 'dis-' and 'un-' mean not or opposite, 're-' means again, 'mis-' means wrongly, and 'non-' means not. Derivational suffixes sit at the end and often change how the word works in a sentence: '-ful' means full of ('hopeful'), '-less' means without ('fearless'), '-ness' names a state or quality ('kindness'), and '-ly' tells how an action happens ('quietly').",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-guided", title: "What prefixes and suffixes mean: guided practice",
     skillId: S_ccssEla3Rf3a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3a","steps"],
@@ -1293,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Spot the suffix in the printed word 'thoughtful'. What does the suffix '-ful' do to the base word 'thought'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Spot the suffix in the printed word 'thoughtful'. What does the suffix '-ful' do to the base word 'thought'? Answer with a single key word, number, tap, or card choice.",
-    "Spot the suffix in the printed word 'thoughtful'. What does the suffix '-ful' do to the base word 'thought'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, spot the suffix in the printed word 'thoughtful'. What does the suffix '-ful' do to the base word 'thought'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-independent", title: "What prefixes and suffixes mean: independent check",
     skillId: S_ccssEla3Rf3a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3a"],
@@ -1305,10 +1126,8 @@ const activities: Activity[] = [
   }, [
     "You know the base word 'honest' means telling the truth. How does adding the prefix 'dis-' change its meaning in the word 'dishonest'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You know the base word 'honest' means telling the truth. How does adding the prefix 'dis-' change its meaning in the word 'dishonest'? Answer with a single key word, number, tap, or card choice.",
-    "You know the base word 'honest' means telling the truth. How does adding the prefix 'dis-' change its meaning in the word 'dishonest'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, you know the base word 'honest' means telling the truth. How does adding the prefix 'dis-' change its meaning in the word 'dishonest'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-match", title: "What prefixes and suffixes mean: sort and match",
     skillId: S_ccssEla3Rf3a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3a"],
@@ -1322,10 +1141,8 @@ const activities: Activity[] = [
   }, [
     "Match each common prefix or derivational suffix to the meaning it adds to a base word. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common prefix or derivational suffix to the meaning it adds to a base word. Tap, slide, or name each matching pair.",
-    "Match each common prefix or derivational suffix to the meaning it adds to a base word. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, match each common prefix or derivational suffix to the meaning it adds to a base word. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-check", title: "What prefixes and suffixes mean: formative check",
     skillId: S_ccssEla3Rf3a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3a","rubric-cards"],
@@ -1334,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Look at the pair 'calm' and 'calmly' in 'The ranger spoke calmly to the hikers.' What does the derivational suffix '-ly' tell you? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the pair 'calm' and 'calmly' in 'The ranger spoke calmly to the hikers.' What does the derivational suffix '-ly' tell you? Answer with a single key word, number, tap, or card choice.",
-    "Look at the pair 'calm' and 'calmly' in 'The ranger spoke calmly to the hikers.' What does the derivational suffix '-ly' tell you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, look at the pair 'calm' and 'calmly' in 'The ranger spoke calmly to the hikers.' What does the derivational suffix '-ly' tell you? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-reteach", title: "What prefixes and suffixes mean: another way in",
     skillId: S_ccssEla3Rf3a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3a","steps"],
@@ -1345,10 +1160,8 @@ const activities: Activity[] = [
   }, [
     "Use two colored markers on a laminated word strip: underline prefixes in orange and circle suffixes in teal, leaving the base word plain in the middle. Read the plain base word first ('kind'), then point to the teal circle ('-ness') and say its job ('the quality of being kind'). Testing each colored part out loud helps you keep prefix meanings and suffix meanings crisp without mixing them up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use two colored markers on a laminated word strip: underline prefixes in orange and circle suffixes in teal, leaving the base word plain in the middle. Read the plain base word first ('kind'), then point to the teal circle ('-ness') and say its job ('the quality of being kind'). Testing each colored part out loud helps you keep prefix meanings and suffix meanings crisp without mixing them up. Listen or read along; use a key word, tap, or card when ready.",
-    "Use two colored markers on a laminated word strip: underline prefixes in orange and circle suffixes in teal, leaving the base word plain in the middle. Read the plain base word first ('kind'), then point to the teal circle ('-ness') and say its job ('the quality of being kind'). Testing each colored part out loud helps you keep prefix meanings and suffix meanings crisp without mixing them up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use two colored markers on a laminated word strip: underline prefixes in orange and circle suffixes in teal, leaving the base word plain in the middle. Read the plain base word first ('kind'), then point to the teal circle ('-ness') and say its job ('the quality of being kind'). Testing each colored part out loud helps you keep prefix meanings and suffix meanings crisp without mixing them up.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-transfer", title: "What prefixes and suffixes mean: school library shelf signs",
     skillId: S_ccssEla3Rf3a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1358,10 +1171,8 @@ const activities: Activity[] = [
   }, [
     "The librarian labels one bookcase 'Nonfiction' and another 'Fiction'. Using the prefix 'non-', what kinds of books belong on the 'Nonfiction' shelf? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The librarian labels one bookcase 'Nonfiction' and another 'Fiction'. Using the prefix 'non-', what kinds of books belong on the 'Nonfiction' shelf? Answer with a single key word, number, tap, or card choice.",
-    "The librarian labels one bookcase 'Nonfiction' and another 'Fiction'. Using the prefix 'non-', what kinds of books belong on the 'Nonfiction' shelf? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, the librarian labels one bookcase 'Nonfiction' and another 'Fiction'. Using the prefix 'non-', what kinds of books belong on the 'Nonfiction' shelf? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3a-show", title: "What prefixes and suffixes mean: show what you know",
     skillId: S_ccssEla3Rf3a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3a","rubric-cards","help-cards"],
@@ -1371,10 +1182,8 @@ const activities: Activity[] = [
   }, [
     "Which choice accurately identifies BOTH the affix and the new meaning for the words 'darkness' and 'helpful'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which choice accurately identifies BOTH the affix and the new meaning for the words 'darkness' and 'helpful'? Answer with a single key word, number, tap, or card choice.",
-    "Which choice accurately identifies BOTH the affix and the new meaning for the words 'darkness' and 'helpful'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful magnetic prefix tiles (un-, re-, dis-, pre-, mis-, non-), derivational suffix tiles (-ful, -less, -ly, -ness, -er), and base-word cards on the desk, which choice accurately identifies BOTH the affix and the new meaning for the words 'darkness' and 'helpful'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-instruction", title: "Words ending the Latin way: worked example",
     skillId: S_ccssEla3Rf3b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3b","steps"],
@@ -1383,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Many impressive third-grade science and social-studies words end with Latin suffixes like '-tion', '-ment', '-ity', and '-able'. The great news is that these Latin endings keep dependable spellings and sounds every time you meet them! Seeing '-tion' immediately cues the smooth chunk /shun/, '-ment' cues /munt/, and '-ity' cues /ih-tee/. Boxing the Latin ending first shrinks a huge word down so you only have to decode the front part and blend straight into the suffix. Follow the worked example step by step; replay or pause any part before continuing.",
     "Many impressive third-grade science and social-studies words end with Latin suffixes like '-tion', '-ment', '-ity', and '-able'. The great news is that these Latin endings keep dependable spellings and sounds every time you meet them! Seeing '-tion' immediately cues the smooth chunk /shun/, '-ment' cues /munt/, and '-ity' cues /ih-tee/. Boxing the Latin ending first shrinks a huge word down so you only have to decode the front part and blend straight into the suffix. Listen or read along; use a key word, tap, or card when ready.",
-    "Many impressive third-grade science and social-studies words end with Latin suffixes like '-tion', '-ment', '-ity', and '-able'. The great news is that these Latin endings keep dependable spellings and sounds every time you meet them! Seeing '-tion' immediately cues the smooth chunk /shun/, '-ment' cues /munt/, and '-ity' cues /ih-tee/. Boxing the Latin ending first shrinks a huge word down so you only have to decode the front part and blend straight into the suffix. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips mirroring the lesson board while reading aloud; no response is required yet. Say: Many impressive third-grade science and social-studies words end with Latin suffixes like '-tion', '-ment', '-ity', and '-able'. The great news is that these Latin endings keep dependable spellings and sounds every time you meet them! Seeing '-tion' immediately cues the smooth chunk /shun/, '-ment' cues /munt/, and '-ity' cues /ih-tee/. Boxing the Latin ending first shrinks a huge word down so you only have to decode the front part and blend straight into the suffix.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-guided", title: "Words ending the Latin way: guided practice",
     skillId: S_ccssEla3Rf3b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3b","steps"],
@@ -1396,10 +1203,8 @@ const activities: Activity[] = [
   }, [
     "Use the Latin Suffix Sound Guide to decode the word 'celebration'. How does recognizing '-tion' help you read the whole word? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the Latin Suffix Sound Guide to decode the word 'celebration'. How does recognizing '-tion' help you read the whole word? Answer with a single key word, number, tap, or card choice.",
-    "Use the Latin Suffix Sound Guide to decode the word 'celebration'. How does recognizing '-tion' help you read the whole word? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, use the Latin Suffix Sound Guide to decode the word 'celebration'. How does recognizing '-tion' help you read the whole word? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-independent", title: "Words ending the Latin way: independent check",
     skillId: S_ccssEla3Rf3b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3b"],
@@ -1409,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "A camping checklist says, 'Pack all rain equipment in dry bags.' How does the Latin suffix '-ment' help you decode 'equipment'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A camping checklist says, 'Pack all rain equipment in dry bags.' How does the Latin suffix '-ment' help you decode 'equipment'? Answer with a single key word, number, tap, or card choice.",
-    "A camping checklist says, 'Pack all rain equipment in dry bags.' How does the Latin suffix '-ment' help you decode 'equipment'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, a camping checklist says, 'Pack all rain equipment in dry bags.' How does the Latin suffix '-ment' help you decode 'equipment'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-match", title: "Words ending the Latin way: sort and match",
     skillId: S_ccssEla3Rf3b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3b"],
@@ -1427,10 +1230,8 @@ const activities: Activity[] = [
   }, [
     "Match each longer word to the Latin suffix chunk and sound pattern that unlocks its ending. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each longer word to the Latin suffix chunk and sound pattern that unlocks its ending. Tap, slide, or name each matching pair.",
-    "Match each longer word to the Latin suffix chunk and sound pattern that unlocks its ending. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, match each longer word to the Latin suffix chunk and sound pattern that unlocks its ending. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-check", title: "Words ending the Latin way: formative check",
     skillId: S_ccssEla3Rf3b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3b","rubric-cards"],
@@ -1440,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word 'community' in a social-studies headline. Which chunking uses the Latin suffix '-ity' accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word 'community' in a social-studies headline. Which chunking uses the Latin suffix '-ity' accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word 'community' in a social-studies headline. Which chunking uses the Latin suffix '-ity' accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, look at the word 'community' in a social-studies headline. Which chunking uses the Latin suffix '-ity' accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-reteach", title: "Words ending the Latin way: another way in",
     skillId: S_ccssEla3Rf3b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3b","steps"],
@@ -1452,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "Slide a paper window card across the word from right to left so you spot the Latin ending FIRST! When '-tion' appears in the window on 'invention', say '/shun/' aloud before even looking at the front. Then pull the window open to reveal 'in-ven-' and snap the two pieces together: 'in-ven-tion.' Training your eyes to grab Latin suffix chunks first makes reading long academic words feel calm and automatic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Slide a paper window card across the word from right to left so you spot the Latin ending FIRST! When '-tion' appears in the window on 'invention', say '/shun/' aloud before even looking at the front. Then pull the window open to reveal 'in-ven-' and snap the two pieces together: 'in-ven-tion.' Training your eyes to grab Latin suffix chunks first makes reading long academic words feel calm and automatic. Listen or read along; use a key word, tap, or card when ready.",
-    "Slide a paper window card across the word from right to left so you spot the Latin ending FIRST! When '-tion' appears in the window on 'invention', say '/shun/' aloud before even looking at the front. Then pull the window open to reveal 'in-ven-' and snap the two pieces together: 'in-ven-tion.' Training your eyes to grab Latin suffix chunks first makes reading long academic words feel calm and automatic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips mirroring the lesson board while reading aloud; no response is required yet. Say: Slide a paper window card across the word from right to left so you spot the Latin ending FIRST! When '-tion' appears in the window on 'invention', say '/shun/' aloud before even looking at the front. Then pull the window open to reveal 'in-ven-' and snap the two pieces together: 'in-ven-tion.' Training your eyes to grab Latin suffix chunks first makes reading long academic words feel calm and automatic.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-transfer", title: "Words ending the Latin way: planetarium program flyer",
     skillId: S_ccssEla3Rf3b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1466,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "A museum flyer announces a new show titled 'Space Exploration'. How does spotting the Latin suffix help you decode 'Exploration'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum flyer announces a new show titled 'Space Exploration'. How does spotting the Latin suffix help you decode 'Exploration'? Answer with a single key word, number, tap, or card choice.",
-    "A museum flyer announces a new show titled 'Space Exploration'. How does spotting the Latin suffix help you decode 'Exploration'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, a museum flyer announces a new show titled 'Space Exploration'. How does spotting the Latin suffix help you decode 'Exploration'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3b-show", title: "Words ending the Latin way: show what you know",
     skillId: S_ccssEla3Rf3b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3b","rubric-cards","help-cards"],
@@ -1480,10 +1275,8 @@ const activities: Activity[] = [
   }, [
     "How do the Latin suffixes in 'prediction' and 'achievement' make both words easier to decode when you meet them in print? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do the Latin suffixes in 'prediction' and 'achievement' make both words easier to decode when you meet them in print? Answer with a single key word, number, tap, or card choice.",
-    "How do the Latin suffixes in 'prediction' and 'achievement' make both words easier to decode when you meet them in print? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Latin suffix anchor cards (-tion, -ment, -ity, -able, -ous), syllable sliders, and read-aloud word strips on the desk, how do the Latin suffixes in 'prediction' and 'achievement' make both words easier to decode when you meet them in print? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-instruction", title: "Take apart big words: worked example",
     skillId: S_ccssEla3Rf3c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3c","steps"],
@@ -1491,10 +1284,8 @@ const activities: Activity[] = [
   }, [
     "Every syllable has one vowel sound, which means you can decode any three- or four-syllable word by spotting its vowels and working chunk by chunk! Place a dot under each vowel or vowel team first. When two consonants stand between two vowels—like in 'fan-tas-tic'—slice neatly between the consonants. Blend one scoop at a time from left to right, then smooth all the scoops together to hear the real word you know. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every syllable has one vowel sound, which means you can decode any three- or four-syllable word by spotting its vowels and working chunk by chunk! Place a dot under each vowel or vowel team first. When two consonants stand between two vowels—like in 'fan-tas-tic'—slice neatly between the consonants. Blend one scoop at a time from left to right, then smooth all the scoops together to hear the real word you know. Listen or read along; use a key word, tap, or card when ready.",
-    "Every syllable has one vowel sound, which means you can decode any three- or four-syllable word by spotting its vowels and working chunk by chunk! Place a dot under each vowel or vowel team first. When two consonants stand between two vowels—like in 'fan-tas-tic'—slice neatly between the consonants. Blend one scoop at a time from left to right, then smooth all the scoops together to hear the real word you know. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every syllable has one vowel sound, which means you can decode any three- or four-syllable word by spotting its vowels and working chunk by chunk! Place a dot under each vowel or vowel team first. When two consonants stand between two vowels—like in 'fan-tas-tic'—slice neatly between the consonants. Blend one scoop at a time from left to right, then smooth all the scoops together to hear the real word you know.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-guided", title: "Take apart big words: guided practice",
     skillId: S_ccssEla3Rf3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3c","steps"],
@@ -1503,10 +1294,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word 'fantastic'. Mark its three vowel spots ('a', 'a', 'i'). Where do the syllable breaks belong? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word 'fantastic'. Mark its three vowel spots ('a', 'a', 'i'). Where do the syllable breaks belong? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word 'fantastic'. Mark its three vowel spots ('a', 'a', 'i'). Where do the syllable breaks belong? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, look at the word 'fantastic'. Mark its three vowel spots ('a', 'a', 'i'). Where do the syllable breaks belong? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-independent", title: "Take apart big words: independent check",
     skillId: S_ccssEla3Rf3c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3c"],
@@ -1515,10 +1304,8 @@ const activities: Activity[] = [
   }, [
     "Count the vowel sounds in the longer word 'remembering'. Which division shows all four syllable chunks cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Count the vowel sounds in the longer word 'remembering'. Which division shows all four syllable chunks cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Count the vowel sounds in the longer word 'remembering'. Which division shows all four syllable chunks cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, count the vowel sounds in the longer word 'remembering'. Which division shows all four syllable chunks cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-match", title: "Take apart big words: sort and match",
     skillId: S_ccssEla3Rf3c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3c"],
@@ -1532,10 +1319,8 @@ const activities: Activity[] = [
   }, [
     "Match each multisyllabic Grade 3 word to its accurate syllable-break marking. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multisyllabic Grade 3 word to its accurate syllable-break marking. Tap, slide, or name each matching pair.",
-    "Match each multisyllabic Grade 3 word to its accurate syllable-break marking. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, match each multisyllabic Grade 3 word to its accurate syllable-break marking. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-check", title: "Take apart big words: formative check",
     skillId: S_ccssEla3Rf3c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3c","rubric-cards"],
@@ -1544,10 +1329,8 @@ const activities: Activity[] = [
   }, [
     "A science poster reads: 'Protect our local environment.' How many syllables does 'environment' have, and how do its chunks line up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A science poster reads: 'Protect our local environment.' How many syllables does 'environment' have, and how do its chunks line up? Answer with a single key word, number, tap, or card choice.",
-    "A science poster reads: 'Protect our local environment.' How many syllables does 'environment' have, and how do its chunks line up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, a science poster reads: 'Protect our local environment.' How many syllables does 'environment' have, and how do its chunks line up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-reteach", title: "Take apart big words: another way in",
     skillId: S_ccssEla3Rf3c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3c","steps"],
@@ -1555,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "Place your fingers lightly under your chin and say each chunk while drawing curved scoops under the word on your dry-erase strip. First dot the vowel teams—remember that two vowels working together like 'ai' or 'ea' count as ONE vowel sound! Draw one scoop under each vowel spot ('wa' + 'ter' + 'mel' + 'on'), read the four scoops evenly at your own pace, and then glide them smoothly into 'watermelon.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Place your fingers lightly under your chin and say each chunk while drawing curved scoops under the word on your dry-erase strip. First dot the vowel teams—remember that two vowels working together like 'ai' or 'ea' count as ONE vowel sound! Draw one scoop under each vowel spot ('wa' + 'ter' + 'mel' + 'on'), read the four scoops evenly at your own pace, and then glide them smoothly into 'watermelon.' Listen or read along; use a key word, tap, or card when ready.",
-    "Place your fingers lightly under your chin and say each chunk while drawing curved scoops under the word on your dry-erase strip. First dot the vowel teams—remember that two vowels working together like 'ai' or 'ea' count as ONE vowel sound! Draw one scoop under each vowel spot ('wa' + 'ter' + 'mel' + 'on'), read the four scoops evenly at your own pace, and then glide them smoothly into 'watermelon.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards mirroring the lesson board while reading aloud; no response is required yet. Say: Place your fingers lightly under your chin and say each chunk while drawing curved scoops under the word on your dry-erase strip. First dot the vowel teams—remember that two vowels working together like 'ai' or 'ea' count as ONE vowel sound! Draw one scoop under each vowel spot ('wa' + 'ter' + 'mel' + 'on'), read the four scoops evenly at your own pace, and then glide them smoothly into 'watermelon.'",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-transfer", title: "Take apart big words: weather station placard",
     skillId: S_ccssEla3Rf3c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1568,10 +1349,8 @@ const activities: Activity[] = [
   }, [
     "A school courtyard thermometer sign reads: 'Record the morning temperature in degrees Fahrenheit.' Which syllable breakdown helps decode 'temperature'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school courtyard thermometer sign reads: 'Record the morning temperature in degrees Fahrenheit.' Which syllable breakdown helps decode 'temperature'? Answer with a single key word, number, tap, or card choice.",
-    "A school courtyard thermometer sign reads: 'Record the morning temperature in degrees Fahrenheit.' Which syllable breakdown helps decode 'temperature'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, a school courtyard thermometer sign reads: 'Record the morning temperature in degrees Fahrenheit.' Which syllable breakdown helps decode 'temperature'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3c-show", title: "Take apart big words: show what you know",
     skillId: S_ccssEla3Rf3c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3c","rubric-cards","help-cards"],
@@ -1581,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "A reader comes across the unpracticed word 'hibernating' in a wildlife book. Which strategy and chunking show accurate multisyllabic decoding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reader comes across the unpracticed word 'hibernating' in a wildlife book. Which strategy and chunking show accurate multisyllabic decoding? Answer with a single key word, number, tap, or card choice.",
-    "A reader comes across the unpracticed word 'hibernating' in a wildlife book. Which strategy and chunking show accurate multisyllabic decoding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful syllable-scoop dry-erase strips, colored vowel dots, and multisyllabic word cards on the desk, a reader comes across the unpracticed word 'hibernating' in a wildlife book. Which strategy and chunking show accurate multisyllabic decoding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-instruction", title: "Grade 3 rule-breakers: worked example",
     skillId: S_ccssEla3Rf3d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3d","steps"],
@@ -1593,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Even in third grade, a few everyday words refuse to follow regular spelling rules—we call them Grade 3 rule-breakers or Heart Words! Almost every irregular word still has regular letter sounds you CAN trust, plus just one tricky 'heart part' to learn by sight. For instance, in 'island' the 'l-a-n-d' sounds normal while the 's' is silent; in 'answer' the 'w' stays silent; and in 'although' the chunk 'ough' says long /o/. Practicing rule-breakers inside real sentences locks them in permanently. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even in third grade, a few everyday words refuse to follow regular spelling rules—we call them Grade 3 rule-breakers or Heart Words! Almost every irregular word still has regular letter sounds you CAN trust, plus just one tricky 'heart part' to learn by sight. For instance, in 'island' the 'l-a-n-d' sounds normal while the 's' is silent; in 'answer' the 'w' stays silent; and in 'although' the chunk 'ough' says long /o/. Practicing rule-breakers inside real sentences locks them in permanently. Listen or read along; use a key word, tap, or card when ready.",
-    "Even in third grade, a few everyday words refuse to follow regular spelling rules—we call them Grade 3 rule-breakers or Heart Words! Almost every irregular word still has regular letter sounds you CAN trust, plus just one tricky 'heart part' to learn by sight. For instance, in 'island' the 'l-a-n-d' sounds normal while the 's' is silent; in 'answer' the 'w' stays silent; and in 'although' the chunk 'ough' says long /o/. Practicing rule-breakers inside real sentences locks them in permanently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support mirroring the lesson board while reading aloud; no response is required yet. Say: Even in third grade, a few everyday words refuse to follow regular spelling rules—we call them Grade 3 rule-breakers or Heart Words! Almost every irregular word still has regular letter sounds you CAN trust, plus just one tricky 'heart part' to learn by sight. For instance, in 'island' the 'l-a-n-d' sounds normal while the 's' is silent; in 'answer' the 'w' stays silent; and in 'although' the chunk 'ough' says long /o/. Practicing rule-breakers inside real sentences locks them in permanently.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-guided", title: "Grade 3 rule-breakers: guided practice",
     skillId: S_ccssEla3Rf3d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3d","steps"],
@@ -1606,10 +1381,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word 'island' in 'Island Journal'. Which part follows regular sounds, and which letter is the silent heart-part? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word 'island' in 'Island Journal'. Which part follows regular sounds, and which letter is the silent heart-part? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word 'island' in 'Island Journal'. Which part follows regular sounds, and which letter is the silent heart-part? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, look at the word 'island' in 'Island Journal'. Which part follows regular sounds, and which letter is the silent heart-part? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-independent", title: "Grade 3 rule-breakers: independent check",
     skillId: S_ccssEla3Rf3d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3d"],
@@ -1619,10 +1392,8 @@ const activities: Activity[] = [
   }, [
     "In the last sentence of 'Island Journal' ('Nobody knew the answer to when the morning ferry would return'), which letter in 'answer' is silent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the last sentence of 'Island Journal' ('Nobody knew the answer to when the morning ferry would return'), which letter in 'answer' is silent? Answer with a single key word, number, tap, or card choice.",
-    "In the last sentence of 'Island Journal' ('Nobody knew the answer to when the morning ferry would return'), which letter in 'answer' is silent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, in the last sentence of 'Island Journal' ('Nobody knew the answer to when the morning ferry would return'), which letter in 'answer' is silent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-match", title: "Grade 3 rule-breakers: sort and match",
     skillId: S_ccssEla3Rf3d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3d"],
@@ -1637,10 +1408,8 @@ const activities: Activity[] = [
   }, [
     "Match each Grade 3 irregular word from 'Island Journal' to the specific rule-breaking heart-part to remember. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Grade 3 irregular word from 'Island Journal' to the specific rule-breaking heart-part to remember. Tap, slide, or name each matching pair.",
-    "Match each Grade 3 irregular word from 'Island Journal' to the specific rule-breaking heart-part to remember. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, match each Grade 3 irregular word from 'Island Journal' to the specific rule-breaking heart-part to remember. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-check", title: "Grade 3 rule-breakers: formative check",
     skillId: S_ccssEla3Rf3d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3d","rubric-cards"],
@@ -1650,10 +1419,8 @@ const activities: Activity[] = [
   }, [
     "Read the opening clause of 'Island Journal': 'Although gray clouds rolled past...' How is the irregular chunk 'ough' pronounced in 'although'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the opening clause of 'Island Journal': 'Although gray clouds rolled past...' How is the irregular chunk 'ough' pronounced in 'although'? Answer with a single key word, number, tap, or card choice.",
-    "Read the opening clause of 'Island Journal': 'Although gray clouds rolled past...' How is the irregular chunk 'ough' pronounced in 'although'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, read the opening clause of 'Island Journal': 'Although gray clouds rolled past...' How is the irregular chunk 'ough' pronounced in 'although'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-reteach", title: "Grade 3 rule-breakers: another way in",
     skillId: S_ccssEla3Rf3d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-3d","steps"],
@@ -1662,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "Write each rule-breaker in dark pencil on an index card, then trace ONLY the tricky heart-part with a red marker and draw a tiny heart above it: the silent 's' in 'i[s]land', the silent 'w' in 'ans[w]er', the 't' in 'lis[t]en', and the 'ough' in 'en[ough]'. Read the word three times—first on the card, then twice inside real sentences—so your eyes recognize both the regular frame and the red heart-part effortlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write each rule-breaker in dark pencil on an index card, then trace ONLY the tricky heart-part with a red marker and draw a tiny heart above it: the silent 's' in 'i[s]land', the silent 'w' in 'ans[w]er', the 't' in 'lis[t]en', and the 'ough' in 'en[ough]'. Read the word three times—first on the card, then twice inside real sentences—so your eyes recognize both the regular frame and the red heart-part effortlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Write each rule-breaker in dark pencil on an index card, then trace ONLY the tricky heart-part with a red marker and draw a tiny heart above it: the silent 's' in 'i[s]land', the silent 'w' in 'ans[w]er', the 't' in 'lis[t]en', and the 'ough' in 'en[ough]'. Read the word three times—first on the card, then twice inside real sentences—so your eyes recognize both the regular frame and the red heart-part effortlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support mirroring the lesson board while reading aloud; no response is required yet. Say: Write each rule-breaker in dark pencil on an index card, then trace ONLY the tricky heart-part with a red marker and draw a tiny heart above it: the silent 's' in 'i[s]land', the silent 'w' in 'ans[w]er', the 't' in 'lis[t]en', and the 'ough' in 'en[ough]'. Read the word three times—first on the card, then twice inside real sentences—so your eyes recognize both the regular frame and the red heart-part effortlessly.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-transfer", title: "Grade 3 rule-breakers: history museum audio transcript",
     skillId: S_ccssEla3Rf3d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1676,10 +1441,8 @@ const activities: Activity[] = [
   }, [
     "A museum tour card reads: 'Visitors walk through the stone archway to reach the model castle.' Which irregular spelling parts appear in 'through' and 'castle'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A museum tour card reads: 'Visitors walk through the stone archway to reach the model castle.' Which irregular spelling parts appear in 'through' and 'castle'? Answer with a single key word, number, tap, or card choice.",
-    "A museum tour card reads: 'Visitors walk through the stone archway to reach the model castle.' Which irregular spelling parts appear in 'through' and 'castle'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, a museum tour card reads: 'Visitors walk through the stone archway to reach the model castle.' Which irregular spelling parts appear in 'through' and 'castle'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-3d-show", title: "Grade 3 rule-breakers: show what you know",
     skillId: S_ccssEla3Rf3d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-3d","rubric-cards","help-cards"],
@@ -1690,10 +1453,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses and explains the Grade 3 irregular words 'enough' and 'through' accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence uses and explains the Grade 3 irregular words 'enough' and 'through' accurately? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence uses and explains the Grade 3 irregular words 'enough' and 'through' accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Heart-Word cards with highlighted rule-breaking letters, sentence-context strips, and read-aloud audio support on the desk, which sentence uses and explains the Grade 3 irregular words 'enough' and 'through' accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-instruction", title: "Read grade 3 texts with a plan: worked example",
     skillId: S_ccssEla3Rf4a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4a","steps"],
@@ -1702,10 +1463,8 @@ const activities: Activity[] = [
   }, [
     "Purposeful readers decide WHY they are reading before their eyes hit line one, and they read at their own comfortable pace to match that plan. If your purpose is to locate a single fact—like what time a gecko eats—you can scan the bold headings and jump straight to 'Feeding Routine.' If your purpose is to learn how to handle the gecko safely, you slow down, read every word of 'Gentle Handling' carefully, and double-check that you understand every safety step. Follow the worked example step by step; replay or pause any part before continuing.",
     "Purposeful readers decide WHY they are reading before their eyes hit line one, and they read at their own comfortable pace to match that plan. If your purpose is to locate a single fact—like what time a gecko eats—you can scan the bold headings and jump straight to 'Feeding Routine.' If your purpose is to learn how to handle the gecko safely, you slow down, read every word of 'Gentle Handling' carefully, and double-check that you understand every safety step. Listen or read along; use a key word, tap, or card when ready.",
-    "Purposeful readers decide WHY they are reading before their eyes hit line one, and they read at their own comfortable pace to match that plan. If your purpose is to locate a single fact—like what time a gecko eats—you can scan the bold headings and jump straight to 'Feeding Routine.' If your purpose is to learn how to handle the gecko safely, you slow down, read every word of 'Gentle Handling' carefully, and double-check that you understand every safety step. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards mirroring the lesson board while reading aloud; no response is required yet. Say: Purposeful readers decide WHY they are reading before their eyes hit line one, and they read at their own comfortable pace to match that plan. If your purpose is to locate a single fact—like what time a gecko eats—you can scan the bold headings and jump straight to 'Feeding Routine.' If your purpose is to learn how to handle the gecko safely, you slow down, read every word of 'Gentle Handling' carefully, and double-check that you understand every safety step.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-guided", title: "Read grade 3 texts with a plan: guided practice",
     skillId: S_ccssEla3Rf4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4a","steps"],
@@ -1715,10 +1474,8 @@ const activities: Activity[] = [
   }, [
     "Your reading purpose is to find out whether you may feed a classroom gecko beetles caught on the playground. How should you read 'Caring for a Classroom Leopard Gecko', and what answer do you find? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your reading purpose is to find out whether you may feed a classroom gecko beetles caught on the playground. How should you read 'Caring for a Classroom Leopard Gecko', and what answer do you find? Answer with a single key word, number, tap, or card choice.",
-    "Your reading purpose is to find out whether you may feed a classroom gecko beetles caught on the playground. How should you read 'Caring for a Classroom Leopard Gecko', and what answer do you find? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, your reading purpose is to find out whether you may feed a classroom gecko beetles caught on the playground. How should you read 'Caring for a Classroom Leopard Gecko', and what answer do you find? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-independent", title: "Read grade 3 texts with a plan: independent check",
     skillId: S_ccssEla3Rf4a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4a"],
@@ -1728,10 +1485,8 @@ const activities: Activity[] = [
   }, [
     "Now your purpose changes: tomorrow it is your turn to hold the gecko during science workshop, and you must follow every safety rule accurately. How should you adjust your reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now your purpose changes: tomorrow it is your turn to hold the gecko during science workshop, and you must follow every safety rule accurately. How should you adjust your reading? Answer with a single key word, number, tap, or card choice.",
-    "Now your purpose changes: tomorrow it is your turn to hold the gecko during science workshop, and you must follow every safety rule accurately. How should you adjust your reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, now your purpose changes: tomorrow it is your turn to hold the gecko during science workshop, and you must follow every safety rule accurately. How should you adjust your reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-match", title: "Read grade 3 texts with a plan: sort and match",
     skillId: S_ccssEla3Rf4a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4a"],
@@ -1746,10 +1501,8 @@ const activities: Activity[] = [
   }, [
     "Match each reading purpose to the self-paced reading plan that fits it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each reading purpose to the self-paced reading plan that fits it best. Tap, slide, or name each matching pair.",
-    "Match each reading purpose to the self-paced reading plan that fits it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, match each reading purpose to the self-paced reading plan that fits it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-check", title: "Read grade 3 texts with a plan: formative check",
     skillId: S_ccssEla3Rf4a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4a","rubric-cards"],
@@ -1759,10 +1512,8 @@ const activities: Activity[] = [
   }, [
     "According to 'Caring for a Classroom Leopard Gecko', why does the 'Habitat' section call for TWO different caves inside the tank? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to 'Caring for a Classroom Leopard Gecko', why does the 'Habitat' section call for TWO different caves inside the tank? Answer with a single key word, number, tap, or card choice.",
-    "According to 'Caring for a Classroom Leopard Gecko', why does the 'Habitat' section call for TWO different caves inside the tank? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, according to 'Caring for a Classroom Leopard Gecko', why does the 'Habitat' section call for TWO different caves inside the tank? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-reteach", title: "Read grade 3 texts with a plan: another way in",
     skillId: S_ccssEla3Rf4a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4a","steps"],
@@ -1771,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Before reading any Grade 3 text, flip your Reading-Purpose Bookmark to either the Magnifying Glass ('Hunt for one detail') or the Slow-Down Toolbox ('Master every idea'). Notice how good reading is NEVER about rushing—it is about matching your pace to your job. Whether you read aloud, silently, or with a read-aloud device, pausing to check 'Did I get what I came for?' proves your plan worked. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before reading any Grade 3 text, flip your Reading-Purpose Bookmark to either the Magnifying Glass ('Hunt for one detail') or the Slow-Down Toolbox ('Master every idea'). Notice how good reading is NEVER about rushing—it is about matching your pace to your job. Whether you read aloud, silently, or with a read-aloud device, pausing to check 'Did I get what I came for?' proves your plan worked. Listen or read along; use a key word, tap, or card when ready.",
-    "Before reading any Grade 3 text, flip your Reading-Purpose Bookmark to either the Magnifying Glass ('Hunt for one detail') or the Slow-Down Toolbox ('Master every idea'). Notice how good reading is NEVER about rushing—it is about matching your pace to your job. Whether you read aloud, silently, or with a read-aloud device, pausing to check 'Did I get what I came for?' proves your plan worked. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before reading any Grade 3 text, flip your Reading-Purpose Bookmark to either the Magnifying Glass ('Hunt for one detail') or the Slow-Down Toolbox ('Master every idea'). Notice how good reading is NEVER about rushing—it is about matching your pace to your job. Whether you read aloud, silently, or with a read-aloud device, pausing to check 'Did I get what I came for?' proves your plan worked.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-transfer", title: "Read grade 3 texts with a plan: board game instruction booklet",
     skillId: S_ccssEla3Rf4a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1785,10 +1534,8 @@ const activities: Activity[] = [
   }, [
     "You and a friend are opening a brand-new strategy board game. First you want to know how many cards each player starts with; next you want to understand how winning points are scored. How should you read the rulebook? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You and a friend are opening a brand-new strategy board game. First you want to know how many cards each player starts with; next you want to understand how winning points are scored. How should you read the rulebook? Answer with a single key word, number, tap, or card choice.",
-    "You and a friend are opening a brand-new strategy board game. First you want to know how many cards each player starts with; next you want to understand how winning points are scored. How should you read the rulebook? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, you and a friend are opening a brand-new strategy board game. First you want to know how many cards each player starts with; next you want to understand how winning points are scored. How should you read the rulebook? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4a-show", title: "Read grade 3 texts with a plan: show what you know",
     skillId: S_ccssEla3Rf4a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4a","rubric-cards","help-cards"],
@@ -1799,10 +1546,8 @@ const activities: Activity[] = [
   }, [
     "A student sets the purpose 'Make a complete checklist for our first evening gecko feeding.' Which reading plan and understanding check match that purpose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student sets the purpose 'Make a complete checklist for our first evening gecko feeding.' Which reading plan and understanding check match that purpose? Answer with a single key word, number, tap, or card choice.",
-    "A student sets the purpose 'Make a complete checklist for our first evening gecko feeding.' Which reading plan and understanding check match that purpose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reading-purpose bookmark (Locate One Fact / Learn Every Step / Enjoy a Story), sticky flags, and self-paced Grade 3 text cards on the desk, a student sets the purpose 'Make a complete checklist for our first evening gecko feeding.' Which reading plan and understanding check match that purpose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-instruction", title: "Make prose and poems sound right: worked example",
     skillId: S_ccssEla3Rf4b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4b","steps"],
@@ -1811,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Reading prose and poetry aloud—or rehearsing expressive phrasing with a speech device—means making your voice match the author's style at your own steady pace. In prose, punctuation drives your expression: quotation marks and an exclamation mark tell you Tessa calls out with lively energy, while a comma marks a short breath inside a flowing sentence. In poetry, rhythm and line breaks shape the music, and the blank space between stanzas asks for a longer, calmer pause than a comma inside a paragraph. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading prose and poetry aloud—or rehearsing expressive phrasing with a speech device—means making your voice match the author's style at your own steady pace. In prose, punctuation drives your expression: quotation marks and an exclamation mark tell you Tessa calls out with lively energy, while a comma marks a short breath inside a flowing sentence. In poetry, rhythm and line breaks shape the music, and the blank space between stanzas asks for a longer, calmer pause than a comma inside a paragraph. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading prose and poetry aloud—or rehearsing expressive phrasing with a speech device—means making your voice match the author's style at your own steady pace. In prose, punctuation drives your expression: quotation marks and an exclamation mark tell you Tessa calls out with lively energy, while a comma marks a short breath inside a flowing sentence. In poetry, rhythm and line breaks shape the music, and the blank space between stanzas asks for a longer, calmer pause than a comma inside a paragraph. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support mirroring the lesson board while reading aloud; no response is required yet. Say: Reading prose and poetry aloud—or rehearsing expressive phrasing with a speech device—means making your voice match the author's style at your own steady pace. In prose, punctuation drives your expression: quotation marks and an exclamation mark tell you Tessa calls out with lively energy, while a comma marks a short breath inside a flowing sentence. In poetry, rhythm and line breaks shape the music, and the blank space between stanzas asks for a longer, calmer pause than a comma inside a paragraph.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-guided", title: "Make prose and poems sound right: guided practice",
     skillId: S_ccssEla3Rf4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4b","steps"],
@@ -1824,10 +1567,8 @@ const activities: Activity[] = [
   }, [
     "Look at the first sentence of the prose passage 'Autumn Kite': '\"Hold the string steady!\" Tessa called out.' How do the quotation marks and exclamation mark shape your reading? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the first sentence of the prose passage 'Autumn Kite': '\"Hold the string steady!\" Tessa called out.' How do the quotation marks and exclamation mark shape your reading? Answer with a single key word, number, tap, or card choice.",
-    "Look at the first sentence of the prose passage 'Autumn Kite': '\"Hold the string steady!\" Tessa called out.' How do the quotation marks and exclamation mark shape your reading? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, look at the first sentence of the prose passage 'Autumn Kite': '\"Hold the string steady!\" Tessa called out.' How do the quotation marks and exclamation mark shape your reading? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-independent", title: "Make prose and poems sound right: independent check",
     skillId: S_ccssEla3Rf4b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4b"],
@@ -1837,10 +1578,8 @@ const activities: Activity[] = [
   }, [
     "In the poem 'Pine Wind', how should your phrasing handle the empty line between Stanza 1 ('...across the sky.') and Stanza 2 ('Quiet cones drop...')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the poem 'Pine Wind', how should your phrasing handle the empty line between Stanza 1 ('...across the sky.') and Stanza 2 ('Quiet cones drop...')? Answer with a single key word, number, tap, or card choice.",
-    "In the poem 'Pine Wind', how should your phrasing handle the empty line between Stanza 1 ('...across the sky.') and Stanza 2 ('Quiet cones drop...')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, in the poem 'Pine Wind', how should your phrasing handle the empty line between Stanza 1 ('...across the sky.') and Stanza 2 ('Quiet cones drop...')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-match", title: "Make prose and poems sound right: sort and match",
     skillId: S_ccssEla3Rf4b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4b"],
@@ -1855,10 +1594,8 @@ const activities: Activity[] = [
   }, [
     "Match each text feature in prose or poetry to the phrasing or expression cue it gives a reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each text feature in prose or poetry to the phrasing or expression cue it gives a reader. Tap, slide, or name each matching pair.",
-    "Match each text feature in prose or poetry to the phrasing or expression cue it gives a reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, match each text feature in prose or poetry to the phrasing or expression cue it gives a reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-check", title: "Make prose and poems sound right: formative check",
     skillId: S_ccssEla3Rf4b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4b","rubric-cards"],
@@ -1868,10 +1605,8 @@ const activities: Activity[] = [
   }, [
     "Why does practicing a Grade 3 poem or prose passage two or three times at your own pace improve how it sounds? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does practicing a Grade 3 poem or prose passage two or three times at your own pace improve how it sounds? Answer with a single key word, number, tap, or card choice.",
-    "Why does practicing a Grade 3 poem or prose passage two or three times at your own pace improve how it sounds? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, why does practicing a Grade 3 poem or prose passage two or three times at your own pace improve how it sounds? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-reteach", title: "Make prose and poems sound right: another way in",
     skillId: S_ccssEla3Rf4b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4b","steps"],
@@ -1880,10 +1615,8 @@ const activities: Activity[] = [
   }, [
     "Grab a pencil and lightly mark one slash (/) at commas and soft line breaks, and two slashes (//) at periods and stanza gaps. Whether you read with your own voice or program phrases on a speech device, scoop three or four words together instead of chopping one word at a time. Rehearsing once for accuracy, once for smooth phrasing, and once for mood makes both prose stories and poems come alive. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grab a pencil and lightly mark one slash (/) at commas and soft line breaks, and two slashes (//) at periods and stanza gaps. Whether you read with your own voice or program phrases on a speech device, scoop three or four words together instead of chopping one word at a time. Rehearsing once for accuracy, once for smooth phrasing, and once for mood makes both prose stories and poems come alive. Listen or read along; use a key word, tap, or card when ready.",
-    "Grab a pencil and lightly mark one slash (/) at commas and soft line breaks, and two slashes (//) at periods and stanza gaps. Whether you read with your own voice or program phrases on a speech device, scoop three or four words together instead of chopping one word at a time. Rehearsing once for accuracy, once for smooth phrasing, and once for mood makes both prose stories and poems come alive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support mirroring the lesson board while reading aloud; no response is required yet. Say: Grab a pencil and lightly mark one slash (/) at commas and soft line breaks, and two slashes (//) at periods and stanza gaps. Whether you read with your own voice or program phrases on a speech device, scoop three or four words together instead of chopping one word at a time. Rehearsing once for accuracy, once for smooth phrasing, and once for mood makes both prose stories and poems come alive.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-transfer", title: "Make prose and poems sound right: classroom poetry café rehearsal",
     skillId: S_ccssEla3Rf4b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -1894,10 +1627,8 @@ const activities: Activity[] = [
   }, [
     "Priya is practicing a gentle two-stanza bedtime poem about fireflies to share aloud with classmates. On her first try, she reads every word evenly like a grocery list. What change on her second reading will make the poem sound right? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya is practicing a gentle two-stanza bedtime poem about fireflies to share aloud with classmates. On her first try, she reads every word evenly like a grocery list. What change on her second reading will make the poem sound right? Answer with a single key word, number, tap, or card choice.",
-    "Priya is practicing a gentle two-stanza bedtime poem about fireflies to share aloud with classmates. On her first try, she reads every word evenly like a grocery list. What change on her second reading will make the poem sound right? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, priya is practicing a gentle two-stanza bedtime poem about fireflies to share aloud with classmates. On her first try, she reads every word evenly like a grocery list. What change on her second reading will make the poem sound right? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4b-show", title: "Make prose and poems sound right: show what you know",
     skillId: S_ccssEla3Rf4b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4b","rubric-cards","help-cards"],
@@ -1908,10 +1639,8 @@ const activities: Activity[] = [
   }, [
     "Compare how a practiced reader performs 'Autumn Kite' (prose) versus 'Pine Wind' (poetry) from the stimulus. Which statement captures the difference accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare how a practiced reader performs 'Autumn Kite' (prose) versus 'Pine Wind' (poetry) from the stimulus. Which statement captures the difference accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare how a practiced reader performs 'Autumn Kite' (prose) versus 'Pine Wind' (poetry) from the stimulus. Which statement captures the difference accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful prose-and-poetry phrase cards, slash-mark phrasing strips (/ and //), and audio or speech-device playback support on the desk, compare how a practiced reader performs 'Autumn Kite' (prose) versus 'Pine Wind' (poetry) from the stimulus. Which statement captures the difference accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-instruction", title: "Fix understanding, not just words: worked example",
     skillId: S_ccssEla3Rf4c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4c","steps"],
@@ -1920,10 +1649,8 @@ const activities: Activity[] = [
   }, [
     "Fluent third-grade readers do not just fix a mispronounced word—they fix understanding! Whenever a sentence suddenly sounds odd or confusing, hit pause right away. Check the surrounding context clues, adjust how you read the tricky word (especially homographs spelled alike such as 'wind' or 'bow', or lookalikes like 'desert' and 'dessert'), and reread the whole sentence so the entire idea clicks back into focus. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fluent third-grade readers do not just fix a mispronounced word—they fix understanding! Whenever a sentence suddenly sounds odd or confusing, hit pause right away. Check the surrounding context clues, adjust how you read the tricky word (especially homographs spelled alike such as 'wind' or 'bow', or lookalikes like 'desert' and 'dessert'), and reread the whole sentence so the entire idea clicks back into focus. Listen or read along; use a key word, tap, or card when ready.",
-    "Fluent third-grade readers do not just fix a mispronounced word—they fix understanding! Whenever a sentence suddenly sounds odd or confusing, hit pause right away. Check the surrounding context clues, adjust how you read the tricky word (especially homographs spelled alike such as 'wind' or 'bow', or lookalikes like 'desert' and 'dessert'), and reread the whole sentence so the entire idea clicks back into focus. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Fluent third-grade readers do not just fix a mispronounced word—they fix understanding! Whenever a sentence suddenly sounds odd or confusing, hit pause right away. Check the surrounding context clues, adjust how you read the tricky word (especially homographs spelled alike such as 'wind' or 'bow', or lookalikes like 'desert' and 'dessert'), and reread the whole sentence so the entire idea clicks back into focus.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-guided", title: "Fix understanding, not just words: guided practice",
     skillId: S_ccssEla3Rf4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4c","steps"],
@@ -1933,10 +1660,8 @@ const activities: Activity[] = [
   }, [
     "While reading 'Grandpa's Clock Shop', a reader first says 'wind' (like blowing air) in 'Grandpa had to wind the brass mantel clock with a tiny brass key.' How do context clues help repair BOTH the word and the meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reading 'Grandpa's Clock Shop', a reader first says 'wind' (like blowing air) in 'Grandpa had to wind the brass mantel clock with a tiny brass key.' How do context clues help repair BOTH the word and the meaning? Answer with a single key word, number, tap, or card choice.",
-    "While reading 'Grandpa's Clock Shop', a reader first says 'wind' (like blowing air) in 'Grandpa had to wind the brass mantel clock with a tiny brass key.' How do context clues help repair BOTH the word and the meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, while reading 'Grandpa's Clock Shop', a reader first says 'wind' (like blowing air) in 'Grandpa had to wind the brass mantel clock with a tiny brass key.' How do context clues help repair BOTH the word and the meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-independent", title: "Fix understanding, not just words: independent check",
     skillId: S_ccssEla3Rf4c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4c"],
@@ -1946,10 +1671,8 @@ const activities: Activity[] = [
   }, [
     "Read this sentence aloud: 'Camels travel for miles across the rocky desert without drinking.' Suppose a reader accidentally reads 'dessert' (sweet treat). What shows a full repair of both word and understanding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this sentence aloud: 'Camels travel for miles across the rocky desert without drinking.' Suppose a reader accidentally reads 'dessert' (sweet treat). What shows a full repair of both word and understanding? Answer with a single key word, number, tap, or card choice.",
-    "Read this sentence aloud: 'Camels travel for miles across the rocky desert without drinking.' Suppose a reader accidentally reads 'dessert' (sweet treat). What shows a full repair of both word and understanding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, read this sentence aloud: 'Camels travel for miles across the rocky desert without drinking.' Suppose a reader accidentally reads 'dessert' (sweet treat). What shows a full repair of both word and understanding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-match", title: "Fix understanding, not just words: sort and match",
     skillId: S_ccssEla3Rf4c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4c"],
@@ -1964,10 +1687,8 @@ const activities: Activity[] = [
   }, [
     "Match each context sentence to the repaired pronunciation and meaning of its homograph. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each context sentence to the repaired pronunciation and meaning of its homograph. Tap, slide, or name each matching pair.",
-    "Match each context sentence to the repaired pronunciation and meaning of its homograph. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, match each context sentence to the repaired pronunciation and meaning of its homograph. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-check", title: "Fix understanding, not just words: formative check",
     skillId: S_ccssEla3Rf4c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4c","rubric-cards"],
@@ -1977,10 +1698,8 @@ const activities: Activity[] = [
   }, [
     "After fixing one misread word in a tricky paragraph, why should a reader reread the full sentence instead of jumping straight ahead? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After fixing one misread word in a tricky paragraph, why should a reader reread the full sentence instead of jumping straight ahead? Answer with a single key word, number, tap, or card choice.",
-    "After fixing one misread word in a tricky paragraph, why should a reader reread the full sentence instead of jumping straight ahead? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, after fixing one misread word in a tricky paragraph, why should a reader reread the full sentence instead of jumping straight ahead? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-reteach", title: "Fix understanding, not just words: another way in",
     skillId: S_ccssEla3Rf4c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rf-4c","steps"],
@@ -1989,10 +1708,8 @@ const activities: Activity[] = [
   }, [
     "Keep the four-step Repair Card beside your book: (1) Clunk Alert—notice the exact moment a sentence stops making sense; (2) Look Around—read the clues right before and after the confusing word; (3) Fix the Word—test another pronunciation or look closer at the middle letters; (4) Say the Meaning—reread the sentence smoothly and explain what it actually tells you in your own words. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep the four-step Repair Card beside your book: (1) Clunk Alert—notice the exact moment a sentence stops making sense; (2) Look Around—read the clues right before and after the confusing word; (3) Fix the Word—test another pronunciation or look closer at the middle letters; (4) Say the Meaning—reread the sentence smoothly and explain what it actually tells you in your own words. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep the four-step Repair Card beside your book: (1) Clunk Alert—notice the exact moment a sentence stops making sense; (2) Look Around—read the clues right before and after the confusing word; (3) Fix the Word—test another pronunciation or look closer at the middle letters; (4) Say the Meaning—reread the sentence smoothly and explain what it actually tells you in your own words. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Keep the four-step Repair Card beside your book: (1) Clunk Alert—notice the exact moment a sentence stops making sense; (2) Look Around—read the clues right before and after the confusing word; (3) Fix the Word—test another pronunciation or look closer at the middle letters; (4) Say the Meaning—reread the sentence smoothly and explain what it actually tells you in your own words.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-transfer", title: "Fix understanding, not just words: science lab procedure card",
     skillId: S_ccssEla3Rf4c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2003,10 +1720,8 @@ const activities: Activity[] = [
   }, [
     "During an experiment, Devon reads: 'Carefully poor warm water into the clear beaker,' pauses because 'poor warm water' makes no sense, and rereads 'pour warm water.' What corrected meaning does he now follow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an experiment, Devon reads: 'Carefully poor warm water into the clear beaker,' pauses because 'poor warm water' makes no sense, and rereads 'pour warm water.' What corrected meaning does he now follow? Answer with a single key word, number, tap, or card choice.",
-    "During an experiment, Devon reads: 'Carefully poor warm water into the clear beaker,' pauses because 'poor warm water' makes no sense, and rereads 'pour warm water.' What corrected meaning does he now follow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, during an experiment, Devon reads: 'Carefully poor warm water into the clear beaker,' pauses because 'poor warm water' makes no sense, and rereads 'pour warm water.' What corrected meaning does he now follow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rf-4c-show", title: "Fix understanding, not just words: show what you know",
     skillId: S_ccssEla3Rf4c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rf-4c","rubric-cards","help-cards"],
@@ -2017,10 +1732,8 @@ const activities: Activity[] = [
   }, [
     "Look at the final sentence of 'Grandpa's Clock Shop': 'a neat red bow sat atop a wrapped parcel while a wooden violin bow leaned beside a jar of rosin.' If a reader first got confused thinking both bows were tied ribbons, how do they repair understanding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the final sentence of 'Grandpa's Clock Shop': 'a neat red bow sat atop a wrapped parcel while a wooden violin bow leaned beside a jar of rosin.' If a reader first got confused thinking both bows were tied ribbons, how do they repair understanding? Answer with a single key word, number, tap, or card choice.",
-    "Look at the final sentence of 'Grandpa's Clock Shop': 'a neat red bow sat atop a wrapped parcel while a wooden violin bow leaned beside a jar of rosin.' If a reader first got confused thinking both bows were tied ribbons, how do they repair understanding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Self-Check Repair Card (Stop -> Check Context -> Fix Word -> Reread Idea) and homograph sentence strips on the desk, look at the final sentence of 'Grandpa's Clock Shop': 'a neat red bow sat atop a wrapped parcel while a wooden violin bow leaned beside a jar of rosin.' If a reader first got confused thinking both bows were tied ribbons, how do they repair understanding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-instruction", title: "Point to the proof in the facts: worked example",
     skillId: S_ccssEla3Ri1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-1","steps"],
@@ -2029,10 +1742,8 @@ const activities: Activity[] = [
   }, [
     "In informational reading, strong answers never rely on guesses from memory—they point straight back to the exact sentence in the text that proves them! When you answer a question about 'How Beavers Engineer Ponds', highlight or quote the exact line that backs up your answer. Just as importantly, if a claim sounds tempting yet the passage actually contradicts it or leaves it out, use the text's exact words to reject or revise that claim. Follow the worked example step by step; replay or pause any part before continuing.",
     "In informational reading, strong answers never rely on guesses from memory—they point straight back to the exact sentence in the text that proves them! When you answer a question about 'How Beavers Engineer Ponds', highlight or quote the exact line that backs up your answer. Just as importantly, if a claim sounds tempting yet the passage actually contradicts it or leaves it out, use the text's exact words to reject or revise that claim. Listen or read along; use a key word, tap, or card when ready.",
-    "In informational reading, strong answers never rely on guesses from memory—they point straight back to the exact sentence in the text that proves them! When you answer a question about 'How Beavers Engineer Ponds', highlight or quote the exact line that backs up your answer. Just as importantly, if a claim sounds tempting yet the passage actually contradicts it or leaves it out, use the text's exact words to reject or revise that claim. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets mirroring the lesson board while reading aloud; no response is required yet. Say: In informational reading, strong answers never rely on guesses from memory—they point straight back to the exact sentence in the text that proves them! When you answer a question about 'How Beavers Engineer Ponds', highlight or quote the exact line that backs up your answer. Just as importantly, if a claim sounds tempting yet the passage actually contradicts it or leaves it out, use the text's exact words to reject or revise that claim.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-guided", title: "Point to the proof in the facts: guided practice",
     skillId: S_ccssEla3Ri1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-1","steps"],
@@ -2042,10 +1753,8 @@ const activities: Activity[] = [
   }, [
     "According to 'How Beavers Engineer Ponds', how does a beaver alert its family when a predator comes close, and which sentence proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to 'How Beavers Engineer Ponds', how does a beaver alert its family when a predator comes close, and which sentence proves it? Answer with a single key word, number, tap, or card choice.",
-    "According to 'How Beavers Engineer Ponds', how does a beaver alert its family when a predator comes close, and which sentence proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, according to 'How Beavers Engineer Ponds', how does a beaver alert its family when a predator comes close, and which sentence proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-independent", title: "Point to the proof in the facts: independent check",
     skillId: S_ccssEla3Ri1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-1"],
@@ -2055,10 +1764,8 @@ const activities: Activity[] = [
   }, [
     "A classmate claims, 'Beavers build stick lodges with wide front doors on dry grassy hills.' How does the text show this claim is unsupported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate claims, 'Beavers build stick lodges with wide front doors on dry grassy hills.' How does the text show this claim is unsupported? Answer with a single key word, number, tap, or card choice.",
-    "A classmate claims, 'Beavers build stick lodges with wide front doors on dry grassy hills.' How does the text show this claim is unsupported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, a classmate claims, 'Beavers build stick lodges with wide front doors on dry grassy hills.' How does the text show this claim is unsupported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-match", title: "Point to the proof in the facts: sort and match",
     skillId: S_ccssEla3Ri1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-1"],
@@ -2073,10 +1780,8 @@ const activities: Activity[] = [
   }, [
     "Match each factual question about beavers to the exact text evidence from the passage that settles it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each factual question about beavers to the exact text evidence from the passage that settles it. Tap, slide, or name each matching pair.",
-    "Match each factual question about beavers to the exact text evidence from the passage that settles it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, match each factual question about beavers to the exact text evidence from the passage that settles it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-check", title: "Point to the proof in the facts: formative check",
     skillId: S_ccssEla3Ri1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-1","rubric-cards"],
@@ -2086,10 +1791,8 @@ const activities: Activity[] = [
   }, [
     "Another reader writes: 'Chewing saplings makes a beaver's front teeth fall out.' Which revision aligns directly with the passage? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Another reader writes: 'Chewing saplings makes a beaver's front teeth fall out.' Which revision aligns directly with the passage? Answer with a single key word, number, tap, or card choice.",
-    "Another reader writes: 'Chewing saplings makes a beaver's front teeth fall out.' Which revision aligns directly with the passage? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, another reader writes: 'Chewing saplings makes a beaver's front teeth fall out.' Which revision aligns directly with the passage? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-reteach", title: "Point to the proof in the facts: another way in",
     skillId: S_ccssEla3Ri1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-1","steps"],
@@ -2098,10 +1801,8 @@ const activities: Activity[] = [
   }, [
     "Use the Finger-on-the-Fact check before choosing any answer: place a real strip of colored tape directly under the words in the passage that answer the question. If your tape cannot land on a real sentence supporting the idea—or if the taped sentence says the opposite—stop and revise right away! Treating the passage like a witness stand keeps every informational answer rock-solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the Finger-on-the-Fact check before choosing any answer: place a real strip of colored tape directly under the words in the passage that answer the question. If your tape cannot land on a real sentence supporting the idea—or if the taped sentence says the opposite—stop and revise right away! Treating the passage like a witness stand keeps every informational answer rock-solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the Finger-on-the-Fact check before choosing any answer: place a real strip of colored tape directly under the words in the passage that answer the question. If your tape cannot land on a real sentence supporting the idea—or if the taped sentence says the opposite—stop and revise right away! Treating the passage like a witness stand keeps every informational answer rock-solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets mirroring the lesson board while reading aloud; no response is required yet. Say: Use the Finger-on-the-Fact check before choosing any answer: place a real strip of colored tape directly under the words in the passage that answer the question. If your tape cannot land on a real sentence supporting the idea—or if the taped sentence says the opposite—stop and revise right away! Treating the passage like a witness stand keeps every informational answer rock-solid.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-transfer", title: "Point to the proof in the facts: aquarium penguin fact card",
     skillId: S_ccssEla3Ri1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2112,10 +1813,8 @@ const activities: Activity[] = [
   }, [
     "An exhibit sign reads: 'Emperor penguins huddle in tight circles during Antarctic blizzards and take turns shifting from the chilly outer rim to the warm center.' A visitor says, 'Only the biggest penguins stand in the warm middle.' What does the text prove? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An exhibit sign reads: 'Emperor penguins huddle in tight circles during Antarctic blizzards and take turns shifting from the chilly outer rim to the warm center.' A visitor says, 'Only the biggest penguins stand in the warm middle.' What does the text prove? Answer with a single key word, number, tap, or card choice.",
-    "An exhibit sign reads: 'Emperor penguins huddle in tight circles during Antarctic blizzards and take turns shifting from the chilly outer rim to the warm center.' A visitor says, 'Only the biggest penguins stand in the warm middle.' What does the text prove? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, an exhibit sign reads: 'Emperor penguins huddle in tight circles during Antarctic blizzards and take turns shifting from the chilly outer rim to the warm center.' A visitor says, 'Only the biggest penguins stand in the warm middle.' What does the text prove? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-1-show", title: "Point to the proof in the facts: show what you know",
     skillId: S_ccssEla3Ri1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-1","rubric-cards","help-cards"],
@@ -2126,10 +1825,8 @@ const activities: Activity[] = [
   }, [
     "Which answer accurately uses text evidence from 'How Beavers Engineer Ponds' to explain how beaver dams affect nearby wildlife? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which answer accurately uses text evidence from 'How Beavers Engineer Ponds' to explain how beaver dams affect nearby wildlife? Answer with a single key word, number, tap, or card choice.",
-    "Which answer accurately uses text evidence from 'How Beavers Engineer Ponds' to explain how beaver dams affect nearby wildlife? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful highlighter tape strips, Proof-Pointer cards ('The text explicitly states...'), and Grade 3 science fact sheets on the desk, which answer accurately uses text evidence from 'How Beavers Engineer Ponds' to explain how beaver dams affect nearby wildlife? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-instruction", title: "Hardest fact texts, no help needed: worked example",
     skillId: S_ccssEla3Ri10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-10","steps"],
@@ -2138,10 +1835,8 @@ const activities: Activity[] = [
   }, [
     "Reading informational texts at the top of the Grades 2–3 band means putting ALL your nonfiction tools together independently at your own steady pace. Before you dive in, preview the title, subheadings, bold glossary words, and numbered lists to map how the author built the text. In 'Cooking with Sunlight: Solar Box Ovens', notice how Section 1 explains the science behind reflectors and insulation, while Section 2 shifts to numbered operating steps—using both halves together unlocks the whole technical topic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading informational texts at the top of the Grades 2–3 band means putting ALL your nonfiction tools together independently at your own steady pace. Before you dive in, preview the title, subheadings, bold glossary words, and numbered lists to map how the author built the text. In 'Cooking with Sunlight: Solar Box Ovens', notice how Section 1 explains the science behind reflectors and insulation, while Section 2 shifts to numbered operating steps—using both halves together unlocks the whole technical topic. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading informational texts at the top of the Grades 2–3 band means putting ALL your nonfiction tools together independently at your own steady pace. Before you dive in, preview the title, subheadings, bold glossary words, and numbered lists to map how the author built the text. In 'Cooking with Sunlight: Solar Box Ovens', notice how Section 1 explains the science behind reflectors and insulation, while Section 2 shifts to numbered operating steps—using both halves together unlocks the whole technical topic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts mirroring the lesson board while reading aloud; no response is required yet. Say: Reading informational texts at the top of the Grades 2–3 band means putting ALL your nonfiction tools together independently at your own steady pace. Before you dive in, preview the title, subheadings, bold glossary words, and numbered lists to map how the author built the text. In 'Cooking with Sunlight: Solar Box Ovens', notice how Section 1 explains the science behind reflectors and insulation, while Section 2 shifts to numbered operating steps—using both halves together unlocks the whole technical topic.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-guided", title: "Hardest fact texts, no help needed: guided practice",
     skillId: S_ccssEla3Ri10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-10","steps"],
@@ -2151,10 +1846,8 @@ const activities: Activity[] = [
   }, [
     "Using the subheading and bold term in Section 1 of 'Cooking with Sunlight: Solar Box Ovens', what is the job of 'insulation' inside the oven walls? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the subheading and bold term in Section 1 of 'Cooking with Sunlight: Solar Box Ovens', what is the job of 'insulation' inside the oven walls? Answer with a single key word, number, tap, or card choice.",
-    "Using the subheading and bold term in Section 1 of 'Cooking with Sunlight: Solar Box Ovens', what is the job of 'insulation' inside the oven walls? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, using the subheading and bold term in Section 1 of 'Cooking with Sunlight: Solar Box Ovens', what is the job of 'insulation' inside the oven walls? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-independent", title: "Hardest fact texts, no help needed: independent check",
     skillId: S_ccssEla3Ri10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-10"],
@@ -2164,10 +1857,8 @@ const activities: Activity[] = [
   }, [
     "Look at the numbered 'Operating Steps' section independently. Why must a cook perform Step 3 ('Rotate the box gently every thirty minutes')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the numbered 'Operating Steps' section independently. Why must a cook perform Step 3 ('Rotate the box gently every thirty minutes')? Answer with a single key word, number, tap, or card choice.",
-    "Look at the numbered 'Operating Steps' section independently. Why must a cook perform Step 3 ('Rotate the box gently every thirty minutes')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, look at the numbered 'Operating Steps' section independently. Why must a cook perform Step 3 ('Rotate the box gently every thirty minutes')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-match", title: "Hardest fact texts, no help needed: sort and match",
     skillId: S_ccssEla3Ri10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-10"],
@@ -2182,10 +1873,8 @@ const activities: Activity[] = [
   }, [
     "Match each text feature or structure element in 'Cooking with Sunlight: Solar Box Ovens' to how it supports independent comprehension. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each text feature or structure element in 'Cooking with Sunlight: Solar Box Ovens' to how it supports independent comprehension. Tap, slide, or name each matching pair.",
-    "Match each text feature or structure element in 'Cooking with Sunlight: Solar Box Ovens' to how it supports independent comprehension. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, match each text feature or structure element in 'Cooking with Sunlight: Solar Box Ovens' to how it supports independent comprehension. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-check", title: "Hardest fact texts, no help needed: formative check",
     skillId: S_ccssEla3Ri10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-10","rubric-cards"],
@@ -2195,10 +1884,8 @@ const activities: Activity[] = [
   }, [
     "How did the author organize the two sections of 'Cooking with Sunlight: Solar Box Ovens'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How did the author organize the two sections of 'Cooking with Sunlight: Solar Box Ovens'? Answer with a single key word, number, tap, or card choice.",
-    "How did the author organize the two sections of 'Cooking with Sunlight: Solar Box Ovens'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, how did the author organize the two sections of 'Cooking with Sunlight: Solar Box Ovens'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-reteach", title: "Hardest fact texts, no help needed: another way in",
     skillId: S_ccssEla3Ri10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-10","steps"],
@@ -2207,10 +1894,8 @@ const activities: Activity[] = [
   }, [
     "When a science, history, or technical text feels dense, slow down and run your three-stop Independent Reader Map without waiting for prompts. Stop 1: Read the title and subheadings to name what each chunk covers. Stop 2: Pause at bold or dashed subject terms and restate them in plain everyday words. Stop 3: Check whether the section explains causes, compares ideas, or lists steps, then summarize the whole page in two clean sentences. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a science, history, or technical text feels dense, slow down and run your three-stop Independent Reader Map without waiting for prompts. Stop 1: Read the title and subheadings to name what each chunk covers. Stop 2: Pause at bold or dashed subject terms and restate them in plain everyday words. Stop 3: Check whether the section explains causes, compares ideas, or lists steps, then summarize the whole page in two clean sentences. Listen or read along; use a key word, tap, or card when ready.",
-    "When a science, history, or technical text feels dense, slow down and run your three-stop Independent Reader Map without waiting for prompts. Stop 1: Read the title and subheadings to name what each chunk covers. Stop 2: Pause at bold or dashed subject terms and restate them in plain everyday words. Stop 3: Check whether the section explains causes, compares ideas, or lists steps, then summarize the whole page in two clean sentences. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts mirroring the lesson board while reading aloud; no response is required yet. Say: When a science, history, or technical text feels dense, slow down and run your three-stop Independent Reader Map without waiting for prompts. Stop 1: Read the title and subheadings to name what each chunk covers. Stop 2: Pause at bold or dashed subject terms and restate them in plain everyday words. Stop 3: Check whether the section explains causes, compares ideas, or lists steps, then summarize the whole page in two clean sentences.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-transfer", title: "Hardest fact texts, no help needed: museum history display brochure",
     skillId: S_ccssEla3Ri10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2221,10 +1906,8 @@ const activities: Activity[] = [
   }, [
     "On your own at a museum, you open a challenging folder titled '1860 Pony Express: Mail Across the Plains' with subheadings 'Relay Stations', 'Bold Term: Mochila (leather saddlebag)', and a route map. Which independent approach helps you master it best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On your own at a museum, you open a challenging folder titled '1860 Pony Express: Mail Across the Plains' with subheadings 'Relay Stations', 'Bold Term: Mochila (leather saddlebag)', and a route map. Which independent approach helps you master it best? Answer with a single key word, number, tap, or card choice.",
-    "On your own at a museum, you open a challenging folder titled '1860 Pony Express: Mail Across the Plains' with subheadings 'Relay Stations', 'Bold Term: Mochila (leather saddlebag)', and a route map. Which independent approach helps you master it best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, on your own at a museum, you open a challenging folder titled '1860 Pony Express: Mail Across the Plains' with subheadings 'Relay Stations', 'Bold Term: Mochila (leather saddlebag)', and a route map. Which independent approach helps you master it best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-10-show", title: "Hardest fact texts, no help needed: show what you know",
     skillId: S_ccssEla3Ri10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-10","rubric-cards","help-cards"],
@@ -2235,10 +1918,8 @@ const activities: Activity[] = [
   }, [
     "Putting both sections of 'Cooking with Sunlight: Solar Box Ovens' together, which explanation shows complete independent comprehension of the whole text? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Putting both sections of 'Cooking with Sunlight: Solar Box Ovens' together, which explanation shows complete independent comprehension of the whole text? Answer with a single key word, number, tap, or card choice.",
-    "Putting both sections of 'Cooking with Sunlight: Solar Box Ovens' together, which explanation shows complete independent comprehension of the whole text? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-reading checklist (Scan Features -> Track Structure -> Check Bold Terms -> Summarize) and self-paced Grade 3 nonfiction texts on the desk, putting both sections of 'Cooking with Sunlight: Solar Box Ovens' together, which explanation shows complete independent comprehension of the whole text? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-instruction", title: "Main idea, held up by details: worked example",
     skillId: S_ccssEla3Ri2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-2","steps"],
@@ -2247,10 +1928,8 @@ const activities: Activity[] = [
   }, [
     "A text's main idea is the single big takeaway that covers the WHOLE paragraph or passage—like the flat top of a sturdy table. Key details are the strong legs that hold that tabletop up! In third grade, listing details is only step one; you also explain HOW each detail backs up the main idea. In 'Rooftop Gardens Help Busy Cities', soaking up rain, cooling hot roofs, growing produce, and sheltering bees each prove a different way rooftop gardens solve city problems. Follow the worked example step by step; replay or pause any part before continuing.",
     "A text's main idea is the single big takeaway that covers the WHOLE paragraph or passage—like the flat top of a sturdy table. Key details are the strong legs that hold that tabletop up! In third grade, listing details is only step one; you also explain HOW each detail backs up the main idea. In 'Rooftop Gardens Help Busy Cities', soaking up rain, cooling hot roofs, growing produce, and sheltering bees each prove a different way rooftop gardens solve city problems. Listen or read along; use a key word, tap, or card when ready.",
-    "A text's main idea is the single big takeaway that covers the WHOLE paragraph or passage—like the flat top of a sturdy table. Key details are the strong legs that hold that tabletop up! In third grade, listing details is only step one; you also explain HOW each detail backs up the main idea. In 'Rooftop Gardens Help Busy Cities', soaking up rain, cooling hot roofs, growing produce, and sheltering bees each prove a different way rooftop gardens solve city problems. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: A text's main idea is the single big takeaway that covers the WHOLE paragraph or passage—like the flat top of a sturdy table. Key details are the strong legs that hold that tabletop up! In third grade, listing details is only step one; you also explain HOW each detail backs up the main idea. In 'Rooftop Gardens Help Busy Cities', soaking up rain, cooling hot roofs, growing produce, and sheltering bees each prove a different way rooftop gardens solve city problems.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-guided", title: "Main idea, held up by details: guided practice",
     skillId: S_ccssEla3Ri2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-2","steps"],
@@ -2260,10 +1939,8 @@ const activities: Activity[] = [
   }, [
     "Which statement captures the MAIN IDEA of 'Rooftop Gardens Help Busy Cities'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement captures the MAIN IDEA of 'Rooftop Gardens Help Busy Cities'? Answer with a single key word, number, tap, or card choice.",
-    "Which statement captures the MAIN IDEA of 'Rooftop Gardens Help Busy Cities'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, which statement captures the MAIN IDEA of 'Rooftop Gardens Help Busy Cities'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-independent", title: "Main idea, held up by details: independent check",
     skillId: S_ccssEla3Ri2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-2"],
@@ -2273,10 +1950,8 @@ const activities: Activity[] = [
   }, [
     "How does the key detail 'Deep trays of garden soil soak up heavy rainstorms so street drains do not flood sidewalks below' hold up the passage's main idea? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the key detail 'Deep trays of garden soil soak up heavy rainstorms so street drains do not flood sidewalks below' hold up the passage's main idea? Answer with a single key word, number, tap, or card choice.",
-    "How does the key detail 'Deep trays of garden soil soak up heavy rainstorms so street drains do not flood sidewalks below' hold up the passage's main idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, how does the key detail 'Deep trays of garden soil soak up heavy rainstorms so street drains do not flood sidewalks below' hold up the passage's main idea? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-match", title: "Main idea, held up by details: sort and match",
     skillId: S_ccssEla3Ri2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-2"],
@@ -2291,10 +1966,8 @@ const activities: Activity[] = [
   }, [
     "Match each key detail from 'Rooftop Gardens Help Busy Cities' to how it backs up the main idea. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each key detail from 'Rooftop Gardens Help Busy Cities' to how it backs up the main idea. Tap, slide, or name each matching pair.",
-    "Match each key detail from 'Rooftop Gardens Help Busy Cities' to how it backs up the main idea. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, match each key detail from 'Rooftop Gardens Help Busy Cities' to how it backs up the main idea. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-check", title: "Main idea, held up by details: formative check",
     skillId: S_ccssEla3Ri2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-2","rubric-cards"],
@@ -2304,10 +1977,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an author thought about adding one new sentence to this passage. Which sentence would NOT support the main idea? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an author thought about adding one new sentence to this passage. Which sentence would NOT support the main idea? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an author thought about adding one new sentence to this passage. Which sentence would NOT support the main idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, suppose an author thought about adding one new sentence to this passage. Which sentence would NOT support the main idea? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-reteach", title: "Main idea, held up by details: another way in",
     skillId: S_ccssEla3Ri2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-2","steps"],
@@ -2316,10 +1987,8 @@ const activities: Activity[] = [
   }, [
     "Draw a simple tabletop with four legs on your paper. Write the big idea across the tabletop ('Rooftop gardens solve several city problems'), then write one key detail down each leg. Now test every leg with a 'Because' bridge: 'This detail holds up the main idea BECAUSE ___.' If a sentence is just an interesting extra fact about elevators or roofs that cannot finish the 'because' bridge, it is not a supporting leg! Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a simple tabletop with four legs on your paper. Write the big idea across the tabletop ('Rooftop gardens solve several city problems'), then write one key detail down each leg. Now test every leg with a 'Because' bridge: 'This detail holds up the main idea BECAUSE ___.' If a sentence is just an interesting extra fact about elevators or roofs that cannot finish the 'because' bridge, it is not a supporting leg! Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a simple tabletop with four legs on your paper. Write the big idea across the tabletop ('Rooftop gardens solve several city problems'), then write one key detail down each leg. Now test every leg with a 'Because' bridge: 'This detail holds up the main idea BECAUSE ___.' If a sentence is just an interesting extra fact about elevators or roofs that cannot finish the 'because' bridge, it is not a supporting leg! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a simple tabletop with four legs on your paper. Write the big idea across the tabletop ('Rooftop gardens solve several city problems'), then write one key detail down each leg. Now test every leg with a 'Because' bridge: 'This detail holds up the main idea BECAUSE ___.' If a sentence is just an interesting extra fact about elevators or roofs that cannot finish the 'because' bridge, it is not a supporting leg!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-transfer", title: "Main idea, held up by details: nature club wildlife article",
     skillId: S_ccssEla3Ri2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2330,10 +1999,8 @@ const activities: Activity[] = [
   }, [
     "A club article states: 'Barn owls are valuable neighbors on grain farms. A single owl family hunts hundreds of field mice each season, protecting stored corn without chemical sprays. Owls also nest quietly inside rafters without disturbing livestock.' Which statement identifies the main idea and explains how one detail backs it up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A club article states: 'Barn owls are valuable neighbors on grain farms. A single owl family hunts hundreds of field mice each season, protecting stored corn without chemical sprays. Owls also nest quietly inside rafters without disturbing livestock.' Which statement identifies the main idea and explains how one detail backs it up? Answer with a single key word, number, tap, or card choice.",
-    "A club article states: 'Barn owls are valuable neighbors on grain farms. A single owl family hunts hundreds of field mice each season, protecting stored corn without chemical sprays. Owls also nest quietly inside rafters without disturbing livestock.' Which statement identifies the main idea and explains how one detail backs it up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, a club article states: 'Barn owls are valuable neighbors on grain farms. A single owl family hunts hundreds of field mice each season, protecting stored corn without chemical sprays. Owls also nest quietly inside rafters without disturbing livestock.' Which statement identifies the main idea and explains how one detail backs it up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-2-show", title: "Main idea, held up by details: show what you know",
     skillId: S_ccssEla3Ri2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-2","rubric-cards","help-cards"],
@@ -2344,10 +2011,8 @@ const activities: Activity[] = [
   }, [
     "Which summary accurately states the main idea of 'Rooftop Gardens Help Busy Cities' AND explains how two key details uphold it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary accurately states the main idea of 'Rooftop Gardens Help Busy Cities' AND explains how two key details uphold it? Answer with a single key word, number, tap, or card choice.",
-    "Which summary accurately states the main idea of 'Rooftop Gardens Help Busy Cities' AND explains how two key details uphold it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Tabletop Main-Idea Graphic Organizer (Tabletop = Main Idea; Four Table Legs = Key Supporting Details) and highlighters on the desk, which summary accurately states the main idea of 'Rooftop Gardens Help Busy Cities' AND explains how two key details uphold it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-instruction", title: "Tell the chain with cause and time words: worked example",
     skillId: S_ccssEla3Ri3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-3","steps"],
@@ -2356,10 +2021,8 @@ const activities: Activity[] = [
   }, [
     "Science processes, historical timelines, and how-to steps do not sit in random piles—they link together through time, sequence, and cause and effect! Time and sequence words ('first', 'over many years', 'next', 'finally') tell the order events unfold. Cause-and-effect words ('because', 'so', 'as a result') explain WHY one event triggers another. Naming whether a link shows sequence or cause-and-effect—and pointing to the clue words—proves you understand the whole chain. Follow the worked example step by step; replay or pause any part before continuing.",
     "Science processes, historical timelines, and how-to steps do not sit in random piles—they link together through time, sequence, and cause and effect! Time and sequence words ('first', 'over many years', 'next', 'finally') tell the order events unfold. Cause-and-effect words ('because', 'so', 'as a result') explain WHY one event triggers another. Naming whether a link shows sequence or cause-and-effect—and pointing to the clue words—proves you understand the whole chain. Listen or read along; use a key word, tap, or card when ready.",
-    "Science processes, historical timelines, and how-to steps do not sit in random piles—they link together through time, sequence, and cause and effect! Time and sequence words ('first', 'over many years', 'next', 'finally') tell the order events unfold. Cause-and-effect words ('because', 'so', 'as a result') explain WHY one event triggers another. Naming whether a link shows sequence or cause-and-effect—and pointing to the clue words—proves you understand the whole chain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) mirroring the lesson board while reading aloud; no response is required yet. Say: Science processes, historical timelines, and how-to steps do not sit in random piles—they link together through time, sequence, and cause and effect! Time and sequence words ('first', 'over many years', 'next', 'finally') tell the order events unfold. Cause-and-effect words ('because', 'so', 'as a result') explain WHY one event triggers another. Naming whether a link shows sequence or cause-and-effect—and pointing to the clue words—proves you understand the whole chain.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-guided", title: "Tell the chain with cause and time words: guided practice",
     skillId: S_ccssEla3Ri3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-3","steps"],
@@ -2369,10 +2032,8 @@ const activities: Activity[] = [
   }, [
     "In 'How Ocean Waves Craft Sea Glass', why do sharp glass edges turn into smooth, frosted ovals, and which signal word reveals the cause-and-effect link? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'How Ocean Waves Craft Sea Glass', why do sharp glass edges turn into smooth, frosted ovals, and which signal word reveals the cause-and-effect link? Answer with a single key word, number, tap, or card choice.",
-    "In 'How Ocean Waves Craft Sea Glass', why do sharp glass edges turn into smooth, frosted ovals, and which signal word reveals the cause-and-effect link? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, in 'How Ocean Waves Craft Sea Glass', why do sharp glass edges turn into smooth, frosted ovals, and which signal word reveals the cause-and-effect link? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-independent", title: "Tell the chain with cause and time words: independent check",
     skillId: S_ccssEla3Ri3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-3"],
@@ -2382,10 +2043,8 @@ const activities: Activity[] = [
   }, [
     "Look at the opening sentence ('First, broken pieces... wash into coastal surf') and the closing sentence ('Finally, high winter tides toss the finished sea glass onto the shore'). How are those two parts connected? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the opening sentence ('First, broken pieces... wash into coastal surf') and the closing sentence ('Finally, high winter tides toss the finished sea glass onto the shore'). How are those two parts connected? Answer with a single key word, number, tap, or card choice.",
-    "Look at the opening sentence ('First, broken pieces... wash into coastal surf') and the closing sentence ('Finally, high winter tides toss the finished sea glass onto the shore'). How are those two parts connected? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, look at the opening sentence ('First, broken pieces... wash into coastal surf') and the closing sentence ('Finally, high winter tides toss the finished sea glass onto the shore'). How are those two parts connected? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-match", title: "Tell the chain with cause and time words: sort and match",
     skillId: S_ccssEla3Ri3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-3"],
@@ -2400,10 +2059,8 @@ const activities: Activity[] = [
   }, [
     "Sort each link from 'How Ocean Waves Craft Sea Glass' into its exact role in the sequence or cause-and-effect chain. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each link from 'How Ocean Waves Craft Sea Glass' into its exact role in the sequence or cause-and-effect chain. Tap, slide, or name each matching pair.",
-    "Sort each link from 'How Ocean Waves Craft Sea Glass' into its exact role in the sequence or cause-and-effect chain. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, sort each link from 'How Ocean Waves Craft Sea Glass' into its exact role in the sequence or cause-and-effect chain. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-check", title: "Tell the chain with cause and time words: formative check",
     skillId: S_ccssEla3Ri3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-3","rubric-cards"],
@@ -2413,10 +2070,8 @@ const activities: Activity[] = [
   }, [
     "Read this historical chain: 'In October 1861, workers finished stringing telegraph wires from Missouri to California. As a result, news traveled coast to coast in minutes instead of ten days, and the Pony Express closed two days later.' Which label and justification fit the link between finishing the wires and the Pony Express closing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this historical chain: 'In October 1861, workers finished stringing telegraph wires from Missouri to California. As a result, news traveled coast to coast in minutes instead of ten days, and the Pony Express closed two days later.' Which label and justification fit the link between finishing the wires and the Pony Express closing? Answer with a single key word, number, tap, or card choice.",
-    "Read this historical chain: 'In October 1861, workers finished stringing telegraph wires from Missouri to California. As a result, news traveled coast to coast in minutes instead of ten days, and the Pony Express closed two days later.' Which label and justification fit the link between finishing the wires and the Pony Express closing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, read this historical chain: 'In October 1861, workers finished stringing telegraph wires from Missouri to California. As a result, news traveled coast to coast in minutes instead of ten days, and the Pony Express closed two days later.' Which label and justification fit the link between finishing the wires and the Pony Express closing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-reteach", title: "Tell the chain with cause and time words: another way in",
     skillId: S_ccssEla3Ri3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-3","steps"],
@@ -2425,10 +2080,8 @@ const activities: Activity[] = [
   }, [
     "Place two paper cards on the desk: a Clock card for Sequence ('What happened first, next, and last?') and a Domino card for Cause and Effect ('What pushed the next domino over?'). On 'How Ocean Waves Craft Sea Glass', line up the Clock steps across the top ('First -> Over many years -> Finally'), then stand two Dominoes in the middle: 'Waves rub glass on sand' tips over 'Glass turns frosted and smooth.' Seeing both cards separates WHEN from WHY immediately. Follow the worked example step by step; replay or pause any part before continuing.",
     "Place two paper cards on the desk: a Clock card for Sequence ('What happened first, next, and last?') and a Domino card for Cause and Effect ('What pushed the next domino over?'). On 'How Ocean Waves Craft Sea Glass', line up the Clock steps across the top ('First -> Over many years -> Finally'), then stand two Dominoes in the middle: 'Waves rub glass on sand' tips over 'Glass turns frosted and smooth.' Seeing both cards separates WHEN from WHY immediately. Listen or read along; use a key word, tap, or card when ready.",
-    "Place two paper cards on the desk: a Clock card for Sequence ('What happened first, next, and last?') and a Domino card for Cause and Effect ('What pushed the next domino over?'). On 'How Ocean Waves Craft Sea Glass', line up the Clock steps across the top ('First -> Over many years -> Finally'), then stand two Dominoes in the middle: 'Waves rub glass on sand' tips over 'Glass turns frosted and smooth.' Seeing both cards separates WHEN from WHY immediately. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) mirroring the lesson board while reading aloud; no response is required yet. Say: Place two paper cards on the desk: a Clock card for Sequence ('What happened first, next, and last?') and a Domino card for Cause and Effect ('What pushed the next domino over?'). On 'How Ocean Waves Craft Sea Glass', line up the Clock steps across the top ('First -> Over many years -> Finally'), then stand two Dominoes in the middle: 'Waves rub glass on sand' tips over 'Glass turns frosted and smooth.' Seeing both cards separates WHEN from WHY immediately.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-transfer", title: "Tell the chain with cause and time words: art room pottery kiln guide",
     skillId: S_ccssEla3Ri3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2439,10 +2092,8 @@ const activities: Activity[] = [
   }, [
     "A studio guide explains: 'First, shape damp clay into a bowl and let it air-dry for five days. Next, place it in the kiln. Because trapped moisture turns into expanding steam at high heat, baking wet clay causes the bowl to crack.' Which relationship connects trapped moisture and a cracked bowl? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A studio guide explains: 'First, shape damp clay into a bowl and let it air-dry for five days. Next, place it in the kiln. Because trapped moisture turns into expanding steam at high heat, baking wet clay causes the bowl to crack.' Which relationship connects trapped moisture and a cracked bowl? Answer with a single key word, number, tap, or card choice.",
-    "A studio guide explains: 'First, shape damp clay into a bowl and let it air-dry for five days. Next, place it in the kiln. Because trapped moisture turns into expanding steam at high heat, baking wet clay causes the bowl to crack.' Which relationship connects trapped moisture and a cracked bowl? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, a studio guide explains: 'First, shape damp clay into a bowl and let it air-dry for five days. Next, place it in the kiln. Because trapped moisture turns into expanding steam at high heat, baking wet clay causes the bowl to crack.' Which relationship connects trapped moisture and a cracked bowl? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-3-show", title: "Tell the chain with cause and time words: show what you know",
     skillId: S_ccssEla3Ri3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-3","rubric-cards","help-cards"],
@@ -2453,10 +2104,8 @@ const activities: Activity[] = [
   }, [
     "Explain how the rolling ocean waves (Sentence 2), the sandpaper action of grit (Sentence 3), and smooth sea glass washing ashore (Sentence 4) link together using time and cause-effect words. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Explain how the rolling ocean waves (Sentence 2), the sandpaper action of grit (Sentence 3), and smooth sea glass washing ashore (Sentence 4) link together using time and cause-effect words. Answer with a single key word, number, tap, or card choice.",
-    "Explain how the rolling ocean waves (Sentence 2), the sandpaper action of grit (Sentence 3), and smooth sea glass washing ashore (Sentence 4) link together using time and cause-effect words. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful cause-effect arrow cards (Because / As a result) and time-sequence link strips (First / Over time / Finally) on the desk, explain how the rolling ocean waves (Sentence 2), the sandpaper action of grit (Sentence 3), and smooth sea glass washing ashore (Sentence 4) link together using time and cause-effect words. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-instruction", title: "Academic words in grade 3 texts: worked example",
     skillId: S_ccssEla3Ri4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-4","steps"],
@@ -2465,10 +2114,8 @@ const activities: Activity[] = [
   }, [
     "Informational texts pack two special kinds of vocabulary side by side. General academic words—like 'observe', 'compare', and 'occur'—show up across math, science, reading, and history. Domain-specific words—like 'habitat', 'polyp', and 'camouflage'—belong especially to one subject area. Telling which kind a word is AND using the author's clues right in the paragraph helps you unpack complex Grade 3 topics cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Informational texts pack two special kinds of vocabulary side by side. General academic words—like 'observe', 'compare', and 'occur'—show up across math, science, reading, and history. Domain-specific words—like 'habitat', 'polyp', and 'camouflage'—belong especially to one subject area. Telling which kind a word is AND using the author's clues right in the paragraph helps you unpack complex Grade 3 topics cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Informational texts pack two special kinds of vocabulary side by side. General academic words—like 'observe', 'compare', and 'occur'—show up across math, science, reading, and history. Domain-specific words—like 'habitat', 'polyp', and 'camouflage'—belong especially to one subject area. Telling which kind a word is AND using the author's clues right in the paragraph helps you unpack complex Grade 3 topics cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts mirroring the lesson board while reading aloud; no response is required yet. Say: Informational texts pack two special kinds of vocabulary side by side. General academic words—like 'observe', 'compare', and 'occur'—show up across math, science, reading, and history. Domain-specific words—like 'habitat', 'polyp', and 'camouflage'—belong especially to one subject area. Telling which kind a word is AND using the author's clues right in the paragraph helps you unpack complex Grade 3 topics cleanly.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-guided", title: "Academic words in grade 3 texts: guided practice",
     skillId: S_ccssEla3Ri4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-4","steps"],
@@ -2478,10 +2125,8 @@ const activities: Activity[] = [
   }, [
     "In 'Inside a Coral Reef Habitat', what does the domain-specific science word 'polyp' mean, and what clue tells you? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Inside a Coral Reef Habitat', what does the domain-specific science word 'polyp' mean, and what clue tells you? Answer with a single key word, number, tap, or card choice.",
-    "In 'Inside a Coral Reef Habitat', what does the domain-specific science word 'polyp' mean, and what clue tells you? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, in 'Inside a Coral Reef Habitat', what does the domain-specific science word 'polyp' mean, and what clue tells you? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-independent", title: "Academic words in grade 3 texts: independent check",
     skillId: S_ccssEla3Ri4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-4"],
@@ -2491,10 +2136,8 @@ const activities: Activity[] = [
   }, [
     "Look at the word 'occur' in the final sentence ('record when warm-water bleaching events occur'). What does 'occur' mean here, and which kind of word is it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the word 'occur' in the final sentence ('record when warm-water bleaching events occur'). What does 'occur' mean here, and which kind of word is it? Answer with a single key word, number, tap, or card choice.",
-    "Look at the word 'occur' in the final sentence ('record when warm-water bleaching events occur'). What does 'occur' mean here, and which kind of word is it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, look at the word 'occur' in the final sentence ('record when warm-water bleaching events occur'). What does 'occur' mean here, and which kind of word is it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-match", title: "Academic words in grade 3 texts: sort and match",
     skillId: S_ccssEla3Ri4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-4"],
@@ -2509,10 +2152,8 @@ const activities: Activity[] = [
   }, [
     "Sort each vocabulary word from 'Inside a Coral Reef Habitat' into its word category and passage meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each vocabulary word from 'Inside a Coral Reef Habitat' into its word category and passage meaning. Tap, slide, or name each matching pair.",
-    "Sort each vocabulary word from 'Inside a Coral Reef Habitat' into its word category and passage meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, sort each vocabulary word from 'Inside a Coral Reef Habitat' into its word category and passage meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-check", title: "Academic words in grade 3 texts: formative check",
     skillId: S_ccssEla3Ri4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-4","rubric-cards"],
@@ -2522,10 +2163,8 @@ const activities: Activity[] = [
   }, [
     "Using the sentence 'see how colorful fish camouflage themselves among coral branches', what does 'camouflage' mean, and which category fits it best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the sentence 'see how colorful fish camouflage themselves among coral branches', what does 'camouflage' mean, and which category fits it best? Answer with a single key word, number, tap, or card choice.",
-    "Using the sentence 'see how colorful fish camouflage themselves among coral branches', what does 'camouflage' mean, and which category fits it best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, using the sentence 'see how colorful fish camouflage themselves among coral branches', what does 'camouflage' mean, and which category fits it best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-reteach", title: "Academic words in grade 3 texts: another way in",
     skillId: S_ccssEla3Ri4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-4","steps"],
@@ -2534,10 +2173,8 @@ const activities: Activity[] = [
   }, [
     "Test any bold or unfamiliar word with the Two-Classroom Rule! Ask: 'Would I hear this word in math, history, AND reading class—like observe, compare, or occur?' If yes, place it in the General Academic column. Ask next: 'Does this word belong mostly to one subject—like polyp or habitat in science?' If yes, place it in the Subject-Domain column. Then underline the exact definition, example, or action clue in the sentence to seal its meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any bold or unfamiliar word with the Two-Classroom Rule! Ask: 'Would I hear this word in math, history, AND reading class—like observe, compare, or occur?' If yes, place it in the General Academic column. Ask next: 'Does this word belong mostly to one subject—like polyp or habitat in science?' If yes, place it in the Subject-Domain column. Then underline the exact definition, example, or action clue in the sentence to seal its meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any bold or unfamiliar word with the Two-Classroom Rule! Ask: 'Would I hear this word in math, history, AND reading class—like observe, compare, or occur?' If yes, place it in the General Academic column. Ask next: 'Does this word belong mostly to one subject—like polyp or habitat in science?' If yes, place it in the Subject-Domain column. Then underline the exact definition, example, or action clue in the sentence to seal its meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts mirroring the lesson board while reading aloud; no response is required yet. Say: Test any bold or unfamiliar word with the Two-Classroom Rule! Ask: 'Would I hear this word in math, history, AND reading class—like observe, compare, or occur?' If yes, place it in the General Academic column. Ask next: 'Does this word belong mostly to one subject—like polyp or habitat in science?' If yes, place it in the Subject-Domain column. Then underline the exact definition, example, or action clue in the sentence to seal its meaning.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-transfer", title: "Academic words in grade 3 texts: geography textbook chapter",
     skillId: S_ccssEla3Ri4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2548,10 +2185,8 @@ const activities: Activity[] = [
   }, [
     "A geography page reads: 'Compare the coastline of Florida—a peninsula surrounded by water on three sides—with the coastline of an island.' Which classification and meaning are accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A geography page reads: 'Compare the coastline of Florida—a peninsula surrounded by water on three sides—with the coastline of an island.' Which classification and meaning are accurate? Answer with a single key word, number, tap, or card choice.",
-    "A geography page reads: 'Compare the coastline of Florida—a peninsula surrounded by water on three sides—with the coastline of an island.' Which classification and meaning are accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, a geography page reads: 'Compare the coastline of Florida—a peninsula surrounded by water on three sides—with the coastline of an island.' Which classification and meaning are accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-4-show", title: "Academic words in grade 3 texts: show what you know",
     skillId: S_ccssEla3Ri4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-4","rubric-cards","help-cards"],
@@ -2562,10 +2197,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately classifies AND defines BOTH 'habitat' and 'observe' as used in 'Inside a Coral Reef Habitat'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately classifies AND defines BOTH 'habitat' and 'observe' as used in 'Inside a Coral Reef Habitat'? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately classifies AND defines BOTH 'habitat' and 'observe' as used in 'Inside a Coral Reef Habitat'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Column Word Wall (General Academic Words / Subject-Domain Words), highlighter strips, and science mini-texts on the desk, which statement accurately classifies AND defines BOTH 'habitat' and 'observe' as used in 'Inside a Coral Reef Habitat'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-instruction", title: "Search like a researcher: worked example",
     skillId: S_ccssEla3Ri5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-5","steps"],
@@ -2574,10 +2207,8 @@ const activities: Activity[] = [
   }, [
     "Skilled researchers do not scroll aimlessly through ten whole pages to find one answer—they use text features and digital search tools strategically! Headings and navigation tabs sort broad subtopics, sidebars pack key numbers and quick facts cleanly off to the side, hyperlinks jump straight to deeper connected pages, and sharp search key words narrow down a whole database. Choosing the right tool first saves energy and leads straight to reliable facts. Follow the worked example step by step; replay or pause any part before continuing.",
     "Skilled researchers do not scroll aimlessly through ten whole pages to find one answer—they use text features and digital search tools strategically! Headings and navigation tabs sort broad subtopics, sidebars pack key numbers and quick facts cleanly off to the side, hyperlinks jump straight to deeper connected pages, and sharp search key words narrow down a whole database. Choosing the right tool first saves energy and leads straight to reliable facts. Listen or read along; use a key word, tap, or card when ready.",
-    "Skilled researchers do not scroll aimlessly through ten whole pages to find one answer—they use text features and digital search tools strategically! Headings and navigation tabs sort broad subtopics, sidebars pack key numbers and quick facts cleanly off to the side, hyperlinks jump straight to deeper connected pages, and sharp search key words narrow down a whole database. Choosing the right tool first saves energy and leads straight to reliable facts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips mirroring the lesson board while reading aloud; no response is required yet. Say: Skilled researchers do not scroll aimlessly through ten whole pages to find one answer—they use text features and digital search tools strategically! Headings and navigation tabs sort broad subtopics, sidebars pack key numbers and quick facts cleanly off to the side, hyperlinks jump straight to deeper connected pages, and sharp search key words narrow down a whole database. Choosing the right tool first saves energy and leads straight to reliable facts.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-guided", title: "Search like a researcher: guided practice",
     skillId: S_ccssEla3Ri5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-5","steps"],
@@ -2587,10 +2218,8 @@ const activities: Activity[] = [
   }, [
     "You need to find out what monarch caterpillars eat without reading every tab. Which feature on the 'Monarch Butterfly Research Page' leads straight to the answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You need to find out what monarch caterpillars eat without reading every tab. Which feature on the 'Monarch Butterfly Research Page' leads straight to the answer? Answer with a single key word, number, tap, or card choice.",
-    "You need to find out what monarch caterpillars eat without reading every tab. Which feature on the 'Monarch Butterfly Research Page' leads straight to the answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, you need to find out what monarch caterpillars eat without reading every tab. Which feature on the 'Monarch Butterfly Research Page' leads straight to the answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-independent", title: "Search like a researcher: independent check",
     skillId: S_ccssEla3Ri5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-5"],
@@ -2600,10 +2229,8 @@ const activities: Activity[] = [
   }, [
     "Your report question asks: 'What kinds of trees do monarchs rest on during winter in Mexico?' Which link path on the research page takes you directly there? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your report question asks: 'What kinds of trees do monarchs rest on during winter in Mexico?' Which link path on the research page takes you directly there? Answer with a single key word, number, tap, or card choice.",
-    "Your report question asks: 'What kinds of trees do monarchs rest on during winter in Mexico?' Which link path on the research page takes you directly there? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, your report question asks: 'What kinds of trees do monarchs rest on during winter in Mexico?' Which link path on the research page takes you directly there? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-match", title: "Search like a researcher: sort and match",
     skillId: S_ccssEla3Ri5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-5"],
@@ -2618,10 +2245,8 @@ const activities: Activity[] = [
   }, [
     "Match each research question about monarchs to the exact tool or feature on the webpage that answers it directly. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each research question about monarchs to the exact tool or feature on the webpage that answers it directly. Tap, slide, or name each matching pair.",
-    "Match each research question about monarchs to the exact tool or feature on the webpage that answers it directly. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, match each research question about monarchs to the exact tool or feature on the webpage that answers it directly. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-check", title: "Search like a researcher: formative check",
     skillId: S_ccssEla3Ri5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-5","rubric-cards"],
@@ -2631,10 +2256,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you want to use the Search Box to investigate why birds avoid eating monarch butterflies. Which search key words are sharpest and most relevant? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you want to use the Search Box to investigate why birds avoid eating monarch butterflies. Which search key words are sharpest and most relevant? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you want to use the Search Box to investigate why birds avoid eating monarch butterflies. Which search key words are sharpest and most relevant? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, suppose you want to use the Search Box to investigate why birds avoid eating monarch butterflies. Which search key words are sharpest and most relevant? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-reteach", title: "Search like a researcher: another way in",
     skillId: S_ccssEla3Ri5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-5","steps"],
@@ -2643,10 +2266,8 @@ const activities: Activity[] = [
   }, [
     "Before clicking or reading, turn your research question into two or three laser-focused key words—drop small filler words like 'the', 'about', or 'really'. Then check the webpage's signposts in this order: (1) Does a Sidebar already hold my exact quick fact? (2) Does a Navigation Tab match my broad topic? (3) Does an underlined Hyperlink point directly to my specific subtopic? Picking the right signpost takes you straight to the proof. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before clicking or reading, turn your research question into two or three laser-focused key words—drop small filler words like 'the', 'about', or 'really'. Then check the webpage's signposts in this order: (1) Does a Sidebar already hold my exact quick fact? (2) Does a Navigation Tab match my broad topic? (3) Does an underlined Hyperlink point directly to my specific subtopic? Picking the right signpost takes you straight to the proof. Listen or read along; use a key word, tap, or card when ready.",
-    "Before clicking or reading, turn your research question into two or three laser-focused key words—drop small filler words like 'the', 'about', or 'really'. Then check the webpage's signposts in this order: (1) Does a Sidebar already hold my exact quick fact? (2) Does a Navigation Tab match my broad topic? (3) Does an underlined Hyperlink point directly to my specific subtopic? Picking the right signpost takes you straight to the proof. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips mirroring the lesson board while reading aloud; no response is required yet. Say: Before clicking or reading, turn your research question into two or three laser-focused key words—drop small filler words like 'the', 'about', or 'really'. Then check the webpage's signposts in this order: (1) Does a Sidebar already hold my exact quick fact? (2) Does a Navigation Tab match my broad topic? (3) Does an underlined Hyperlink point directly to my specific subtopic? Picking the right signpost takes you straight to the proof.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-transfer", title: "Search like a researcher: digital kids encyclopedia on volcanoes",
     skillId: S_ccssEla3Ri5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2657,10 +2278,8 @@ const activities: Activity[] = [
   }, [
     "You are researching how melted lava cools into solid black basalt rock. On a volcano research site with tabs 'Famous Eruptions', 'Inside a Volcano', 'Volcanic Rocks', and a Search Box, which plan works best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are researching how melted lava cools into solid black basalt rock. On a volcano research site with tabs 'Famous Eruptions', 'Inside a Volcano', 'Volcanic Rocks', and a Search Box, which plan works best? Answer with a single key word, number, tap, or card choice.",
-    "You are researching how melted lava cools into solid black basalt rock. On a volcano research site with tabs 'Famous Eruptions', 'Inside a Volcano', 'Volcanic Rocks', and a Search Box, which plan works best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, you are researching how melted lava cools into solid black basalt rock. On a volcano research site with tabs 'Famous Eruptions', 'Inside a Volcano', 'Volcanic Rocks', and a Search Box, which plan works best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-5-show", title: "Search like a researcher: show what you know",
     skillId: S_ccssEla3Ri5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-5","rubric-cards","help-cards"],
@@ -2671,10 +2290,8 @@ const activities: Activity[] = [
   }, [
     "A classmate needs BOTH the monarch butterfly's autumn travel distance AND information about metamorphosis stages. Which feature path finds both pieces cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate needs BOTH the monarch butterfly's autumn travel distance AND information about metamorphosis stages. Which feature path finds both pieces cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A classmate needs BOTH the monarch butterfly's autumn travel distance AND information about metamorphosis stages. Which feature path finds both pieces cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful simulated research webpage cards (Search Bar, Tabs, Sidebars, Hyperlinks) and topic-question strips on the desk, a classmate needs BOTH the monarch butterfly's autumn travel distance AND information about metamorphosis stages. Which feature path finds both pieces cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-instruction", title: "Your take versus the author's: worked example",
     skillId: S_ccssEla3Ri6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-6","steps"],
@@ -2683,10 +2300,8 @@ const activities: Activity[] = [
   }, [
     "Every informational author looks at a topic from a point of view—and YOU, as a thoughtful Grade 3 reader, have your own point of view too! Strong readers keep those two views cleanly separated. First, hunt for opinion clues in the text ('ought to', 'well worth', 'tiny effort') to state exactly what the author thinks. Next, step back and name your own view—whether you agree, partly agree, or disagree—and point to the exact line in the text that sparked your thinking. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every informational author looks at a topic from a point of view—and YOU, as a thoughtful Grade 3 reader, have your own point of view too! Strong readers keep those two views cleanly separated. First, hunt for opinion clues in the text ('ought to', 'well worth', 'tiny effort') to state exactly what the author thinks. Next, step back and name your own view—whether you agree, partly agree, or disagree—and point to the exact line in the text that sparked your thinking. Listen or read along; use a key word, tap, or card when ready.",
-    "Every informational author looks at a topic from a point of view—and YOU, as a thoughtful Grade 3 reader, have your own point of view too! Strong readers keep those two views cleanly separated. First, hunt for opinion clues in the text ('ought to', 'well worth', 'tiny effort') to state exactly what the author thinks. Next, step back and name your own view—whether you agree, partly agree, or disagree—and point to the exact line in the text that sparked your thinking. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Every informational author looks at a topic from a point of view—and YOU, as a thoughtful Grade 3 reader, have your own point of view too! Strong readers keep those two views cleanly separated. First, hunt for opinion clues in the text ('ought to', 'well worth', 'tiny effort') to state exactly what the author thinks. Next, step back and name your own view—whether you agree, partly agree, or disagree—and point to the exact line in the text that sparked your thinking.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-guided", title: "Your take versus the author's: guided practice",
     skillId: S_ccssEla3Ri6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-6","steps"],
@@ -2696,10 +2311,8 @@ const activities: Activity[] = [
   }, [
     "What is the AUTHOR'S point of view in 'Why Every School Needs a Cafeteria Compost Bin', and which words reveal it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the AUTHOR'S point of view in 'Why Every School Needs a Cafeteria Compost Bin', and which words reveal it? Answer with a single key word, number, tap, or card choice.",
-    "What is the AUTHOR'S point of view in 'Why Every School Needs a Cafeteria Compost Bin', and which words reveal it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, what is the AUTHOR'S point of view in 'Why Every School Needs a Cafeteria Compost Bin', and which words reveal it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-independent", title: "Your take versus the author's: independent check",
     skillId: S_ccssEla3Ri6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-6"],
@@ -2709,10 +2322,8 @@ const activities: Activity[] = [
   }, [
     "After reading the article, Maya says: 'I agree food scraps should not go to landfills, yet I think two extra cleanup minutes could make students late for lunch recess unless we add a second bin.' Whose view is Maya sharing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After reading the article, Maya says: 'I agree food scraps should not go to landfills, yet I think two extra cleanup minutes could make students late for lunch recess unless we add a second bin.' Whose view is Maya sharing? Answer with a single key word, number, tap, or card choice.",
-    "After reading the article, Maya says: 'I agree food scraps should not go to landfills, yet I think two extra cleanup minutes could make students late for lunch recess unless we add a second bin.' Whose view is Maya sharing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, after reading the article, Maya says: 'I agree food scraps should not go to landfills, yet I think two extra cleanup minutes could make students late for lunch recess unless we add a second bin.' Whose view is Maya sharing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-match", title: "Your take versus the author's: sort and match",
     skillId: S_ccssEla3Ri6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-6"],
@@ -2727,10 +2338,8 @@ const activities: Activity[] = [
   }, [
     "Sort each statement into 'Author's Point of View' (from the article) or 'Reader's Own Point of View'. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each statement into 'Author's Point of View' (from the article) or 'Reader's Own Point of View'. Tap, slide, or name each matching pair.",
-    "Sort each statement into 'Author's Point of View' (from the article) or 'Reader's Own Point of View'. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, sort each statement into 'Author's Point of View' (from the article) or 'Reader's Own Point of View'. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-check", title: "Your take versus the author's: formative check",
     skillId: S_ccssEla3Ri6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-6","rubric-cards"],
@@ -2740,10 +2349,8 @@ const activities: Activity[] = [
   }, [
     "Which exact sentence in the article most directly sparks a reader who worries about tight lunchroom schedules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which exact sentence in the article most directly sparks a reader who worries about tight lunchroom schedules? Answer with a single key word, number, tap, or card choice.",
-    "Which exact sentence in the article most directly sparks a reader who worries about tight lunchroom schedules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, which exact sentence in the article most directly sparks a reader who worries about tight lunchroom schedules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-reteach", title: "Your take versus the author's: another way in",
     skillId: S_ccssEla3Ri6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-6","steps"],
@@ -2752,10 +2359,8 @@ const activities: Activity[] = [
   }, [
     "Fold a sheet of paper down the middle to build a two-side Perspective T-Chart. On the left write 'THE AUTHOR SAYS' and copy only what the printed sentences prove ('Composting is worth two extra cleanup minutes'). On the right write 'MY TAKE' and begin with 'I agree because...' or 'I see it differently because...' Keeping each voice in its own column stops you from accidentally putting your own opinion into the author's mouth. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fold a sheet of paper down the middle to build a two-side Perspective T-Chart. On the left write 'THE AUTHOR SAYS' and copy only what the printed sentences prove ('Composting is worth two extra cleanup minutes'). On the right write 'MY TAKE' and begin with 'I agree because...' or 'I see it differently because...' Keeping each voice in its own column stops you from accidentally putting your own opinion into the author's mouth. Listen or read along; use a key word, tap, or card when ready.",
-    "Fold a sheet of paper down the middle to build a two-side Perspective T-Chart. On the left write 'THE AUTHOR SAYS' and copy only what the printed sentences prove ('Composting is worth two extra cleanup minutes'). On the right write 'MY TAKE' and begin with 'I agree because...' or 'I see it differently because...' Keeping each voice in its own column stops you from accidentally putting your own opinion into the author's mouth. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Fold a sheet of paper down the middle to build a two-side Perspective T-Chart. On the left write 'THE AUTHOR SAYS' and copy only what the printed sentences prove ('Composting is worth two extra cleanup minutes'). On the right write 'MY TAKE' and begin with 'I agree because...' or 'I see it differently because...' Keeping each voice in its own column stops you from accidentally putting your own opinion into the author's mouth.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-transfer", title: "Your take versus the author's: public library quiet-zone flyer",
     skillId: S_ccssEla3Ri6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2766,10 +2371,8 @@ const activities: Activity[] = [
   }, [
     "A library poster argues: 'Every single table in the children's room should remain completely silent so readers can concentrate.' After reading it, Leo thinks one corner table should allow quiet whispers for partner study. Which statement labels both views accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A library poster argues: 'Every single table in the children's room should remain completely silent so readers can concentrate.' After reading it, Leo thinks one corner table should allow quiet whispers for partner study. Which statement labels both views accurately? Answer with a single key word, number, tap, or card choice.",
-    "A library poster argues: 'Every single table in the children's room should remain completely silent so readers can concentrate.' After reading it, Leo thinks one corner table should allow quiet whispers for partner study. Which statement labels both views accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, a library poster argues: 'Every single table in the children's room should remain completely silent so readers can concentrate.' After reading it, Leo thinks one corner table should allow quiet whispers for partner study. Which statement labels both views accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-6-show", title: "Your take versus the author's: show what you know",
     skillId: S_ccssEla3Ri6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-6","rubric-cards","help-cards"],
@@ -2780,10 +2383,8 @@ const activities: Activity[] = [
   }, [
     "Which response best demonstrates separating an author's view from a reader's own view on 'Why Every School Needs a Cafeteria Compost Bin'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which response best demonstrates separating an author's view from a reader's own view on 'Why Every School Needs a Cafeteria Compost Bin'? Answer with a single key word, number, tap, or card choice.",
-    "Which response best demonstrates separating an author's view from a reader's own view on 'Why Every School Needs a Cafeteria Compost Bin'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Two-Perspective T-Chart ('Author's Point of View' / 'My Point of View') and opinion-clue highlighters on the desk, which response best demonstrates separating an author's view from a reader's own view on 'Why Every School Needs a Cafeteria Compost Bin'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-instruction", title: "How sentences link up logically: worked example",
     skillId: S_ccssEla3Ri8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-8","steps"],
@@ -2792,10 +2393,8 @@ const activities: Activity[] = [
   }, [
     "Sentences and paragraphs in an informational text are held together by logical glue—and third graders learn to name three powerhouse types! Comparison links show how two things are alike or different ('whereas', 'unlike', 'similarly'). Cause-and-effect links show how one thing triggers another ('because', 'therefore', 'as a result'). Sequence links order steps or events in time ('first', 'next', 'finally'). Spotting the logical glue shows you exactly how the author built each paragraph's meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sentences and paragraphs in an informational text are held together by logical glue—and third graders learn to name three powerhouse types! Comparison links show how two things are alike or different ('whereas', 'unlike', 'similarly'). Cause-and-effect links show how one thing triggers another ('because', 'therefore', 'as a result'). Sequence links order steps or events in time ('first', 'next', 'finally'). Spotting the logical glue shows you exactly how the author built each paragraph's meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Sentences and paragraphs in an informational text are held together by logical glue—and third graders learn to name three powerhouse types! Comparison links show how two things are alike or different ('whereas', 'unlike', 'similarly'). Cause-and-effect links show how one thing triggers another ('because', 'therefore', 'as a result'). Sequence links order steps or events in time ('first', 'next', 'finally'). Spotting the logical glue shows you exactly how the author built each paragraph's meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Sentences and paragraphs in an informational text are held together by logical glue—and third graders learn to name three powerhouse types! Comparison links show how two things are alike or different ('whereas', 'unlike', 'similarly'). Cause-and-effect links show how one thing triggers another ('because', 'therefore', 'as a result'). Sequence links order steps or events in time ('first', 'next', 'finally'). Spotting the logical glue shows you exactly how the author built each paragraph's meaning.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-guided", title: "How sentences link up logically: guided practice",
     skillId: S_ccssEla3Ri8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-8","steps"],
@@ -2805,10 +2404,8 @@ const activities: Activity[] = [
   }, [
     "What logical connection links the two halves of Paragraph 1 in 'Bicycles: Then and Now', and which signal word reveals it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What logical connection links the two halves of Paragraph 1 in 'Bicycles: Then and Now', and which signal word reveals it? Answer with a single key word, number, tap, or card choice.",
-    "What logical connection links the two halves of Paragraph 1 in 'Bicycles: Then and Now', and which signal word reveals it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, what logical connection links the two halves of Paragraph 1 in 'Bicycles: Then and Now', and which signal word reveals it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-independent", title: "How sentences link up logically: independent check",
     skillId: S_ccssEla3Ri8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-8"],
@@ -2818,10 +2415,8 @@ const activities: Activity[] = [
   }, [
     "Look at Paragraph 2 ('Inventors later added air-filled rubber tires; because air cushions bumps in the road, riders immediately enjoyed smoother, safer trips'). What logical connection binds these ideas? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Paragraph 2 ('Inventors later added air-filled rubber tires; because air cushions bumps in the road, riders immediately enjoyed smoother, safer trips'). What logical connection binds these ideas? Answer with a single key word, number, tap, or card choice.",
-    "Look at Paragraph 2 ('Inventors later added air-filled rubber tires; because air cushions bumps in the road, riders immediately enjoyed smoother, safer trips'). What logical connection binds these ideas? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, look at Paragraph 2 ('Inventors later added air-filled rubber tires; because air cushions bumps in the road, riders immediately enjoyed smoother, safer trips'). What logical connection binds these ideas? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-match", title: "How sentences link up logically: sort and match",
     skillId: S_ccssEla3Ri8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-8"],
@@ -2836,10 +2431,8 @@ const activities: Activity[] = [
   }, [
     "Match each part of 'Bicycles: Then and Now' to the logical connection structuring it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each part of 'Bicycles: Then and Now' to the logical connection structuring it. Tap, slide, or name each matching pair.",
-    "Match each part of 'Bicycles: Then and Now' to the logical connection structuring it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, match each part of 'Bicycles: Then and Now' to the logical connection structuring it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-check", title: "How sentences link up logically: formative check",
     skillId: S_ccssEla3Ri8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-8","rubric-cards"],
@@ -2849,10 +2442,8 @@ const activities: Activity[] = [
   }, [
     "Why did the author switch to a sequence connection ('first', 'next', 'finally') in Paragraph 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did the author switch to a sequence connection ('first', 'next', 'finally') in Paragraph 3? Answer with a single key word, number, tap, or card choice.",
-    "Why did the author switch to a sequence connection ('first', 'next', 'finally') in Paragraph 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, why did the author switch to a sequence connection ('first', 'next', 'finally') in Paragraph 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-reteach", title: "How sentences link up logically: another way in",
     skillId: S_ccssEla3Ri8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-8","steps"],
@@ -2861,10 +2452,8 @@ const activities: Activity[] = [
   }, [
     "Lay our three Logical-Glue Cards across your desk: Two-Way Arrows for Comparison, Dominoes for Cause-Effect, and Numbered Stepping Stones for Sequence. Read one paragraph and circle its connector word ('whereas', 'because', or 'first/next/finally'). Drop that circled word straight onto its matching card! Naming both the card and the connector word proves you see the exact logical frame holding the sentences together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay our three Logical-Glue Cards across your desk: Two-Way Arrows for Comparison, Dominoes for Cause-Effect, and Numbered Stepping Stones for Sequence. Read one paragraph and circle its connector word ('whereas', 'because', or 'first/next/finally'). Drop that circled word straight onto its matching card! Naming both the card and the connector word proves you see the exact logical frame holding the sentences together. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay our three Logical-Glue Cards across your desk: Two-Way Arrows for Comparison, Dominoes for Cause-Effect, and Numbered Stepping Stones for Sequence. Read one paragraph and circle its connector word ('whereas', 'because', or 'first/next/finally'). Drop that circled word straight onto its matching card! Naming both the card and the connector word proves you see the exact logical frame holding the sentences together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Lay our three Logical-Glue Cards across your desk: Two-Way Arrows for Comparison, Dominoes for Cause-Effect, and Numbered Stepping Stones for Sequence. Read one paragraph and circle its connector word ('whereas', 'because', or 'first/next/finally'). Drop that circled word straight onto its matching card! Naming both the card and the connector word proves you see the exact logical frame holding the sentences together.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-transfer", title: "How sentences link up logically: engineering magazine on bridges",
     skillId: S_ccssEla3Ri8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2875,10 +2464,8 @@ const activities: Activity[] = [
   }, [
     "A bridge article says: 'Wooden bridges often weaken in damp valleys; in contrast, stone arch bridges can stand strong for centuries.' What logical connection links these two clauses, and what signal phrase proves it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bridge article says: 'Wooden bridges often weaken in damp valleys; in contrast, stone arch bridges can stand strong for centuries.' What logical connection links these two clauses, and what signal phrase proves it? Answer with a single key word, number, tap, or card choice.",
-    "A bridge article says: 'Wooden bridges often weaken in damp valleys; in contrast, stone arch bridges can stand strong for centuries.' What logical connection links these two clauses, and what signal phrase proves it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, a bridge article says: 'Wooden bridges often weaken in damp valleys; in contrast, stone arch bridges can stand strong for centuries.' What logical connection links these two clauses, and what signal phrase proves it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-8-show", title: "How sentences link up logically: show what you know",
     skillId: S_ccssEla3Ri8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-8","rubric-cards","help-cards"],
@@ -2889,10 +2476,8 @@ const activities: Activity[] = [
   }, [
     "Which summary accurately maps the logical connections across all three paragraphs of 'Bicycles: Then and Now'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary accurately maps the logical connections across all three paragraphs of 'Bicycles: Then and Now'? Answer with a single key word, number, tap, or card choice.",
-    "Which summary accurately maps the logical connections across all three paragraphs of 'Bicycles: Then and Now'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Logical-Glue Signal Cards (Comparison / Cause-Effect / Sequence) and multi-paragraph highlighters on the desk, which summary accurately maps the logical connections across all three paragraphs of 'Bicycles: Then and Now'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-instruction", title: "Points and details, side by side: worked example",
     skillId: S_ccssEla3Ri9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-9","steps"],
@@ -2901,10 +2486,8 @@ const activities: Activity[] = [
   }, [
     "Reading TWO informational texts on the exact same topic shows you far more than reading just one! To compare them like a third-grade scholar, check BOTH levels: the most important points (each author's big focus) AND the key details each text includes or leaves out. In our two honeybee passages, both mention sipping flower nectar—yet Text A's details highlight pollinating farm crops outside, while Text B's details zoom inside the hive to explain honey-making and waggle dances. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading TWO informational texts on the exact same topic shows you far more than reading just one! To compare them like a third-grade scholar, check BOTH levels: the most important points (each author's big focus) AND the key details each text includes or leaves out. In our two honeybee passages, both mention sipping flower nectar—yet Text A's details highlight pollinating farm crops outside, while Text B's details zoom inside the hive to explain honey-making and waggle dances. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading TWO informational texts on the exact same topic shows you far more than reading just one! To compare them like a third-grade scholar, check BOTH levels: the most important points (each author's big focus) AND the key details each text includes or leaves out. In our two honeybee passages, both mention sipping flower nectar—yet Text A's details highlight pollinating farm crops outside, while Text B's details zoom inside the hive to explain honey-making and waggle dances. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Reading TWO informational texts on the exact same topic shows you far more than reading just one! To compare them like a third-grade scholar, check BOTH levels: the most important points (each author's big focus) AND the key details each text includes or leaves out. In our two honeybee passages, both mention sipping flower nectar—yet Text A's details highlight pollinating farm crops outside, while Text B's details zoom inside the hive to explain honey-making and waggle dances.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-guided", title: "Points and details, side by side: guided practice",
     skillId: S_ccssEla3Ri9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-9","steps"],
@@ -2914,10 +2497,8 @@ const activities: Activity[] = [
   }, [
     "What important detail appears in BOTH Text A ('Honeybees: Garden Helpers') and Text B ('Inside the Honeybee Hive')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What important detail appears in BOTH Text A ('Honeybees: Garden Helpers') and Text B ('Inside the Honeybee Hive')? Answer with a single key word, number, tap, or card choice.",
-    "What important detail appears in BOTH Text A ('Honeybees: Garden Helpers') and Text B ('Inside the Honeybee Hive')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, what important detail appears in BOTH Text A ('Honeybees: Garden Helpers') and Text B ('Inside the Honeybee Hive')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-independent", title: "Points and details, side by side: independent check",
     skillId: S_ccssEla3Ri9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-9"],
@@ -2927,10 +2508,8 @@ const activities: Activity[] = [
   }, [
     "How do the MOST IMPORTANT POINTS of Text A and Text B differ? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do the MOST IMPORTANT POINTS of Text A and Text B differ? Answer with a single key word, number, tap, or card choice.",
-    "How do the MOST IMPORTANT POINTS of Text A and Text B differ? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, how do the MOST IMPORTANT POINTS of Text A and Text B differ? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-match", title: "Points and details, side by side: sort and match",
     skillId: S_ccssEla3Ri9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-9"],
@@ -2945,10 +2524,8 @@ const activities: Activity[] = [
   }, [
     "Sort each key detail into whether it appears in Text A only, Text B only, or Both Texts. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each key detail into whether it appears in Text A only, Text B only, or Both Texts. Tap, slide, or name each matching pair.",
-    "Sort each key detail into whether it appears in Text A only, Text B only, or Both Texts. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, sort each key detail into whether it appears in Text A only, Text B only, or Both Texts. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-check", title: "Points and details, side by side: formative check",
     skillId: S_ccssEla3Ri9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-9","rubric-cards"],
@@ -2958,10 +2535,8 @@ const activities: Activity[] = [
   }, [
     "Look at one detail unique to Text A ('fuzzy hairs on their legs pick up golden pollen') versus one detail unique to Text B ('fan their wings steadily to dry water from the nectar'). How does each unique detail shape its text's big point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at one detail unique to Text A ('fuzzy hairs on their legs pick up golden pollen') versus one detail unique to Text B ('fan their wings steadily to dry water from the nectar'). How does each unique detail shape its text's big point? Answer with a single key word, number, tap, or card choice.",
-    "Look at one detail unique to Text A ('fuzzy hairs on their legs pick up golden pollen') versus one detail unique to Text B ('fan their wings steadily to dry water from the nectar'). How does each unique detail shape its text's big point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, look at one detail unique to Text A ('fuzzy hairs on their legs pick up golden pollen') versus one detail unique to Text B ('fan their wings steadily to dry water from the nectar'). How does each unique detail shape its text's big point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-reteach", title: "Points and details, side by side: another way in",
     skillId: S_ccssEla3Ri9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-ri-9","steps"],
@@ -2970,10 +2545,8 @@ const activities: Activity[] = [
   }, [
     "Lay Text A on the left of your desk with a yellow highlighter and Text B on the right with a blue highlighter. Highlight shared facts in BOTH colors first—they turn green! Then build a two-row comparison chart: Row 1 compares each author's Big Point ('Helping farms grow crops' vs. 'Working together inside the hive'), and Row 2 lists the different Key Details each author picked to prove that big point. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay Text A on the left of your desk with a yellow highlighter and Text B on the right with a blue highlighter. Highlight shared facts in BOTH colors first—they turn green! Then build a two-row comparison chart: Row 1 compares each author's Big Point ('Helping farms grow crops' vs. 'Working together inside the hive'), and Row 2 lists the different Key Details each author picked to prove that big point. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay Text A on the left of your desk with a yellow highlighter and Text B on the right with a blue highlighter. Highlight shared facts in BOTH colors first—they turn green! Then build a two-row comparison chart: Row 1 compares each author's Big Point ('Helping farms grow crops' vs. 'Working together inside the hive'), and Row 2 lists the different Key Details each author picked to prove that big point. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Lay Text A on the left of your desk with a yellow highlighter and Text B on the right with a blue highlighter. Highlight shared facts in BOTH colors first—they turn green! Then build a two-row comparison chart: Row 1 compares each author's Big Point ('Helping farms grow crops' vs. 'Working together inside the hive'), and Row 2 lists the different Key Details each author picked to prove that big point.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-transfer", title: "Points and details, side by side: zoo conservation brochures",
     skillId: S_ccssEla3Ri9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -2984,10 +2557,8 @@ const activities: Activity[] = [
   }, [
     "Brochure 1 ('Rain Forest Medicines') details how rosy periwinkle and tree bark ingredients help doctors treat illnesses. Brochure 2 ('Layers of the Rain Forest') details how jaguars prowl the dark floor while macaws nest in the high sunlit canopy. How do their important points and key details compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Brochure 1 ('Rain Forest Medicines') details how rosy periwinkle and tree bark ingredients help doctors treat illnesses. Brochure 2 ('Layers of the Rain Forest') details how jaguars prowl the dark floor while macaws nest in the high sunlit canopy. How do their important points and key details compare? Answer with a single key word, number, tap, or card choice.",
-    "Brochure 1 ('Rain Forest Medicines') details how rosy periwinkle and tree bark ingredients help doctors treat illnesses. Brochure 2 ('Layers of the Rain Forest') details how jaguars prowl the dark floor while macaws nest in the high sunlit canopy. How do their important points and key details compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, brochure 1 ('Rain Forest Medicines') details how rosy periwinkle and tree bark ingredients help doctors treat illnesses. Brochure 2 ('Layers of the Rain Forest') details how jaguars prowl the dark floor while macaws nest in the high sunlit canopy. How do their important points and key details compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-ri-9-show", title: "Points and details, side by side: show what you know",
     skillId: S_ccssEla3Ri9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-ri-9","rubric-cards","help-cards"],
@@ -2998,10 +2569,8 @@ const activities: Activity[] = [
   }, [
     "Which comparison best contrasts BOTH the most important points AND specific key details of Text A and Text B on honeybees? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which comparison best contrasts BOTH the most important points AND specific key details of Text A and Text B on honeybees? Answer with a single key word, number, tap, or card choice.",
-    "Which comparison best contrasts BOTH the most important points AND specific key details of Text A and Text B on honeybees? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Side-by-Side Two-Text Comparison Chart (Important Points / Shared Details / Unique Details) and two colored highlighters on the desk, which comparison best contrasts BOTH the most important points AND specific key details of Text A and Text B on honeybees? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-instruction", title: "Point to the proof in the story: worked example",
     skillId: S_ccssEla3Rl1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-1","steps"],
@@ -3010,10 +2579,8 @@ const activities: Activity[] = [
   }, [
     "When you discuss a story in third grade, every answer—and every strong question you ask—connects straight back to the words printed on the page! Referring explicitly to the text means pointing to, highlighting, or quoting the exact sentence that settles a question. Whether you are proving where a character found a hidden keepsake or checking if a classmate's question can actually be verified, the story's own sentences are your courtroom proof. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you discuss a story in third grade, every answer—and every strong question you ask—connects straight back to the words printed on the page! Referring explicitly to the text means pointing to, highlighting, or quoting the exact sentence that settles a question. Whether you are proving where a character found a hidden keepsake or checking if a classmate's question can actually be verified, the story's own sentences are your courtroom proof. Listen or read along; use a key word, tap, or card when ready.",
-    "When you discuss a story in third grade, every answer—and every strong question you ask—connects straight back to the words printed on the page! Referring explicitly to the text means pointing to, highlighting, or quoting the exact sentence that settles a question. Whether you are proving where a character found a hidden keepsake or checking if a classmate's question can actually be verified, the story's own sentences are your courtroom proof. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: When you discuss a story in third grade, every answer—and every strong question you ask—connects straight back to the words printed on the page! Referring explicitly to the text means pointing to, highlighting, or quoting the exact sentence that settles a question. Whether you are proving where a character found a hidden keepsake or checking if a classmate's question can actually be verified, the story's own sentences are your courtroom proof.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-guided", title: "Point to the proof in the story: guided practice",
     skillId: S_ccssEla3Rl1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-1","steps"],
@@ -3023,10 +2590,8 @@ const activities: Activity[] = [
   }, [
     "Where inside the cedar chest did Jaden discover the canvas pouch, and which sentence in the story backs up your answer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Where inside the cedar chest did Jaden discover the canvas pouch, and which sentence in the story backs up your answer? Answer with a single key word, number, tap, or card choice.",
-    "Where inside the cedar chest did Jaden discover the canvas pouch, and which sentence in the story backs up your answer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, where inside the cedar chest did Jaden discover the canvas pouch, and which sentence in the story backs up your answer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-independent", title: "Point to the proof in the story: independent check",
     skillId: S_ccssEla3Rl1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-1"],
@@ -3036,10 +2601,8 @@ const activities: Activity[] = [
   }, [
     "Which question about 'The Brass Compass in the Cedar Chest' CAN be checked and answered directly using sentences in the text? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which question about 'The Brass Compass in the Cedar Chest' CAN be checked and answered directly using sentences in the text? Answer with a single key word, number, tap, or card choice.",
-    "Which question about 'The Brass Compass in the Cedar Chest' CAN be checked and answered directly using sentences in the text? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, which question about 'The Brass Compass in the Cedar Chest' CAN be checked and answered directly using sentences in the text? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-match", title: "Point to the proof in the story: sort and match",
     skillId: S_ccssEla3Rl1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-1"],
@@ -3054,10 +2617,8 @@ const activities: Activity[] = [
   }, [
     "Match each story question to the exact text sentence from 'The Brass Compass in the Cedar Chest' that settles it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each story question to the exact text sentence from 'The Brass Compass in the Cedar Chest' that settles it. Tap, slide, or name each matching pair.",
-    "Match each story question to the exact text sentence from 'The Brass Compass in the Cedar Chest' that settles it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, match each story question to the exact text sentence from 'The Brass Compass in the Cedar Chest' that settles it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-check", title: "Point to the proof in the story: formative check",
     skillId: S_ccssEla3Rl1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-1","rubric-cards"],
@@ -3067,10 +2628,8 @@ const activities: Activity[] = [
   }, [
     "A reader says, 'The old compass was rusted shut and could no longer point north.' How does the story settle that statement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reader says, 'The old compass was rusted shut and could no longer point north.' How does the story settle that statement? Answer with a single key word, number, tap, or card choice.",
-    "A reader says, 'The old compass was rusted shut and could no longer point north.' How does the story settle that statement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, a reader says, 'The old compass was rusted shut and could no longer point north.' How does the story settle that statement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-reteach", title: "Point to the proof in the story: another way in",
     skillId: S_ccssEla3Rl1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-1","steps"],
@@ -3079,10 +2638,8 @@ const activities: Activity[] = [
   }, [
     "Play Text-Detective with two sticky notes: label one 'My Question' and the other 'Exact Line.' First, check whether your question can genuinely be proven inside the four printed sentences—not guessed from imagination. Next, place your finger right on the proving phrase and read those exact words aloud before finalizing your answer. If the proof sits right under your fingertip, your literature answer is airtight. Follow the worked example step by step; replay or pause any part before continuing.",
     "Play Text-Detective with two sticky notes: label one 'My Question' and the other 'Exact Line.' First, check whether your question can genuinely be proven inside the four printed sentences—not guessed from imagination. Next, place your finger right on the proving phrase and read those exact words aloud before finalizing your answer. If the proof sits right under your fingertip, your literature answer is airtight. Listen or read along; use a key word, tap, or card when ready.",
-    "Play Text-Detective with two sticky notes: label one 'My Question' and the other 'Exact Line.' First, check whether your question can genuinely be proven inside the four printed sentences—not guessed from imagination. Next, place your finger right on the proving phrase and read those exact words aloud before finalizing your answer. If the proof sits right under your fingertip, your literature answer is airtight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Play Text-Detective with two sticky notes: label one 'My Question' and the other 'Exact Line.' First, check whether your question can genuinely be proven inside the four printed sentences—not guessed from imagination. Next, place your finger right on the proving phrase and read those exact words aloud before finalizing your answer. If the proof sits right under your fingertip, your literature answer is airtight.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-transfer", title: "Point to the proof in the story: book club table discussion",
     skillId: S_ccssEla3Rl1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3093,10 +2650,8 @@ const activities: Activity[] = [
   }, [
     "In a chapter excerpt, Kira sets her muddy rain boots on a folded newspaper beside the hallway bench so dirt will not stain the wood floor. A partner asks, 'Why did Kira put newspaper under her boots?' Which response gives explicit text proof? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a chapter excerpt, Kira sets her muddy rain boots on a folded newspaper beside the hallway bench so dirt will not stain the wood floor. A partner asks, 'Why did Kira put newspaper under her boots?' Which response gives explicit text proof? Answer with a single key word, number, tap, or card choice.",
-    "In a chapter excerpt, Kira sets her muddy rain boots on a folded newspaper beside the hallway bench so dirt will not stain the wood floor. A partner asks, 'Why did Kira put newspaper under her boots?' Which response gives explicit text proof? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, in a chapter excerpt, Kira sets her muddy rain boots on a folded newspaper beside the hallway bench so dirt will not stain the wood floor. A partner asks, 'Why did Kira put newspaper under her boots?' Which response gives explicit text proof? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-1-show", title: "Point to the proof in the story: show what you know",
     skillId: S_ccssEla3Rl1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-1","rubric-cards","help-cards"],
@@ -3107,10 +2662,8 @@ const activities: Activity[] = [
   }, [
     "Which choice pairs a text-checkable question about 'The Brass Compass in the Cedar Chest' with the exact evidence from the story that settles it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which choice pairs a text-checkable question about 'The Brass Compass in the Cedar Chest' with the exact evidence from the story that settles it? Answer with a single key word, number, tap, or card choice.",
-    "Which choice pairs a text-checkable question about 'The Brass Compass in the Cedar Chest' with the exact evidence from the story that settles it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-evidence highlighters, Question-and-Proof bookmark cards, and Grade 3 realistic fiction excerpts on the desk, which choice pairs a text-checkable question about 'The Brass Compass in the Cedar Chest' with the exact evidence from the story that settles it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-instruction", title: "Top of the band, on your own: worked example",
     skillId: S_ccssEla3Rl10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-10","steps"],
@@ -3119,10 +2672,8 @@ const activities: Activity[] = [
   }, [
     "Reading stories, dramas, and poetry at the top of the Grades 2–3 band on your own means tracking characters, settings, problems, and shifts steadily at your own pace without waiting for step-by-step prompts. In a drama script like 'The Lantern Parade', combine THREE streams of clues automatically: the Setting note at the top, the speaker names before each colon, and the bracketed stage directions showing actions and expressions. That same self-directed tracking carries you cleanly across full chapter books. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading stories, dramas, and poetry at the top of the Grades 2–3 band on your own means tracking characters, settings, problems, and shifts steadily at your own pace without waiting for step-by-step prompts. In a drama script like 'The Lantern Parade', combine THREE streams of clues automatically: the Setting note at the top, the speaker names before each colon, and the bracketed stage directions showing actions and expressions. That same self-directed tracking carries you cleanly across full chapter books. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading stories, dramas, and poetry at the top of the Grades 2–3 band on your own means tracking characters, settings, problems, and shifts steadily at your own pace without waiting for step-by-step prompts. In a drama script like 'The Lantern Parade', combine THREE streams of clues automatically: the Setting note at the top, the speaker names before each colon, and the bracketed stage directions showing actions and expressions. That same self-directed tracking carries you cleanly across full chapter books. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Reading stories, dramas, and poetry at the top of the Grades 2–3 band on your own means tracking characters, settings, problems, and shifts steadily at your own pace without waiting for step-by-step prompts. In a drama script like 'The Lantern Parade', combine THREE streams of clues automatically: the Setting note at the top, the speaker names before each colon, and the bracketed stage directions showing actions and expressions. That same self-directed tracking carries you cleanly across full chapter books.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-guided", title: "Top of the band, on your own: guided practice",
     skillId: S_ccssEla3Rl10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-10","steps"],
@@ -3132,10 +2683,8 @@ const activities: Activity[] = [
   }, [
     "Read 'The Lantern Parade — Act I, Scene 2' independently. Using both dialogue and stage directions, what problem worries Mei at the start of the scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read 'The Lantern Parade — Act I, Scene 2' independently. Using both dialogue and stage directions, what problem worries Mei at the start of the scene? Answer with a single key word, number, tap, or card choice.",
-    "Read 'The Lantern Parade — Act I, Scene 2' independently. Using both dialogue and stage directions, what problem worries Mei at the start of the scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, read 'The Lantern Parade — Act I, Scene 2' independently. Using both dialogue and stage directions, what problem worries Mei at the start of the scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-independent", title: "Top of the band, on your own: independent check",
     skillId: S_ccssEla3Rl10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-10"],
@@ -3145,10 +2694,8 @@ const activities: Activity[] = [
   }, [
     "How does Devon help solve the problem in Scene 2, and why does his engineering idea work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Devon help solve the problem in Scene 2, and why does his engineering idea work? Answer with a single key word, number, tap, or card choice.",
-    "How does Devon help solve the problem in Scene 2, and why does his engineering idea work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, how does Devon help solve the problem in Scene 2, and why does his engineering idea work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-match", title: "Top of the band, on your own: sort and match",
     skillId: S_ccssEla3Rl10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-10"],
@@ -3163,10 +2710,8 @@ const activities: Activity[] = [
   }, [
     "Match each independent reading move to how it sustains understanding across dramas and chapter books. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each independent reading move to how it sustains understanding across dramas and chapter books. Tap, slide, or name each matching pair.",
-    "Match each independent reading move to how it sustains understanding across dramas and chapter books. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, match each independent reading move to how it sustains understanding across dramas and chapter books. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-check", title: "Top of the band, on your own: formative check",
     skillId: S_ccssEla3Rl10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-10","rubric-cards"],
@@ -3176,10 +2721,8 @@ const activities: Activity[] = [
   }, [
     "How do Mei's feelings shift from the start of Scene 2 to the end, and which details show that change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do Mei's feelings shift from the start of Scene 2 to the end, and which details show that change? Answer with a single key word, number, tap, or card choice.",
-    "How do Mei's feelings shift from the start of Scene 2 to the end, and which details show that change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, how do Mei's feelings shift from the start of Scene 2 to the end, and which details show that change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-reteach", title: "Top of the band, on your own: another way in",
     skillId: S_ccssEla3Rl10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-10","steps"],
@@ -3188,10 +2731,8 @@ const activities: Activity[] = [
   }, [
     "When you read a harder Grade 3 drama or multi-chapter novel independently, keep a simple four-box sticky note inside the cover: Who, Where, What's Wrong, What Changed. In a drama, never skip the gray words in brackets—they act like the narrator telling you what characters do and feel! Pausing briefly after each scene or chapter to update your four boxes lets you stay completely in charge of long, rich literature at your own pace. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you read a harder Grade 3 drama or multi-chapter novel independently, keep a simple four-box sticky note inside the cover: Who, Where, What's Wrong, What Changed. In a drama, never skip the gray words in brackets—they act like the narrator telling you what characters do and feel! Pausing briefly after each scene or chapter to update your four boxes lets you stay completely in charge of long, rich literature at your own pace. Listen or read along; use a key word, tap, or card when ready.",
-    "When you read a harder Grade 3 drama or multi-chapter novel independently, keep a simple four-box sticky note inside the cover: Who, Where, What's Wrong, What Changed. In a drama, never skip the gray words in brackets—they act like the narrator telling you what characters do and feel! Pausing briefly after each scene or chapter to update your four boxes lets you stay completely in charge of long, rich literature at your own pace. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: When you read a harder Grade 3 drama or multi-chapter novel independently, keep a simple four-box sticky note inside the cover: Who, Where, What's Wrong, What Changed. In a drama, never skip the gray words in brackets—they act like the narrator telling you what characters do and feel! Pausing briefly after each scene or chapter to update your four boxes lets you stay completely in charge of long, rich literature at your own pace.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-transfer", title: "Top of the band, on your own: independent chapter book reading",
     skillId: S_ccssEla3Rl10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3202,10 +2743,8 @@ const activities: Activity[] = [
   }, [
     "While reading a ten-chapter mystery novel by yourself, you reach Chapter 5 and notice a side character from Chapter 1 reappears carrying a brass key. Which independent habit sustains your comprehension best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reading a ten-chapter mystery novel by yourself, you reach Chapter 5 and notice a side character from Chapter 1 reappears carrying a brass key. Which independent habit sustains your comprehension best? Answer with a single key word, number, tap, or card choice.",
-    "While reading a ten-chapter mystery novel by yourself, you reach Chapter 5 and notice a side character from Chapter 1 reappears carrying a brass key. Which independent habit sustains your comprehension best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, while reading a ten-chapter mystery novel by yourself, you reach Chapter 5 and notice a side character from Chapter 1 reappears carrying a brass key. Which independent habit sustains your comprehension best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-10-show", title: "Top of the band, on your own: show what you know",
     skillId: S_ccssEla3Rl10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-10","rubric-cards","help-cards"],
@@ -3216,10 +2755,8 @@ const activities: Activity[] = [
   }, [
     "Which summary demonstrates complete independent comprehension of 'The Lantern Parade — Act I, Scene 2'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which summary demonstrates complete independent comprehension of 'The Lantern Parade — Act I, Scene 2'? Answer with a single key word, number, tap, or card choice.",
-    "Which summary demonstrates complete independent comprehension of 'The Lantern Parade — Act I, Scene 2'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent literature log (Characters / Setting / Problem / Key Shift), sticky tabs, and Grade 3 drama and chapter excerpts on the desk, which summary demonstrates complete independent comprehension of 'The Lantern Parade — Act I, Scene 2'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-instruction", title: "Recount stories and determine the central message: worked example",
     skillId: S_ccssEla3Rl2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-2","steps"],
@@ -3228,10 +2765,8 @@ const activities: Activity[] = [
   }, [
     "Fables, folktales, and myths from cultures around the world carry a central message—a life lesson or moral you can take beyond the story! To uncover that central message like a third-grade reader, first recount the key events cleanly in order from beginning to end. Then walk back detail by detail to show HOW those exact events build the lesson: what one character prepared, what crisis struck, and what the ending reveals. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fables, folktales, and myths from cultures around the world carry a central message—a life lesson or moral you can take beyond the story! To uncover that central message like a third-grade reader, first recount the key events cleanly in order from beginning to end. Then walk back detail by detail to show HOW those exact events build the lesson: what one character prepared, what crisis struck, and what the ending reveals. Listen or read along; use a key word, tap, or card when ready.",
-    "Fables, folktales, and myths from cultures around the world carry a central message—a life lesson or moral you can take beyond the story! To uncover that central message like a third-grade reader, first recount the key events cleanly in order from beginning to end. Then walk back detail by detail to show HOW those exact events build the lesson: what one character prepared, what crisis struck, and what the ending reveals. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages mirroring the lesson board while reading aloud; no response is required yet. Say: Fables, folktales, and myths from cultures around the world carry a central message—a life lesson or moral you can take beyond the story! To uncover that central message like a third-grade reader, first recount the key events cleanly in order from beginning to end. Then walk back detail by detail to show HOW those exact events build the lesson: what one character prepared, what crisis struck, and what the ending reveals.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-guided", title: "Recount stories and determine the central message: guided practice",
     skillId: S_ccssEla3Rl2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-2","steps"],
@@ -3241,10 +2776,8 @@ const activities: Activity[] = [
   }, [
     "Which choice recounts the key events of 'The Boastful Jay and the Steady Wren' in accurate chronological order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which choice recounts the key events of 'The Boastful Jay and the Steady Wren' in accurate chronological order? Answer with a single key word, number, tap, or card choice.",
-    "Which choice recounts the key events of 'The Boastful Jay and the Steady Wren' in accurate chronological order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, which choice recounts the key events of 'The Boastful Jay and the Steady Wren' in accurate chronological order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-independent", title: "Recount stories and determine the central message: independent check",
     skillId: S_ccssEla3Rl2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-2"],
@@ -3254,10 +2787,8 @@ const activities: Activity[] = [
   }, [
     "What is the central message or moral of 'The Boastful Jay and the Steady Wren'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the central message or moral of 'The Boastful Jay and the Steady Wren'? Answer with a single key word, number, tap, or card choice.",
-    "What is the central message or moral of 'The Boastful Jay and the Steady Wren'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, what is the central message or moral of 'The Boastful Jay and the Steady Wren'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-match", title: "Recount stories and determine the central message: sort and match",
     skillId: S_ccssEla3Rl2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-2"],
@@ -3272,10 +2803,8 @@ const activities: Activity[] = [
   }, [
     "Match each key story detail in 'The Boastful Jay and the Steady Wren' to how it builds the central message. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each key story detail in 'The Boastful Jay and the Steady Wren' to how it builds the central message. Tap, slide, or name each matching pair.",
-    "Match each key story detail in 'The Boastful Jay and the Steady Wren' to how it builds the central message. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, match each key story detail in 'The Boastful Jay and the Steady Wren' to how it builds the central message. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-check", title: "Recount stories and determine the central message: formative check",
     skillId: S_ccssEla3Rl2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-2","rubric-cards"],
@@ -3285,10 +2814,8 @@ const activities: Activity[] = [
   }, [
     "Walk detail by detail: why is the early November ice storm essential to proving the fable's central message? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Walk detail by detail: why is the early November ice storm essential to proving the fable's central message? Answer with a single key word, number, tap, or card choice.",
-    "Walk detail by detail: why is the early November ice storm essential to proving the fable's central message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, walk detail by detail: why is the early November ice storm essential to proving the fable's central message? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-reteach", title: "Recount stories and determine the central message: another way in",
     skillId: S_ccssEla3Rl2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-2","steps"],
@@ -3297,10 +2824,8 @@ const activities: Activity[] = [
   }, [
     "Lay four numbered story cards across your desk and retell the folktale aloud—or sequence the cards—before naming any moral. Once the four cards stand in order, point to Card 1 (habit or choice), Card 3 (problem or test), and Card 4 (outcome or change). Ask: 'What lesson did the character learn by walking from Card 1 to Card 4?' Linking the moral straight to those cards keeps your message specific and accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Lay four numbered story cards across your desk and retell the folktale aloud—or sequence the cards—before naming any moral. Once the four cards stand in order, point to Card 1 (habit or choice), Card 3 (problem or test), and Card 4 (outcome or change). Ask: 'What lesson did the character learn by walking from Card 1 to Card 4?' Linking the moral straight to those cards keeps your message specific and accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Lay four numbered story cards across your desk and retell the folktale aloud—or sequence the cards—before naming any moral. Once the four cards stand in order, point to Card 1 (habit or choice), Card 3 (problem or test), and Card 4 (outcome or change). Ask: 'What lesson did the character learn by walking from Card 1 to Card 4?' Linking the moral straight to those cards keeps your message specific and accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages mirroring the lesson board while reading aloud; no response is required yet. Say: Lay four numbered story cards across your desk and retell the folktale aloud—or sequence the cards—before naming any moral. Once the four cards stand in order, point to Card 1 (habit or choice), Card 3 (problem or test), and Card 4 (outcome or change). Ask: 'What lesson did the character learn by walking from Card 1 to Card 4?' Linking the moral straight to those cards keeps your message specific and accurate.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-transfer", title: "Recount stories and determine the central message: west African folktale circle",
     skillId: S_ccssEla3Rl2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3311,10 +2836,8 @@ const activities: Activity[] = [
   }, [
     "In a traditional Ghanaian Anansi tale, Anansi tries to hoard all the world's wisdom inside one clay gourd and climb a tall tree alone. Struggling with the gourd tied to his belly, he takes his young son's clever advice, drops the gourd in frustration, and wisdom scatters across the earth for everyone. What central message do those key details build? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a traditional Ghanaian Anansi tale, Anansi tries to hoard all the world's wisdom inside one clay gourd and climb a tall tree alone. Struggling with the gourd tied to his belly, he takes his young son's clever advice, drops the gourd in frustration, and wisdom scatters across the earth for everyone. What central message do those key details build? Answer with a single key word, number, tap, or card choice.",
-    "In a traditional Ghanaian Anansi tale, Anansi tries to hoard all the world's wisdom inside one clay gourd and climb a tall tree alone. Struggling with the gourd tied to his belly, he takes his young son's clever advice, drops the gourd in frustration, and wisdom scatters across the earth for everyone. What central message do those key details build? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, in a traditional Ghanaian Anansi tale, Anansi tries to hoard all the world's wisdom inside one clay gourd and climb a tall tree alone. Struggling with the gourd tied to his belly, he takes his young son's clever advice, drops the gourd in frustration, and wisdom scatters across the earth for everyone. What central message do those key details build? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-2-show", title: "Recount stories and determine the central message: show what you know",
     skillId: S_ccssEla3Rl2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-2","rubric-cards","help-cards"],
@@ -3325,10 +2848,8 @@ const activities: Activity[] = [
   }, [
     "Which answer BOTH recounts 'The Boastful Jay and the Steady Wren' in order AND explains how key details build its central message? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which answer BOTH recounts 'The Boastful Jay and the Steady Wren' in order AND explains how key details build its central message? Answer with a single key word, number, tap, or card choice.",
-    "Which answer BOTH recounts 'The Boastful Jay and the Steady Wren' in order AND explains how key details build its central message? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 4-Step Story-Arc Sequence Cards (Beginning -> Rising Action -> Turning Point -> Lesson) and fable passages on the desk, which answer BOTH recounts 'The Boastful Jay and the Steady Wren' in order AND explains how key details build its central message? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-instruction", title: "Characters make the plot move: worked example",
     skillId: S_ccssEla3Rl3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-3","steps"],
@@ -3337,10 +2858,8 @@ const activities: Activity[] = [
   }, [
     "In great stories, plots do not just happen by accident—characters PUSH the plot forward through their traits, motivations, feelings, and choices! Describing a character in third grade means looking inside at who they are (traits like 'cautious' or 'determined') and what they want (motivations), not just what clothes they wear. Then trace the chain: Elena's caution and determination make her inspect and tighten the loose axle bolt, and THAT exact action causes the cart to cross the deep rut safely! Follow the worked example step by step; replay or pause any part before continuing.",
     "In great stories, plots do not just happen by accident—characters PUSH the plot forward through their traits, motivations, feelings, and choices! Describing a character in third grade means looking inside at who they are (traits like 'cautious' or 'determined') and what they want (motivations), not just what clothes they wear. Then trace the chain: Elena's caution and determination make her inspect and tighten the loose axle bolt, and THAT exact action causes the cart to cross the deep rut safely! Listen or read along; use a key word, tap, or card when ready.",
-    "In great stories, plots do not just happen by accident—characters PUSH the plot forward through their traits, motivations, feelings, and choices! Describing a character in third grade means looking inside at who they are (traits like 'cautious' or 'determined') and what they want (motivations), not just what clothes they wear. Then trace the chain: Elena's caution and determination make her inspect and tighten the loose axle bolt, and THAT exact action causes the cart to cross the deep rut safely! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: In great stories, plots do not just happen by accident—characters PUSH the plot forward through their traits, motivations, feelings, and choices! Describing a character in third grade means looking inside at who they are (traits like 'cautious' or 'determined') and what they want (motivations), not just what clothes they wear. Then trace the chain: Elena's caution and determination make her inspect and tighten the loose axle bolt, and THAT exact action causes the cart to cross the deep rut safely!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-guided", title: "Characters make the plot move: guided practice",
     skillId: S_ccssEla3Rl3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-3","steps"],
@@ -3350,10 +2869,8 @@ const activities: Activity[] = [
   }, [
     "Using details from 'Elena's Pumpkin Cart', which description captures Elena's character traits and motivation rather than physical appearance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using details from 'Elena's Pumpkin Cart', which description captures Elena's character traits and motivation rather than physical appearance? Answer with a single key word, number, tap, or card choice.",
-    "Using details from 'Elena's Pumpkin Cart', which description captures Elena's character traits and motivation rather than physical appearance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, using details from 'Elena's Pumpkin Cart', which description captures Elena's character traits and motivation rather than physical appearance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-independent", title: "Characters make the plot move: independent check",
     skillId: S_ccssEla3Rl3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-3"],
@@ -3363,10 +2880,8 @@ const activities: Activity[] = [
   }, [
     "How does Elena's action of fetching a wrench, tightening the loose axle bolt, and adding a front rail slat move the story's plot forward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Elena's action of fetching a wrench, tightening the loose axle bolt, and adding a front rail slat move the story's plot forward? Answer with a single key word, number, tap, or card choice.",
-    "How does Elena's action of fetching a wrench, tightening the loose axle bolt, and adding a front rail slat move the story's plot forward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, how does Elena's action of fetching a wrench, tightening the loose axle bolt, and adding a front rail slat move the story's plot forward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-match", title: "Characters make the plot move: sort and match",
     skillId: S_ccssEla3Rl3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-3"],
@@ -3381,10 +2896,8 @@ const activities: Activity[] = [
   }, [
     "Match each story detail from 'Elena's Pumpkin Cart' to its link in the Character-Drives-Plot chain. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each story detail from 'Elena's Pumpkin Cart' to its link in the Character-Drives-Plot chain. Tap, slide, or name each matching pair.",
-    "Match each story detail from 'Elena's Pumpkin Cart' to its link in the Character-Drives-Plot chain. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, match each story detail from 'Elena's Pumpkin Cart' to its link in the Character-Drives-Plot chain. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-check", title: "Characters make the plot move: formative check",
     skillId: S_ccssEla3Rl3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-3","rubric-cards"],
@@ -3394,10 +2907,8 @@ const activities: Activity[] = [
   }, [
     "Suppose Elena had been careless and skipped inspecting the push-cart before loading the pumpkins. Based on the text, how would that different trait have changed the plot sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose Elena had been careless and skipped inspecting the push-cart before loading the pumpkins. Based on the text, how would that different trait have changed the plot sequence? Answer with a single key word, number, tap, or card choice.",
-    "Suppose Elena had been careless and skipped inspecting the push-cart before loading the pumpkins. Based on the text, how would that different trait have changed the plot sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, suppose Elena had been careless and skipped inspecting the push-cart before loading the pumpkins. Based on the text, how would that different trait have changed the plot sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-reteach", title: "Characters make the plot move: another way in",
     skillId: S_ccssEla3Rl3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-3","steps"],
@@ -3406,10 +2917,8 @@ const activities: Activity[] = [
   }, [
     "Draw three linked dominoes on your notebook page: Domino 1 = Inside the Character (Trait + Motivation), Domino 2 = Character's Action, Domino 3 = What Happens Next in the Plot. Fill in Domino 1 with 'cautious + wants safe pumpkins,' tip it into Domino 2 ('checks wheel and tightens bolt'), and watch Domino 3 fall ('cart crosses rut safely'). Seeing the dominoes proves characters make events happen! Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw three linked dominoes on your notebook page: Domino 1 = Inside the Character (Trait + Motivation), Domino 2 = Character's Action, Domino 3 = What Happens Next in the Plot. Fill in Domino 1 with 'cautious + wants safe pumpkins,' tip it into Domino 2 ('checks wheel and tightens bolt'), and watch Domino 3 fall ('cart crosses rut safely'). Seeing the dominoes proves characters make events happen! Listen or read along; use a key word, tap, or card when ready.",
-    "Draw three linked dominoes on your notebook page: Domino 1 = Inside the Character (Trait + Motivation), Domino 2 = Character's Action, Domino 3 = What Happens Next in the Plot. Fill in Domino 1 with 'cautious + wants safe pumpkins,' tip it into Domino 2 ('checks wheel and tightens bolt'), and watch Domino 3 fall ('cart crosses rut safely'). Seeing the dominoes proves characters make events happen! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Draw three linked dominoes on your notebook page: Domino 1 = Inside the Character (Trait + Motivation), Domino 2 = Character's Action, Domino 3 = What Happens Next in the Plot. Fill in Domino 1 with 'cautious + wants safe pumpkins,' tip it into Domino 2 ('checks wheel and tightens bolt'), and watch Domino 3 fall ('cart crosses rut safely'). Seeing the dominoes proves characters make events happen!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-transfer", title: "Characters make the plot move: classroom mystery chapter",
     skillId: S_ccssEla3Rl3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3420,10 +2929,8 @@ const activities: Activity[] = [
   }, [
     "In a mystery novel, curious Sam notices two different ink stamps inside a missing library atlas and decides to ask the retired mail carrier about the older stamp. Because Sam asks that question, the mail carrier recognizes the old town hall mark and points Sam to the attic archive. What moved the plot forward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a mystery novel, curious Sam notices two different ink stamps inside a missing library atlas and decides to ask the retired mail carrier about the older stamp. Because Sam asks that question, the mail carrier recognizes the old town hall mark and points Sam to the attic archive. What moved the plot forward? Answer with a single key word, number, tap, or card choice.",
-    "In a mystery novel, curious Sam notices two different ink stamps inside a missing library atlas and decides to ask the retired mail carrier about the older stamp. Because Sam asks that question, the mail carrier recognizes the old town hall mark and points Sam to the attic archive. What moved the plot forward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, in a mystery novel, curious Sam notices two different ink stamps inside a missing library atlas and decides to ask the retired mail carrier about the older stamp. Because Sam asks that question, the mail carrier recognizes the old town hall mark and points Sam to the attic archive. What moved the plot forward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-3-show", title: "Characters make the plot move: show what you know",
     skillId: S_ccssEla3Rl3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-3","rubric-cards","help-cards"],
@@ -3434,10 +2941,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately describes Elena's inner character from 'Elena's Pumpkin Cart' AND explains how her actions drive the sequence of events? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately describes Elena's inner character from 'Elena's Pumpkin Cart' AND explains how her actions drive the sequence of events? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately describes Elena's inner character from 'Elena's Pumpkin Cart' AND explains how her actions drive the sequence of events? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Character-Drives-Plot Chain Mat (Trait/Motivation -> Action -> Next Plot Event) and story highlighters on the desk, which statement accurately describes Elena's inner character from 'Elena's Pumpkin Cart' AND explains how her actions drive the sequence of events? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-instruction", title: "When words don't mean what they say: worked example",
     skillId: S_ccssEla3Rl4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-4","steps"],
@@ -3446,10 +2951,8 @@ const activities: Activity[] = [
   }, [
     "Storytellers love painting feelings and moments with nonliteral language—words and phrases that mean something richer than their exact dictionary definitions! When you read 'butterflies danced wildly in Mateo's stomach' or 'it's raining cats and dogs,' stop and ask: Could this happen literally? No real butterflies are fluttering inside Mateo—the author is helping you feel his nervous flutter before performing. Meanwhile, plain literal details like 'smoothed his blue music folder' mean exactly what the words say. Follow the worked example step by step; replay or pause any part before continuing.",
     "Storytellers love painting feelings and moments with nonliteral language—words and phrases that mean something richer than their exact dictionary definitions! When you read 'butterflies danced wildly in Mateo's stomach' or 'it's raining cats and dogs,' stop and ask: Could this happen literally? No real butterflies are fluttering inside Mateo—the author is helping you feel his nervous flutter before performing. Meanwhile, plain literal details like 'smoothed his blue music folder' mean exactly what the words say. Listen or read along; use a key word, tap, or card when ready.",
-    "Storytellers love painting feelings and moments with nonliteral language—words and phrases that mean something richer than their exact dictionary definitions! When you read 'butterflies danced wildly in Mateo's stomach' or 'it's raining cats and dogs,' stop and ask: Could this happen literally? No real butterflies are fluttering inside Mateo—the author is helping you feel his nervous flutter before performing. Meanwhile, plain literal details like 'smoothed his blue music folder' mean exactly what the words say. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Storytellers love painting feelings and moments with nonliteral language—words and phrases that mean something richer than their exact dictionary definitions! When you read 'butterflies danced wildly in Mateo's stomach' or 'it's raining cats and dogs,' stop and ask: Could this happen literally? No real butterflies are fluttering inside Mateo—the author is helping you feel his nervous flutter before performing. Meanwhile, plain literal details like 'smoothed his blue music folder' mean exactly what the words say.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-guided", title: "When words don't mean what they say: guided practice",
     skillId: S_ccssEla3Rl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-4","steps"],
@@ -3459,10 +2962,8 @@ const activities: Activity[] = [
   }, [
     "In 'Opening Night on the Gym Stage', what does the nonliteral phrase 'butterflies danced wildly in Mateo's stomach' mean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Opening Night on the Gym Stage', what does the nonliteral phrase 'butterflies danced wildly in Mateo's stomach' mean? Answer with a single key word, number, tap, or card choice.",
-    "In 'Opening Night on the Gym Stage', what does the nonliteral phrase 'butterflies danced wildly in Mateo's stomach' mean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, in 'Opening Night on the Gym Stage', what does the nonliteral phrase 'butterflies danced wildly in Mateo's stomach' mean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-independent", title: "When words don't mean what they say: independent check",
     skillId: S_ccssEla3Rl4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-4"],
@@ -3472,10 +2973,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at all four phrases from 'Opening Night on the Gym Stage'. Which one is LITERAL language—meaning exactly what the words state? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at all four phrases from 'Opening Night on the Gym Stage'. Which one is LITERAL language—meaning exactly what the words state? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at all four phrases from 'Opening Night on the Gym Stage'. Which one is LITERAL language—meaning exactly what the words state? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, look closely at all four phrases from 'Opening Night on the Gym Stage'. Which one is LITERAL language—meaning exactly what the words state? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-match", title: "When words don't mean what they say: sort and match",
     skillId: S_ccssEla3Rl4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-4"],
@@ -3490,10 +2989,8 @@ const activities: Activity[] = [
   }, [
     "Sort each phrase into Literal language or Nonliteral (figurative) language. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each phrase into Literal language or Nonliteral (figurative) language. Tap, slide, or name each matching pair.",
-    "Sort each phrase into Literal language or Nonliteral (figurative) language. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, sort each phrase into Literal language or Nonliteral (figurative) language. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-check", title: "When words don't mean what they say: formative check",
     skillId: S_ccssEla3Rl4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-4","rubric-cards"],
@@ -3503,10 +3000,8 @@ const activities: Activity[] = [
   }, [
     "What does the nonliteral comparison 'the stage spotlight felt like a warm golden blanket' tell you about how Mateo's feelings changed once the curtain opened? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What does the nonliteral comparison 'the stage spotlight felt like a warm golden blanket' tell you about how Mateo's feelings changed once the curtain opened? Answer with a single key word, number, tap, or card choice.",
-    "What does the nonliteral comparison 'the stage spotlight felt like a warm golden blanket' tell you about how Mateo's feelings changed once the curtain opened? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, what does the nonliteral comparison 'the stage spotlight felt like a warm golden blanket' tell you about how Mateo's feelings changed once the curtain opened? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-reteach", title: "When words don't mean what they say: another way in",
     skillId: S_ccssEla3Rl4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-4","steps"],
@@ -3515,10 +3010,8 @@ const activities: Activity[] = [
   }, [
     "Use the Reality Check two-step whenever a story phrase sounds colorful or surprising. Step 1: Picture the exact words literally—cats and dogs falling from clouds, or knees turning into strawberry jelly! Since that cannot happen in real life, label it Nonliteral. Step 2: Ask 'What feeling, sound, or picture is the author comparing this to?'—heavy rain, shaky legs, or booming clapping ('thunderous applause'). That two-step turns every figurative phrase into clear meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the Reality Check two-step whenever a story phrase sounds colorful or surprising. Step 1: Picture the exact words literally—cats and dogs falling from clouds, or knees turning into strawberry jelly! Since that cannot happen in real life, label it Nonliteral. Step 2: Ask 'What feeling, sound, or picture is the author comparing this to?'—heavy rain, shaky legs, or booming clapping ('thunderous applause'). That two-step turns every figurative phrase into clear meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the Reality Check two-step whenever a story phrase sounds colorful or surprising. Step 1: Picture the exact words literally—cats and dogs falling from clouds, or knees turning into strawberry jelly! Since that cannot happen in real life, label it Nonliteral. Step 2: Ask 'What feeling, sound, or picture is the author comparing this to?'—heavy rain, shaky legs, or booming clapping ('thunderous applause'). That two-step turns every figurative phrase into clear meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Use the Reality Check two-step whenever a story phrase sounds colorful or surprising. Step 1: Picture the exact words literally—cats and dogs falling from clouds, or knees turning into strawberry jelly! Since that cannot happen in real life, label it Nonliteral. Step 2: Ask 'What feeling, sound, or picture is the author comparing this to?'—heavy rain, shaky legs, or booming clapping ('thunderous applause'). That two-step turns every figurative phrase into clear meaning.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-transfer", title: "When words don't mean what they say: neighborhood folktale read-aloud",
     skillId: S_ccssEla3Rl4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3529,10 +3022,8 @@ const activities: Activity[] = [
   }, [
     "A storybook states: 'With fresh bread baking every morning and neighbors chatting on the porch, Grandma's kitchen was the heart of the neighborhood.' What is the real meaning of the nonliteral phrase 'the heart of the neighborhood'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A storybook states: 'With fresh bread baking every morning and neighbors chatting on the porch, Grandma's kitchen was the heart of the neighborhood.' What is the real meaning of the nonliteral phrase 'the heart of the neighborhood'? Answer with a single key word, number, tap, or card choice.",
-    "A storybook states: 'With fresh bread baking every morning and neighbors chatting on the porch, Grandma's kitchen was the heart of the neighborhood.' What is the real meaning of the nonliteral phrase 'the heart of the neighborhood'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, a storybook states: 'With fresh bread baking every morning and neighbors chatting on the porch, Grandma's kitchen was the heart of the neighborhood.' What is the real meaning of the nonliteral phrase 'the heart of the neighborhood'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-4-show", title: "When words don't mean what they say: show what you know",
     skillId: S_ccssEla3Rl4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-4","rubric-cards","help-cards"],
@@ -3543,10 +3034,8 @@ const activities: Activity[] = [
   }, [
     "Compare 'the packed bleachers burst into thunderous applause' with 'whispered his opening line' from 'Opening Night on the Gym Stage'. Which explanation accurately sorts and interprets them? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare 'the packed bleachers burst into thunderous applause' with 'whispered his opening line' from 'Opening Night on the Gym Stage'. Which explanation accurately sorts and interprets them? Answer with a single key word, number, tap, or card choice.",
-    "Compare 'the packed bleachers burst into thunderous applause' with 'whispered his opening line' from 'Opening Night on the Gym Stage'. Which explanation accurately sorts and interprets them? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Figurative-vs-Literal Story Cards, dry-erase meaning mats, and Grade 3 fiction excerpts on the desk, compare 'the packed bleachers burst into thunderous applause' with 'whispered his opening line' from 'Opening Night on the Gym Stage'. Which explanation accurately sorts and interprets them? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-instruction", title: "Chapters, scenes, and stanzas: worked example",
     skillId: S_ccssEla3Rl5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-5","steps"],
@@ -3555,10 +3044,8 @@ const activities: Activity[] = [
   }, [
     "Stories, dramas, and poems are each organized into named building blocks—and third-grade readers use the exact structural words when discussing texts! Long stories divide into CHAPTERS, plays divide into SCENES, and poems divide into STANZAS. Even better, each part builds directly on what came before: in 'The Old Rowboat', Stanza 2's sanding and varnishing grows straight out of the peeling boat introduced in Stanza 1, making the smooth dawn launch in Stanza 3 possible! Follow the worked example step by step; replay or pause any part before continuing.",
     "Stories, dramas, and poems are each organized into named building blocks—and third-grade readers use the exact structural words when discussing texts! Long stories divide into CHAPTERS, plays divide into SCENES, and poems divide into STANZAS. Even better, each part builds directly on what came before: in 'The Old Rowboat', Stanza 2's sanding and varnishing grows straight out of the peeling boat introduced in Stanza 1, making the smooth dawn launch in Stanza 3 possible! Listen or read along; use a key word, tap, or card when ready.",
-    "Stories, dramas, and poems are each organized into named building blocks—and third-grade readers use the exact structural words when discussing texts! Long stories divide into CHAPTERS, plays divide into SCENES, and poems divide into STANZAS. Even better, each part builds directly on what came before: in 'The Old Rowboat', Stanza 2's sanding and varnishing grows straight out of the peeling boat introduced in Stanza 1, making the smooth dawn launch in Stanza 3 possible! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Stories, dramas, and poems are each organized into named building blocks—and third-grade readers use the exact structural words when discussing texts! Long stories divide into CHAPTERS, plays divide into SCENES, and poems divide into STANZAS. Even better, each part builds directly on what came before: in 'The Old Rowboat', Stanza 2's sanding and varnishing grows straight out of the peeling boat introduced in Stanza 1, making the smooth dawn launch in Stanza 3 possible!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-guided", title: "Chapters, scenes, and stanzas: guided practice",
     skillId: S_ccssEla3Rl5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-5","steps"],
@@ -3568,10 +3055,8 @@ const activities: Activity[] = [
   }, [
     "Use the exact literary structural term to tell WHERE in 'The Old Rowboat' the cousins scrape, sand, and brush fresh varnish onto the boat. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Use the exact literary structural term to tell WHERE in 'The Old Rowboat' the cousins scrape, sand, and brush fresh varnish onto the boat. Answer with a single key word, number, tap, or card choice.",
-    "Use the exact literary structural term to tell WHERE in 'The Old Rowboat' the cousins scrape, sand, and brush fresh varnish onto the boat. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, use the exact literary structural term to tell WHERE in 'The Old Rowboat' the cousins scrape, sand, and brush fresh varnish onto the boat. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-independent", title: "Chapters, scenes, and stanzas: independent check",
     skillId: S_ccssEla3Rl5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-5"],
@@ -3581,10 +3066,8 @@ const activities: Activity[] = [
   }, [
     "How does Stanza 3 of 'The Old Rowboat' build on BOTH Stanza 1 and Stanza 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Stanza 3 of 'The Old Rowboat' build on BOTH Stanza 1 and Stanza 2? Answer with a single key word, number, tap, or card choice.",
-    "How does Stanza 3 of 'The Old Rowboat' build on BOTH Stanza 1 and Stanza 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, how does Stanza 3 of 'The Old Rowboat' build on BOTH Stanza 1 and Stanza 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-match", title: "Chapters, scenes, and stanzas: sort and match",
     skillId: S_ccssEla3Rl5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-5"],
@@ -3599,10 +3082,8 @@ const activities: Activity[] = [
   }, [
     "Match each literary building block or connection to the exact structural term that names it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each literary building block or connection to the exact structural term that names it. Tap, slide, or name each matching pair.",
-    "Match each literary building block or connection to the exact structural term that names it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, match each literary building block or connection to the exact structural term that names it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-check", title: "Chapters, scenes, and stanzas: formative check",
     skillId: S_ccssEla3Rl5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-5","rubric-cards"],
@@ -3612,10 +3093,8 @@ const activities: Activity[] = [
   }, [
     "In a play script, Scene 1 shows Malik realizing his bus pass slipped out of his jacket pocket at the bakery, and Scene 2 opens back at the bakery counter where the baker hands Malik a blue card. How does Scene 2 build on Scene 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a play script, Scene 1 shows Malik realizing his bus pass slipped out of his jacket pocket at the bakery, and Scene 2 opens back at the bakery counter where the baker hands Malik a blue card. How does Scene 2 build on Scene 1? Answer with a single key word, number, tap, or card choice.",
-    "In a play script, Scene 1 shows Malik realizing his bus pass slipped out of his jacket pocket at the bakery, and Scene 2 opens back at the bakery counter where the baker hands Malik a blue card. How does Scene 2 build on Scene 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, in a play script, Scene 1 shows Malik realizing his bus pass slipped out of his jacket pocket at the bakery, and Scene 2 opens back at the bakery counter where the baker hands Malik a blue card. How does Scene 2 build on Scene 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-reteach", title: "Chapters, scenes, and stanzas: another way in",
     skillId: S_ccssEla3Rl5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-5","steps"],
@@ -3624,10 +3103,8 @@ const activities: Activity[] = [
   }, [
     "Tape our three-part Structure Strip across the top of your desk: Book = Chapter, Play = Scene, Poem = Stanza. Next, draw arrows connecting Part 1 -> Part 2 -> Part 3. For any text, test the arrow by saying: 'Part 2 could NOT happen the same way without Part 1 because ___.' On 'The Old Rowboat', you could not launch a leaking, flaking boat in Stanza 3 without the repair work in Stanza 2! Follow the worked example step by step; replay or pause any part before continuing.",
     "Tape our three-part Structure Strip across the top of your desk: Book = Chapter, Play = Scene, Poem = Stanza. Next, draw arrows connecting Part 1 -> Part 2 -> Part 3. For any text, test the arrow by saying: 'Part 2 could NOT happen the same way without Part 1 because ___.' On 'The Old Rowboat', you could not launch a leaking, flaking boat in Stanza 3 without the repair work in Stanza 2! Listen or read along; use a key word, tap, or card when ready.",
-    "Tape our three-part Structure Strip across the top of your desk: Book = Chapter, Play = Scene, Poem = Stanza. Next, draw arrows connecting Part 1 -> Part 2 -> Part 3. For any text, test the arrow by saying: 'Part 2 could NOT happen the same way without Part 1 because ___.' On 'The Old Rowboat', you could not launch a leaking, flaking boat in Stanza 3 without the repair work in Stanza 2! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows mirroring the lesson board while reading aloud; no response is required yet. Say: Tape our three-part Structure Strip across the top of your desk: Book = Chapter, Play = Scene, Poem = Stanza. Next, draw arrows connecting Part 1 -> Part 2 -> Part 3. For any text, test the arrow by saying: 'Part 2 could NOT happen the same way without Part 1 because ___.' On 'The Old Rowboat', you could not launch a leaking, flaking boat in Stanza 3 without the repair work in Stanza 2!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-transfer", title: "Chapters, scenes, and stanzas: book talk presentation",
     skillId: S_ccssEla3Rl5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3638,10 +3115,8 @@ const activities: Activity[] = [
   }, [
     "During a class book talk on a chapter book, Aria says: 'In Chapter 2, Leo hides a folded brass key inside a hollow chess piece. Later in Chapter 6, that exact chess piece saves the club when the storage shed locks shut.' What skill is Aria demonstrating? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a class book talk on a chapter book, Aria says: 'In Chapter 2, Leo hides a folded brass key inside a hollow chess piece. Later in Chapter 6, that exact chess piece saves the club when the storage shed locks shut.' What skill is Aria demonstrating? Answer with a single key word, number, tap, or card choice.",
-    "During a class book talk on a chapter book, Aria says: 'In Chapter 2, Leo hides a folded brass key inside a hollow chess piece. Later in Chapter 6, that exact chess piece saves the club when the storage shed locks shut.' What skill is Aria demonstrating? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, during a class book talk on a chapter book, Aria says: 'In Chapter 2, Leo hides a folded brass key inside a hollow chess piece. Later in Chapter 6, that exact chess piece saves the club when the storage shed locks shut.' What skill is Aria demonstrating? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-5-show", title: "Chapters, scenes, and stanzas: show what you know",
     skillId: S_ccssEla3Rl5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-5","rubric-cards","help-cards"],
@@ -3652,10 +3127,8 @@ const activities: Activity[] = [
   }, [
     "Which response uses the accurate structural term AND cites two specific parts of 'The Old Rowboat' to show how later lines build on earlier ones? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which response uses the accurate structural term AND cites two specific parts of 'The Old Rowboat' to show how later lines build on earlier ones? Answer with a single key word, number, tap, or card choice.",
-    "Which response uses the accurate structural term AND cites two specific parts of 'The Old Rowboat' to show how later lines build on earlier ones? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Genre Structure Reference Strip (Story -> Chapters / Drama -> Scenes / Poem -> Stanzas) and structural flow arrows on the desk, which response uses the accurate structural term AND cites two specific parts of 'The Old Rowboat' to show how later lines build on earlier ones? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-instruction", title: "Your view versus the narrator's: worked example",
     skillId: S_ccssEla3Rl6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-6","steps"],
@@ -3664,10 +3137,8 @@ const activities: Activity[] = [
   }, [
     "Reading fiction thoughtfully means noticing who is telling the story, how each character views an event, AND how your own view as a reader compares! In 'The Swapped Treasure', first-person narrator Omar sees the trade as a terrible mistake because he misses his shiny marble. Sofia sees the exact same trade differently—she thinks a tool for discovering nature beats a marble sitting in a jar. You might agree with Omar, agree with Sofia, or hold a third view of your own—just label clearly whose view is whose! Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading fiction thoughtfully means noticing who is telling the story, how each character views an event, AND how your own view as a reader compares! In 'The Swapped Treasure', first-person narrator Omar sees the trade as a terrible mistake because he misses his shiny marble. Sofia sees the exact same trade differently—she thinks a tool for discovering nature beats a marble sitting in a jar. You might agree with Omar, agree with Sofia, or hold a third view of your own—just label clearly whose view is whose! Listen or read along; use a key word, tap, or card when ready.",
-    "Reading fiction thoughtfully means noticing who is telling the story, how each character views an event, AND how your own view as a reader compares! In 'The Swapped Treasure', first-person narrator Omar sees the trade as a terrible mistake because he misses his shiny marble. Sofia sees the exact same trade differently—she thinks a tool for discovering nature beats a marble sitting in a jar. You might agree with Omar, agree with Sofia, or hold a third view of your own—just label clearly whose view is whose! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Reading fiction thoughtfully means noticing who is telling the story, how each character views an event, AND how your own view as a reader compares! In 'The Swapped Treasure', first-person narrator Omar sees the trade as a terrible mistake because he misses his shiny marble. Sofia sees the exact same trade differently—she thinks a tool for discovering nature beats a marble sitting in a jar. You might agree with Omar, agree with Sofia, or hold a third view of your own—just label clearly whose view is whose!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-guided", title: "Your view versus the narrator's: guided practice",
     skillId: S_ccssEla3Rl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-6","steps"],
@@ -3677,10 +3148,8 @@ const activities: Activity[] = [
   }, [
     "What is narrator Omar's point of view on trading his marble for the magnifying glass, and what words show it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is narrator Omar's point of view on trading his marble for the magnifying glass, and what words show it? Answer with a single key word, number, tap, or card choice.",
-    "What is narrator Omar's point of view on trading his marble for the magnifying glass, and what words show it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, what is narrator Omar's point of view on trading his marble for the magnifying glass, and what words show it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-independent", title: "Your view versus the narrator's: independent check",
     skillId: S_ccssEla3Rl6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-6"],
@@ -3690,10 +3159,8 @@ const activities: Activity[] = [
   }, [
     "How does Sofia's point of view differ from Omar's point of view on the exact same swap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does Sofia's point of view differ from Omar's point of view on the exact same swap? Answer with a single key word, number, tap, or card choice.",
-    "How does Sofia's point of view differ from Omar's point of view on the exact same swap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, how does Sofia's point of view differ from Omar's point of view on the exact same swap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-match", title: "Your view versus the narrator's: sort and match",
     skillId: S_ccssEla3Rl6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-6"],
@@ -3708,10 +3175,8 @@ const activities: Activity[] = [
   }, [
     "Sort each statement about 'The Swapped Treasure' by whose point of view it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each statement about 'The Swapped Treasure' by whose point of view it represents. Tap, slide, or name each matching pair.",
-    "Sort each statement about 'The Swapped Treasure' by whose point of view it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, sort each statement about 'The Swapped Treasure' by whose point of view it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-check", title: "Your view versus the narrator's: formative check",
     skillId: S_ccssEla3Rl6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-6","rubric-cards"],
@@ -3721,10 +3186,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a reader says: 'Unlike Omar, I think getting a real magnifying glass is an awesome deal for backyard science—even with a dented rim!' What is this reader doing well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a reader says: 'Unlike Omar, I think getting a real magnifying glass is an awesome deal for backyard science—even with a dented rim!' What is this reader doing well? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a reader says: 'Unlike Omar, I think getting a real magnifying glass is an awesome deal for backyard science—even with a dented rim!' What is this reader doing well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, suppose a reader says: 'Unlike Omar, I think getting a real magnifying glass is an awesome deal for backyard science—even with a dented rim!' What is this reader doing well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-reteach", title: "Your view versus the narrator's: another way in",
     skillId: S_ccssEla3Rl6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-6","steps"],
@@ -3733,10 +3196,8 @@ const activities: Activity[] = [
   }, [
     "Set three name cards on your desk: 'Narrator (Omar)', 'Other Character (Sofia)', and 'Me (Reader)'. Whenever you share an opinion about a story choice, physically tap the card whose voice you are quoting! Tap 'Omar' for what the narrator says in the text, tap 'Sofia' for what she argues, and tap 'Me' before starting with 'My own view differs because...' That clear boundary keeps your voice distinct from the characters' voices. Follow the worked example step by step; replay or pause any part before continuing.",
     "Set three name cards on your desk: 'Narrator (Omar)', 'Other Character (Sofia)', and 'Me (Reader)'. Whenever you share an opinion about a story choice, physically tap the card whose voice you are quoting! Tap 'Omar' for what the narrator says in the text, tap 'Sofia' for what she argues, and tap 'Me' before starting with 'My own view differs because...' That clear boundary keeps your voice distinct from the characters' voices. Listen or read along; use a key word, tap, or card when ready.",
-    "Set three name cards on your desk: 'Narrator (Omar)', 'Other Character (Sofia)', and 'Me (Reader)'. Whenever you share an opinion about a story choice, physically tap the card whose voice you are quoting! Tap 'Omar' for what the narrator says in the text, tap 'Sofia' for what she argues, and tap 'Me' before starting with 'My own view differs because...' That clear boundary keeps your voice distinct from the characters' voices. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Set three name cards on your desk: 'Narrator (Omar)', 'Other Character (Sofia)', and 'Me (Reader)'. Whenever you share an opinion about a story choice, physically tap the card whose voice you are quoting! Tap 'Omar' for what the narrator says in the text, tap 'Sofia' for what she argues, and tap 'Me' before starting with 'My own view differs because...' That clear boundary keeps your voice distinct from the characters' voices.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-transfer", title: "Your view versus the narrator's: story-circle fable debate",
     skillId: S_ccssEla3Rl6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3747,10 +3208,8 @@ const activities: Activity[] = [
   }, [
     "In a story, a proud donkey insists, 'Carrying all six heavy flour sacks alone proves I am the strongest animal on the farm!' A third-grade reader thinks, 'Asking the mule to share half the load would be smarter and safer.' How do the two points of view compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a story, a proud donkey insists, 'Carrying all six heavy flour sacks alone proves I am the strongest animal on the farm!' A third-grade reader thinks, 'Asking the mule to share half the load would be smarter and safer.' How do the two points of view compare? Answer with a single key word, number, tap, or card choice.",
-    "In a story, a proud donkey insists, 'Carrying all six heavy flour sacks alone proves I am the strongest animal on the farm!' A third-grade reader thinks, 'Asking the mule to share half the load would be smarter and safer.' How do the two points of view compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, in a story, a proud donkey insists, 'Carrying all six heavy flour sacks alone proves I am the strongest animal on the farm!' A third-grade reader thinks, 'Asking the mule to share half the load would be smarter and safer.' How do the two points of view compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-6-show", title: "Your view versus the narrator's: show what you know",
     skillId: S_ccssEla3Rl6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-6","rubric-cards","help-cards"],
@@ -3761,10 +3220,8 @@ const activities: Activity[] = [
   }, [
     "Which statement accurately labels narrator Omar's view, Sofia's view, AND a distinct reader reaction showing where the reader disagrees with Omar? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which statement accurately labels narrator Omar's view, Sofia's view, AND a distinct reader reaction showing where the reader disagrees with Omar? Answer with a single key word, number, tap, or card choice.",
-    "Which statement accurately labels narrator Omar's view, Sofia's view, AND a distinct reader reaction showing where the reader disagrees with Omar? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Voice Point-of-View Mat (Narrator's View / Character's View / My Own View) and dialogue highlighters on the desk, which statement accurately labels narrator Omar's view, Sofia's view, AND a distinct reader reaction showing where the reader disagrees with Omar? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-instruction", title: "How pictures set the mood: worked example",
     skillId: S_ccssEla3Rl7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-7","steps"],
@@ -3773,10 +3230,8 @@ const activities: Activity[] = [
   }, [
     "In an illustrated story, the words and the pictures are partners—each contributes something the other leaves unsaid! Authors tell us key actions ('Lina latched the door and lit a candle'), while illustrators use color, shadow, lighting, facial expressions, and framing to set the mood and deepen setting and character. Comparing what the printed sentence states against what the artwork adds lets you see the complete story. Follow the worked example step by step; replay or pause any part before continuing.",
     "In an illustrated story, the words and the pictures are partners—each contributes something the other leaves unsaid! Authors tell us key actions ('Lina latched the door and lit a candle'), while illustrators use color, shadow, lighting, facial expressions, and framing to set the mood and deepen setting and character. Comparing what the printed sentence states against what the artwork adds lets you see the complete story. Listen or read along; use a key word, tap, or card when ready.",
-    "In an illustrated story, the words and the pictures are partners—each contributes something the other leaves unsaid! Authors tell us key actions ('Lina latched the door and lit a candle'), while illustrators use color, shadow, lighting, facial expressions, and framing to set the mood and deepen setting and character. Comparing what the printed sentence states against what the artwork adds lets you see the complete story. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads mirroring the lesson board while reading aloud; no response is required yet. Say: In an illustrated story, the words and the pictures are partners—each contributes something the other leaves unsaid! Authors tell us key actions ('Lina latched the door and lit a candle'), while illustrators use color, shadow, lighting, facial expressions, and framing to set the mood and deepen setting and character. Comparing what the printed sentence states against what the artwork adds lets you see the complete story.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-guided", title: "How pictures set the mood: guided practice",
     skillId: S_ccssEla3Rl7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-7","steps"],
@@ -3786,10 +3241,8 @@ const activities: Activity[] = [
   }, [
     "In 'Storm Over Pine Cabin', how does the illustrator's contrast between deep indigo clouds outside and the warm golden circle of candlelight inside shape the mood? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In 'Storm Over Pine Cabin', how does the illustrator's contrast between deep indigo clouds outside and the warm golden circle of candlelight inside shape the mood? Answer with a single key word, number, tap, or card choice.",
-    "In 'Storm Over Pine Cabin', how does the illustrator's contrast between deep indigo clouds outside and the warm golden circle of candlelight inside shape the mood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, in 'Storm Over Pine Cabin', how does the illustrator's contrast between deep indigo clouds outside and the warm golden circle of candlelight inside shape the mood? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-independent", title: "How pictures set the mood: independent check",
     skillId: S_ccssEla3Rl7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-7"],
@@ -3799,10 +3252,8 @@ const activities: Activity[] = [
   }, [
     "Compare what the Story Words state with what the Illustration Description adds in 'Storm Over Pine Cabin'. Which details come ONLY from the artwork and NOT from the printed sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare what the Story Words state with what the Illustration Description adds in 'Storm Over Pine Cabin'. Which details come ONLY from the artwork and NOT from the printed sentence? Answer with a single key word, number, tap, or card choice.",
-    "Compare what the Story Words state with what the Illustration Description adds in 'Storm Over Pine Cabin'. Which details come ONLY from the artwork and NOT from the printed sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, compare what the Story Words state with what the Illustration Description adds in 'Storm Over Pine Cabin'. Which details come ONLY from the artwork and NOT from the printed sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-match", title: "How pictures set the mood: sort and match",
     skillId: S_ccssEla3Rl7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-7"],
@@ -3817,10 +3268,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific art choice in 'Storm Over Pine Cabin' to the literary element it emphasizes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific art choice in 'Storm Over Pine Cabin' to the literary element it emphasizes. Tap, slide, or name each matching pair.",
-    "Match each specific art choice in 'Storm Over Pine Cabin' to the literary element it emphasizes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, match each specific art choice in 'Storm Over Pine Cabin' to the literary element it emphasizes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-check", title: "How pictures set the mood: formative check",
     skillId: S_ccssEla3Rl7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-7","rubric-cards"],
@@ -3830,10 +3279,8 @@ const activities: Activity[] = [
   }, [
     "Suppose an illustrator wants to show that a brand-new student feels small and overwhelmed entering a huge school cafeteria, even though the text only reads 'Tariq walked into the lunchroom.' Which art choice best creates that mood? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose an illustrator wants to show that a brand-new student feels small and overwhelmed entering a huge school cafeteria, even though the text only reads 'Tariq walked into the lunchroom.' Which art choice best creates that mood? Answer with a single key word, number, tap, or card choice.",
-    "Suppose an illustrator wants to show that a brand-new student feels small and overwhelmed entering a huge school cafeteria, even though the text only reads 'Tariq walked into the lunchroom.' Which art choice best creates that mood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, suppose an illustrator wants to show that a brand-new student feels small and overwhelmed entering a huge school cafeteria, even though the text only reads 'Tariq walked into the lunchroom.' Which art choice best creates that mood? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-reteach", title: "How pictures set the mood: another way in",
     skillId: S_ccssEla3Rl7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-7","steps"],
@@ -3842,10 +3289,8 @@ const activities: Activity[] = [
   }, [
     "Cover the illustration with a blank card first and read ONLY the printed sentence aloud. Ask: 'What do I actually know so far?' Just that Lina latched a door and lit a candle! Now slide the card away to uncover the artwork and scan three art tools—Color, Lighting, and Expression. Every extra clue about the storm, the cozy glow, the sleeping cat, and Lina's calm courage is a direct gift from the illustrator. Follow the worked example step by step; replay or pause any part before continuing.",
     "Cover the illustration with a blank card first and read ONLY the printed sentence aloud. Ask: 'What do I actually know so far?' Just that Lina latched a door and lit a candle! Now slide the card away to uncover the artwork and scan three art tools—Color, Lighting, and Expression. Every extra clue about the storm, the cozy glow, the sleeping cat, and Lina's calm courage is a direct gift from the illustrator. Listen or read along; use a key word, tap, or card when ready.",
-    "Cover the illustration with a blank card first and read ONLY the printed sentence aloud. Ask: 'What do I actually know so far?' Just that Lina latched a door and lit a candle! Now slide the card away to uncover the artwork and scan three art tools—Color, Lighting, and Expression. Every extra clue about the storm, the cozy glow, the sleeping cat, and Lina's calm courage is a direct gift from the illustrator. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads mirroring the lesson board while reading aloud; no response is required yet. Say: Cover the illustration with a blank card first and read ONLY the printed sentence aloud. Ask: 'What do I actually know so far?' Just that Lina latched a door and lit a candle! Now slide the card away to uncover the artwork and scan three art tools—Color, Lighting, and Expression. Every extra clue about the storm, the cozy glow, the sleeping cat, and Lina's calm courage is a direct gift from the illustrator.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-transfer", title: "How pictures set the mood: picture-book gallery walk",
     skillId: S_ccssEla3Rl7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3856,10 +3301,8 @@ const activities: Activity[] = [
   }, [
     "A storybook sentence reads simply: 'Devon stepped onto the soccer field.' In the accompanying painting, bright golden sunlight floods a wide open green pitch, crisp white clouds drift overhead, and Devon leaps forward with a wide grin and outstretched arms. What does the artwork contribute beyond the words? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A storybook sentence reads simply: 'Devon stepped onto the soccer field.' In the accompanying painting, bright golden sunlight floods a wide open green pitch, crisp white clouds drift overhead, and Devon leaps forward with a wide grin and outstretched arms. What does the artwork contribute beyond the words? Answer with a single key word, number, tap, or card choice.",
-    "A storybook sentence reads simply: 'Devon stepped onto the soccer field.' In the accompanying painting, bright golden sunlight floods a wide open green pitch, crisp white clouds drift overhead, and Devon leaps forward with a wide grin and outstretched arms. What does the artwork contribute beyond the words? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, a storybook sentence reads simply: 'Devon stepped onto the soccer field.' In the accompanying painting, bright golden sunlight floods a wide open green pitch, crisp white clouds drift overhead, and Devon leaps forward with a wide grin and outstretched arms. What does the artwork contribute beyond the words? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-7-show", title: "How pictures set the mood: show what you know",
     skillId: S_ccssEla3Rl7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-7","rubric-cards","help-cards"],
@@ -3870,10 +3313,8 @@ const activities: Activity[] = [
   }, [
     "Which explanation accurately compares the printed text with the illustration's contribution in 'Storm Over Pine Cabin'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which explanation accurately compares the printed text with the illustration's contribution in 'Storm Over Pine Cabin'? Answer with a single key word, number, tap, or card choice.",
-    "Which explanation accurately compares the printed text with the illustration's contribution in 'Storm Over Pine Cabin'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Words-vs-Artwork Two-Column Chart, color-and-lighting mood guide cards, and illustrated story spreads on the desk, which explanation accurately compares the printed text with the illustration's contribution in 'Storm Over Pine Cabin'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-instruction", title: "Same author, same characters, new book: worked example",
     skillId: S_ccssEla3Rl9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-9","steps"],
@@ -3882,10 +3323,8 @@ const activities: Activity[] = [
   }, [
     "When one author writes a series of books starring the same characters, reading two books side by side reveals the author's craft! Use a three-row series matrix—Setting, Plot, and Theme—to see what stays steady across the series and what shifts in each new adventure. In Rosa Delgado's Priya & Arun books, the twins' curious, nature-loving teamwork stays constant, while each book moves to a brand-new setting, presents a fresh problem, and teaches a related yet distinct theme. Follow the worked example step by step; replay or pause any part before continuing.",
     "When one author writes a series of books starring the same characters, reading two books side by side reveals the author's craft! Use a three-row series matrix—Setting, Plot, and Theme—to see what stays steady across the series and what shifts in each new adventure. In Rosa Delgado's Priya & Arun books, the twins' curious, nature-loving teamwork stays constant, while each book moves to a brand-new setting, presents a fresh problem, and teaches a related yet distinct theme. Listen or read along; use a key word, tap, or card when ready.",
-    "When one author writes a series of books starring the same characters, reading two books side by side reveals the author's craft! Use a three-row series matrix—Setting, Plot, and Theme—to see what stays steady across the series and what shifts in each new adventure. In Rosa Delgado's Priya & Arun books, the twins' curious, nature-loving teamwork stays constant, while each book moves to a brand-new setting, presents a fresh problem, and teaches a related yet distinct theme. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards mirroring the lesson board while reading aloud; no response is required yet. Say: When one author writes a series of books starring the same characters, reading two books side by side reveals the author's craft! Use a three-row series matrix—Setting, Plot, and Theme—to see what stays steady across the series and what shifts in each new adventure. In Rosa Delgado's Priya & Arun books, the twins' curious, nature-loving teamwork stays constant, while each book moves to a brand-new setting, presents a fresh problem, and teaches a related yet distinct theme.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-guided", title: "Same author, same characters, new book: guided practice",
     skillId: S_ccssEla3Rl9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-9","steps"],
@@ -3895,10 +3334,8 @@ const activities: Activity[] = [
   }, [
     "Across BOTH Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map'), what stays CONSTANT across Rosa Delgado's series? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Across BOTH Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map'), what stays CONSTANT across Rosa Delgado's series? Answer with a single key word, number, tap, or card choice.",
-    "Across BOTH Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map'), what stays CONSTANT across Rosa Delgado's series? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, across BOTH Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map'), what stays CONSTANT across Rosa Delgado's series? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-independent", title: "Same author, same characters, new book: independent check",
     skillId: S_ccssEla3Rl9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-9"],
@@ -3908,10 +3345,8 @@ const activities: Activity[] = [
   }, [
     "How does the SETTING change between Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does the SETTING change between Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map')? Answer with a single key word, number, tap, or card choice.",
-    "How does the SETTING change between Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, how does the SETTING change between Book 1 ('The Rooftop Observatory') and Book 2 ('The Tidal Pool Map')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-match", title: "Same author, same characters, new book: sort and match",
     skillId: S_ccssEla3Rl9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-9"],
@@ -3926,10 +3361,8 @@ const activities: Activity[] = [
   }, [
     "Match each row of our series comparison to the accurate evidence from Rosa Delgado's two books. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each row of our series comparison to the accurate evidence from Rosa Delgado's two books. Tap, slide, or name each matching pair.",
-    "Match each row of our series comparison to the accurate evidence from Rosa Delgado's two books. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, match each row of our series comparison to the accurate evidence from Rosa Delgado's two books. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-check", title: "Same author, same characters, new book: formative check",
     skillId: S_ccssEla3Rl9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-9","rubric-cards"],
@@ -3939,10 +3372,8 @@ const activities: Activity[] = [
   }, [
     "Compare the THEMES of 'The Rooftop Observatory' and 'The Tidal Pool Map'. How are their big lessons alike and different? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the THEMES of 'The Rooftop Observatory' and 'The Tidal Pool Map'. How are their big lessons alike and different? Answer with a single key word, number, tap, or card choice.",
-    "Compare the THEMES of 'The Rooftop Observatory' and 'The Tidal Pool Map'. How are their big lessons alike and different? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, compare the THEMES of 'The Rooftop Observatory' and 'The Tidal Pool Map'. How are their big lessons alike and different? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-reteach", title: "Same author, same characters, new book: another way in",
     skillId: S_ccssEla3Rl9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-3-rl-9","steps"],
@@ -3951,10 +3382,8 @@ const activities: Activity[] = [
   }, [
     "Draw a three-row comparison chart on a sticky sheet with Book 1 on the left and Book 2 on the right, labeling the rows Setting, Plot, and Theme. Circle one thing that stays rock-steady across the top of BOTH columns (same author, same twin protagonists with curious, caring habits), then underline what changes inside each row. Checking all three rows ensures you never stop at just comparing the plot! Follow the worked example step by step; replay or pause any part before continuing.",
     "Draw a three-row comparison chart on a sticky sheet with Book 1 on the left and Book 2 on the right, labeling the rows Setting, Plot, and Theme. Circle one thing that stays rock-steady across the top of BOTH columns (same author, same twin protagonists with curious, caring habits), then underline what changes inside each row. Checking all three rows ensures you never stop at just comparing the plot! Listen or read along; use a key word, tap, or card when ready.",
-    "Draw a three-row comparison chart on a sticky sheet with Book 1 on the left and Book 2 on the right, labeling the rows Setting, Plot, and Theme. Circle one thing that stays rock-steady across the top of BOTH columns (same author, same twin protagonists with curious, caring habits), then underline what changes inside each row. Checking all three rows ensures you never stop at just comparing the plot! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards mirroring the lesson board while reading aloud; no response is required yet. Say: Draw a three-row comparison chart on a sticky sheet with Book 1 on the left and Book 2 on the right, labeling the rows Setting, Plot, and Theme. Circle one thing that stays rock-steady across the top of BOTH columns (same author, same twin protagonists with curious, caring habits), then underline what changes inside each row. Checking all three rows ensures you never stop at just comparing the plot!",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-transfer", title: "Same author, same characters, new book: library series book shelf",
     skillId: S_ccssEla3Rl9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g3-transfer","band:3-5"],
@@ -3965,10 +3394,8 @@ const activities: Activity[] = [
   }, [
     "At the library, you read Book 1 and Book 3 of a mystery series by one author about two siblings who run a neighborhood bike-repair club. What should you expect to compare across both books? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At the library, you read Book 1 and Book 3 of a mystery series by one author about two siblings who run a neighborhood bike-repair club. What should you expect to compare across both books? Answer with a single key word, number, tap, or card choice.",
-    "At the library, you read Book 1 and Book 3 of a mystery series by one author about two siblings who run a neighborhood bike-repair club. What should you expect to compare across both books? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, at the library, you read Book 1 and Book 3 of a mystery series by one author about two siblings who run a neighborhood bike-repair club. What should you expect to compare across both books? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
-  remActivity({
+  ], "3-5", "ela-g3", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g3-ccss-ela-3-rl-9-show", title: "Same author, same characters, new book: show what you know",
     skillId: S_ccssEla3Rl9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-3-rl-9","rubric-cards","help-cards"],
@@ -3979,9 +3406,7 @@ const activities: Activity[] = [
   }, [
     "Which three-row comparison accurately contrasts Setting, Plot, AND Theme across 'The Rooftop Observatory' and 'The Tidal Pool Map'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which three-row comparison accurately contrasts Setting, Plot, AND Theme across 'The Rooftop Observatory' and 'The Tidal Pool Map'? Answer with a single key word, number, tap, or card choice.",
-    "Which three-row comparison accurately contrasts Setting, Plot, AND Theme across 'The Rooftop Observatory' and 'The Tidal Pool Map'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Three-Row Series Comparison Matrix (Theme / Setting / Plot) and paired book-jacket blurb cards on the desk, which three-row comparison accurately contrasts Setting, Plot, AND Theme across 'The Rooftop Observatory' and 'The Tidal Pool Map'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "ela-g3"),
+  ], "3-5", "ela-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -4001,7 +3426,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Reading and Language Arts · Grade 3 · Skill Lessons · Fall 2026", "3-5", "four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary; context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards; color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles"),
+  levelAdaptations: remWaveLevelAdaptations("Reading and Language Arts · Grade 3 · Skill Lessons · Fall 2026", "3-5", "four-step word-strategy bookmark (Context, Affixes, Roots, Reference), highlighter strips, and a student glossary; context-clue anchor strip (Definition, Synonym, Contrast, Example), transparent highlighting tape, and Grade 3 text cards; color-coded prefix cards (dis-, pre-, re-, un-, mis-), suffix cards (-able, -less, -ful, -ness), and base-word tiles", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

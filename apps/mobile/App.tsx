@@ -27,7 +27,7 @@ import { ClerkProvider } from "@clerk/expo";
 import { tokenCache as clerkTokenCache } from "@clerk/expo/token-cache";
 import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/authProvider";
 import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
-import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
+import { ACTIVE_WORKSPACE_THEME, C, isTabletSize } from "@mobile/theme";
 import { syncWorkspaceTheme } from "@mobile/workspaceThemeSync";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { replayPendingLink, takePendingInviteHold } from "@mobile/pendingLink";
@@ -302,7 +302,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "focus-device-setup":
       body = focusReleaseEnabled() ? <FocusDeviceSetup onDone={() => setScreen("home")} /> : <TodayGate tablet={tablet} />;
       break;
-    case "settings": body = <Settings tablet={tablet} />; break;
+    // RT-14: a learner never sees the adult Settings screen.
+    case "settings": body = <LearnerSetup tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
     case "stage": case "tutor": {
@@ -638,8 +639,8 @@ function Shell() {
   const closePreparationLink = React.useCallback(()=>setPreparationLink(null),[setPreparationLink]);
   const { authRole, screen, launchSession, launchNavigationReady, restartSignIn, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
   const tLogin = useTranslations("mobile.pages.login");
-  const { width } = useWindowDimensions();
-  const tablet = width >= 820;
+  const { width, height } = useWindowDimensions();
+  const tablet = isTabletSize(width, height);
   type ReadState = "pending" | "ready" | "failed";
   const [family, setFamily] = React.useState<DeviceFamily | null>(null);
   const [familyRead, setFamilyRead] = React.useState<ReadState>("pending");
@@ -971,7 +972,8 @@ function Shell() {
   // Register for push once signed in (best-effort, degrades if the native module
   // or permission is unavailable). Notification taps deep-link via the handler above.
   React.useEffect(() => {
-    if (opened && authRole) void registerForPush();
+    // RT-20: a learner session never registers this device for push.
+    if (opened && authRole && authRole !== "learner") void registerForPush();
   }, [opened, authRole]);
 
   // First-party funnel (privacy pack: docs/privacy/product-analytics.md):
@@ -1068,7 +1070,7 @@ function Shell() {
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
           {pendingDeepLink?.segments[0]==="adult-workspace" && !pendingInviteToken && !guestAuth
             ? <GuestAdultWorkspace initial={nativeWorkspaceRoute(pendingDeepLink.query)} onAuthenticate={authenticateGuest}/>
-            : <Login initialView={guestAuth??"signin"} initialFamily={forceAdult || guestAuth ? null : hasSignedIn.current ? undefined : family} forceAdultEntry={forceAdult || !!guestAuth}/>}
+            : <Login initialView={guestAuth??"signin"} initialFamily={forceAdult || guestAuth ? null : hasSignedIn.current ? undefined : family ?? undefined} forceAdultEntry={forceAdult || !!guestAuth}/>}
         </SafeAreaView>
         {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
             the local teardown runs, so nothing is tappable mid-sign-out. */}
@@ -1098,7 +1100,7 @@ function Shell() {
     // of 8: Add learner", while the flow was still waiting on chrome that was
     // never going to render. A success assertion must not encode which
     // destination a fixture's onboarding state happens to select.
-    <PreparationLinkDispatch.Provider value={path=>handleLink(path,"internal_link")}><SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+    <PreparationLinkDispatch.Provider value={path=>handleLink(path,"internal_link")}><SafeAreaView edges={["top", "left", "right"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {/* Account-locale reconciliation runs the moment ANY authenticated shell mounts -
           not on the first Settings visit. Sign-in immediately applies a stored account
           preference (server wins) or promotes a pre-sign-in anonymous choice once as
@@ -1184,6 +1186,8 @@ export default function App() {
     AivoLabel: require("./assets/family-editorial/AivoLabel.ttf"),
     AivoButton: require("./assets/family-editorial/AivoButton.ttf"),
     AivoEyebrow: require("./assets/family-editorial/AivoEyebrow.ttf"),
+    AtkinsonHyperlegible_400Regular: require("./assets/fonts/AtkinsonHyperlegible_400Regular.ttf"),
+    AtkinsonHyperlegible_700Bold: require("./assets/fonts/AtkinsonHyperlegible_700Bold.ttf"),
     Fredoka_600SemiBold, Fredoka_700Bold,
     Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold,

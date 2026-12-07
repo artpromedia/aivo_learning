@@ -1,0 +1,10 @@
+{
+  "decidedAt": "",
+  "fromState": "security_reviewed",
+  "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+  "reviewKind": "legal",
+  "reviewer": "Patrick Ukata",
+  "snapshotId": "snap-93b0ba5128791163",
+  "toState": "license_reviewed",
+  "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+}

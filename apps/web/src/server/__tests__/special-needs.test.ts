@@ -20,23 +20,24 @@ describe("special-needs sessions", () => {
     expect(d).toBeTruthy();
     expect(d!.dyslexia.gate).toBe(80);
     expect(d!.dyslexia.masteryPct).toBe(71); // brain_states reading 0.71
-    expect(d!.dyslexia.letters).toEqual(["sh", "i", "p"]);
-    expect(d!.ef.steps.length).toBe(4);
+    expect(d!.dyslexia.letters).toEqual(["m", "a", "p"]); // RT-04: first item of the reading sequence
+    expect(d!.ef).toBeNull(); // RT-04: no invented plan
     expect(d!.sel.options.length).toBe(6);
     expect(d!.slp.trials).toBe(0);
   });
 });
 
-describe("dyslexia (mastery gate)", () => {
-  it("a correct blend raises reading mastery; the 80% gate opens after enough", async () => {
-    const r1 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
-    expect(r1!.dyslexia!.masteryPct).toBe(75);
-    expect(r1!.dyslexia!.gateReached).toBe(false);
-    await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 79
-    const r3 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 83
-    expect(r3!.dyslexia!.masteryPct).toBe(83);
-    expect(r3!.dyslexia!.gateReached).toBe(true);
-    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "dyslexia_attempt")))).length).toBeGreaterThan(0);
+describe("dyslexia (practice only, RT-04)", () => {
+  it("a correct blend is recorded as practice and never writes brain_states mastery or MASTERY_UPDATED", async () => {
+    const before = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, T), eq(s.brainStates.learnerId, "liam")));
+    for (let i = 0; i < 10; i += 1) await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
+    const after = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, T), eq(s.brainStates.learnerId, "liam")));
+    expect(after.map((r) => r.masteryLevels)).toEqual(before.map((r) => r.masteryLevels));
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
+    expect(r!.dyslexia!.masteryPct).toBe(71);
+    const events = await db.select().from(s.eventLog).where(eq(s.eventLog.type, "brain.mastery.updated"));
+    expect(events.filter((e) => e.source === "special-needs")).toHaveLength(0);
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "dyslexia_attempt")))).length).toBe(11);
   });
 
   it("an incorrect attempt does not raise mastery", async () => {
@@ -74,9 +75,10 @@ describe("SLP (trial-by-trial)", () => {
 });
 
 describe("executive function (chunking)", () => {
-  it("creates a plan and persists per-step done toggles", async () => {
+  it("persists per-step done toggles on an adult-made plan", async () => {
+    await db.insert(s.efPlans).values({ tenantId: T, learnerId: "liam", title: "Science poster", dueLabel: "Monday", steps: [{ n: 1, title: "Pick a planet", time: "5 min", energy: "Low", done: false }] });
     const d = await getSpecialNeeds(db, teacher, "liam");
-    expect(d!.ef.steps.every((st) => !st.done)).toBe(true);
+    expect(d!.ef!.steps.every((st) => !st.done)).toBe(true);
     const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
     expect(r!.ef!.steps.find((st) => st.n === 1)!.done).toBe(true);
     const again = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
@@ -88,7 +90,8 @@ describe("executive function (chunking)", () => {
 describe("SEL (self-reported emotion)", () => {
   it("logs an emotion and returns a dignity-first message", async () => {
     const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "sel", emotion: "Worried" });
-    expect(r!.sel!.picked).toBe("Worried");
+    expect(r!.sel!.picked).toBe("worried");
+    expect(r!.sel!.messageCode).toBe("calming");
     expect(r!.sel!.message).toMatch(/okay to feel/i);
     expect((await db.select().from(s.selCheckins).where(eq(s.selCheckins.learnerId, "liam"))).length).toBe(1);
   });

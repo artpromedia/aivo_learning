@@ -82,7 +82,7 @@ export function CaregiverAssignments() {
   const intent = useRouteIntent("assignments");
   const t = useTranslations("mobile.caregiverExtras");
   const scoped = useGuardianLearners({ permission: "caregiver.assignments.view" });
-  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, scope, can } = scoped;
+  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, grantsError, effectiveLoading, effectiveError, retry, permitted, scope, can } = scoped;
   const id = active?.id ?? "";
   const requestedAssignmentId = intent?.params.assignmentId;
   const requestedLearnerId = intent?.params.learnerId;
@@ -98,7 +98,7 @@ export function CaregiverAssignments() {
     <View>
       <ScreenTitle title={t("assignmentsTitle")} subtitle={t("assignmentsSub")} />
       <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} sectionKey="assignments">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} grantsError={grantsError} effectiveLoading={effectiveLoading} effectiveError={effectiveError} onRetry={retry} sectionKey="assignments">
         <CaregiverContextStrip ctx={ctx} />
         <ResultState<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>> r={hw} isEmpty={(d) => !d || d.length === 0}>
           {(items) => (
@@ -122,7 +122,7 @@ export function CaregiverGoals() {
   const { currentUser } = useApp();
   const t = useTranslations("mobile.caregiverExtras");
   const scoped = useGuardianLearners({ permission: "caregiver.goals.view" });
-  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, scope, can } = scoped;
+  const { list, active, activeId, setActiveLearnerId, mustChoose, noAccess, loading, grantsError, effectiveLoading, effectiveError, retry, permitted, scope, can } = scoped;
   const id = active?.id ?? "";
   const canGoals = can("caregiver.goals.view");
   const ctx = useCaregiverContext(scoped, currentUser?.userId ?? "");
@@ -136,7 +136,7 @@ export function CaregiverGoals() {
     <View>
       <ScreenTitle title={t("goalsTitle")} subtitle={t("goalsSub")} />
       <LearnerSwitcher list={list} activeId={activeId} onPick={setActiveLearnerId} />
-      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} sectionKey="goals">
+      <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!active} permitted={permitted} loading={loading} grantsError={grantsError} effectiveLoading={effectiveLoading} effectiveError={effectiveError} onRetry={retry} sectionKey="goals">
         <CaregiverContextStrip ctx={ctx} />
         <ResultState<IEP | undefined> r={iep} isEmpty={() => goals.length === 0}>
           {() => (

@@ -33,7 +33,7 @@ import type {
 
 const PROXY = "/api/iep-canonical";
 
-type Method = "GET" | "POST" | "PATCH";
+type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
 async function callCanonical<T>(path: string, init?: { method?: Method; body?: unknown }): Promise<Result<T>> {
   let res: Response;
@@ -306,6 +306,17 @@ export function updatePresentLevel(
 
 /* -------------------------- Draft authoring: goals -------------------------- */
 
+export interface GoalStandardRefWire {
+  framework: string;
+  code: string;
+  description?: string;
+}
+
+export interface GoalSkillRefWire {
+  skillGraphId: string;
+  skillId: string;
+}
+
 /** Raw `sped_goals` row as returned by the version-scoped list (`routes/goals.ts`). */
 export interface VersionGoalWire {
   id: string;
@@ -317,15 +328,27 @@ export interface VersionGoalWire {
   targetStatement: string;
   measurementPlanId: string | null;
   objectivesRequired: boolean;
+  standardRefs?: GoalStandardRefWire[];
+  skillRefs?: GoalSkillRefWire[];
 }
 
 export function listVersionGoals(versionId: string): Promise<Result<VersionGoalWire[]>> {
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/goals`);
 }
 
+export interface CreateVersionGoalInput {
+  statement: string;
+  domain: string;
+  baselineStatement: string;
+  targetStatement: string;
+  standardRefs?: GoalStandardRefWire[];
+  skillRefs?: GoalSkillRefWire[];
+  objectivesRequired?: boolean;
+}
+
 export function createVersionGoal(
   versionId: string,
-  input: { statement: string; domain: string; baselineStatement: string; targetStatement: string },
+  input: CreateVersionGoalInput,
 ): Promise<Result<VersionGoalWire>> {
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/goals`, { method: "POST", body: input });
 }
@@ -333,7 +356,185 @@ export function createVersionGoal(
 /** 409 `version_not_draft` once the owning version leaves draft. */
 export function updateVersionGoal(
   goalId: string,
-  input: Partial<{ statement: string; domain: string; baselineStatement: string; targetStatement: string }>,
+  input: Partial<CreateVersionGoalInput>,
 ): Promise<Result<VersionGoalWire>> {
   return callCanonical(`/goals/${encodeURIComponent(goalId)}`, { method: "PATCH", body: input });
+}
+
+/* --------------------- Draft authoring: accommodations ---------------------- */
+
+/** Raw `sped_accommodations` row (`routes/version-supports.ts`). */
+export interface AccommodationWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  name: string;
+  description: string;
+  contexts?: string[];
+  context?: string[];
+  frequency?: string | null;
+  settings?: string[];
+  supportTokens?: string[];
+  unmapped?: boolean;
+  confirmationStatus?: "confirmed" | "declined" | "pending" | null;
+  confirmedAt?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  agentReviewedAt?: string | null;
+  agentBatch?: string | null;
+}
+
+export interface AccommodationWriteInput {
+  name: string;
+  description: string;
+  context?: string[];
+  frequency?: string | null;
+  settings?: string[];
+}
+
+export function listVersionAccommodations(versionId: string): Promise<Result<AccommodationWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/accommodations`);
+}
+
+export function createVersionAccommodation(
+  versionId: string,
+  input: AccommodationWriteInput,
+): Promise<Result<AccommodationWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/accommodations`, { method: "POST", body: input });
+}
+
+export function updateAccommodation(
+  id: string,
+  input: Partial<AccommodationWriteInput>,
+): Promise<Result<AccommodationWire>> {
+  return callCanonical(`/accommodations/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+}
+
+export function deleteAccommodation(id: string): Promise<Result<{ deleted: boolean }>> {
+  return callCanonical(`/accommodations/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/* ------------------- Draft authoring: service prescriptions ----------------- */
+
+/** Raw `sped_service_prescriptions` row (`routes/service-prescriptions.ts`). */
+export interface ServicePrescriptionRowWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  serviceType: string;
+  category: "special_education" | "related_service" | "supplementary";
+  providerRole: string;
+  providerId?: string | null;
+  frequencyCount: number;
+  frequencyPeriod: "daily" | "weekly" | "biweekly" | "monthly";
+  sessionMinutes: number;
+  location: string;
+  groupSize: "individual" | "small_group" | "class";
+  startDate: string;
+  endDate: string;
+  goalIds?: string[];
+}
+
+export interface CreateServicePrescriptionInput {
+  serviceType: string;
+  category: "special_education" | "related_service" | "supplementary";
+  providerRole: string;
+  providerId?: string;
+  frequencyCount: number;
+  frequencyPeriod: "daily" | "weekly" | "biweekly" | "monthly";
+  sessionMinutes: number;
+  location: string;
+  groupSize: "individual" | "small_group" | "class";
+  startDate: string;
+  endDate: string;
+  goalIds?: string[];
+}
+
+export function listVersionServicePrescriptions(versionId: string): Promise<Result<ServicePrescriptionRowWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/service-prescriptions`);
+}
+
+export function createVersionServicePrescription(
+  versionId: string,
+  input: CreateServicePrescriptionInput,
+): Promise<Result<ServicePrescriptionRowWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/service-prescriptions`, { method: "POST", body: input });
+}
+
+/* ----------------------- Draft authoring: placements ------------------------ */
+
+/** Raw `sped_placements` row (`routes/version-sections.ts`). */
+export interface PlacementWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  placementDescription: string;
+  lreStatement: string;
+  generalEducationPercent?: number | null;
+  nonparticipationExplanation: string;
+}
+
+export interface PlacementWriteInput {
+  placementDescription: string;
+  lreStatement: string;
+  generalEducationPercent?: number;
+  nonparticipationExplanation: string;
+}
+
+export function listVersionPlacements(versionId: string): Promise<Result<PlacementWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/placements`);
+}
+
+export function createVersionPlacement(
+  versionId: string,
+  input: PlacementWriteInput,
+): Promise<Result<PlacementWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/placements`, { method: "POST", body: input });
+}
+
+export function updatePlacement(
+  id: string,
+  input: Partial<PlacementWriteInput>,
+): Promise<Result<PlacementWire>> {
+  return callCanonical(`/placements/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+}
+
+/* --------------------- Draft authoring: transition plans -------------------- */
+
+/** Raw `sped_transition_plans` row (`routes/version-supports.ts`, singleton per version). */
+export interface TransitionPlanRowWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  postsecondaryGoals: { area: string; goal: string }[];
+  transitionServices: { service: string; provider?: string; timeline?: string }[];
+  coursesOfStudy: string[];
+  learnerVoiceText?: string | null;
+  learnerVoiceRecordedAt?: string | null;
+  ageOfMajorityRequiredBy?: string | null;
+}
+
+export interface TransitionPlanWriteInput {
+  postsecondaryGoals?: { area: string; goal: string }[];
+  transitionServices?: { service: string; provider?: string; timeline?: string }[];
+  coursesOfStudy?: string[];
+  ageOfMajorityRequiredBy?: string | null;
+}
+
+export function listVersionTransitionPlans(versionId: string): Promise<Result<TransitionPlanRowWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/transition-plans`);
+}
+
+export function createVersionTransitionPlan(
+  versionId: string,
+  input: TransitionPlanWriteInput,
+): Promise<Result<TransitionPlanRowWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/transition-plans`, { method: "POST", body: input });
+}
+
+export function updateTransitionPlan(
+  id: string,
+  input: TransitionPlanWriteInput,
+): Promise<Result<TransitionPlanRowWire>> {
+  return callCanonical(`/transition-plans/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
 }

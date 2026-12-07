@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 
 from aivo_ml.acquisition.bakeoff_plan import SERVING_PRECISIONS
+from aivo_ml.acquisition.candidate_registry import training_admission
+from aivo_ml.acquisition.video_layout import video_layout_for_record
 from aivo_ml.capacity_probe import (
     GPU_PROFILES,
     ProbeSpec,
@@ -561,7 +563,7 @@ def test_adapting_the_vision_tower_is_possible_but_must_be_asked_for():
     assert r["visionModulesExcluded"] == 0
 
 
-def test_target_module_map_covers_every_committed_candidate_architecture():
+def test_target_module_map_covers_every_committed_text_candidate_architecture():
     """The map is keyed by the `model_type` a checkpoint actually declares.
 
     `ministral_3` was an invented family name that matched nothing: both
@@ -572,6 +574,11 @@ def test_target_module_map_covers_every_committed_candidate_architecture():
     root = Path(__file__).resolve().parents[2] / "ml" / "acquisition-candidates"
     for spec in sorted(root.glob("*.json")):
         candidate = json.loads(spec.read_text())
+        if video_layout_for_record(candidate) is not None:
+            verdict = training_admission(candidate, None)
+            assert not verdict.admitted
+            assert "inference-only-video-artifact" in verdict.issues
+            continue
         family = candidate["architectureFamily"]
         assert family in ARCHITECTURE_TARGET_MODULE_CANDIDATES, (
             f"{spec.name}: architectureFamily {family!r} has no target-module "

@@ -10,8 +10,8 @@
  *   captions     WebVTT timed to the ACTUAL narration audio
  *   transcript   JSON: per-scene narration + visual description, actual times
  *
- * Narration is synthesized cue by cue with the approved speech engine
- * (FFmpeg's libflite, voice `slt`, English only) and every cue's real audio
+ * Narration is synthesized cue by cue with the selected speech engine
+ * and every cue's real audio
  * duration is MEASURED; the scene and caption timeline is built from those
  * measurements, so captions are aligned to the audio that exists, not to a
  * planned estimate. The planned storyboard duration stays the intended
@@ -36,10 +36,13 @@ import {
   parseWavDurationMs,
   PLATFORM_NARRATION_LANGUAGES,
   resolveDefaultNarrationProvider,
+  withNarrationFallback,
   type NarrationEngineDescriptor,
+  type NarrationFallbackReason,
   type NarrationProvider,
 } from "./narration-provider.js";
 import { composeSlideshowWithApprovedClips, type ClipCompositionPlan } from "./generated-clips.js";
+import { signGeneratedRendition, type C2paSigningOptions } from "./c2pa.js";
 
 export const RENDERER_VERSION = "deterministic-video-renderer/1" as const;
 /** Default local-dev speech engine descriptor (libflite, English only). */
@@ -64,6 +67,7 @@ export const CONTENT_TYPES: Record<RenditionKind, string> = {
 export interface RenderableScript {
   schemaVersion: string;
   locale: string;
+  narrationPace?: "early_reader";
   tutorName: string;
   lessonTitle: string;
   totalDurationMs: number;
@@ -83,6 +87,8 @@ export interface RenderArtifact {
   width?: number;
   height?: number;
   durationMs?: number;
+  containsGeneratedClips?: boolean;
+  c2paManifestDigest?: string;
 }
 
 export interface RenderResult {
@@ -119,8 +125,9 @@ export interface RenderOptions {
   keepWorkDir?: boolean;
   /**
    * Narration provider override. Defaults to OwnedTtsNarrationProvider when
-   * `AIVO_OWNED_TTS_URL` is configured, or LibfliteLocalFallbackProvider (`en`)
-   * for local dev.
+   * `AIVO_OWNED_TTS_URL` is configured. If owned TTS is unavailable, all cues
+   * are synthesized locally, using libflite for English and espeak-ng for
+   * the other supported languages.
    */
   narrationProvider?: NarrationProvider;
   /** Target explainer render mode. Defaults to `deterministic_video`. */
@@ -129,6 +136,8 @@ export interface RenderOptions {
   approvedClips?: ApprovedGeneratedClip[];
   /** When true (daily tenant budget reached), forces slideshow-only fallback. */
   budgetFallbackToSlideshowOnly?: boolean;
+  /** Explicit signing configuration is mandatory when generated clips are inserted. */
+  c2pa?: C2paSigningOptions;
 }
 
 export interface NarrationCaptionsResult {
@@ -213,9 +222,18 @@ export async function renderNarrationCaptionsAndTranscript(
   script: RenderableScript,
   options: RenderOptions = {},
 ): Promise<NarrationCaptionsResult> {
-  const ffmpeg = options.ffmpegPath ?? "ffmpeg";
+  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, options);
+  return withNarrationFallback(provider, { ...options, espeakPath: process.env.AIVO_ESPEAK_NG_PATH }, (narration) =>
+    renderNarrationCaptionsAndTranscriptOnce(script, options, narration),
+  );
+}
+
+async function renderNarrationCaptionsAndTranscriptOnce(
+  script: RenderableScript,
+  options: RenderOptions,
+  provider: NarrationProvider,
+): Promise<NarrationCaptionsResult> {
   const ffprobe = options.ffprobePath ?? "ffprobe";
-  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, { ffmpegPath: ffmpeg });
   const lang = normalizeLanguageCode(script.locale);
 
   if (!provider.supportsLanguage(script.locale)) {
@@ -230,9 +248,9 @@ export async function renderNarrationCaptionsAndTranscript(
 
   const work = await mkdtemp(path.join(tmpdir(), "aivo-narr-"));
   const outDir = options.outDir ?? (await mkdtemp(path.join(tmpdir(), "aivo-narr-out-")));
-  await mkdir(outDir, { recursive: true });
 
   try {
+    await mkdir(outDir, { recursive: true });
     const scenes: TimelineScene[] = [];
     let cursor = 0;
     let engine = provider.describeEngine(script.locale);
@@ -247,6 +265,7 @@ export async function renderNarrationCaptionsAndTranscript(
           text,
           locale: script.locale,
           outWavPath: wavFile,
+          ...(script.narrationPace === "early_reader" ? { slowTalk: true } : {}),
           signal: options.signal,
           timeoutMs: options.stepTimeoutMs ?? 60_000,
         });
@@ -293,6 +312,9 @@ export async function renderNarrationCaptionsAndTranscript(
       transcriptPath,
       outDir,
     };
+  } catch (error) {
+    if (!options.outDir) await rm(outDir, { recursive: true, force: true });
+    throw error;
   } finally {
     if (!options.keepWorkDir) await rm(work, { recursive: true, force: true });
   }
@@ -300,9 +322,21 @@ export async function renderNarrationCaptionsAndTranscript(
 
 export async function renderExplainerVideo(script: RenderableScript, options: RenderOptions = {}): Promise<RenderResult> {
   const t0 = Date.now();
+  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, options);
+  return withNarrationFallback(provider, { ...options, espeakPath: process.env.AIVO_ESPEAK_NG_PATH }, (narration, reason) =>
+    renderExplainerVideoOnce(script, options, narration, t0, reason),
+  );
+}
+
+async function renderExplainerVideoOnce(
+  script: RenderableScript,
+  options: RenderOptions,
+  provider: NarrationProvider,
+  t0: number,
+  narrationFallbackReason?: NarrationFallbackReason,
+): Promise<RenderResult> {
   const ffmpeg = options.ffmpegPath ?? "ffmpeg";
   const ffprobe = options.ffprobePath ?? "ffprobe";
-  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, { ffmpegPath: ffmpeg });
   const lang = normalizeLanguageCode(script.locale);
 
   if (!provider.supportsLanguage(script.locale)) {
@@ -316,14 +350,15 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
   if (script.scenes.length === 0) throw new RenderRefusal("empty_script", "script has no scenes");
 
   const work = await mkdtemp(path.join(tmpdir(), "aivo-render-"));
-  if (/[:'\\\s]/.test(work)) throw new Error("render work dir must not contain filter-special characters");
   const outDir = options.outDir ?? (await mkdtemp(path.join(tmpdir(), "aivo-render-out-")));
-  await mkdir(outDir, { recursive: true });
-  const versionRun = await runProcess(ffmpeg, ["-hide_banner", "-version"], { timeoutMs: 10_000, signal: options.signal });
-  const ffmpegVersion = versionRun.stdout.split("\n")[0]?.trim() ?? "unknown";
   const isoLang = iso639_2Language(lang);
 
   try {
+    if (/[:'\\\s]/.test(work)) throw new Error("render work dir must not contain filter-special characters");
+    await mkdir(outDir, { recursive: true });
+    const versionRun = await runProcess(ffmpeg, ["-hide_banner", "-version"], { timeoutMs: 10_000, signal: options.signal });
+    const ffmpegVersion = versionRun.stdout.split("\n")[0]?.trim() ?? "unknown";
+
     // ---- 1. Narration: synthesize + measure every cue ----------------------
     const tNarr = Date.now();
     const gapFile = path.join(work, "gap.wav");
@@ -344,6 +379,7 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
           text,
           locale: script.locale,
           outWavPath: wavFile,
+          ...(script.narrationPace === "early_reader" ? { slowTalk: true } : {}),
           signal: options.signal,
           timeoutMs: options.stepTimeoutMs ?? 60_000,
         });
@@ -426,7 +462,9 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
     });
 
     const videoListFile = path.join(work, "video-list.txt");
-    if (clipComposition.effectiveMode === "deterministic_plus_generated_clips") {
+    const containsGeneratedClips = clipComposition.effectiveMode === "deterministic_plus_generated_clips";
+    if (containsGeneratedClips && !options.c2pa) throw new Error("c2pa_signing_unconfigured");
+    if (containsGeneratedClips) {
       // Build normalized per-scene silent video segments so approved MP4 clips
       // splice cleanly alongside deterministic PNG slideshow frames.
       const segmentList: string[] = [];
@@ -438,7 +476,7 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
             ffmpeg,
             [
               "-hide_banner", "-loglevel", "error", "-y",
-              "-stream_loop", "-1", "-i", seg.clipVideoPath,
+              "-i", seg.clipVideoPath,
               "-an", "-t", durSec,
               "-vf", `scale=${FRAME_WIDTH}:${FRAME_HEIGHT}:force_original_aspect_ratio=decrease,pad=${FRAME_WIDTH}:${FRAME_HEIGHT}:(ow-iw)/2:(oh-ih)/2,fps=15,format=yuv420p`,
               "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
@@ -516,6 +554,14 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       );
     await encode(mp4, FRAME_WIDTH, FRAME_HEIGHT, 28, 64);
     await encode(lowData, 640, 360, 33, 48);
+    let c2paRenditionManifestDigests: QualityReport["c2paRenditionManifestDigests"];
+    if (containsGeneratedClips && options.c2pa) {
+      const limits = { timeoutMs: options.stepTimeoutMs, signal: options.signal };
+      c2paRenditionManifestDigests = {
+        mp4: await signGeneratedRendition(mp4, options.c2pa, limits),
+        low_data_mp4: await signGeneratedRendition(lowData, options.c2pa, limits),
+      };
+    }
     await runProcess(
       ffmpeg,
       ["-hide_banner", "-loglevel", "error", "-y", "-i", narrationWav, "-c:a", "aac", "-b:a", "64k", "-ar", "44100", "-metadata:s:a:0", `language=${isoLang}`, "-movflags", "+faststart", audio],
@@ -532,8 +578,8 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       return { kind, path: file, fileName: path.basename(file), contentType: CONTENT_TYPES[kind], bytes: st.size, checksum: sha256File(buf), ...extra };
     };
     const artifacts: RenderArtifact[] = [
-      await artifact("mp4", mp4, { width: FRAME_WIDTH, height: FRAME_HEIGHT, durationMs: timeline.encodedDurationMs }),
-      await artifact("low_data_mp4", lowData, { width: 640, height: 360, durationMs: timeline.encodedDurationMs }),
+      await artifact("mp4", mp4, { width: FRAME_WIDTH, height: FRAME_HEIGHT, durationMs: timeline.encodedDurationMs, containsGeneratedClips, c2paManifestDigest: c2paRenditionManifestDigests?.mp4 }),
+      await artifact("low_data_mp4", lowData, { width: 640, height: 360, durationMs: timeline.encodedDurationMs, containsGeneratedClips, c2paManifestDigest: c2paRenditionManifestDigests?.low_data_mp4 }),
       await artifact("audio", audio, { durationMs: timeline.encodedDurationMs }),
       await artifact("poster", poster, { width: FRAME_WIDTH, height: FRAME_HEIGHT }),
       await artifact("captions", captionsFile),
@@ -545,12 +591,26 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       ffprobe,
       script,
       timeline,
+      narrationProvider: provider.id,
+      narrationFallbackReason,
       narrationWav,
       artifacts,
       layoutFindings,
       rendered,
       options,
     });
+    if (options.explainerMode === "deterministic_plus_generated_clips") {
+      qc.clipComposition = {
+        requestedMode: clipComposition.requestedMode,
+        effectiveMode: clipComposition.effectiveMode,
+        insertedClipIds: clipComposition.insertedClipIds,
+        rejectedClipIds: clipComposition.rejectedClipIds,
+      };
+    }
+    if (c2paRenditionManifestDigests) {
+      qc.c2paManifestDigest = c2paRenditionManifestDigests.mp4;
+      qc.c2paRenditionManifestDigests = c2paRenditionManifestDigests;
+    }
     const qcMs = Date.now() - tQc;
     return {
       rendererVersion: RENDERER_VERSION,
@@ -563,6 +623,9 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       outDir,
       clipComposition,
     };
+  } catch (error) {
+    if (!options.outDir) await rm(outDir, { recursive: true, force: true });
+    throw error;
   } finally {
     if (!options.keepWorkDir) await rm(work, { recursive: true, force: true });
   }

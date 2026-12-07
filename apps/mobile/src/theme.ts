@@ -16,6 +16,8 @@ import * as SecureStore from "expo-secure-store";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import type { Role } from "@mobile/shared";
 import { parseWorkspaceTheme } from "./workspaceTheme";
+import { isTabletSize } from "./lib/tabletSize";
+export { isTabletSize };
 
 const T = NATIVE_TOKENS;
 
@@ -83,6 +85,12 @@ export const JOURNEY = T.journey;
  */
 export const FONT = ACTIVE_WORKSPACE_THEME === "warm" ? T.fontWarm : T.font;
 
+/** Dyslexia-friendly face vendored in assets/fonts (Atkinson Hyperlegible, SIL OFL 1.1). */
+export const DYSLEXIA_FONT = {
+  regular: "AtkinsonHyperlegible_400Regular",
+  bold: "AtkinsonHyperlegible_700Bold",
+} as const;
+
 /** Body/nav type minimums — nav labels are never rendered below 11sp. */
 export const TYPE_MIN = T.type;
 
@@ -127,7 +135,7 @@ export function useSizeClass(): SizeClass {
 
 export function useResponsive() {
   const { width, height } = useWindowDimensions();
-  return { width, height, tablet: width >= 820 };
+  return { width, height, tablet: isTabletSize(width, height) };
 }
 
 /** Header security badge per role: [bg, fg] from the shared role accents. */

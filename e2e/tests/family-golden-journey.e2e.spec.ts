@@ -78,6 +78,18 @@ const F = () => stack.familyUrl;
 const L = () => stack.learningUrl!;
 const R = () => stack.recommendationUrl!;
 
+/** Test-only sidecar seam: on-demand drains of the services' real outboxes. */
+async function sidecar(route: string, body: unknown): Promise<any> {
+  const res = await fetch(`${stack.sidecarUrl}${route}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`sidecar ${route} failed (${res.status}): ${JSON.stringify(json)}`);
+  return json;
+}
+
 const gradeNum = (g: string | null | undefined): number =>
   g === "K" ? 0 : Number.parseInt(String(g ?? ""), 10);
 
@@ -581,7 +593,12 @@ test.describe("family adaptive-learning golden journey — real services", () =>
     expect(plan.actual_readability).not.toBeNull();
     expect(["authored", "authored_variant", "authored_fallback", "generated"]).toContain(plan.content_source);
 
-    // ── 18-19. Care-team evidence → ONE recommendation, two audiences ──────
+    // ── 18. Care-team signals alone never raise delivery (VD9) ─────────────
+    // An upward delivery raise needs independent evidence from at least two
+    // COMPLETED lesson sessions on the signalled skills. These grade-6
+    // mastery signals have none behind them, so the candidates route must
+    // propose no delivery change (the positive raise, from real sessions, is
+    // the learning-loop lane's).
     const signals = ["rl.6.1", "rl.6.2", "rl.6.3"].map((skill, i) => ({
       source: "lesson",
       metric: "mastery_signal",
@@ -615,8 +632,24 @@ test.describe("family adaptive-learning golden journey — real services", () =>
       },
     });
     expect(gen.status, JSON.stringify(gen.json).slice(0, 600)).toBe(200);
-    const rec = (gen.json.recommendations as any[]).find((r) => r.type === "delivery_level_change");
-    expect(rec, JSON.stringify(gen.json.recommendations)).toBeTruthy();
+    expect(
+      (gen.json.recommendations as any[]).filter((r) => r.type === "delivery_level_change"),
+      JSON.stringify(gen.json.recommendations),
+    ).toEqual([]);
+
+    // ── 19. The baseline's reading placement → ONE recommendation, two
+    // audiences. The baseline measured reading access below the grade-6
+    // target and queued a parent-consent placement recommendation for it.
+    const pending = await http("GET", `${R()}/api/recommendations/learner/${fam.learnerId}?status=PENDING`, {
+      token: fam.parentToken,
+    });
+    expect(pending.status, JSON.stringify(pending.json).slice(0, 600)).toBe(200);
+    const rec = (pending.json.recommendations as any[]).find(
+      (r) =>
+        r.type === "delivery_level_change" &&
+        (r.proposedValue?.subjectKey ?? r.proposedValue?.subjectId) === "reading",
+    );
+    expect(rec, JSON.stringify((pending.json.recommendations as any[]).map((r) => ({ type: r.type, title: r.title, proposedValue: r.proposedValue })))).toBeTruthy();
 
     // Parent and teacher see the SAME recommendation with audience copy.
     const parentList = await http("GET", `${R()}/api/recommendations/learner/${fam.learnerId}?status=PENDING`, {
@@ -639,7 +672,19 @@ test.describe("family adaptive-learning golden journey — real services", () =>
       body: {},
     });
     expect(accept.status, JSON.stringify(accept.json)).toBe(200);
-    expect(accept.json.recommendation.status).toBe("APPLIED");
+    // A placement recommendation reaches brain-svc as a typed owner command
+    // through recommendation-svc's outbox (CC-08); the stack boots with jobs
+    // off, so the outbox is drained here the way production's worker does.
+    expect(["APPLYING", "APPLIED"]).toContain(accept.json.recommendation.status);
+    const recDrain = await sidecar("/drain-recommendation-outbox", {});
+    const applied = await http("GET", `${R()}/api/recommendations/learner/${fam.learnerId}?status=APPLIED`, {
+      token: fam.parentToken,
+    });
+    expect(applied.status).toBe(200);
+    expect(
+      (applied.json.recommendations as any[]).some((r) => r.id === rec.id),
+      `accepted placement not applied after the outbox drain: ${JSON.stringify(recDrain)}`,
+    ).toBe(true);
     const newRevRows = await stack.sql<{ id: string; profile_version: number; revision_reason: string }>(
       `SELECT id, profile_version, revision_reason FROM learner_adaptive_profiles
         WHERE learner_id = $1 ORDER BY profile_version DESC LIMIT 1`,

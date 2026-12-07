@@ -6,11 +6,14 @@ import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
   flushAdultNotifyQueue,
+  formatDeliveredToNames,
   notifyMyAdult,
   pendingAdultNotifies,
   type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
 } from "@/lib/api/learner-notify";
 import { ToolPanel } from "./ToolPanel";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * Get my adult (design handoff D5, boards 3b and 3f).
@@ -56,6 +59,7 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   const [state, setState] = React.useState<AdultState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
 
   // Anything already waiting from an earlier visit gets one more try as soon
   // as this surface opens, and the count shown is the real queue length.
@@ -79,9 +83,11 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   const send = React.useCallback(async () => {
     if (state === "sending") return;
     setState("sending");
+    setDeliveredTo([]);
     const outcome = await notifyMyAdult({ learnerId, reason: "get_my_adult" });
     setOffline(outcome.offline);
     setPending(outcome.pending);
+    setDeliveredTo(outcome.deliveredTo ?? []);
     setState(outcome.delivery);
     trackLearnerEvent("adult_rescue_requested", {
       reason: "get_my_adult",
@@ -105,6 +111,17 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   // enabled in every state, including while a send is in flight, so a learner
   // is never left tapping something that has stopped responding.
   const retrying = state === "failed" || state === "queued";
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
+      : "";
+
+  const adultBtnAccess = useLearnerAccessTarget(
+    "calm-get-my-adult",
+    retrying ? t("adult.tryAgain") : t("adult.button"),
+    () => void send(),
+    true,
+  );
 
   const body = (
     <div className="text-center">
@@ -113,11 +130,16 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
       </p>
 
       <button
+        ref={adultBtnAccess.ref}
         type="button"
         onClick={() => void send()}
         aria-busy={state === "sending"}
         data-testid="get-my-adult-button"
-        className="mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-lg font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+        data-aac-highlighted={adultBtnAccess.isHighlighted ? "true" : undefined}
+        data-dwell-active={adultBtnAccess.isDwelling ? "true" : undefined}
+        className={`mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-lg font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2${
+          adultBtnAccess.isHighlighted ? " ring-[3px] ring-red-500 ring-offset-2" : ""
+        }`}
       >
       <LearnerUiIcon name="user" className="size-5" />
         {retrying ? t("adult.tryAgain") : t("adult.button")}
@@ -138,6 +160,11 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
         {state === "sent" ? (
           <>
             <p className="text-base font-bold text-emerald-700">{t("adult.sent")}</p>
+            {recipientNames ? (
+              <p data-testid="get-my-adult-delivered-to" className="mt-1 text-sm font-bold text-emerald-800">
+                {t("adult.sentTo", { recipients: recipientNames })}
+              </p>
+            ) : null}
             <p className="mt-1 text-sm font-semibold text-muted">{t("adult.sentSub")}</p>
           </>
         ) : null}

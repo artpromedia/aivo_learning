@@ -6,6 +6,9 @@ import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { ChevronLeft } from "lucide-react";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import { useCalmDimEverything } from "@/lib/a11y/low-stimulation";
+import { readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
 import {
   LEARNER_SURFACE_IDS,
   learnerDurationBucket,
@@ -27,6 +30,7 @@ import { CalmAudio } from "./tools/CalmAudio";
 import { LowStim } from "./tools/LowStim";
 import { AacNeedBoard } from "./tools/AacNeedBoard";
 import { GetMyAdult } from "./tools/GetMyAdult";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * The Calm Space regulation hub (design handoff D5, board 3b).
@@ -92,10 +96,11 @@ export interface RegulationHubProps {
 export function RegulationHub({ learnerId, from, returnHref, initialTool }: RegulationHubProps) {
   const t = useTranslations("learner.calm");
   const presentation = useLearnerPresentation(learnerId);
+  const readingVars = useLearnerReadingPrefs(learnerId);
   const [tool, setTool] = React.useState<RegulationToolId | null>(
     isRegulationToolId(initialTool) ? initialTool : null,
   );
-  const [lowStim, setLowStim] = React.useState(false);
+  const { dimmed: lowStim, toggleDimmed } = useCalmDimEverything(learnerId);
   const [offline, setOffline] = React.useState(false);
 
   const backHref = safeLearnerReturnHref(returnHref);
@@ -137,13 +142,11 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
   }, []);
 
   // Dimming is a switch, not a screen, so the grid card and the header chip
-  // drive the same state and only the ON edge counts as picking the tool.
+  // drive the same app-wide state and only the ON edge counts as picking the tool.
   const toggleLowStim = React.useCallback(() => {
-    setLowStim((on) => {
-      if (!on) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
-      return !on;
-    });
-  }, []);
+    const next = toggleDimmed();
+    if (next) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
+  }, [toggleDimmed]);
 
   const openTool = (id: RegulationToolId) => {
     if (id === "low_stim") {
@@ -165,9 +168,12 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
   return (
     <main
       data-lowstim={lowStim ? "on" : "off"}
+      data-low-stimulation={lowStim ? "true" : "false"}
       data-testid="regulation-hub"
+      data-learner-reading-surface={readingVars["--learner-font-family"] ? "dyslexia" : "default"}
       aria-labelledby="calm-hub-title"
       className="relative isolate mx-auto max-w-[960px] px-5 pb-16 pt-2 sm:px-8"
+      style={readingSurfaceStyle(readingVars) as React.CSSProperties}
     >
       {/* The page ground. Teal-50 is board 3b's default; low-stimulation swaps
           it for the --lowstim-page token and stills the decorative motion. */}
@@ -227,20 +233,14 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
         {active === null ? (
           <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:grid-cols-3" role="group" aria-label={t("hub.toolsAria")}>
             {tools.map((entry) => (
-              <button
+              <CalmToolCard
                 key={entry.id}
-                type="button"
-                data-tool={entry.id}
-                aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
-                onClick={() => openTool(entry.id)}
-                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[128px]"
-              >
-                <LearnerUiIcon name={entry.icon} className="size-6" />
-                <span className="text-base font-bold text-ink">{t(entry.labelKey)}</span>
-                <span className="text-xs font-semibold leading-snug text-muted">
-                  {t(entry.subKey)}
-                </span>
-              </button>
+                entry={entry}
+                label={t(entry.labelKey)}
+                subLabel={t(entry.subKey)}
+                lowStim={lowStim}
+                onSelect={() => openTool(entry.id)}
+              />
             ))}
           </div>
         ) : (
@@ -269,6 +269,40 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
         </Link>
       </footer>
     </main>
+  );
+}
+
+function CalmToolCard({
+  entry,
+  label,
+  subLabel,
+  lowStim,
+  onSelect,
+}: {
+  entry: RegulationTool;
+  label: string;
+  subLabel: string;
+  lowStim: boolean;
+  onSelect: () => void;
+}) {
+  const access = useLearnerAccessTarget(`calm-tool-${entry.id}`, label, onSelect, true);
+  return (
+    <button
+      ref={access.ref}
+      type="button"
+      data-tool={entry.id}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      data-dwell-active={access.isDwelling ? "true" : undefined}
+      aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
+      onClick={onSelect}
+      className={`flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[128px]${
+        access.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : ""
+      }`}
+    >
+      <LearnerUiIcon name={entry.icon} className="size-6" />
+      <span className="text-base font-bold text-ink">{label}</span>
+      <span className="text-xs font-semibold leading-snug text-muted">{subLabel}</span>
+    </button>
   );
 }
 

@@ -44,8 +44,11 @@ data:
   NODE_ENV: "production"
   PORT: "3000"
   DEPLOYMENT_MARKER: "platform-admin"
-  # Switch to workforce-only SSO after the configured IdP has been verified.
-  AIVO_AUTH_ENTRY_V2: "false"
+  # Workforce-only SSO. ON for launch (decision D1, 2026-12-05), in lockstep
+  # with aivo-web-flags and identity. Deploy only after the workforce IdP and
+  # a provisioned staff operator have been verified (account-entry-v2-release.md
+  # step 2); until then hold the deploy, not the flag.
+  AIVO_AUTH_ENTRY_V2: "true"
   # Cloudflare Access enforcement is OFF until the Access application actually
   # fronts the admin host: infra/cloudflare terraform is unapplied, no
   # CF_ACCESS_AUD exists, and with enforce=true the middleware fail-closed

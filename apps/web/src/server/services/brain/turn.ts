@@ -14,7 +14,12 @@
  * remains as the no-session fallback (legacy Stage chips, mobile).
  */
 import { and, eq } from "drizzle-orm";
-import { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
+import {
+  screenLearnerMessage,
+  type LearnerSafetyCategory,
+  type LearnerSafetyScreen,
+  type LearnerSafetyScreenOptions,
+} from "@aivo/aivo-intelligence-contracts";
 import type { LessonShellState } from "@aivo/lesson-shell/server";
 import type { Db } from "../../db/client";
 import { brainStates, learners, webLessonShellSessions } from "../../db/schema";
@@ -100,17 +105,13 @@ export function observationFromShellState(
 // Deterministic chat routes (design: Adaptive Lesson Shell, sendChat).
 // Both resolve BEFORE the agent loop: the reply is fixed copy, the learner's
 // message never reaches a model, and the safety route enqueues the adult
-// notification (delivery evidence follows; it is never claimed here). Kept
-// server-side so every client (web / phone / Pad) gets identical behaviour.
+// notification by D14 category (delivery evidence follows; it is never
+// claimed in the reply). Kept server-side so every client (web / phone / Pad)
+// gets identical behaviour.
 // ---------------------------------------------------------------------------
 
-/**
- * Safety language + the deterministic safe line — the ONE definition every
- * learner chat channel shares (in-lesson chat here, tutor chat and the
- * homework helper in tutor-svc): @aivo/aivo-intelligence-contracts
- * learner-safety.ts. Re-exported so existing callers keep their imports.
- */
-export { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
+/** Re-export the shared safety screen for callers that imported from turn.ts. */
+export { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 
 /** Homework mode: asking for the answer gets the guardrail line, never the answer. */
 export const ANSWER_SEEKING_PATTERN =
@@ -127,20 +128,28 @@ export function homeworkGuardrailReply(firstHint: string | null): string {
     : "Good question! I won't hand you the answer — but look at the clue under the question. What is it asking you to compare?";
 }
 
-export type ChatRoute = { kind: "safety" } | { kind: "homework_guardrail"; firstHint: string | null } | null;
+export type SafetyChatRoute = Extract<LearnerSafetyScreen, { route: "safety_route" }>;
+
+export type ChatRoute =
+  | { kind: "safety"; screen: SafetyChatRoute }
+  | { kind: "homework_guardrail"; firstHint: string | null }
+  | null;
 
 /**
  * Decide whether a learner chat message takes a deterministic route. Pure —
- * safety first (any mode), then the homework answer-seeking guardrail.
+ * safety first (any mode, using the shared `screenLearnerMessage` screen),
+ * then the homework answer-seeking guardrail.
  */
 export function resolveChatRoute(
   message: string | null | undefined,
   mode: "lesson" | "homework",
   firstHint: string | null,
+  options: LearnerSafetyScreenOptions = {},
 ): ChatRoute {
   const text = message?.trim() ?? "";
   if (!text) return null;
-  if (CHAT_SAFETY_PATTERN.test(text)) return { kind: "safety" };
+  const screened = screenLearnerMessage(text, options);
+  if (screened.route === "safety_route") return { kind: "safety", screen: screened };
   if (mode === "homework" && ANSWER_SEEKING_PATTERN.test(text)) return { kind: "homework_guardrail", firstHint };
   return null;
 }
@@ -229,20 +238,51 @@ async function sessionTurnContext(
  * INTENTS, and nothing here has evidence that an adult was reached. The
  * operator's queue derives "notified" from those rows instead.
  */
-export async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
-  // The case is opened by the shared safety-owner helper (services/safety/
-  // crisis-review.ts) — the same rows the spine bridge writes for a
-  // backend-service escalation, so every crisis route looks alike to the
-  // operator queue, the notice page and the audit chain.
+export interface ChatSafetyEscalationMeta {
+  category?: LearnerSafetyCategory;
+  lexiconEntryId?: string;
+  channel?: string;
+  context?: "school" | "home" | "unknown";
+}
+
+export async function recordChatSafetyEscalation(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  message: string,
+  meta: ChatSafetyEscalationMeta = {},
+): Promise<void> {
+  let category = meta.category;
+  let lexiconEntryId = meta.lexiconEntryId;
+  if (!category) {
+    const screened = screenLearnerMessage(message);
+    if (screened.route === "safety_route") {
+      category = screened.category;
+      lexiconEntryId = lexiconEntryId ?? screened.lexiconEntryId;
+    }
+  }
   const { reviewId } = await openCrisisReview(db, {
     tenantId: actor.tenantId,
     learnerId,
     reason: "Safety language in learner chat — deterministic safe line served",
     excerptRedacted: redactPii(message).slice(0, 120),
   });
-  // reviewId travels with the event so the notifier stamps it on every
-  // delivery intent — that is the key the operator queue joins the evidence on.
-  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route", reviewId } });
+  // reviewId and safetyCategory travel with the event so the notifier stamps
+  // reviewId on every intent and routes by D14 (never sending abuse
+  // disclosures to guardians by default).
+  await publish(db, {
+    type: EVENTS.SAFETY_CRISIS_DETECTED,
+    tenantId: actor.tenantId,
+    subjectId: learnerId,
+    source: "guardrails",
+    payload: {
+      reason: "chat_safety_route",
+      reviewId,
+      ...(category ? { safetyCategory: category } : {}),
+      ...(lexiconEntryId ? { lexiconEntryId } : {}),
+      ...(meta.context ? { context: meta.context } : {}),
+    },
+  });
   await recordCrisisEscalation(db, {
     tenantId: actor.tenantId,
     learnerId,
@@ -250,6 +290,12 @@ export async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId
     actorRole: actor.role,
     resource: "chat/safety-route",
     note: "Deterministic safe line served; crisis review opened, adult notification enqueued",
+    details: {
+      reviewId,
+      ...(category ? { safetyCategory: category } : {}),
+      ...(lexiconEntryId ? { lexiconEntryId } : {}),
+      ...(meta.channel ? { channel: meta.channel } : {}),
+    },
   });
 }
 
@@ -309,16 +355,26 @@ async function deterministicDecision(
 }
 
 /**
- * Serve the deterministic safe line, recording the escalation (one retry).
- * A failed escalation write is logged loudly and named in the trace's
- * rationale — it never costs the learner the reply. A failed trace write
- * still returns the line (traceId "" = no trace was recorded).
+ * Serve the deterministic safe line from `screenLearnerMessage`, recording the
+ * escalation (one retry). A failed escalation write is logged loudly and named
+ * in the trace's rationale — it never costs the learner the reply. A failed
+ * trace write still returns the line (traceId "" = no trace was recorded).
  */
-async function safetyRouteDecision(db: Db, actor: Actor, learnerId: string, subject: string, message: string): Promise<TurnDecision> {
+async function safetyRouteDecision(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  subject: string,
+  message: string,
+  safetyScreen: SafetyChatRoute,
+): Promise<TurnDecision> {
   let escalated = false;
   for (let attempt = 0; attempt < 2 && !escalated; attempt++) {
     try {
-      await recordChatSafetyEscalation(db, actor, learnerId, message);
+      await recordChatSafetyEscalation(db, actor, learnerId, message, {
+        category: safetyScreen.category,
+        lexiconEntryId: safetyScreen.lexiconEntryId,
+      });
       escalated = true;
     } catch (err) {
       logEvent({ level: "error", msg: "chat_safety_escalation_failed", attempt: attempt + 1, learnerId, err: String(err) });
@@ -326,10 +382,10 @@ async function safetyRouteDecision(db: Db, actor: Actor, learnerId: string, subj
   }
   const route: DeterministicRoute = {
     action: "safety_route",
-    utterance: CHAT_SAFETY_REPLY,
+    utterance: safetyScreen.reply,
     rationale: escalated
-      ? "Safety language in the learner's message — deterministic safe line; adult notification enqueued."
-      : "Safety language in the learner's message — deterministic safe line served; the escalation could not be recorded (escalation_failed, logged for operators).",
+      ? `Safety language (${safetyScreen.category}) in the learner's message — deterministic safe line; adult notification enqueued.`
+      : `Safety language (${safetyScreen.category}) in the learner's message — deterministic safe line served; the escalation could not be recorded (escalation_failed, logged for operators).`,
     blocked: true,
     signalTitle: "Safety language in learner chat",
   };
@@ -372,8 +428,9 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
   // processing of the child's words) and it must reach the learner even when
   // the session cannot be read, the Brain Clone is not approved for teaching,
   // or recording the escalation fails (Profile Visibility & Recap pack §1).
-  if (resolveChatRoute(message, "lesson", null)?.kind === "safety") {
-    return safetyRouteDecision(db, actor, learnerId, subject, message);
+  const safetyRoute = resolveChatRoute(message, "lesson", null, { locale: input.locale });
+  if (safetyRoute?.kind === "safety") {
+    return safetyRouteDecision(db, actor, learnerId, subject, message, safetyRoute.screen);
   }
 
   const sessionId = input.context?.sessionId ?? null;
@@ -384,7 +441,7 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
   // Remaining deterministic chat routes — before the agent loop and gates.
   const mode = session?.mode ?? input.context?.mode ?? "lesson";
   const firstHint = session?.firstHint ?? input.context?.hint?.trim() ?? null;
-  const route = resolveChatRoute(message, mode, firstHint || null);
+  const route = resolveChatRoute(message, mode, firstHint || null, { locale: input.locale });
   if (route?.kind === "homework_guardrail") {
     return deterministicDecision(db, actor.tenantId, learnerId, subject, {
       action: "homework_guardrail",

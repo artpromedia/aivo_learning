@@ -64,6 +64,23 @@
   box-shadow: none;
 }
 
+/* AG2 (CS1): learner reading accommodations (Atkinson Hyperlegible, looser
+   letter spacing and line height) apply across every learner content surface
+   (lesson shell, stage, Studio, homework, Calm) and override tight heading
+   tracking when active. */
+[data-learner-reading-surface] {
+  font-family: var(--learner-font-family, inherit);
+  letter-spacing: var(--learner-letter-spacing, normal);
+  line-height: var(--learner-line-height, inherit);
+}
+
+[data-learner-reading-surface="dyslexia"],
+[data-learner-reading-surface="dyslexia"] :is(h1, h2, h3, h4, h5, p, li, label, button, input, textarea, .font-heading, .font-body, .font-display) {
+  font-family: var(--learner-font-family, var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif);
+  letter-spacing: var(--learner-letter-spacing, 0.03em);
+  line-height: var(--learner-line-height, 1.7);
+}
+
 :root[data-workspace-theme="warm"] .action-primary:hover:not(:disabled) {
   background-color: var(--action-hover);
   box-shadow: none;
@@ -194,11 +211,41 @@
 .shell-reduced-motion,
 .shell-reduced-motion *,
 .shell-reduced-motion *::before,
-.shell-reduced-motion *::after {
+.shell-reduced-motion *::after,
+[data-low-stimulation="true"],
+[data-low-stimulation="true"] *,
+[data-low-stimulation="true"] *::before,
+[data-low-stimulation="true"] *::after,
+[data-lowstim="on"],
+[data-lowstim="on"] *,
+[data-lowstim="on"] *::before,
+[data-lowstim="on"] *::after,
+[data-photosensitive="true"],
+[data-photosensitive="true"] *,
+[data-photosensitive="true"] *::before,
+[data-photosensitive="true"] *::after {
+  animation: none !important;
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+/* AG6 (CS3, CS7): Low-stimulation & photosensitive calm ground — removes dense
+   gradients, patterns, and pulsing decorative marks across Today, Lesson,
+   Studio, and Calm without hiding any instructional information. */
+[data-low-stimulation="true"][data-learner-shell],
+[data-low-stimulation="true"][data-learner-lesson-shell],
+[data-low-stimulation="true"][data-learner-studio-surface],
+[data-photosensitive="true"][data-learner-shell],
+[data-photosensitive="true"][data-learner-lesson-shell] {
+  background: var(--lowstim-page) !important;
+  background-image: none !important;
+}
+
+[data-low-stimulation="true"] [data-decorative-motion="true"],
+[data-photosensitive="true"] [data-decorative-motion="true"] {
+  display: none !important;
 }
 
 .literacy-soundbox-grid {

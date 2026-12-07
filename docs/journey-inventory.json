@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 402,
+    "routes": 403,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
@@ -12,7 +12,7 @@
       "org_admin": 12,
       "parent": 84,
       "public": 98,
-      "school_admin": 18,
+      "school_admin": 19,
       "staff": 37,
       "teacher": 33,
       "therapist": 13
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
-        "routes": 402,
+        "routes": 403,
         "apis": 308,
         "controls": 777
       },
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 119,
         "registered": 119,
-        "controls": 305
+        "controls": 302
       }
     },
     "repo": {
-      "routes": 501,
+      "routes": 502,
       "apis": 338,
       "screens": 119,
-      "controls": 1859
+      "controls": 1856
     }
   },
   "routes": [
@@ -1350,6 +1350,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/school/safeguarding-access",
+      "file": "apps/web/src/app/admin/school/safeguarding-access/page.tsx",
+      "persona": "school_admin",
+      "controls": []
     },
     {
       "route": "/admin/school/sped",
@@ -15997,6 +16003,12 @@
             "path": "/api/family/learners/${encodeURIComponent(learnerId)}/gradebook"
           },
           {
+            "name": "getSpecialNeeds",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}"
+          },
+          {
             "name": "inviteParent",
             "wire": "service",
             "store": "services/family-svc",
@@ -16793,40 +16805,16 @@
             "path": "/api/engagement/learners/${encodeURIComponent(id)}/state"
           },
           {
-            "name": "getLeaderboard",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/siblings/${encodeURIComponent(learnerId)}/leaderboard"
-          },
-          {
             "name": "listChallenges",
             "wire": "service",
             "store": "services/engagement-svc",
             "path": "/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}"
           },
           {
-            "name": "listQuestProgress",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/quests/progress/${encodeURIComponent(learnerId)}"
-          },
-          {
             "name": "listQuestWorlds",
             "wire": "service",
             "store": "services/engagement-svc",
             "path": "/api/engagement/quests/worlds"
-          },
-          {
-            "name": "listShopItems",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/shop/items"
-          },
-          {
-            "name": "purchaseShopItem",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/shop/purchase"
           }
         ]
       },

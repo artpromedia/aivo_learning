@@ -43,10 +43,12 @@
  *    audit line and the tenant's safety counters. No second notification path
  *    exists: the notifier is the only writer of intents on this route too.
  */
+import type { LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
 import type { Actor } from "../../core/rbac";
 import type { Db } from "../../db/client";
 import { logEvent } from "../../core/observability";
 import type { AivoEvent } from "../../events/types";
+import { parseSafetyCategory } from "./authority";
 import { openCrisisReview, recordCrisisEscalation } from "./crisis-review";
 
 export async function recordServiceSafetyRoute(args: {
@@ -54,6 +56,8 @@ export async function recordServiceSafetyRoute(args: {
   learnerId: string | null;
   message: string;
   channel: "homework_helper" | "tutor_chat";
+  safetyCategory?: LearnerSafetyCategory;
+  lexiconEntryId?: string;
 }): Promise<"recorded" | "not_recorded"> {
   // A learner acting on themselves is the learner; an adult's own id is not.
   const learnerId = args.learnerId ?? (args.actor.role === "learner" ? args.actor.id : null);
@@ -67,7 +71,11 @@ export async function recordServiceSafetyRoute(args: {
   const db = await getDb();
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      await recordChatSafetyEscalation(db, args.actor, learnerId, args.message);
+      await recordChatSafetyEscalation(db, args.actor, learnerId, args.message, {
+        ...(args.safetyCategory ? { category: args.safetyCategory } : {}),
+        ...(args.lexiconEntryId ? { lexiconEntryId: args.lexiconEntryId } : {}),
+        channel: args.channel,
+      });
       return "recorded";
     } catch (err) {
       logEvent({ level: "error", msg: "service_safety_route_escalation_failed", attempt: attempt + 1, channel: args.channel, err: String(err) });
@@ -87,7 +95,7 @@ export async function recordServiceSafetyRoute(args: {
  */
 export const SERVICE_SAFETY_SOURCES: ReadonlySet<string> = new Set(["learning-svc"]);
 
-/** The only payload fields the bridge ever copies into a web row — ids, paths and versions. */
+/** The only payload fields the bridge ever copies into a web row — ids, paths, category and versions. */
 export interface ServiceSafetyPayload {
   reason?: string;
   channel?: string;
@@ -98,6 +106,8 @@ export interface ServiceSafetyPayload {
   schema?: string;
   flaggedPaths?: string[];
   policyVersion?: string;
+  safetyCategory?: LearnerSafetyCategory;
+  lexiconEntryId?: string;
 }
 
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
@@ -106,6 +116,8 @@ const str = (v: unknown): string | undefined => (typeof v === "string" && v.leng
 export function serviceSafetyPayloadOf(event: AivoEvent): ServiceSafetyPayload {
   const p = (event.payload ?? {}) as Record<string, unknown>;
   const flaggedPaths = Array.isArray(p.flaggedPaths) ? p.flaggedPaths.filter((x): x is string => typeof x === "string") : undefined;
+  const safetyCategory = parseSafetyCategory(p.safetyCategory ?? p.category);
+  const lexiconEntryId = str(p.lexiconEntryId);
   return {
     reason: str(p.reason),
     channel: str(p.channel),
@@ -116,6 +128,8 @@ export function serviceSafetyPayloadOf(event: AivoEvent): ServiceSafetyPayload {
     schema: str(p.schema),
     ...(flaggedPaths ? { flaggedPaths } : {}),
     policyVersion: str(p.policyVersion),
+    ...(safetyCategory ? { safetyCategory } : {}),
+    ...(lexiconEntryId ? { lexiconEntryId } : {}),
   };
 }
 
@@ -191,6 +205,8 @@ export async function recordServiceSafetyEscalation(
       schema: p.schema ?? "",
       flaggedPaths: p.flaggedPaths ?? [],
       policyVersion: p.policyVersion ?? "",
+      ...(p.safetyCategory ? { safetyCategory: p.safetyCategory } : {}),
+      ...(p.lexiconEntryId ? { lexiconEntryId: p.lexiconEntryId } : {}),
     },
   });
 }

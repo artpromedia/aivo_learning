@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Linking, TextInput, View } from "react-native";
+import { Linking, Platform, TextInput, View } from "react-native";
 import { Text } from "../ApprovedType";
 import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { C, TARGET } from "@mobile/theme";
@@ -37,8 +37,12 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
   return <View style={{ gap: 6 }}>
     <Text accessibilityRole="header">{t("title")}</Text>
     <Text>{t("impact")}</Text><Text>{t("billing")}</Text>
-    <Action label={t("appStore")} onPress={() => openStore("https://apps.apple.com/account/subscriptions")} />
-    <Action label={t("googlePlay")} onPress={() => openStore("https://play.google.com/store/account/subscriptions")} />
+    {Platform.OS !== "android" ? (
+      <Action label={t("appStore")} onPress={() => openStore("https://apps.apple.com/account/subscriptions")} />
+    ) : null}
+    {Platform.OS !== "ios" ? (
+      <Action label={t("googlePlay")} onPress={() => openStore("https://play.google.com/store/account/subscriptions")} />
+    ) : null}
     {linkFailed || failed || history.status === "error" ? <Text accessibilityRole="alert">{t("error")}</Text> : null}
     <Action label={t("refresh")} disabled={busy || history.status === "loading"} onPress={history.reload} />
     {history.status === "success" && <>

@@ -14,7 +14,11 @@ from mastery_svc.models.schemas import ObserveRequest
 from mastery_svc.models.tables import LearnerSkillMastery, MasteryObservation
 from mastery_svc.services import bkt, dkt, memory_store
 from mastery_svc.services.aggregate import sync_brain_state_aggregate
-from mastery_svc.services.skill_registry import check_new_skill
+from mastery_svc.services.skill_registry import check_new_skill, reading_component
+
+
+class UnverifiedReadAloudEvidence(ValueError):
+    """Hearing the target text requires a verified comprehension construct."""
 
 
 def _utcnow() -> datetime:
@@ -53,6 +57,12 @@ def list_skills(db: Session, learner_id: str, subject: str | None = None) -> lis
 
 def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | None, bool]:
     """Apply one graded answer. Returns (row, duplicate). Idempotent on event_id."""
+    # This modality means the assessed text itself was read aloud. Reading
+    # instructions aloud, AAC, and scribing a response can still give access
+    # to a print decoding task without giving the learner the answer.
+    if req.modality == "target_read_aloud" and reading_component(req.skill_id) != "comprehension":
+        raise UnverifiedReadAloudEvidence
+
     if req.event_id:
         seen = (
             db.query(MasteryObservation)
@@ -184,6 +194,11 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
 
 def _maybe_apply_dkt(db: Session, row: LearnerSkillMastery, req: ObserveRequest) -> None:
     if config.model_backend_for_subject(row.subject) != "dkt":
+        return
+    # The cross-skill DKT checkpoint takes the learner's whole history. Use
+    # the directly measured BKT state for these components until a checkpoint
+    # is qualified with separate decoding and comprehension evidence.
+    if reading_component(req.skill_id) is not None:
         return
     if not dkt.service.is_loaded() or (row.n_obs or 0) < config.DKT_MIN_OBS:
         return  # cold-start / not loaded → keep BKT

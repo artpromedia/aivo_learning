@@ -19,7 +19,7 @@
  *     content of another tenant are refused. No raw storage URL ever leaves.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, or, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   learnerAccessibilityPrefs,
@@ -36,12 +36,15 @@ import { requireLearnerRelationshipAccess } from "../lib/learning-experience.js"
 import { READ_RELS } from "../services/projects/access.js";
 import { lessonExplainersEnabledForTenant } from "../services/lesson-explainer.js";
 import { ensureExpandedExplanation, getExpandedExplanation } from "../services/lesson-explanations.js";
+import { resolveServedShellOverviewCell } from "../services/lesson-overview-level.js";
+import { generatedExplainerLanguageUnsupported } from "../services/lesson-explainer-offer.js";
 import { defaultExplainerMediaStorage } from "../services/explainer-media-storage.js";
 import { requiredKeysOf } from "../services/support-delivery.js";
-import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
+import { applyExpandedExplanationExposure, shellOf } from "./lesson-shell.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
+import { isVideoRendition, reportContainsGeneratedClips, videoModelKilled } from "../services/lesson-video-clip-policy.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 /** Media caching: private, bounded (re-authorised at least every 5 minutes). */
@@ -96,6 +99,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { expanded: null, reason: "feature_off" };
     if (!row.contentHash) return { expanded: null, reason: "no_content_hash" };
+    const cell = await resolveServedShellOverviewCell(db, row);
+    const locale = shell.contentLocale ?? cell?.locale;
+    if ((row.contentSource === "generated" || row.contentSource === "generated_reviewed") && generatedExplainerLanguageUnsupported(locale)) {
+      return { expanded: null, reason: "language_unsupported" };
+    }
     if (focusStepId && !shell.lesson.steps.some((s) => s.id === focusStepId)) {
       return reply.code(404).send({ error: "unknown_step", code: "unknown_step", stepId: focusStepId });
     }
@@ -129,6 +137,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
       lessonTemplateId: shell.templateId,
       lessonVersion: shell.lessonVersion,
       lessonContentHash: row.contentHash,
+      overviewLevel: cell?.level,
+      locale,
       renderProfile: shell.renderProfile,
       pacing: shell.adaptation.pacing,
       tutor: { slug: shell.tutorSlug, name: getTutorShell(shell.tutorSlug)?.name ?? shell.tutorSlug, emoji: getTutorShell(shell.tutorSlug)?.emoji ?? "" },
@@ -144,25 +154,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     // item it narrates is guided practice from now on (P24), durable across
     // resume, replay and devices — skipping the video cannot undo it.
     const narrated = expanded.status === "ready" ? expanded.narratedStepIds ?? [] : [];
-    if (narrated.length > 0) {
-      await withLockedShell(db, sessionId, async (tx, locked, current) => {
-        if (!locked || !current) return;
-        const ledger = current.state.adaptive ?? { planVersion: 0, exposedItemIds: [], items: {}, reteachesInSession: 0, lastAction: null };
-        const exposed = [...new Set([...ledger.exposedItemIds, ...narrated])];
-        if (exposed.length !== ledger.exposedItemIds.length) {
-          await saveShell(tx, sessionId, locked, { ...current, state: { ...current.state, adaptive: { ...ledger, exposedItemIds: exposed } } });
-        }
-        await tx
-          .update(lessonSessionExplanationRequests)
-          .set({ exposureAppliedAt: new Date() })
-          .where(
-            and(
-              eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
-              eq(lessonSessionExplanationRequests.purpose, purpose),
-              eq(lessonSessionExplanationRequests.focusStepId, focusStepId ?? ""),
-            ),
-          );
-      });
+    if (!(await applyExpandedExplanationExposure(db, sessionId, expanded, focusStepId))) {
+      return reply.code(409).send({ error: "explanation_changed", code: "explanation_changed" });
     }
     await emitLessonAudit({
       db, request, eventType: "LESSON_EXPLANATION_REQUESTED", tenantId: access.tenantId, learnerId: row.learnerId, sessionId,
@@ -189,6 +182,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!access) return;
     // Discovery release: no lesson explainer before discovery is complete.
     if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
+    const shell = shellOf(row);
+    if (shell && (row.contentSource === "generated" || row.contentSource === "generated_reviewed")) {
+      const locale = shell.contentLocale ?? (await resolveServedShellOverviewCell(db, row))?.locale;
+      if (generatedExplainerLanguageUnsupported(locale)) return { expanded: null, reason: "language_unsupported" };
+    }
     const expanded = await getExpandedExplanation(db, { lessonSessionId: sessionId, tenantId: access.tenantId, purpose, focusStepId: q.focusStepId ?? null });
     return { expanded };
   });
@@ -223,8 +221,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (asset.contentScope !== "global" && asset.contentScope !== `tenant:${access.tenantId}`) {
       return reply.code(404).send({ error: "not_found" });
     }
-    const [job] = await db.select({ status: lessonExplainerRenderJobs.status }).from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.id, rendition.jobId));
+    const [job] = await db.select({ status: lessonExplainerRenderJobs.status, qcReport: lessonExplainerRenderJobs.qcReport }).from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.id, rendition.jobId));
     if (!job || job.status !== "ready") return reply.code(410).send({ error: "rendition_retired", code: "rendition_retired" });
+    if (isVideoRendition(rendition.kind) && videoModelKilled() && reportContainsGeneratedClips(job.qcReport)) {
+      return reply.code(410).send({ error: "rendition_retired", code: "rendition_retired" });
+    }
     // The asset must be bound to THIS session (quick assignment or a ready request).
     const [quick] = await db
       .select({ id: lessonSessionExplainers.id })
@@ -240,7 +241,12 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
             and(
               eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
               eq(lessonSessionExplanationRequests.assetId, rendition.assetId),
+              eq(lessonSessionExplanationRequests.tenantId, access.tenantId),
               eq(lessonSessionExplanationRequests.status, "ready"),
+              or(
+                isNotNull(lessonSessionExplanationRequests.exposureAppliedAt),
+                sql`jsonb_array_length(${lessonSessionExplanationRequests.narratedStepIds}) = 0`,
+              ),
             ),
           )
           .limit(1);

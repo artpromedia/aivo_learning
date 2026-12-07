@@ -34,7 +34,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -188,7 +188,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -347,7 +347,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -506,7 +506,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -623,7 +623,8 @@
          "ss1-eco-summative-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -702,7 +703,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -855,7 +856,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1012,7 +1013,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1169,7 +1170,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1268,10 +1269,11 @@
         "skillId": "c3.depth.1.Geo.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-geo-independent-01"
+         "ss1-geo-independent-01",
+         "ss1-geo-independent-02"
         ],
         "responseMethodOptions": [
-         "drawing"
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -1312,6 +1314,8 @@
          "ss1-geo-summative-02"
         ],
         "responseMethodOptions": [
+         "pointing",
+         "manipulation",
          "drawing"
         ],
         "rubricScored": true
@@ -1363,7 +1367,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+      "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -1517,7 +1521,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1677,7 +1681,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1837,7 +1841,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -2004,7 +2008,7 @@
          "id": "social-studies-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+         "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
          "source": "default:social-studies-2-fall-2026",
          "draftContent": false
         },
@@ -2196,7 +2200,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -2352,7 +2356,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2514,7 +2518,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2676,7 +2680,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2878,7 +2882,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+      "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -3034,7 +3038,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3194,7 +3198,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3354,7 +3358,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3430,7 +3434,8 @@
          "ss2-his2-guided-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": false
        },
@@ -3472,7 +3477,8 @@
          "ss2-his2-summative-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -3518,7 +3524,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+       "contentDigest": "904614fa5d15f9c7a5edcbaa7e5b05d52fcd71a9e977685fbb0f855e81e5efd5",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -3696,7 +3702,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+       "contentDigest": "c18d321d6f774c352b59882a1ef04227021ec413b27f46f9fdbe5c514d03a5c5",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },

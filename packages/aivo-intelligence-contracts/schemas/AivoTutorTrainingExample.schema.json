@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.7.0/AivoTutorTrainingExample.schema.json",
-  "contractVersion": "1.7.0",
+  "$id": "https://contracts.aivolearning.com/1.8.0/AivoTutorTrainingExample.schema.json",
+  "contractVersion": "1.8.0",
   "$ref": "#/definitions/AivoTutorTrainingExample",
   "definitions": {
     "AivoTutorTrainingExample": {
@@ -930,6 +930,7 @@
                             "aivo-asr",
                             "aivo-tts",
                             "aivo-image",
+                            "aivo-video",
                             "aivo-math",
                             "aivo-code",
                             "aivo-tutor",

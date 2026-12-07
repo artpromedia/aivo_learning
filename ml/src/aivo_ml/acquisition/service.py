@@ -45,10 +45,12 @@ from __future__ import annotations
 
 import fnmatch
 import hashlib
+import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -65,6 +67,7 @@ from aivo_ml.acquisition.cache import (
     build_manifest,
     freeze_snapshot,
     manifest_digest,
+    read_manifest,
     snapshot_dir,
     verify_cache,
     write_manifest,
@@ -90,6 +93,16 @@ from aivo_ml.acquisition.receipts import (
     write_receipt,
 )
 from aivo_ml.acquisition.sbom import build_sbom, sbom_digest
+from aivo_ml.acquisition.video_layout import (
+    VIDEO_ARTIFACTS,
+    classify_video_listing,
+    video_layout_for_record,
+)
+from aivo_ml.acquisition.weights_validation import (
+    WeightsLimits,
+    validate_video_snapshot,
+    verify_snapshot_approval,
+)
 from aivo_ml.receipts import SigningKeyring
 
 CAPTURED_BY = "ml/src/aivo_ml/acquisition/service.py"
@@ -201,6 +214,7 @@ def acquire(
     operator: str | None = None,
     registry_issues: Iterable[str] = (),
     prior_snapshot: Mapping[str, Any] | None = None,
+    base_snapshot: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], AcquisitionReceipt]:
     """Acquire one candidate revision. Returns (snapshot_doc, receipt).
 
@@ -260,6 +274,10 @@ def acquire(
     )
 
     dest_dir: Path | None = None
+    publish_dir: Path | None = None
+    layout = video_layout_for_record(registry_record)
+    registry_slug = str(registry_record.get("candidateSlug") or "") if registry_record else ""
+    dependency: dict[str, Any] | None = None
 
     def _fail(issues: list[str]) -> AcquisitionRefused:
         receipt.outcome = "failed"
@@ -295,6 +313,25 @@ def acquire(
             )
         if registry_record.get("modelRef") and registry_record.get("modelRef") != model_ref:
             issues.append("modelRef-differs-from-registry-record")
+    if registry_slug in VIDEO_ARTIFACTS and layout is None:
+        issues.append("unrecognized-canonical-video-artifact")
+    if layout is not None:
+        pinned_block = (registry_record or {}).get("upstreamRecheck")
+        if candidate_id != registry_slug:
+            issues.append(f"video-artifact-requires-canonical-slug:{registry_slug}")
+        if (registry_record or {}).get("revision") != effective_revision:
+            issues.append("video-artifact-requires-pinned-registry-revision")
+        if (
+            not isinstance(pinned_block, Mapping)
+            or pinned_block.get("pinnedRevision") != effective_revision
+            or pinned_block.get("weightFilesDigestPinned") is not True
+        ):
+            issues.append("video-artifact-requires-metadata-only-recheck")
+        if layout.base_slug:
+            dependency, base_issues = _verify_video_base(
+                layout.base_slug, base_snapshot, cache_root, keyring
+            )
+            issues.extend(base_issues)
     for problem in registry_issues:
         if problem not in issues:
             issues.append(str(problem))
@@ -328,7 +365,46 @@ def acquire(
 
     acquirable: list[Any] = []
     skipped: list[str] = []
+    pinned_rows: dict[str, Mapping[str, Any]] = {}
+    if layout is not None:
+        block = (registry_record or {})["upstreamRecheck"]
+        rows = block.get("fileManifestPinned")
+        if not isinstance(rows, list):
+            raise _fail(["video-artifact-requires-pinned-file-manifest"])
+        pinned_rows = {
+            row["path"]: row
+            for row in rows
+            if isinstance(row, Mapping) and isinstance(row.get("path"), str)
+        }
+        if len(pinned_rows) != len(rows):
+            raise _fail(["video-artifact-invalid-pinned-file-manifest"])
+    listed_paths: set[str] = set()
     for entry in listing:
+        if layout is not None:
+            if entry.name in listed_paths:
+                issues.append(f"duplicate-video-listing-path:{entry.name}")
+                continue
+            listed_paths.add(entry.name)
+            disposition, blockers = classify_video_listing(layout, entry.name, policy)
+            issues.extend(blockers)
+            if blockers:
+                continue
+            if disposition != "acquirable":
+                skipped.append(entry.name)
+                continue
+            pinned_row = pinned_rows.get(entry.name, {})
+            if pinned_row.get("byteSize") != entry.byte_size:
+                issues.append(f"video-listing-size-not-pinned:{entry.name}")
+            if entry.byte_size > policy.max_file_bytes:
+                issues.append(f"file-exceeds-max-file-bytes:{entry.name}:{entry.byte_size}")
+            if entry.name.endswith(".safetensors") and (
+                not re.fullmatch(r"[0-9a-f]{64}", entry.lfs_oid or "")
+                or pinned_row.get("digestSource") != "lfs-pointer"
+                or pinned_row.get("sha256") != entry.lfs_oid
+            ):
+                issues.append(f"video-weight-missing-pinned-lfs-sha256:{entry.name}")
+            acquirable.append(entry)
+            continue
         file_issues = policy.check_filename(entry.name)
         blockers = [i for i in file_issues if not i.startswith("file-not-allowlisted")]
         if blockers:
@@ -359,9 +435,23 @@ def acquire(
     declared_total = sum(e.byte_size for e in acquirable)
     if declared_total > policy.max_total_bytes:
         issues.append(f"total-exceeds-max-total-bytes:{declared_total}>{policy.max_total_bytes}")
-    for role, patterns in _REQUIRED_ROLES:
-        if not any(_matches_any(e.name, patterns) for e in acquirable):
-            issues.append(f"missing-required-file:{role}")
+    if layout is None:
+        for role, patterns in _REQUIRED_ROLES:
+            if not any(_matches_any(e.name, patterns) for e in acquirable):
+                issues.append(f"missing-required-file:{role}")
+    else:
+        acquired_paths = {entry.name for entry in acquirable}
+        issues.extend(layout.missing_file_issues(acquired_paths))
+        if not any(_matches_any(name, MODEL_CARD_PATTERNS) for name in acquired_paths):
+            issues.append("missing-required-file:model-card(README*)")
+        if acquired_paths != {
+            name
+            for name, row in pinned_rows.items()
+            if row.get("policyDisposition") == "acquirable"
+        }:
+            issues.append("video-listing-differs-from-pinned-file-set")
+    if issues:
+        raise _fail(issues)
 
     # License role, step 1: a standalone LICENSE* file in the listing.
     license_declaration: dict[str, Any] | None = None
@@ -375,8 +465,6 @@ def acquire(
         if card_entry is None:
             issues.append("missing-required-file:license(LICENSE*)")
         else:
-            import tempfile
-
             with tempfile.TemporaryDirectory(prefix="aivo-card-probe-") as probe_dir:
                 probe_dest = Path(probe_dir) / card_entry.name
                 try:
@@ -427,10 +515,37 @@ def acquire(
     # ── 3. Fetch (streamed sha256, size + special-file guards) ────────
     org, _, name = repo.partition("/")
     dest_dir = snapshot_dir(cache_root, provider_name, org, name, effective_revision)
+    if layout is not None:
+        if layout.adapter_path:
+            dest_dir = dest_dir.parent / registry_slug / effective_revision
+        publish_dir = dest_dir
+        if publish_dir.exists() or publish_dir.is_symlink():
+            dest_dir = None
+            raise _fail(["video-snapshot-already-present: run verify against the existing mirror"])
+        publish_dir.parent.mkdir(parents=True, exist_ok=True)
+        dest_dir = Path(tempfile.mkdtemp(prefix=".video-intake-", dir=publish_dir.parent))
+        # Inspect configuration and the pipeline class before moving any weight bytes.
+        acquirable.sort(key=lambda entry: (entry.name.endswith(".safetensors"), entry.name))
     file_rows: list[dict[str, Any]] = []
     notes: list[str] = [f"not-acquired:not-allowlisted:{p}" for p in skipped]
     notes += [f"not-acquired:redundant-consolidated:{p}" for p in redundant_names]
+    video_metadata_verified = False
     for entry in acquirable:
+        if (
+            layout is not None
+            and entry.name.endswith(".safetensors")
+            and not video_metadata_verified
+        ):
+            _, _, findings = validate_video_snapshot(
+                dest_dir,
+                layout,
+                WeightsLimits.from_policy(policy),
+                headers_only=True,
+                metadata_only=True,
+            )
+            if findings:
+                raise _fail(findings)
+            video_metadata_verified = True
         try:
             result, attempts = fetch_with_retries(
                 provider,
@@ -454,6 +569,10 @@ def acquire(
         }
         if entry.lfs_oid:
             row["lfsOid"] = entry.lfs_oid
+        if layout is not None:
+            pin = pinned_rows[entry.name].get("sha256")
+            if result.byte_size != entry.byte_size or (pin is not None and result.sha256 != pin):
+                raise _fail([f"video-file-differs-from-pinned-metadata:{entry.name}"])
         file_rows.append(row)
         if _matches_any(entry.name, WEIGHT_FILE_PATTERNS):
             # MANDATORY safetensors validation: an unavailable validator is
@@ -463,7 +582,12 @@ def acquire(
                 raise _fail(header_issues)
 
     # ── 4. Metadata inspection (JSON + remote-code gates) ─────────────
-    meta_issues = inspect_snapshot_metadata(dest_dir, policy.max_json_bytes)
+    if layout is not None:
+        _, _, meta_issues = validate_video_snapshot(
+            dest_dir, layout, WeightsLimits.from_policy(policy), headers_only=True
+        )
+    else:
+        meta_issues = inspect_snapshot_metadata(dest_dir, policy.max_json_bytes)
     if meta_issues:
         raise _fail(meta_issues)
 
@@ -476,12 +600,12 @@ def acquire(
         retrieved_at=captured_at,
         policy_digest=policy.digest(),
     )
+    if layout is not None:
+        manifest["videoArtifact"] = registry_slug
     write_manifest(dest_dir, manifest)
     sbom = build_sbom(file_rows, repo, effective_revision, captured_at)
-    import json as json_mod
-
     (dest_dir / SBOM_FILENAME).write_text(
-        json_mod.dumps(sbom, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(sbom, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     cache_issues = verify_cache(dest_dir, max_total_bytes=policy.max_total_bytes)
     if cache_issues:
@@ -519,6 +643,10 @@ def acquire(
         # bottom and only signed human ApprovalRecords advance it.
         "approvalState": "metadata_unverified",
     }
+    if layout is not None:
+        snapshot["videoArtifact"] = registry_slug
+    if dependency is not None:
+        snapshot["dependentOn"] = dependency
     if operator and operator.strip():
         # CC-29: the operator who ran the acquisition may never approve it.
         snapshot["acquiredByOperator"] = operator.strip()
@@ -550,12 +678,72 @@ def acquire(
         notes.append("unsigned-output-allowed-by-caller")
         receipt.issues = notes
 
+    if publish_dir is not None:
+        try:
+            dest_dir.rename(publish_dir)
+        except OSError as exc:
+            receipt.signature = None
+            raise _fail([f"video-snapshot-publish-failed:{type(exc).__name__}"]) from None
+        dest_dir = publish_dir
     _persist(cache_root, receipt)
 
     # ── 8. Freeze the approved mirror read-only ───────────────────────
     if freeze:
         freeze_snapshot(dest_dir)
     return snapshot, receipt
+
+
+def _verify_video_base(
+    base_slug: str,
+    snapshot: Mapping[str, Any] | None,
+    cache_root: Path,
+    keyring: SigningKeyring | None,
+) -> tuple[dict[str, Any] | None, list[str]]:
+    """Tie an adapter to one signed acquisition in the same quarantine mirror."""
+    if snapshot is None:
+        return None, [f"video-adapter-base-snapshot-required:{base_slug}"]
+    base_layout = VIDEO_ARTIFACTS[base_slug]
+    if (
+        snapshot.get("candidateId") != base_slug
+        or snapshot.get("videoArtifact") != base_slug
+        or snapshot.get("modelRef") != f"hf:{base_layout.repo}"
+    ):
+        return None, [f"video-adapter-base-snapshot-mismatch:{base_slug}"]
+    revision = str(snapshot.get("immutableRevision") or "")
+    weights_digest = str(snapshot.get("weightsDigest") or "")
+    file_manifest_digest = str(snapshot.get("fileManifestDigest") or "")
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or not all(
+        re.fullmatch(r"sha256:[0-9a-f]{64}", value)
+        for value in (weights_digest, file_manifest_digest)
+    ):
+        return None, ["video-adapter-base-snapshot-invalid-pins"]
+    ladder = verify_ladder(snapshot, keyring)
+    if ladder.rejected:
+        return None, ["video-adapter-base-snapshot-rejected"]
+    _, issues = verify_snapshot_approval(
+        dict(snapshot),
+        weights_digest=weights_digest,
+        manifest_digest_value=file_manifest_digest,
+        required_state="metadata_unverified",
+        keyring=keyring,
+    )
+    if issues:
+        return None, [f"video-adapter-base-snapshot:{issue}" for issue in issues]
+    org, _, name = base_layout.repo.partition("/")
+    base_dir = snapshot_dir(cache_root, "huggingface", org, name, revision)
+    try:
+        manifest = read_manifest(base_dir)
+    except (OSError, ValueError):
+        return None, ["video-adapter-base-cache-missing"]
+    if manifest_digest(manifest) != file_manifest_digest:
+        return None, ["video-adapter-base-cache-manifest-mismatch"]
+    return {
+        "candidateId": base_slug,
+        "snapshotId": snapshot["snapshotId"],
+        "immutableRevision": revision,
+        "weightsDigest": weights_digest,
+        "fileManifestDigest": file_manifest_digest,
+    }, []
 
 
 def _persist(cache_root: Path, receipt: AcquisitionReceipt) -> None:

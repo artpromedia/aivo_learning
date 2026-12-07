@@ -610,6 +610,17 @@ test("therapist-journey proves the file-note button sits below the fixed shell h
   assert.ok(tap > assertBelow, "the tap must only happen once the button is below the header");
 });
 
+test("RT-50: therapist-journey arms the file-note button, sees the warning, then confirms with a second tap", () => {
+  const flow = readFlow("therapist-journey.yaml");
+  const first = flow.indexOf(`- tapOn:\n    id: "therapist-file-note"`);
+  const warning = flow.indexOf(`- assertVisible:\n    id: "therapist-file-note-warning"`);
+  const second = flow.indexOf(`- tapOn:\n    id: "therapist-file-note"`, first + 1);
+  const saved = flow.indexOf(`id: "therapist-note-saved"`);
+  assert.ok(first >= 0 && warning > first, "the warning must follow the first tap");
+  assert.ok(second > warning, "the confirming tap must follow the warning");
+  assert.ok(saved > second, "the saved banner is awaited only after the confirming tap");
+});
+
 // ── Consumed fixtures: one flow per adopted id ───────────────────────────────
 // The classroom-alignment stack shipped three teacher-curriculum flows that
 // all opened ONE adopted draft (MAESTRO_CURRICULUM_VERSION_ID) while the

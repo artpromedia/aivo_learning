@@ -167,10 +167,10 @@ export const lessons = {
   "aivo.sel.1.words-not-grabbing": {
     materials: "three communication cards ('Stop', 'My turn', 'Help please'), a marker caddy, and conflict picture cards",
     teach:
-      "When a classmate takes something we are still using or bumps into our space, our hands can feel ready to grab or push right away. Those upset feelings are real, and we can keep everybody safe by letting our words, signs, or symbol cards speak instead of our hands! Practice our three power cards: 'Stop' when someone is in your space, 'My turn' when you are still using an item, and 'Help please' when you need a grown-up. Watch Kai drawing a dinosaur: when a neighbor reaches for his green marker, Kai keeps his hands down, shows 'My turn', and says he will share when he finishes.",
+      "When a classmate takes something we are still using or bumps into our space, our hands can feel ready to grab or push right away. Those upset feelings are real, and we can keep everybody safe by letting our words, signs, or symbol cards speak instead of our hands! Practice our three power cards: 'Stop' when someone is in your space, 'My turn' when you are still using an item, and 'Help please' when you need a grown-up. Watch Kai drawing a dinosaur: when a neighbor reaches for his green marker, Kai keeps his hands safe, shows 'My turn', and says he will share when he finishes.",
     guided: {
       prompt:
-        "Rosa is stacking wooden arches on the rug when a classmate begins pushing pieces off her tower. Keeping her hands safe at her sides, which taught phrase or symbol card fits first?",
+        "Rosa is stacking wooden arches on the rug when a classmate begins pushing pieces off her tower. Keeping her hands safe, which taught phrase or symbol card fits first?",
       choices: [
         "Say 'All done' and toss the wooden arches across the rug",
         "Say, sign, or show the 'Stop' card calmly and clearly",
@@ -181,11 +181,11 @@ export const lessons = {
     },
     practice: {
       prompt:
-        "Noah waited patiently at the swing line until his classmate hopped off, and another child steps right in front of Noah to climb on. Which safe communication move fits Noah's moment?",
+        "Noah waited patiently at the swing line until his classmate hopped off, and another child steps right in front of Noah to climb on. Which communication move fits Noah's moment?",
       choices: [
         "Push the child's shoulder off the swing seat right away",
         "Throw his jacket onto the swing so nobody else can sit down",
-        "Keep his hands down and say, sign, or press 'My turn'",
+        "Keep his hands safe and say, sign, or press 'My turn'",
       ],
       correct: 2,
     },
@@ -209,13 +209,13 @@ export const lessons = {
       correct: 0,
     },
     reteach:
-      "Let's rehearse our calm 'Hands Safe, Show the Card' move when nothing is upsetting at all. First, park your hands safely in your lap or at your sides. Next, tap the card that matches: 'Stop' protects your body and space, 'My turn' protects what you are using or waiting for, and 'Help please' brings a trusted adult when words alone did not fix it. Speaking, signing, or pressing a symbol card all count as strong, safe communication!",
+      "Let's rehearse our calm 'Hands Safe, Show the Card' move when nothing is upsetting at all. First, keep your hands safe: no grabbing and no pushing. Next, tap the card that matches: 'Stop' protects your body and space, 'My turn' protects what you are using or waiting for, and 'Help please' brings a trusted adult when words alone did not fix it. Speaking, signing, or pressing a symbol card all count as strong, safe communication!",
     transfer: {
       setting: "at home with a sibling",
       prompt:
         "Playing a board game on the living-room rug, Ezra's younger sister reaches across to take his game mover before his turn finishes. What can Ezra do instead of grabbing her hand?",
       choices: [
-        "Keep his hands still and say 'My turn' calmly",
+        "Keep his hands safe and say, sign, or press 'My turn' calmly",
         "Sweep the whole game board off the rug so nobody can keep playing",
         "Pinch his sister's wrist until she drops the game mover",
       ],

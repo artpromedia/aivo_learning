@@ -45,6 +45,7 @@ import {
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { SubjectSessionEvidence } from "./lesson-evidence-window.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
+import { CANDIDATE_POLICY_VERSION, DAY_MS, DOWNWARD_DELIVERY_POLICY_VERSION, progressionExpiresAt } from "./progression-timing.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
 import {
   dedupKeyFor,
@@ -60,6 +61,7 @@ import {
 } from "./placement-parent-report.js";
 import {
   DIFFICULTY_VISIBLE_ROLES,
+  isPlacementConsentRecommendation,
   PLACEMENT_PROBE_CHANGE_KIND,
   PLACEMENT_V2_CHANGE_KIND,
 } from "./difficulty-approvers.js";
@@ -79,11 +81,19 @@ export function classifyEvidenceSufficiency(
 }
 
 /** Policy version stamped on generated candidates (threshold registry). */
-export const CANDIDATE_POLICY_VERSION = "candidate-policy-v2";
+export { CANDIDATE_POLICY_VERSION, DOWNWARD_DELIVERY_POLICY_VERSION };
 
 export const UPWARD_MIN_SKILLS = 3;
 export const UPWARD_MIN_SCORE = 0.65;
 export const UPWARD_MIN_CONFIDENCE = 0.6;
+export const UPWARD_MIN_COMPLETED_SESSIONS = 2;
+export const SUBJECT_COOLDOWN_DAYS = 14;
+
+export interface CompletedProgressionEvidence {
+  subjectKey: string;
+  skillId: string;
+  sessionId: string;
+}
 /**
  * Above-grade stretch (Phase 1, G4). The documented product decision is that
  * stretch beyond the enrolled grade flows through THIS parent-approved loop,
@@ -133,13 +143,11 @@ export const REBASELINE_STALL_DELTA = 0.05;
  * Supported responses (scaffold rung > 1, hints, mastered_with_support)
  * never count, in either direction.
  *
- * GOVERNANCE: thresholds delegated by the owner for this build; NOT yet
- * signed off — `approval.status` says so. Changing a number is a policy
+ * GOVERNANCE: the owner approved these thresholds in VD9. Changing a number is a policy
  * change: bump DOWNWARD_DELIVERY_POLICY_VERSION (registered in
  * @aivo/aivo-intelligence-contracts POLICY_VERSION_REGISTRY, stamped on
  * every row this rule creates) and record the approver.
  */
-export const DOWNWARD_DELIVERY_POLICY_VERSION = "downward-delivery-policy/1" as const;
 
 export interface DownwardDeliveryPolicy {
   version: typeof DOWNWARD_DELIVERY_POLICY_VERSION;
@@ -151,12 +159,12 @@ export interface DownwardDeliveryPolicy {
   minIndependentResponsesPerSession: number;
   /** What the per-session minimum counts. */
   countingUnit: "independent_responses";
-  /** No delivery-level change applied / pending within this many days. */
+  /** Subject cooldown after an applied, declined, or expired change. */
   cooldownDays: number;
   /** Bands a single proposal lowers. */
   bandsPerProposal: number;
   approval: {
-    status: "pending_owner_approval" | "approved";
+    status: "approved";
     requiredApprovers: readonly string[];
     approvedBy: string | null;
     approvedAt: string | null;
@@ -169,13 +177,13 @@ export const DOWNWARD_DELIVERY_POLICY: DownwardDeliveryPolicy = Object.freeze({
   sessionsConsidered: 3,
   minIndependentResponsesPerSession: 8,
   countingUnit: "independent_responses" as const,
-  cooldownDays: 14,
+  cooldownDays: SUBJECT_COOLDOWN_DAYS,
   bandsPerProposal: 1,
   approval: Object.freeze({
-    status: "pending_owner_approval" as const,
+    status: "approved" as const,
     requiredApprovers: Object.freeze(["educational_measurement_owner", "product_owner"]),
-    approvedBy: null,
-    approvedAt: null,
+    approvedBy: "product_owner",
+    approvedAt: "2026-12-05",
   }),
 });
 
@@ -221,8 +229,10 @@ function newRecommendation(
     policyVersion?: string;
     requiredRecipients?: ProfileRecommendation["requiredRecipients"];
   },
+  at = new Date(),
 ): ProfileRecommendation {
-  const now = new Date().toISOString();
+  const now = at.toISOString();
+  const policyVersion = fields.policyVersion ?? CANDIDATE_POLICY_VERSION;
   return {
     id: randomUUID(),
     learnerId: input.learnerId,
@@ -250,7 +260,12 @@ function newRecommendation(
     status: "PENDING",
     dedupKey: dedupKeyFor(fields.type, fields.dedupScope ?? null),
     requiredRecipients: fields.requiredRecipients ?? defaultRequiredRecipients(fields.type),
-    policyVersion: fields.policyVersion ?? CANDIDATE_POLICY_VERSION,
+    policyVersion,
+    expiresAt:
+      fields.type === "delivery_level_change" &&
+      (policyVersion === CANDIDATE_POLICY_VERSION || policyVersion === DOWNWARD_DELIVERY_POLICY_VERSION)
+        ? progressionExpiresAt(at)
+        : undefined,
     createdAt: now,
     updatedAt: now,
   };
@@ -261,6 +276,8 @@ function newRecommendation(
  */
 export function buildUpwardDeliveryCandidates(
   input: GenerateCandidatesInput,
+  completedEvidence: readonly CompletedProgressionEvidence[] = [],
+  now = new Date(),
 ): ProfileRecommendation[] {
   const globalBand = normalizeGradeBand(input.currentProfile?.deliveryLevel);
   const gradeBand = normalizeGradeBand(input.currentProfile?.gradeBand);
@@ -270,7 +287,8 @@ export function buildUpwardDeliveryCandidates(
     (s) =>
       (s.value as number) >= UPWARD_MIN_SCORE &&
       ON_GRADE_LEVELS.has(s.meta.levelAfter ?? "") &&
-      (s.meta.confidence ?? UPWARD_MIN_CONFIDENCE) >= UPWARD_MIN_CONFIDENCE,
+      typeof s.meta.confidence === "number" &&
+      Number.isFinite(s.meta.confidence) && s.meta.confidence >= UPWARD_MIN_CONFIDENCE,
   );
 
   // Wave C (G1): group by the canonical subject key when the emitter tagged
@@ -287,6 +305,20 @@ export function buildUpwardDeliveryCandidates(
 
   const out: ProfileRecommendation[] = [];
   for (const [groupKey, { signals: rawSubjectSignals, subjectKey }] of bySubject) {
+    function evidenceFor(signals: typeof qualifying): RecommendationEvidence[] | undefined {
+      if (!signals.some((signal) => signal.meta.kind !== "snapshot")) return;
+      const skills = new Set(signals.map((signal) => signal.meta.skillId));
+      const sessions = new Set(completedEvidence
+        .filter((row) => canonicalSubjectKey(row.subjectKey) === canonicalSubjectKey(groupKey) && skills.has(row.skillId))
+        .map((row) => row.sessionId));
+      if (sessions.size < UPWARD_MIN_COMPLETED_SESSIONS) return;
+      const evidence = buildEvidenceFromSignals(signals);
+      if (!hasSufficientEvidence(evidence)) return;
+      return evidence.map((item) => ({
+        ...item,
+        metadata: { ...item.metadata, completedSessionIds: [...sessions] },
+      }));
+    }
     // The subject's OWN band (per-subject placement) wins over the global.
     const subjectBand = subjectKey
       ? normalizeGradeBand(input.currentProfile?.deliveryLevels?.[subjectKey])
@@ -322,8 +354,8 @@ export function buildUpwardDeliveryCandidates(
       );
       const stretchSkills = new Set(stretchSignals.map((s) => s.meta.skillId).filter(Boolean));
       if (stretchSkills.size < UPWARD_MIN_SKILLS) continue;
-      const stretchEvidence = buildEvidenceFromSignals(stretchSignals);
-      if (!hasSufficientEvidence(stretchEvidence)) continue;
+      const stretchEvidence = evidenceFor(stretchSignals);
+      if (!stretchEvidence) continue;
       const stretchBand = GRADE_BANDS[gradeBandIndex(gradeBand) + 1] as GradeBand;
       const subjectId = stretchSignals[0]?.meta.subjectId ?? groupKey;
       out.push(
@@ -346,7 +378,7 @@ export function buildUpwardDeliveryCandidates(
           affectsInstructionalAccess: true,
           dedupScope: groupKey,
           requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-        }),
+        }, now),
       );
       continue;
     }
@@ -357,8 +389,8 @@ export function buildUpwardDeliveryCandidates(
 
     const distinctSkills = new Set(subjectSignals.map((s) => s.meta.skillId).filter(Boolean));
     if (distinctSkills.size < UPWARD_MIN_SKILLS) continue;
-    const evidence = buildEvidenceFromSignals(subjectSignals);
-    if (!hasSufficientEvidence(evidence)) continue;
+    const evidence = evidenceFor(subjectSignals);
+    if (!evidence) continue;
     const subjectId = subjectSignals[0]?.meta.subjectId ?? groupKey;
     out.push(
       newRecommendation(input, {
@@ -379,7 +411,7 @@ export function buildUpwardDeliveryCandidates(
         affectsInstructionalAccess: true,
         dedupScope: groupKey,
         requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-      }),
+      }, now),
     );
   }
   return out;
@@ -519,6 +551,8 @@ export function dedupeAgainstPending(
     (r) => r.cooldownUntil && new Date(r.cooldownUntil).getTime() > now.getTime(),
   );
   return candidates.filter((candidate) => {
+    if (candidate.type === "delivery_level_change" && !isPlacementConsentRecommendation(candidate) &&
+        deliveryChangeBlocks(deliverySubjectOf(candidate), existing, now)) return false;
     const duplicate = open.some((p) => {
       if (candidate.dedupKey && p.dedupKey) return p.dedupKey === candidate.dedupKey;
       return (
@@ -557,35 +591,36 @@ function deliverySubjectOf(rec: ProfileRecommendation): string | null {
   const v = rec.proposedValue;
   if (v && typeof v === "object") {
     const o = v as { subjectKey?: unknown; subjectId?: unknown };
-    if (typeof o.subjectKey === "string" && o.subjectKey) return o.subjectKey;
-    if (typeof o.subjectId === "string" && o.subjectId) return o.subjectId;
+    if (typeof o.subjectKey === "string" && o.subjectKey) return canonicalSubjectKey(o.subjectKey);
+    if (typeof o.subjectId === "string" && o.subjectId) return canonicalSubjectKey(o.subjectId);
   }
   return null;
 }
 
 /**
  * A delivery-level change for this subject (or a global one, which moves
- * every subject's fallback band) that blocks a downward proposal: any OPEN
- * proposal regardless of age, or any proposal applied / decided / created
- * within the cooldown. Declines inside the window block too — a parent who
- * just said no is not re-asked by the next hourly sweep.
+ * every subject's fallback band) that blocks a progression proposal in
+ * either direction: an open proposal, or a recently closed change.
  */
 function deliveryChangeBlocks(
-  subjectKey: string,
+  subjectKey: string | null,
   existing: readonly ProfileRecommendation[],
   now: Date,
 ): boolean {
-  const since = now.getTime() - DOWNWARD_DELIVERY_POLICY.cooldownDays * 86_400_000;
+  const since = now.getTime() - SUBJECT_COOLDOWN_DAYS * DAY_MS;
   return existing.some((r) => {
     if (r.type !== "delivery_level_change") return false;
+    // A placement-consent card changes what grade is taught, not how it is
+    // presented (CC5): it neither blocks nor cools down a delivery change.
+    if (isPlacementConsentRecommendation(r)) return false;
     const target = deliverySubjectOf(r);
-    if (target !== null && target !== subjectKey) return false;
+    if (target !== null && subjectKey !== null && target !== subjectKey) return false;
     if (OPEN_STATUSES.has(r.status)) return true;
-    const stamps = [r.appliedAt, r.decidedAt, r.createdAt]
-      .filter((x): x is string => typeof x === "string")
-      .map((x) => Date.parse(x))
-      .filter((t) => Number.isFinite(t));
-    return stamps.some((t) => t >= since);
+    const closedAt = r.status === "APPLIED" ? r.appliedAt ?? r.updatedAt
+      : r.status === "DECLINED" ? r.decidedAt ?? r.updatedAt
+      : r.status === "EXPIRED" ? r.expiresAt ?? r.updatedAt
+      : null;
+    return closedAt !== null && Date.parse(closedAt) > since;
   });
 }
 
@@ -674,7 +709,7 @@ export function buildDownwardDeliveryCandidates(
         dedupScope: subjectKey,
         policyVersion: policy.version,
         requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-      }),
+      }, now),
     );
   }
   return out;

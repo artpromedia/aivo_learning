@@ -2,7 +2,7 @@
  * Sage high-school reading sequences. The literary excerpts and the paired
  * practice documents were created for this pack. Review is recorded in the PR.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const evidence = "ccss-ela.RL.9-10.1";
@@ -710,7 +710,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

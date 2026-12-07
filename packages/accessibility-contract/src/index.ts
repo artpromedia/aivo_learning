@@ -279,3 +279,49 @@ export {
   type LearnerPreferenceLayers,
   type RequiredSupportFloor,
 } from "./merge.js";
+
+/* ------------------------ Lesson render settings ----------------------- */
+
+/**
+ * The learner's stored settings → the lesson render flags they turn on
+ * (special-needs CC2). One rule for learning-svc, web and mobile; the shared
+ * cases are `fixtures/render-settings-parity.json`.
+ */
+export {
+  learnerRenderSettings,
+  type LearnerRenderSettings,
+  type StoredSensoryProfile,
+} from "./render-settings.js";
+
+/* ---------------------- Access support settings ----------------------- */
+
+/**
+ * Access and sensory settings that are NOT learner toggles (a protective
+ * flag, a dwell time, a sign language) live in the sibling
+ * `./support-settings` module, re-exported here so React Native reaches them
+ * through the package root. See that module for why they are not fields of
+ * {@link AccessibilityProfile}.
+ */
+export {
+  ACCESS_SUPPORT_BOOLEAN_FIELDS,
+  ACCESS_SUPPORT_DEFAULTS,
+  ACCESS_SUPPORT_FIELDS,
+  ACCESS_SUPPORT_PROTECTIVE_FIELDS,
+  COMMON_SIGN_LANGUAGES,
+  DEFAULT_DWELL_MS,
+  DEFAULT_READ_ALOUD_RATE,
+  MAX_DWELL_MS,
+  MAX_READ_ALOUD_RATE,
+  MIN_DWELL_MS,
+  MIN_READ_ALOUD_RATE,
+  accessSupportClearViolations,
+  clampDwellMs,
+  clampReadAloudRate,
+  isSignLanguageCode,
+  lowStimulationApplies,
+  mergeAccessSupportSettings,
+  type AccessSupportBooleanField,
+  type AccessSupportFloor,
+  type AccessSupportLayers,
+  type AccessSupportSettings,
+} from "./support-settings.js";

@@ -57,7 +57,11 @@ def client(monkeypatch):
             input_chars=len(kwargs["text"]),
             output_bytes=len(WAV),
             duration_ms=10,
-            output=MediaOutput(audio_bytes=WAV, mime_type="audio/wav"),
+            output=MediaOutput(
+                audio_bytes=WAV,
+                language=getattr(test_client, "synthesized_language", kwargs["locale"]),
+                mime_type="audio/wav",
+            ),
         )
 
     monkeypatch.setenv("INTERNAL_AI_TOKEN", TOKEN)
@@ -94,6 +98,29 @@ def test_provider_body_synthesizes_in_the_requested_language(client, locale, lan
 def test_missing_internal_token_is_refused(client):
     res = client.post("/api/ai/v1/speech/synthesize", json=_provider_body("Hola", "es"))
     assert res.status_code == 401
+
+
+def test_route_labels_audio_with_the_runtime_language(client):
+    client.synthesized_language = "en"
+    res = client.post(
+        "/api/ai/v1/speech/synthesize",
+        json=_provider_body("Hola", "es-MX"),
+        headers={"X-Internal-Auth": TOKEN},
+    )
+    assert client.seen[-1]["locale"] == "es"
+    assert res.status_code == 200
+    assert res.json()["language"] == "en"
+
+
+def test_route_refuses_audio_without_a_runtime_language(client):
+    client.synthesized_language = None
+    res = client.post(
+        "/api/ai/v1/speech/synthesize",
+        json=_provider_body("Hola", "es-MX"),
+        headers={"X-Internal-Auth": TOKEN},
+    )
+    assert res.status_code == 503
+    assert res.json()["detail"]["code"] == "owned_tts_language_unverified"
 
 
 def test_openai_tts_boots_in_production_only_inside_the_dated_window():

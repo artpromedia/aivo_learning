@@ -31,6 +31,7 @@ import {
   type ReactNode,
 } from "react";
 import { I18nManager, View } from "react-native";
+import { setSpeechLocale } from "./speak";
 import {
   SUPPORTED_LOCALES,
   DEFAULT_LOCALE,
@@ -170,6 +171,10 @@ export function LocaleProvider({
   const layoutInitialized = useRef(false);
   const localeRef = useRef(locale);
   localeRef.current = locale;
+
+  useEffect(() => {
+    setSpeechLocale?.(locale);
+  }, [locale]);
 
   // Hydrate from the stored preference once (overrides device detection if present).
   // Telemetry: the hydration outcome IS the boot-time locale decision — a stored

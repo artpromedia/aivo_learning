@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
-import { resolveSafetyAuthority, type RosterReadGate } from "@/server/services/safety/authority";
+import { parseSafetyCategory, resolveSafetyAuthority, type RosterReadGate } from "@/server/services/safety/authority";
 import { isAcknowledgeableStatus } from "@/server/services/safety/status";
 
 /**
@@ -114,6 +114,7 @@ export async function loadSafetyNoticeView(
     .select({
       learnerId: s.safetyNotifications.learnerId,
       recipientRole: s.safetyNotifications.recipientRole,
+      reason: s.safetyNotifications.reason,
       channel: s.safetyNotifications.channel,
       status: s.safetyNotifications.status,
       acknowledgedAt: s.safetyNotifications.acknowledgedAt,
@@ -134,6 +135,7 @@ export async function loadSafetyNoticeView(
   if (mine.length === 0) return { state: "none" };
 
   const learnerId = mine[0].learnerId;
+  const safetyCategory = parseSafetyCategory(mine[0].reason);
   const authority = await resolveSafetyAuthority(
     db,
     {
@@ -141,6 +143,7 @@ export async function loadSafetyNoticeView(
       learnerId,
       personId: input.recipientId,
       expectedRole: mine[0].recipientRole,
+      ...(safetyCategory ? { safetyCategory } : {}),
     },
     { rosterGate: opts.rosterGate },
   );

@@ -9,9 +9,9 @@
  */
 import { and, asc, desc, eq, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedGoals, spedIepVersions, spedMeasurementPlans, spedObjectives, type Database } from "@aivo/db";
-import type { IepGoalMeasurementPlan } from "@aivo/iep-contracts";
-import { validateMeasurementPlan } from "@aivo/iep-contracts/schema";
+import { spedIepPlans, spedGoals, spedIepVersions, spedMeasurementPlans, spedObjectives, type Database } from "@aivo/db";
+import type { IepGoalMeasurementPlan, IepObjective } from "@aivo/iep-contracts";
+import { iepObjectiveLinksSchema, validateMeasurementPlan } from "@aivo/iep-contracts/schema";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
@@ -39,7 +39,7 @@ interface GoalBody {
   evidence?: unknown[];
 }
 
-interface ObjectiveBody {
+interface ObjectiveBody extends Pick<IepObjective, "standardRefs" | "skillRefs"> {
   statement: string;
   sequence: number;
   criterion: string;
@@ -105,6 +105,14 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
 
       const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
       if (!access) return;
+
+      const [plan] = await db.select({ planType: spedIepPlans.planType }).from(spedIepPlans).where(and(eq(spedIepPlans.id, version.planId), eq(spedIepPlans.tenantId, version.tenantId))).limit(1);
+      if (plan?.planType === "section_504") {
+        return reply.status(409).send({
+          error: "A Section 504 plan carries accommodations, not annual goals (D9).",
+          code: "no_goals_on_504_plan",
+        });
+      }
 
       if (version.state !== "draft") {
         return reply.status(409).send({
@@ -261,6 +269,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
           code: "version_not_draft",
         });
       }
+      const links = iepObjectiveLinksSchema.safeParse({ skillRefs: body.skillRefs, standardRefs: body.standardRefs });
+      if (!links.success) return reply.status(400).send({ error: "Invalid objective links", code: "invalid_objective_links" });
 
       const objective = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -277,6 +287,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
             sequence: body.sequence,
             criterion: body.criterion,
             targetDate: body.targetDate,
+            standardRefs: links.data.standardRefs ?? [],
+            skillRefs: links.data.skillRefs ?? [],
             createdBy: claims.sub,
             source: "human_entry",
           })

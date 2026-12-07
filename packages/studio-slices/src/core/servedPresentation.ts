@@ -59,7 +59,7 @@ export function freshModes(presentation?: LessonPresentation): FreshMode[] {
   return out;
 }
 export const freshNames: Record<FreshMode, string> = {
-  text: 'Words or AAC',
+  text: 'Symbol board or keyboard',
   sketch: 'Draw',
   observe: 'Perform or direct',
   manipulate: 'Use the pieces',
@@ -112,7 +112,7 @@ export function responseCue(tool: Tool, modes: readonly ResponseMode[]) {
     writingAllowed(modes) &&
     (tool === 'compose' || tool === 'observe')
   )
-    return 'You can send words from your communication device into the response field.';
+    return 'You can use your symbol board, or type with your keyboard.';
   if (modes.includes('partner'))
     return 'You can direct a partner to make the moves you choose.';
   return '';
@@ -121,7 +121,7 @@ export function responseCue(tool: Tool, modes: readonly ResponseMode[]) {
 export function freshLabel(mode: FreshMode, p?: LessonPresentation) {
   if (!p || mode !== 'text') return freshNames[mode];
   if (p.inputModes.includes('aac'))
-    return p.inputModes.includes('type') ? 'Words or AAC' : 'Use AAC';
+    return p.inputModes.includes('type') ? 'Symbol board or keyboard' : 'Symbol board';
   return p.inputModes.includes('type')
     ? 'Type a response'
     : 'Use keyboard dictation';

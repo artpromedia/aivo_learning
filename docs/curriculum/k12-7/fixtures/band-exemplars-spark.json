@@ -38,7 +38,7 @@
       "id": "science-g5-lessons-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "5",
-      "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+      "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
       "source": "default:science-g5-lessons-fall-2026",
       "draftContent": false
      },
@@ -192,7 +192,7 @@
        "id": "science-g5-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+       "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
        "source": "default:science-g5-lessons-fall-2026",
        "draftContent": false
       },
@@ -358,7 +358,7 @@
        "id": "science-g5-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+       "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
        "source": "default:science-g5-lessons-fall-2026",
        "draftContent": false
       },
@@ -517,320 +517,48 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "5",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "science-g5-lessons-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
-       "source": "default:science-g5-lessons-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "ngss.5-PS1-4"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "aivo.science.5.name-the-variables",
-       "activityRefs": [
-        "science-g5-aivo-science-5-name-the-variables-check"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ngss.5-PS1-4 for spark at 5/NON_VERBAL",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "aivo.science.5.name-the-variables",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-aivo-science-5-name-the-variables-check"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "science-g5-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-instruction"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-3-5-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-instruction"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-g3-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-guided"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-guided"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-independent",
-         "science-g5-ngss-5-ps1-4-match"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-show"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-transfer"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-show"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "science-g4-lessons-fall-2026",
+        "reason": "no_usable_content"
        }
       ]
      },
      "PRE_SYMBOLIC": {
-      "outcome": "planned",
-      "enrolledBand": "5",
-      "functioningLevel": "PRE_SYMBOLIC",
-      "pack": {
-       "id": "science-g5-lessons-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
-       "source": "default:science-g5-lessons-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "ngss.5-PS1-4"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "aivo.science.5.name-the-variables",
-       "activityRefs": [
-        "science-g5-aivo-science-5-name-the-variables-check"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ngss.5-PS1-4 for spark at 5/PRE_SYMBOLIC",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "aivo.science.5.name-the-variables",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-aivo-science-5-name-the-variables-check"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": false
+        "packId": "science-g5-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-instruction"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture",
-         "partner_assisted",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-3-5-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-instruction"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture",
-         "partner_assisted",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-g3-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-guided"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-guided"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-independent",
-         "science-g5-ngss-5-ps1-4-match"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-show"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-transfer"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ngss.5-PS1-4",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "science-g5-ngss-5-ps1-4-show"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture"
-        ],
-        "rubricScored": true
+        "packId": "science-g4-lessons-fall-2026",
+        "reason": "no_usable_content"
        }
       ]
      }
@@ -846,7 +574,7 @@
        "id": "science-g5-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+       "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
        "source": "default:science-g5-lessons-fall-2026",
        "draftContent": false
       },
@@ -999,7 +727,7 @@
        "id": "science-g5-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "5",
-       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+       "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
        "source": "default:science-g5-lessons-fall-2026",
        "draftContent": false
       },
@@ -1658,317 +1386,48 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "9",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "science-9-12-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "9",
-       "contentDigest": "aeeb27c311cd3abc676eed621c51d488eb5e3db3553911dc68c0c8ae772c8408",
-       "source": "default:science-9-12-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "ngss.HS-PS2-1"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "ngss.HS-PS2-1",
-       "activityRefs": [
-        "spark-hs-force-check"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ngss.HS-PS2-1 for spark at 9/NON_VERBAL",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-check"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
+        "packId": "science-9-12-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-model"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-g9-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-model"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "stem-engineering-9-12-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-worked"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing",
-         "gesture",
-         "manipulation",
-         "drawing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-guide"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-practice"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-summative"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-transfer"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-summative"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": true
+        "packId": "stem-engineering-g9-lessons-fall-2026",
+        "reason": "no_usable_content"
        }
       ]
      },
      "PRE_SYMBOLIC": {
-      "outcome": "planned",
-      "enrolledBand": "9",
-      "functioningLevel": "PRE_SYMBOLIC",
-      "pack": {
-       "id": "science-9-12-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "9",
-       "contentDigest": "aeeb27c311cd3abc676eed621c51d488eb5e3db3553911dc68c0c8ae772c8408",
-       "source": "default:science-9-12-fall-2026",
-       "draftContent": false
-      },
-      "skippedPacks": [],
-      "objective": [
-       "ngss.HS-PS2-1"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "ngss.HS-PS2-1",
-       "activityRefs": [
-        "spark-hs-force-check"
-       ]
-      },
-      "segments": [
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ngss.HS-PS2-1 for spark at 9/PRE_SYMBOLIC",
+      "skippedPacks": [
        {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-check"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": false
+        "packId": "science-9-12-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-model"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture",
-         "partner_assisted",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "science-g9-lessons-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-model"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture",
-         "partner_assisted",
-         "drawing"
-        ],
-        "rubricScored": false
+        "packId": "stem-engineering-9-12-fall-2026",
+        "reason": "no_usable_content"
        },
        {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-worked"
-        ],
-        "responseMethodOptions": [
-         "manipulation",
-         "gesture",
-         "partner_assisted",
-         "drawing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-guide"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-practice"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-summative"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "spark-hs-force-transfer"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ngss.HS-PS2-1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "spark-hs-force-summative"
-        ],
-        "responseMethodOptions": [
-         "partner_assisted"
-        ],
-        "rubricScored": true
+        "packId": "stem-engineering-g9-lessons-fall-2026",
+        "reason": "no_usable_content"
        }
       ]
      }

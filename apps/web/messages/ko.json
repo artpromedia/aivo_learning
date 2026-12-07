@@ -2737,7 +2737,8 @@
         "bufferTitle": "여유 시간 포함",
         "energyBody": "피곤하면 에너지가 적게 드는 단계부터 시작하세요 — 점점 탄력이 붙어요.",
         "energyTitle": "에너지 체크",
-        "sub": "큰 일도 나누면 작게 느껴져요. 준비되면 하나씩 체크하세요 — 타이머는 없어요."
+        "sub": "큰 일도 나누면 작게 느껴져요. 준비되면 하나씩 체크하세요 — 타이머는 없어요.",
+        "empty": "아직 계획이 없어요. 선생님이나 어른이 만들어 줄 수 있어요."
       },
       "sel": {
         "sub": "틀린 답은 없어요. 맞는 것을 골라 보세요.",
@@ -2775,7 +2776,8 @@
         "lowStimOff": "자극 줄이기 꺼짐",
         "returnLesson": "내 수업으로 돌아가기",
         "returnHome": "홈으로 돌아가기",
-        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요."
+        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요.",
+        "backToLesson": "내 수업으로 돌아가기"
       },
       "tools": {
         "breathe": {
@@ -2882,10 +2884,10 @@
       },
       "lowStim": {
         "title": "자극 줄이기",
-        "body": "차분한 공간을 은은하게 하고, 움직임을 멈춰요.",
+        "body": "끄기 전까지 앱 전체 화면을 차분하게 어둡히고 움직임을 멈춥니다.",
         "on": "자극 줄이기 켜짐",
         "off": "자극 줄이기 꺼짐",
-        "scope": "여기서는 차분한 공간만 바뀌어요. 모든 화면을 바꾸려면 내 학습 설정으로 가요."
+        "scope": "여기나 내 학습 설정에서 끄기 전까지 오늘, 수업, 스튜디오 전체에 계속 유지됩니다."
       },
       "aac": {
         "title": "필요해요…",
@@ -2900,8 +2902,14 @@
           "quiet": "조용함",
           "feelBad": "기분이 안 좋아요",
           "getMyAdult": "내 어른 부르기",
-          "imOkay": "이제 괜찮아요"
-        }
+          "imOkay": "이제 괜찮아요",
+          "feelSick": "몸이 아파요"
+        },
+        "alertSending": "어른에게 알리고 있어요.",
+        "alertSent": "어른에게 알렸어요.",
+        "alertSentTo": "{recipients}에게 알렸어요.",
+        "alertQueued": "아직 보내지 못했어요. 지금 도움이 필요하면 가까운 어른에게 말하세요.",
+        "alertFailed": "보내지 못했어요. 가까운 어른에게 말하세요."
       },
       "adult": {
         "title": "내 어른 부르기",
@@ -2919,7 +2927,20 @@
         "failed": "보내지 못했어요.",
         "failedSub": "다시 시도를 누르거나, 가까이 있는 어른에게 말해요.",
         "pending": "{count, plural, other {메시지 #개가 보내지기를 기다리고 있어요.}}",
-        "alwaysWorks": "이 버튼은 온라인이든 오프라인이든 언제나 돼요."
+        "alwaysWorks": "이 버튼은 온라인이든 오프라인이든 언제나 돼요.",
+        "sentTo": "{recipients}에게 알렸어요.",
+        "roles": {
+          "parent": "보호자",
+          "teacher": "선생님",
+          "supervising_teacher": "선생님",
+          "case_manager": "담당 선생님",
+          "co_learning_adult": "학습 도우미",
+          "school_contact": "학교",
+          "school_nurse": "보건 선생님",
+          "designated_reporter": "학교 안전 담당자",
+          "safety_moderator": "안전 팀",
+          "counselor": "학교 상담사"
+        }
       }
     },
     "rewards": {
@@ -3064,7 +3085,13 @@
         "falseLabel": "거짓",
         "savedNote": "풀면서 자동으로 저장돼요.",
         "notSavedNote": "아직 저장되지 않았어요. 답이 이 화면에만 있어요."
-      }
+      },
+      "leaveTitle": "이 퀴즈를 나갈까요? 답은 이 기기에 저장돼 있어요.",
+      "keepGoing": "계속하기",
+      "leaveQuiz": "퀴즈 나가기",
+      "reviewUnanswered": "아직 {list}번 문제에 답하지 않았어요.",
+      "answerThem": "돌아가서 답하기",
+      "submitAnyway": "그래도 제출하기"
     },
     "lesson": {
       "servingPaused": {
@@ -3978,6 +4005,24 @@
           "notReady": "이 수업은 아직 준비되지 않았어요. 학습 내용은 저장되어 있어요. 지금은 다른 것을 골라 보세요.",
           "readyTitle": "지금 바로 시작할 수 있어요",
           "start": "{subject} 시작하기"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "이 활동은 지금 목록에 없어요",
+            "body": "학습 계획이 바뀌었어요. 홈으로 돌아가서 다음 활동을 골라 보세요."
+          },
+          "iepGoalRemoved": {
+            "title": "학습 길이 바뀌었어요",
+            "body": "이 활동은 새 단계로 바뀌었어요. 홈으로 돌아가서 계속하세요."
+          },
+          "noIepInForce": {
+            "title": "다음 활동을 준비하고 있어요",
+            "body": "조금 뒤에 다시 보거나 홈에서 다른 활동을 골라 보세요."
+          },
+          "profileUnavailable": {
+            "title": "잠깐 쉬어요",
+            "body": "하던 곳은 저장되어 있어요. 잠시 후에 다시 해 보세요."
+          }
         }
       },
       "bridge": {
@@ -4018,7 +4063,14 @@
         "anotherWayUnavailable": "이 단계에는 아직 다른 풀이가 준비되지 않았어요. 힌트를 보거나 {tutor}에게 물어볼 수 있어요.",
         "hintUnavailable": "이 단계의 힌트가 모두 끝났어요. {tutor}에게 묻거나 잠시 쉬어도 돼요.",
         "failed": "요청이 처리되지 않았어요. 다시 시도해 주세요.",
-        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요."
+        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요.",
+        "tooHard": "너무 어려워요",
+        "tooLoud": "너무 시끄러워요",
+        "alertSending": "어른에게 알리고 있어요.",
+        "alertSent": "어른에게 알렸어요.",
+        "alertSentTo": "{recipients}에게 알렸어요.",
+        "alertQueued": "아직 보내지 못했어요. 지금 도움이 필요하면 가까운 어른에게 말하세요.",
+        "alertFailed": "보내지 못했어요. 가까운 어른에게 말하세요."
       },
       "presym": {
         "hearIt": "들어 보기",
@@ -5233,6 +5285,36 @@
           "participation": "참여한 내용이 기록됐어요.",
           "plan_recorded": "계획이 기록됐어요."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "선택함: {choice}. 이 답을 보낼까요?",
+        "changeChoice": "다시 고르기",
+        "confirmAction": "답 확인하기",
+        "dwelling": "확인 중..."
+      },
+      "idleCheckIn": {
+        "title": "괜찮나요?",
+        "body": "잠시 움직임이 없었어요. 지금 필요한 것을 알려 주세요.",
+        "yes": "네",
+        "needBreak": "쉬고 싶어요",
+        "needHelp": "도움이 필요해요",
+        "notifyingAdult": "보호자에게 알리는 중...",
+        "adultNotified": "살펴볼 수 있도록 보호자에게 알렸어요.",
+        "adultNotifiedNames": "살펴볼 수 있도록 {names}에게 알렸어요."
+      },
+      "wordPrediction": {
+        "label": "단어 추천"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "연습장 입력 방식",
+        "drawTab": "그리기",
+        "keyboardTab": "입력하기",
+        "aacTab": "AAC 보드",
+        "keyboardLabel": "풀이 적기",
+        "keyboardPlaceholder": "제출할 내용을 입력하세요...",
+        "submit": "제출하기",
+        "turnedIn": "풀이가 전송되었어요.",
+        "drawingFallback": "연습장 그림"
       }
     },
     "scratchPad": {
@@ -5520,7 +5602,8 @@
         "queuedNotSeen": "아직 보내지 못했어요. 아무도 보지 못했어요.",
         "noAdult": "아직 계정에 어른이 등록되어 있지 않아요.",
         "failed": "보내지 못했어요. 다시 해 볼 수 있어요.",
-        "tryAgain": "다시 시도"
+        "tryAgain": "다시 시도",
+        "sentTo": "{recipients}에게 알렸어요."
       }
     },
     "classwork": {
@@ -5925,7 +6008,8 @@
         "adultSetBody": "어른이 설정했어요 · 바꾸려면 어른에게 부탁해요",
         "askFailed": "요청이 가지 않았어요. 다시 해 볼 수 있어요.",
         "cancelFailed": "지금은 그 요청을 취소하지 못했어요."
-      }
+      },
+      "signOut": "로그아웃"
     },
     "recognition": {
       "ceremony": {
@@ -6885,7 +6969,9 @@
         "wellEmpty": "{name}에게 가장 잘 맞는 방법을 아직 배우는 중입니다. 몇 번의 세션 후 하이라이트가 여기에 표시됩니다.",
         "tutorMemoriesLink": "튜터가 기억하는 것 보기",
         "title": "{name}의 학습 개요",
-        "purpose": "기록된 진도, 목표 및 학습 선호도를 한눈에 확인하세요."
+        "purpose": "기록된 진도, 목표 및 학습 선호도를 한눈에 확인하세요.",
+        "readingRecheckTitle": "읽기 숙달도 재확인이 필요합니다",
+        "readingRecheckBody": "이전의 자가 보고 읽기 연습이 읽기 숙달도에 반영되어 있었습니다. 삭제된 내용은 없으며, 다음 측정 읽기 활동이 자동으로 갱신합니다."
       },
       "progress": {
         "empty": "아직 진행 데이터가 없습니다",
@@ -7253,6 +7339,20 @@
         "cancelled": "요청이 철회되었습니다.",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "학교 보관 기록 요청",
+        "body": "자녀가 학교를 통해 AIVO를 사용하는 경우 교육 및 안전 기록의 관리 주체는 학교입니다. 학교 기록 담당자에게 기록 열람 또는 파기를 요청할 수 있습니다.",
+        "chooseLearner": "학습자 선택",
+        "requestView": "학교 기록 열람 요청",
+        "requestDestroy": "학교 기록 파기 요청",
+        "sending": "요청 전송 중…",
+        "queuedViewTitle": "열람 요청이 학교 기록 담당자에게 전달되었습니다",
+        "queuedDestroyTitle": "파기 요청이 학교 기록 담당자에게 전달되었습니다",
+        "queuedNeutralNote": "학교 기록 담당자가 관리 주체로서 요청을 검토합니다. 요청 전송은 기록의 존재 여부를 확인하지 않습니다.",
+        "custodianUnavailable": "이 학습자에 대해 AIVO에 지정된 학교 기록 담당자가 없습니다. 학교 행정실에 직접 문의해 주세요.",
+        "error": "학교로 요청을 보내지 못했습니다. 다시 시도하거나 학교에 직접 연락해 주세요.",
+        "rateLimited": "최근 학교 기록 요청이 너무 많이 전송되었습니다. 잠시 후 다시 시도해 주세요."
       }
     },
     "recommendations": {
@@ -11336,7 +11436,10 @@
         "missingWeek": "목표는 잘 도착했습니다 — 주만 빠져 있습니다. 이 계획은 어느 주를 다루나요?",
         "missingWeekLabel": "이 계획이 다루는 주",
         "saveWeek": "주 저장",
-        "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요."
+        "failed": "저장되지 않았습니다. 아무것도 바뀌지 않았습니다 — 다시 시도해 주세요.",
+        "confirmWithdraw": "이 주간 계획을 철회할까요?",
+        "confirmWithdrawBtn": "철회 확인",
+        "cancel": "취소"
       },
       "conflict": {
         "title": "두 계획이 같은 주를 다룹니다",
@@ -19586,7 +19689,8 @@
       "continuity": "연속성 요청",
       "complianceHub": "규정 준수",
       "wholeLearnerContent": "건강 및 SEL 콘텐츠",
-      "facilitators": "퍼실리테이터"
+      "facilitators": "퍼실리테이터",
+      "safeguardingAccess": "보호 기록 접근 목록"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -21728,6 +21832,40 @@
         "dpia_required": "해당 지역은 데이터 보호 영향 평가 보관이 필요합니다.",
         "version_conflict": "그사이 누군가 정책을 변경했습니다. 새로고침한 후 다시 시도하세요."
       }
+    },
+    "safeguardingAccess": {
+      "title": "보호 기록 접근 목록",
+      "lede": "개인 식별이 가능한 보호 기록에 접근 권한이 있는 현재 학교 직원의 이름과 직책 목록입니다.",
+      "downloadCsv": "CSV 다운로드",
+      "printList": "목록 인쇄",
+      "citationHeading": "공개 열람용 접근 목록",
+      "citationBody": "개인 식별이 가능한 교육 및 보호 기록에 접근할 수 있는 직원의 공개 열람용 목록으로 다음 규정에 따라 관리됩니다:",
+      "tableLabel": "권한이 부여된 보호 담당 직원",
+      "colName": "이름",
+      "colPosition": "직책",
+      "emptyTitle": "등록된 활성 보호 담당자가 없습니다",
+      "emptyBody": "이 학교에 현재 보호 담당자로 지정된 활성 직원이 없습니다.",
+      "positions": {
+        "designated_reporter": "지정 신고 담당자",
+        "counselor": "학교 상담사",
+        "school_nurse": "보건교사",
+        "records_officer": "기록 담당자"
+      }
+    },
+    "custodianDestroy": {
+      "title": "기록 담당자 파기 지시",
+      "body": "안전 기록을 생성한 학교의 활성 상태이며 해임되지 않은 기록 담당자만 파기를 지시할 수 있습니다. 이 작업은 보호자 통지를 발송하거나 아동의 발언을 표시하지 않습니다.",
+      "alertIdLabel": "안전 기록 알림 ID",
+      "alertIdPlaceholder": "알림 UUID 입력",
+      "noticeCheckbox": "34 CFR 300.624에 따라 필요한 경우 보호자 통지가 완료되었음을 확인합니다",
+      "submit": "파기 지시",
+      "submitting": "파기 지시 전송 중…",
+      "destroyedTitle": "관리 책임자의 지시로 안전 기록이 파기되었습니다",
+      "receiptId": "파기 영수증 ID: {id}",
+      "noticeRequired": "파기 차단됨: 이 기록을 파기하기 전에 보호자 통지를 확인해야 합니다 (34 CFR 300.624).",
+      "retained": "파기 차단됨: 이 기록은 법적 보관 기간 중이거나 적용 규칙이 없거나 기준 사유 발생 대기 중입니다.",
+      "notFoundOrDenied": "귀하의 학교 기록 담당자 권한으로 접근 가능한 안전 기록을 찾을 수 없습니다.",
+      "error": "파기 지시를 처리하지 못했습니다. 다시 시도해 주세요."
     }
   },
   "mobile": {
@@ -21771,7 +21909,8 @@
       "badgeLabel": "{label}, 새 항목 {count}개",
       "classroomSync": "클래스",
       "classwork": "수업 과제",
-      "work": "내 할 일"
+      "work": "내 할 일",
+      "reviewQueue": "검토 대기열"
     },
     "actions": {
       "close": "닫기",
@@ -21781,13 +21920,6 @@
       "discardBody": "이 화면에 저장하지 않은 변경 사항이 있습니다. 지금 나가면 취소됩니다.",
       "discardConfirm": "취소",
       "discardCancel": "계속 편집"
-    },
-    "avatarName": {
-      "caregiver": "이 할머니",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Alvarez 선생님",
-      "therapist": "David Reyes"
     },
     "badge": {
       "caregiver": "열람 권한",
@@ -21801,44 +21933,33 @@
       "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
       "bannerSub": "탭하여 검토하고 응답하세요",
       "decline": "거절",
-      "doneBody": "이제 Liam을 지원하고 있습니다. Sarah에게 알림이 전송되었습니다.",
       "doneTitle": "팀에 합류했습니다! 🎉",
       "goDashboard": "내 대시보드로 이동",
       "invitedAs": "{role}(으)로 초대됨",
       "review": "검토",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다",
-          "blurb": "Liam의 진행 상황을 살펴보고 응원을 보내세요. 결제와 개인정보는 Sarah가 관리합니다.",
           "perms": [
-            "Liam의 진행 상황 (열람 전용)",
             "응원 보내기",
             "가족 메시지"
           ],
-          "roleLabel": "돌봄 제공자",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "돌봄 제공자"
         },
         "teacher": {
-          "bannerTitle": "Sarah가 회원님을 Liam의 팀에 초대했습니다",
-          "blurb": "수업 내용을 Liam의 Aivo 학습과 연계하고 IEP 목표를 함께 관리하세요.",
           "perms": [
             "진행 상황 및 숙달도",
             "IEP 목표 및 검토",
             "가족 메시지"
           ],
-          "roleLabel": "교사",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "교사"
         },
         "therapist": {
-          "bannerTitle": "Sarah가 회원님을 Liam의 팀에 초대했습니다",
-          "blurb": "Liam의 말하기 목표를 지원하세요 — 회원님의 치료 목표가 그의 IEP에 반영됩니다.",
           "perms": [
             "치료 목표",
             "세션 기록 및 일정 관리",
             "가족 메시지"
           ],
-          "roleLabel": "치료사",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "치료사"
         }
       },
       "willSee": "회원님이 볼 수 있는 항목"
@@ -21876,25 +21997,29 @@
       },
       "complete": {
         "calmBreak": "차분히 쉬어 가기",
-        "recap": [
-          "돈 관련 문장제 문제를 풀었어요",
-          "수직선을 사용했어요",
-          "필요할 때 힌트를 요청했어요"
-        ],
         "recapTitle": "오늘 해낸 것들이에요",
         "seeRewards": "내 보상 보기",
         "sub": "오늘 집중력과 끈기를 보여 줬어요.",
-        "title": "숙제 완료\n정말 잘했어, Jordan!",
         "growth": "성장",
         "starsEarned": "별 +{stars}개 획득 ⭐",
         "levelSuffix": "  ·  레벨 {level}",
         "newBadge": "🏅 새 배지: {names}",
-        "newBadges": "🏅 새 배지: {names}"
+        "newBadges": "🏅 새 배지: {names}",
+        "titleLesson": "레슨 완료",
+        "titleLessonNamed": "레슨 완료\n정말 잘했어, {name}!",
+        "titleHomework": "숙제 완료",
+        "titleHomeworkNamed": "숙제 완료\n정말 잘했어, {name}!",
+        "backToToday": "오늘로 돌아가기",
+        "recapGoal": "연습한 내용: {goal}",
+        "recapIndependent": "{total}개 중 {solo}개를 혼자 해냈어요",
+        "recapMinutes": "{count, plural, other {#분 동안 배웠어요}}",
+        "recapHints": "{count, plural, other {힌트를 #번 썼어요}}",
+        "recapNoHints": "힌트 없이 해냈어요",
+        "recapBreaks": "{count, plural, other {휴식을 #번 했어요}}"
       },
       "home": {
         "calm": "차분히",
         "coachBubble": "만나서 정말 반가워. 함께 계속 배워 보자.",
-        "greeting": "안녕 Jordan! 💜",
         "myStages": "내 단계",
         "progressNote": "계속해 봐 — 아주 잘하고 있어!",
         "progressTitle": "잘 나아가고 있어요",
@@ -21961,7 +22086,6 @@
               "title": "이번 주"
             }
           ],
-          "sub": "Liam의 일정",
           "title": "캘린더"
         },
         "home": {
@@ -22006,14 +22130,12 @@
                   "sub": "오늘",
                   "title": "5일 연속 학습"
                 }
-              ],
-              "title": "Liam의 최근 활동"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam이 좋아하는 활동",
                   "title": "응원 보내기"
                 },
                 {
@@ -22024,9 +22146,7 @@
               ],
               "title": "도와줄 수 있는 방법"
             }
-          ],
-          "sub": "보호자 · Liam",
-          "title": "안녕하세요, 이 할머니"
+          ]
         },
         "messages": {
           "sections": [
@@ -22034,12 +22154,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "도와주셔서 감사합니다!",
-                  "title": "Sarah (부모)"
+                  "sub": "도와주셔서 감사합니다!"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam이 아주 잘하고 있어요",
                   "title": "Aivo 튜터 팀"
                 }
               ],
@@ -22115,7 +22233,6 @@
               "title": "추천"
             }
           ],
-          "sub": "Liam을 돕기 위한 팁",
           "title": "자료"
         },
         "settings": {
@@ -22124,7 +22241,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "이 할머니",
                   "title": "프로필"
                 },
                 {
@@ -22241,7 +22357,6 @@
           "title": "캘린더"
         },
         "home": {
-          "action": "Liam의 학습 열기",
           "kpis": [
             {
               "label": "연속 학습일",
@@ -22303,9 +22418,7 @@
               "link": "일정",
               "title": "다음 순서"
             }
-          ],
-          "sub": "부모 · Liam",
-          "title": "안녕하세요, Sarah"
+          ]
         },
         "learners": {
           "action": "학습자 추가",
@@ -22327,8 +22440,7 @@
                   "sub": "교사, SLP, 보호자",
                   "title": "3인 케어 팀"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22358,20 +22470,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam이 정말 잘했어요",
                   "tag": "1",
                   "title": "Johnson 선생님"
                 },
                 {
                   "av": "DR",
-                  "sub": "언어 치료 소식 및 팁",
-                  "title": "David Reyes, 언어치료사"
+                  "sub": "언어 치료 소식 및 팁"
                 }
               ],
               "title": "대화"
             }
           ],
-          "sub": "Liam의 케어 팀",
           "title": "메시지"
         },
         "progress": {
@@ -22424,7 +22533,6 @@
               "title": "과목별 숙달도"
             }
           ],
-          "sub": "Liam의 성장",
           "title": "진행 상황"
         },
         "reports": {
@@ -22517,7 +22625,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "프로필"
                 },
                 {
@@ -22616,14 +22723,12 @@
                 {
                   "av": "LH",
                   "sub": "3일 후 IEP 검토",
-                  "tag": "검토",
-                  "title": "Liam Hill"
+                  "tag": "검토"
                 },
                 {
                   "av": "MC",
                   "sub": "읽기 8% 하락",
-                  "tag": "주의",
-                  "title": "Maya Chen"
+                  "tag": "주의"
                 },
                 {
                   "av": "NP",
@@ -22651,7 +22756,6 @@
               "title": "오늘"
             }
           ],
-          "sub": "Alvarez 선생님 · 2학년",
           "title": "좋은 아침입니다"
         },
         "iep": {
@@ -22662,14 +22766,12 @@
                 {
                   "av": "LH",
                   "sub": "목표 6개 · 평균 71%",
-                  "tag": "순조로움",
-                  "title": "Liam Hill"
+                  "tag": "순조로움"
                 },
                 {
                   "av": "MC",
                   "sub": "목표 5개 · 검토 예정",
-                  "tag": "검토",
-                  "title": "Maya Chen"
+                  "tag": "검토"
                 },
                 {
                   "av": "JK",
@@ -22702,7 +22804,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Liam에 대한 협의",
                   "title": "D. Reyes, 언어치료사"
                 }
               ],
@@ -22747,7 +22848,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 선생님",
                   "title": "프로필"
                 },
                 {
@@ -22791,14 +22891,12 @@
                 {
                   "av": "LH",
                   "sub": "숙달도 71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "숙달도 64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22855,8 +22953,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "월 9:00",
-                  "title": "Liam · 조음"
+                  "sub": "월 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22905,14 +23002,12 @@
                 {
                   "av": "LH",
                   "sub": "조음",
-                  "tag": "교육청",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "교육청"
                 },
                 {
                   "av": "MC",
                   "sub": "언어",
-                  "tag": "부모",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "부모"
                 },
                 {
                   "av": "NP",
@@ -22927,8 +23022,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "오늘 마감",
-                  "title": "Liam에 대한 노트"
+                  "sub": "오늘 마감"
                 },
                 {
                   "icon": "🎯",
@@ -22949,7 +23043,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "순조로움",
                   "title": "조음 /r/ /s/"
                 },
@@ -22982,9 +23075,7 @@
                   "title": "Hill 가족"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Liam에 대한 협의",
-                  "title": "Alvarez 선생님"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23006,14 +23097,12 @@
                 {
                   "icon": "📝",
                   "sub": "5월 12일 · 서명됨",
-                  "tag": "서명됨",
-                  "title": "Liam Hill · 조음"
+                  "tag": "서명됨"
                 },
                 {
                   "icon": "📝",
                   "sub": "5월 11일 · 초안",
-                  "tag": "초안",
-                  "title": "Maya Chen · 언어"
+                  "tag": "초안"
                 }
               ],
               "title": "최근"
@@ -23028,13 +23117,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "오늘 · 오전 9:00",
-                  "title": "Liam Hill"
+                  "sub": "오늘 · 오전 9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "오늘 · 오전 10:30",
-                  "title": "Maya Chen"
+                  "sub": "오늘 · 오전 10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23054,7 +23141,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, 언어치료사",
                   "title": "프로필"
                 },
                 {
@@ -23094,14 +23180,12 @@
                 {
                   "av": "LH",
                   "sub": "조음 · 주간",
-                  "tag": "교육구",
-                  "title": "리암 힐"
+                  "tag": "교육구"
                 },
                 {
                   "av": "MC",
                   "sub": "언어 · 격주",
-                  "tag": "학부모",
-                  "title": "마야 첸"
+                  "tag": "학부모"
                 },
                 {
                   "av": "NP",
@@ -23241,7 +23325,19 @@
         "appleOriginElsewhere": "이 구독은 App Store에서 구매되었습니다. iPhone 또는 iPad에서 관리하세요.",
         "googleOriginElsewhere": "이 구독은 Google Play에서 구매되었습니다. Android 기기의 Google Play에서 관리하세요.",
         "playSwitchNoSub": "이 Google 계정에서 현재 구독을 찾을 수 없습니다. 구매한 Google 계정으로 로그인한 뒤 다시 시도하세요.",
-        "playOffersUnavailable": "Google Play 요금제 정보를 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요."
+        "playOffersUnavailable": "Google Play 요금제 정보를 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+        "disclosurePeriodMonth": "개월",
+        "disclosurePeriodYear": "년",
+        "disclosurePlanWithPrice": "{plan} — {period}당 {price}.",
+        "disclosurePlanLoading": "{plan} — {period} 단위로 결제됩니다.",
+        "disclosureTrialWithPrice": "{days}일 무료 체험이 포함됩니다. 체험 종료 전에 취소하지 않으면 이후 {period}당 {price}으로 자동 갱신됩니다.",
+        "disclosureTrialNoPrice": "{days}일 무료 체험이 포함됩니다. 체험 종료 전에 취소하지 않으면 이후 매 {period} 스토어 가격으로 자동 갱신됩니다.",
+        "disclosureAutoRenewApple": "현재 기간이 끝나기 최소 24시간 전에 취소하지 않으면 구독이 자동 갱신됩니다. App Store 계정 설정에서 언제든지 관리하거나 취소할 수 있습니다.",
+        "disclosureAutoRenewGoogle": "현재 기간이 끝나기 최소 24시간 전에 취소하지 않으면 구독이 자동 갱신됩니다. Google Play 계정 설정에서 언제든지 관리하거나 취소할 수 있습니다.",
+        "consentStoreWithPrice": "이용약관 및 개인정보 처리방침에 동의하며, 취소할 때까지 자동 갱신되는 월 {price} 구독에 가입합니다.",
+        "consentStoreTrialWithPrice": "이용약관 및 개인정보 처리방침에 동의합니다 — {days}일 무료 체험 종료 후 취소하지 않으면 월 {price}으로 자동 갱신됩니다.",
+        "consentStoreDefault": "이용약관, 개인정보 처리방침 및 위에 표시된 자동 갱신 구독 조건에 동의합니다.",
+        "manageExistingExternalIos": "이 구독은 App Store 외부에서 관리됩니다. 변경하려면 처음 구독한 서비스를 이용해 주세요."
       },
       "parentCalendar": {
         "title": "캘린더",
@@ -23388,7 +23484,10 @@
         "respondError": "이 초대를 {kind}할 수 없습니다 — 다시 시도하세요.",
         "statusAccepted": "수락됨",
         "statusPending": "대기 중",
-        "nameUnavailable": "이름을 불러올 수 없음"
+        "nameUnavailable": "이름을 불러올 수 없음",
+        "confirmDecline": "이 초대를 거절할까요? 접근 권한을 받으려면 가족이 새 초대를 보내야 합니다.",
+        "confirmDeclineBtn": "거절 확인",
+        "cancel": "취소"
       },
       "learnerDetail": {
         "tabOverview": "개요",
@@ -23469,7 +23568,11 @@
         "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다",
         "sessionsNoReview": "{total}개 세션 중 {done}개 · 검토 날짜 미기록",
         "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
-        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록"
+        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록",
+        "feelingsTitle": "최근 기분",
+        "feelingsEmpty": "최근 14일 동안 기분 기록이 없어요.",
+        "readingRecheckTitle": "읽기 숙달도 재확인이 필요합니다",
+        "readingRecheckBody": "이전의 자가 보고 읽기 연습이 읽기 숙달도에 반영되어 있었습니다. 삭제된 내용은 없으며, 다음 측정 읽기 활동이 자동으로 갱신합니다."
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",
@@ -23551,28 +23654,29 @@
         "locationHint": "학습자를 생성할 때 이 위치를 기준으로 교육 과정을 매칭합니다.",
         "provisioning": "프로비저닝 중…",
         "provisionLearner": "학습자 프로비저닝",
-        "students": "학생"
+        "students": "학생",
+        "unsavedDraft": "새 학습자 등록 양식이 제출되지 않았습니다."
       },
       "learnerSurfaces": {
         "correct": " 정답.",
         "tryAgain": " 다시 시도하세요.",
         "saveFailed": "작업을 저장할 수 없습니다.",
         "title": "작업 공간",
-        "sub": "터치, 키보드, 스위치, 시선 추적, 음성 캡처를 위한 입력 동등성.",
+        "sub": "여기에서 그림을 그리거나 글을 쓰거나 수학을 풀어 보세요.",
         "ink": "잉크",
         "geometry": "기하",
         "math": "수학",
         "scratchpad": "스크래치패드",
         "captureTitle": "{surface} 캡처",
-        "savedThrough": "`/api/learn/surfaces/{learnerId}`을(를) 통해 저장됨.",
+        "savedThrough": "작성한 내용은 공책에 저장됩니다.",
         "numberLine": "수직선",
         "expression": "식",
         "describeWork": "작업 설명하기",
         "describePlaceholder": "만들거나 시도한 내용을 입력하세요.",
         "saveWork": "작업 저장",
         "inputMethods": "입력 방법",
-        "methodsEnabled": "이 학습자에게 사용 설정된 방법.",
-        "note": "백엔드가 평가할 수 있을 때 저장할 때마다 접근성 설명과 채점 신호가 반환됩니다.",
+        "methodsEnabled": "답변할 수 있는 방법:",
+        "note": "터치, 입력 또는 스위치로 답을 남길 수 있어요.",
         "scratchOpenFailed": "스크래치패드를 열 수 없습니다.",
         "scratchSaved": "스크래치 작업이 저장되었습니다.",
         "openScratchPad": "스크래치패드 열기",
@@ -23674,7 +23778,7 @@
       "specialNeeds": {
         "saveError": "해당 지원 시도를 저장할 수 없습니다.",
         "title": "학습 지원",
-        "sub": "난독증, 언어, 집중, SEL 지원이 학습 백엔드와 동기화됩니다.",
+        "sub": "읽기, 말하기, 집중, 감정을 연습해요.",
         "dyslexia": "읽기",
         "slp": "언어",
         "ef": "집중",
@@ -23684,7 +23788,6 @@
         "speechTrialSaved": "언어 시도가 저장되었습니다.",
         "focusStepUpdated": "집중 단계가 업데이트되었습니다.",
         "emotionCheckInSaved": "{emotion} 체크인이 저장되었습니다.",
-        "masteryToGate": "{gate} 관문까지 {pct}%",
         "blend": "{sound} 소리 합치기",
         "gotIt": "알겠어요",
         "practiceAgain": "다시 연습하기",
@@ -23692,7 +23795,25 @@
         "trialsRecorded": "{trials}회 시도 기록됨",
         "recordTrial": "시도 기록하기",
         "ok": "완료",
-        "howAreYouFeeling": "지금 기분이 어때요?"
+        "howAreYouFeeling": "지금 기분이 어때요?",
+        "speechUnavailable": "말하기 연습은 아직 시도를 저장할 수 없어요. 소리 내어 계속 연습해요!",
+        "skillLevel": "읽기 · 레벨 {level}",
+        "hearIt": "듣기",
+        "focusEmpty": "아직 계획이 없어요. 선생님이나 어른이 만들어 줄 수 있어요.",
+        "calmBreak": "차분한 휴식하기",
+        "tellGrownUp": "어른에게 말하기",
+        "tellGrownUpBody": "믿을 수 있는 어른을 찾아 기분을 이야기해 보세요.",
+        "messageCalming": "말해 줘서 고마워요. 그렇게 느껴도 괜찮아요.",
+        "messagePositive": "말해 줘서 고마워요!",
+        "speechPractice": "듣고 나서 소리 내어 말해 보세요.",
+        "feeling": {
+          "happy": "기뻐요",
+          "calm": "차분해요",
+          "worried": "걱정돼요",
+          "sad": "슬퍼요",
+          "frustrated": "답답해요",
+          "tired": "피곤해요"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "교육구",
@@ -23825,7 +23946,8 @@
           "cancelled": "삭제 요청이 취소되었습니다 — 계정은 계속 활성 상태입니다.",
           "requestFailed": "삭제 요청을 제출하지 못했습니다.",
           "cancelFailed": "삭제 요청을 취소하지 못했습니다.",
-          "openSettings": "설정에서 계정 삭제 요청"
+          "openSettings": "설정에서 계정 삭제 요청",
+          "storeSubscriptionNote": "계정을 삭제해도 App Store 또는 Google Play에서 구매한 구독은 취소되지 않습니다. 향후 자동 갱신을 중지하려면 기기의 구독 설정에서 구독을 취소하세요."
         },
         "focusDeviceSetupTitle": "이 기기 설정하기",
         "focusDeviceSetupSub": "이 기기를 학습자와 연결하고 집중 보호를 테스트하세요"
@@ -23852,7 +23974,23 @@
         "yourStars": "내 별",
         "questsCompleted": "완료한 퀘스트",
         "dayStreak": "연속 일수",
-        "lbNoteGrow": "이기는 게 전부가 아니에요 — 자신의 속도로 계속 성장해요!"
+        "lbNoteGrow": "이기는 게 전부가 아니에요 — 자신의 속도로 계속 성장해요!",
+        "challengeTypes": {
+          "daily": "매일",
+          "weekly": "주간",
+          "subject": "과목",
+          "practice": "연습",
+          "quest": "퀘스트",
+          "default": "도전"
+        },
+        "challengeStatuses": {
+          "active": "진행 중",
+          "in_progress": "진행 중",
+          "completed": "완료",
+          "available": "준비됨",
+          "expired": "종료됨",
+          "default": "열림"
+        }
       },
       "parentNotifications": {
         "title": "알림",
@@ -23968,7 +24106,12 @@
           "continue": "계속하기",
           "skip": "해당 기록이 없음 / 지금은 건너뛰기"
         },
-        "continueToPlan": "플랜 선택으로 계속"
+        "continueToPlan": "플랜 선택으로 계속",
+        "pinConfirm": "{who}의 PIN을 확인하려면 같은 PIN을 한 번 더 입력하세요.",
+        "pinMismatch": "두 PIN이 일치하지 않습니다. 새 PIN을 입력한 뒤 다시 확인하세요.",
+        "pinSaved": "{who}의 PIN이 준비되었어요.",
+        "handOff": "{who}에게 기기 건네기",
+        "backHome": "홈으로 돌아가기"
       },
       "homework": {
         "genericError": "음, 잘 안 됐어요. 다시 해 볼까요.",
@@ -24064,7 +24207,9 @@
         "saving": "저장 중…",
         "unsavedScores": "점수 수정 사항이 아직 저장되지 않았습니다.",
         "student": "학생",
-        "grade": "성적"
+        "grade": "성적",
+        "gradebookRecordBadge": "성적부 기록 (학생에게 전송되지 않음)",
+        "notesFamilyVisibility": "가족에게 표시됨"
       },
       "acceptInvite": {
         "roleTeacher": "교사",
@@ -24126,7 +24271,8 @@
         "saveNote": "메모 저장",
         "draftLabel": "임시",
         "versionLabel": "v{version}",
-        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다."
+        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다.",
+        "unsavedDraft": "세션 메모 초안이 저장되지 않았습니다."
       },
       "roleReports": {
         "title": "보고서",
@@ -24324,7 +24470,12 @@
         "amendWarning": "이미 메모가 기록되어 있습니다(v{version}). 다시 기록하면 수정본이 생기고 원본은 유지됩니다.",
         "versionConflict": "작성 중에 다른 사람이 메모를 기록했습니다. 먼저 새로 불러와 확인하세요.",
         "versionLabel": "버전 {version}",
-        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다."
+        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다.",
+        "unsavedDraft": "세션 메모 초안이 저장되지 않았습니다.",
+        "confirmFileNoteWarning": "제출하면 이 기록이 세션 기록에 잠깁니다. 이후 수정하려면 정정 기록을 추가해야 합니다.",
+        "confirmFileNote": "기록 제출 확인",
+        "confirmFileAmendment": "정정 제출 확인",
+        "cancel": "취소"
       },
       "rewards": {
         "earnedHeading": "얼마나 많이 얻었는지 보세요!",
@@ -24457,7 +24608,10 @@
         "unsavedQuestion": "문항이 아직 추가되지 않았습니다.",
         "deleteBlockedPublished": "이 퀴즈는 게시된 상태입니다. 먼저 게시를 취소하거나 보관한 뒤 삭제하세요.",
         "deleteConflict": "이 퀴즈는 연 이후 서버에서 변경되어 새로 고쳤습니다. 삭제하기 전에 다시 확인하세요.",
-        "checkingImpact": "확인 중…"
+        "checkingImpact": "확인 중…",
+        "unpublishConfirm": "게시 취소 확인",
+        "unpublishWarning": "게시를 취소하면 다시 게시할 때까지 학습자에게 이 퀴즈가 표시되지 않습니다.",
+        "deleteQuestionConfirm": "삭제 확인"
       },
       "therapistCalendar": {
         "title": "캘린더",
@@ -24628,7 +24782,12 @@
           "notifications": "알림",
           "sessions": "세션",
           "reports": "보고서"
-        }
+        },
+        "loadingTitle": "접근 권한 확인 중…",
+        "loadingBody": "공유된 항목을 불러오는 중입니다.",
+        "unavailableTitle": "접근 권한을 확인할 수 없습니다",
+        "unavailableBody": "지금은 공유 설정을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
+        "retry": "다시 시도"
       },
       "learnerHome": {
         "greeting": "안녕, {name}! ☁️",
@@ -24729,7 +24888,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "이 숙제를 읽을 수 없었어요",
         "ingestFailedBody": "업로드가 처리되지 않았어요. 선생님이 다시 보내 줄 수 있어요.",
-        "hintRequest": "이 문제를 같이 생각해 줄래요?"
+        "hintRequest": "이 문제를 같이 생각해 줄래요?",
+        "tellGrownUp": "어른에게 알리기",
+        "hideGrownUpDetails": "어른용 정보 숨기기"
       },
       "parentFocus": {
         "storePrice": "학습자 1인당 월 {price} — 앱 스토어에서 청구됩니다",
@@ -24853,7 +25014,8 @@
         "requestNotAvailableTitle": "그 요청은 사용할 수 없습니다",
         "requestNotAvailableBody": "철회되었거나, 다른 곳에서 완료되었거나, 접근이 끝났을 수 있습니다. 아래 항목은 여전히 해야 할 일입니다.",
         "activeLearner": "활성 학습자",
-        "allLearners": "모든 학습자"
+        "allLearners": "모든 학습자",
+        "unsavedObservation": "관찰 초안이 전송되지 않았습니다."
       },
       "webHandoff": {
         "sharing": "공유 옵션을 여는 중…",
@@ -24875,7 +25037,10 @@
         "confirmed": "{time}에 웹에서 확인되었습니다.",
         "expired": "이 확인은 만료되었습니다. 새 기록을 받으려면 페이지를 다시 여세요.",
         "confirmationUnavailable": "확인 정보를 사용할 수 없습니다",
-        "confirmationRetry": "확인 재시도"
+        "confirmationRetry": "확인 재시도",
+        "learnerTitle": "컴퓨터에서 여는 활동이에요",
+        "learnerBody": "이 활동은 컴퓨터에서 할 수 있어요. 어른에게 물어보세요.",
+        "learnerBackToToday": "오늘로 돌아가기"
       },
       "parentSuggestions": {
         "title": "제안",
@@ -25057,11 +25222,23 @@
       },
       "errorBoundary": {
         "title": "문제가 발생했습니다",
-        "body": "걱정하지 마세요 — 작업은 진행하면서 저장됩니다. 다시 시도해 볼까요.",
-        "tryAgain": "다시 시도"
+        "body": "예기치 않은 문제가 발생했습니다. 다시 시도해 주세요.",
+        "tryAgain": "다시 시도",
+        "checkUpdate": "업데이트 확인",
+        "checkingUpdate": "업데이트 확인 중…",
+        "updateUpToDate": "이미 최신 버전을 사용 중입니다.",
+        "updateUnavailable": "이 빌드에서는 업데이트를 사용할 수 없습니다. 다시 시도하거나 앱을 다시 열어 주세요.",
+        "updateError": "지금 업데이트를 확인할 수 없습니다. 다시 시도해 주세요.",
+        "learnerTitle": "이런! 잘 되지 않았어요.",
+        "learnerBody": "오늘 화면으로 돌아가거나 어른에게 도움을 요청해 보세요.",
+        "learnerBackToToday": "오늘로 돌아가기",
+        "learnerAskGrownUp": "어른에게 물어보기",
+        "learnerAskGrownUpHint": "도움을 받을 수 있도록 부모님, 선생님 또는 어른에게 이 화면을 보여 주세요.",
+        "learnerReadAloud": "소리 내어 읽기"
       },
       "pinPad": {
-        "delete": "삭제"
+        "delete": "삭제",
+        "refused": "그 PIN이 맞지 않아요. 다시 해 보세요."
       },
       "switchScan": {
         "scanning": "스캔 중 · {index}/{total}",
@@ -25074,7 +25251,9 @@
       "tutorSurface": {
         "sayOrType": "답을 말하거나 입력하세요",
         "typeAnswer": "답을 입력하세요",
-        "submit": "제출"
+        "submit": "제출",
+        "choiceYes": "네",
+        "choiceNotYet": "아직이요"
       },
       "learnerHeader": {
         "safeSpace": "안전한 공간",
@@ -25376,6 +25555,22 @@
       "practiceChallenge": "연습 도전",
       "movesTried": "시도한 횟수: {count}",
       "movesTriedWithTarget": "시도한 횟수: {count} · 목표: {target}"
+    },
+    "legal": {
+      "title": "법적 고지 및 정책",
+      "sub": "이용약관 및 개인정보 처리방침을 확인하세요.",
+      "termsOfUse": "이용약관",
+      "privacyPolicy": "개인정보 처리방침"
+    },
+    "parentalGate": {
+      "title": "어른에게 물어보세요",
+      "subtitle": "웹 링크를 열기 전에 어른이 이 질문에 답해야 합니다.",
+      "question": "{a} × {b}은(는) 얼마인가요?",
+      "inputLabel": "정답",
+      "inputPlaceholder": "숫자를 입력하세요",
+      "wrongAnswer": "틀렸습니다. 새 문제를 풀어 보세요.",
+      "continue": "계속",
+      "cancel": "취소"
     }
   },
   "homeworkHelper": {
@@ -26957,7 +27152,10 @@
         "continue": "IEP 열기",
         "importedBody": "{count, plural, one {항목 #개가} other {항목 #개가}} 학습자의 IEP 초안에 추가되었습니다.",
         "importNeedsEntry": "{count, plural, one {서비스 항목 #개는} other {서비스 항목 #개는}} IEP 작업 공간에서 직접 입력해야 합니다."
-      }
+      },
+      "confirmDiscardDraft": "저장된 초안을 삭제할까요? 저장되지 않은 내용이 사라집니다.",
+      "confirmDiscardBtn": "삭제 확인",
+      "cancel": "취소"
     },
     "lifecycle": {
       "evidence_collecting": "◔ 평가 대기 중",
@@ -27268,7 +27466,9 @@
         "success": "사례 관리자가 배정되었습니다.",
         "successCreatedPlan": "사례 관리자가 배정되었습니다 — 이 학습자의 계획 헤드가 생성되었습니다.",
         "receiptLabel": "기록됨",
-        "done": "완료"
+        "done": "완료",
+        "planTypeLabel": "계획 유형",
+        "noSchoolForPlan": "이 학습자는 학교에 배정되어 있지 않습니다. IEP, 504, MTSS 계획에는 학교 배정이 필요하며, 보호자는 지원 프로필에 편의를 기록합니다."
       }
     },
     "livingCanonical": {
@@ -27512,7 +27712,28 @@
           "save": "목표 저장",
           "add": "목표 추가",
           "create": "목표 생성",
-          "cancel": "취소"
+          "cancel": "취소",
+          "standardsLabel": "연결된 성취기준",
+          "addStandard": "+ 성취기준 연결",
+          "noStandards": "연결된 성취기준이 아직 없습니다.",
+          "standardFrameworkLabel": "프레임워크",
+          "standardCodeLabel": "기준 코드",
+          "standardDescLabel": "설명(선택)",
+          "skillsLabel": "연결된 기술",
+          "addSkill": "+ 기술 연결",
+          "noSkills": "연결된 기술이 아직 없습니다.",
+          "skillGraphLabel": "기술 그래프",
+          "skillIdLabel": "기술 ID",
+          "removeLink": "제거",
+          "objectivesRequiredLabel": "이 목표에는 단기 목표가 필요합니다",
+          "objectivesHeading": "단기 목표",
+          "addObjective": "+ 단기 목표 추가",
+          "noObjectives": "기록된 단기 목표가 아직 없습니다.",
+          "objectiveStatementLabel": "단기 목표 내용",
+          "objectiveCriterionLabel": "숙달 기준",
+          "objectiveTargetDateLabel": "목표 날짜(선택)",
+          "createObjective": "단기 목표 만들기",
+          "section504Notice": "섹션 504 계획은 IEP 목표 없이 편의 지원과 교실 지원을 포함합니다."
         },
         "review": {
           "title": "검토 후 제출",
@@ -27530,7 +27751,86 @@
           "noPlanHead": "이 학습자에게는 아직 IEP 계획이 없습니다. 먼저 학교 관리자 또는 특수교육 책임자가 사례 관리자를 지정해야 합니다.",
           "planInForce": "이 학습자의 IEP가 시행 중입니다. 새 초안이 아니라 권고나 수정을 통해 변경하세요.",
           "underReview": "이 초안은 팀 검토 중입니다. 편집하기 전에 다시 여세요.",
-          "notAuthorized": "이 IEP를 편집할 권한이 없습니다. 학습자의 현재 사례 관리자만 작성할 수 있습니다. 학교 특수교육 책임자에게 문의하세요."
+          "notAuthorized": "이 IEP를 편집할 권한이 없습니다. 학습자의 현재 사례 관리자만 작성할 수 있습니다. 학교 특수교육 책임자에게 문의하세요.",
+          "noGoalsOn504": "섹션 504 계획에는 IEP 목표를 추가할 수 없습니다. 대신 편의 지원과 지원을 기록하세요."
+        },
+        "accommodations": {
+          "empty": "기록된 편의 지원이 없습니다",
+          "emptyBody": "아래에서 첫 번째 편의 지원을 추가하세요.",
+          "emptyReadOnly": "이 버전에는 기록된 편의 지원이 없습니다.",
+          "unmappedBannerTitle": "매핑되지 않은 지원 {count}건",
+          "unmappedBannerBody": "자동 수업 설정에 매핑되지 않아 교실 내 수동 지원으로 공식 기록에 유지됩니다:",
+          "unmappedBadge": "미매핑 — 교실 수동 지원",
+          "nameLabel": "지원 이름",
+          "frequencyLabel": "빈도(선택)",
+          "descriptionLabel": "설명",
+          "contextsLabel": "상황(쉼표 구분, 선택)",
+          "settingsLabel": "장소(쉼표 구분, 선택)",
+          "save": "지원 저장",
+          "add": "편의 지원 추가",
+          "create": "지원 만들기",
+          "remove": "제거",
+          "cancel": "취소",
+          "appliedBadge": "수업에 적용됨: {support}",
+          "suggestedBadge": "제안: 적용하려면 확인하세요 — {support}",
+          "suggestedBannerBody": "제안된 수업 설정은 사례 관리자가 확인하기 전까지 학습자의 수업에 적용되지 않습니다.",
+          "declinedBadge": "거절됨 — 교실 수동 지원",
+          "agentCheckedBadge": "에이전트 점검",
+          "confirmAction": "확인",
+          "declineAction": "거절",
+          "confirmSaving": "저장 중…",
+          "confirmError": "결정을 저장할 수 없습니다. 지정된 사례 관리자만 IEP 또는 504 수업 설정을 확인하거나 거절할 수 있습니다."
+        },
+        "services": {
+          "empty": "처방된 서비스가 없습니다",
+          "emptyBody": "아래에서 첫 번째 서비스를 추가하세요.",
+          "emptyReadOnly": "이 버전에는 처방된 서비스가 없습니다.",
+          "editExistingNote": "기존 서비스 변경 또는 종료는 팀 권고나 개정 절차를 통해 진행합니다.",
+          "serviceTypeLabel": "서비스 유형",
+          "categoryLabel": "범주",
+          "providerRoleLabel": "제공자 역할",
+          "locationLabel": "장소",
+          "frequencyCountLabel": "기간당 횟수",
+          "frequencyPeriodLabel": "빈도 기간",
+          "minutesLabel": "회당 시간(분)",
+          "groupSizeLabel": "그룹 크기",
+          "startDateLabel": "시작일",
+          "endDateLabel": "종료일",
+          "add": "서비스 추가",
+          "create": "서비스 만들기",
+          "cancel": "취소"
+        },
+        "placement": {
+          "empty": "배치 정보가 기록되지 않았습니다",
+          "emptyBody": "아래에 최소제한환경(LRE) 배치를 기록하세요.",
+          "emptyReadOnly": "이 버전에는 배치 정보가 없습니다.",
+          "descriptionLabel": "배치 설명",
+          "genEdPercentLabel": "일반학급 비율 %",
+          "lreLabel": "최소제한환경(LRE) 진술",
+          "nonparticipationLabel": "일반학급 미참여 사유 설명",
+          "save": "배치 저장",
+          "add": "배치 추가",
+          "create": "배치 만들기",
+          "cancel": "취소"
+        },
+        "transition": {
+          "title": "전환 계획",
+          "learnerVoiceLabel": "학습자 본인의 말(원문 그대로 — 읽기 전용)",
+          "postsecondaryLabel": "졸업 후 목표",
+          "addGoal": "+ 졸업 후 목표 추가",
+          "areaLabel": "영역(예: 진학, 취업)",
+          "goalLabel": "목표",
+          "servicesLabel": "전환 서비스",
+          "addService": "+ 전환 서비스 추가",
+          "serviceLabel": "서비스",
+          "providerLabel": "제공 기관(선택)",
+          "timelineLabel": "일정(선택)",
+          "coursesLabel": "이수 교과(한 줄에 하나)",
+          "ageOfMajorityLabel": "성년 권리 이관 통지 기한(선택)",
+          "noneRecorded": "기록된 내용이 아직 없습니다.",
+          "remove": "제거",
+          "save": "전환 계획 저장",
+          "create": "전환 계획 만들기"
         }
       },
       "consent": {
@@ -28355,6 +28655,58 @@
       "kind_other": "업데이트",
       "adoptReviewed": "검토된 항목을 학교 초안에 추가",
       "adoptionResult": "{imported} 신규 아이템이 추가되었습니다. {services} 서비스에는 초안의 공급자, 세션 기간 및 빈도가 필요합니다."
+    },
+    "provenance": {
+      "agentChecked": "에이전트 확인됨",
+      "agentCheckedTitle": "자동 에이전트 실행으로 확인됨; 전문가 서명 없음",
+      "personSigned": "사람이 서명함",
+      "specialistSigned": "전문가가 서명함",
+      "unchecked": "확인되지 않음",
+      "authorship": {
+        "agent_checked": "에이전트가 작성하고 확인함; 전문가 검토 없음",
+        "human": "이 지원 수준에 맞게 사람이 작성함",
+        "generated_reviewed": "생성 후 사람이 검토함",
+        "template": "지원 단서가 포함된 표준 템플릿"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "시간 연장",
+      "read_aloud": "소리 내어 읽기",
+      "speech_to_text": "음성 받아쓰기",
+      "captions": "자막",
+      "audio_description": "화면 해설",
+      "large_text": "큰 글자",
+      "high_contrast": "고대비",
+      "reduced_motion": "움직임 줄이기",
+      "chunking": "단계 나누기",
+      "simplified_language": "쉬운 표현",
+      "visual_supports": "시각 지원",
+      "visual_schedule": "시각 일정표",
+      "visual_timer": "시각 타이머",
+      "first_then": "먼저 / 다음 보드",
+      "transition_warnings": "전환 예고",
+      "reduced_choices": "선택지 줄이기",
+      "breaks": "정기 휴식",
+      "movement_breaks": "움직임 휴식",
+      "switch_access": "스위치 접근",
+      "aac": "AAC 의사소통",
+      "keyboard_input": "키보드 입력",
+      "scribe": "대필 지원",
+      "alternative_response": "대체 응답",
+      "calculator": "계산기",
+      "manipulatives": "조작 교구",
+      "graphic_organizer": "시각 조직자",
+      "dyslexia_font": "읽기 쉬운 글꼴",
+      "low_stimulation": "저자극 모드",
+      "confirm_before_submit": "제출 전 확인",
+      "screen_reader": "스크린 리더",
+      "haptic_cues": "촉각 신호",
+      "cvi_presentation": "CVI 화면 표시",
+      "speech_optional": "말하기 선택 사항",
+      "fluency_support": "유창성 지원",
+      "speech_intelligibility_support": "발음 명료도 지원",
+      "declarative_language": "서술형 언어",
+      "literal_language": "문자 그대로의 언어"
     }
   },
   "integrations": {
@@ -28801,7 +29153,45 @@
     "ftcVal": "준수",
     "guardrailsSub": "모든 계층은 단 하나의 토큰이 학습자에게 도달하기 전에 적용됩니다. 탭하여 구성하세요.",
     "guardrailsTitle": "아동 대상 AI 가드레일",
-    "retention": "불변, 변조 감지 가능, 7년간 보관됩니다. 아동 기록에 대한 모든 접근은 FERPA를 위해 기록됩니다.",
+    "retention": {
+      "unruledTitle": "보관됨: 이 지역의 규칙이 아직 없습니다",
+      "unruledBody": "지정된 보호 담당자만 열람할 수 있으며 자동으로 삭제되지 않습니다.",
+      "ruledTitle": "보관 규칙",
+      "retainUntil": "{date}까지 보관",
+      "deleteDue": "{date}까지 파기 예정",
+      "custodianDecides": "관리 책임자가 파기를 결정하며 자동 삭제되지 않습니다",
+      "pendingEventDate": "보관 기간은 해당 사유가 발생한 시점부터 시작됩니다",
+      "custodianLabel": "관리 책임자: {custodian}",
+      "custodians": {
+        "records_officer": "학교 기록 담당자",
+        "safety_moderator": "AIVO 안전 관리자"
+      },
+      "decisionDue": "결정 기한: {date}",
+      "decisionOverdue": "기한 초과",
+      "lastReviewDate": "마지막 검토일: {date}",
+      "decisionsHeading": "학대 신고 보관 책임자 결정",
+      "decisionsBody": "학대 신고 기록은 자동으로 삭제되지 않습니다. 각 기록을 ID로만 검토하여 1년 이내의 검토일과 함께 보관 결정을 기록하거나, 안전 조정자 권한이 있고 기한이 도래한 경우 파기하십시오.",
+      "decisionsLoading": "보관 책임자 결정을 불러오는 중...",
+      "decisionsEmpty": "현재 기한이 도래한 학대 신고 결정이 없습니다.",
+      "decisionsForbidden": "이 기록을 보거나 결정할 보관 책임자 권한이 없습니다.",
+      "decisionsError": "지금은 이 보관 책임자 결정을 완료할 수 없습니다.",
+      "decisionRecordId": "기록 {id}",
+      "keepButton": "보관",
+      "keepReasonLabel": "보관 사유 (1–500자)",
+      "keepReviewDateLabel": "다음 검토일 (1년 이내)",
+      "keepSubmitButton": "보관 결정 저장",
+      "keepSaved": "보관 결정이 기록되었습니다.",
+      "keepInvalid": "사유(1–500자)와 1년 이내의 유효한 검토일을 입력하십시오.",
+      "decisionDestroyButton": "파기",
+      "decisionDestroyed": "기록이 파기되었습니다(영수증 {id}).",
+      "decisionDestroyRefused": "아직 기록을 파기할 수 없습니다(보관 기간 유지, 법적 보류 또는 결정 기한 미도래).",
+      "keepConflict": "현재 상태에서는 이 기록에 보관 결정을 기록할 수 없습니다.",
+      "decisionNotFound": "기록을 찾을 수 없거나 보관 책임자 권한 범위를 벗어났습니다.",
+      "decisionDestroyInvalid": "이 가족 기록을 처리하려면 유효한 테넌트 ID가 필요합니다.",
+      "destroyConfirmPrompt": "학대 신고 기록 {id}을(를) 영구 파기하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "destroyConfirmButton": "파기 확인",
+      "destroyCancelButton": "취소"
+    },
     "review": {
       "clear": "해제",
       "crisis": "위기",
@@ -29512,6 +29902,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "home": {
@@ -29610,6 +30004,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "routines": {
@@ -29674,6 +30072,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "classroom": {
@@ -29728,6 +30130,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "service": {
@@ -29895,7 +30301,12 @@
         "social_studies": "사회",
         "arts": "예술",
         "world_languages": "외국어",
-        "physical_education": "체육"
+        "physical_education": "체육",
+        "loud_sounds": "큰 소리",
+        "waiting": "기다리기",
+        "changes_in_routine": "일과의 변화",
+        "too_many_choices": "너무 많은 선택지",
+        "being_rushed": "재촉당하기"
       },
       "settings": {
         "home": "가정",
@@ -33777,7 +34188,12 @@
         },
         "notCounted": "{count, plural, other {검토 #건은 아직 반영되지 않았습니다}}",
         "note": "각 목표는 그 목표에 대해 검토된 작업만 보여 줍니다. 프로젝트를 끝냈다고 모든 목표를 달성한 것은 아닙니다."
-      }
+      },
+      "draftChoiceTitle": "아직 저장하지 않은 변경 사항이 있어요.",
+      "keepDraft": "새로 바꾼 내용 유지하기",
+      "useSaved": "저장한 작업 사용하기",
+      "nothingToSave": "아직 새로 저장할 내용이 없어요.",
+      "emptyNotSaved": "먼저 무언가를 써 주세요. 저장한 작업은 그대로 있어요."
     },
     "voice": {
       "goalSaveFailed": "아직 목표를 저장하지 못했어요.",
@@ -34101,7 +34517,10 @@
         "evidence_backed_misconception": "증거가 공통된 오개념을 가리킵니다.",
         "no_check_in_evidence": "확인 결과 우려되는 점이 없었습니다.",
         "unknown": "이 세션의 증거를 기반으로 합니다."
-      }
+      },
+      "confirmEndSession": "모든 학습자의 실시간 수업 세션을 종료할까요?",
+      "confirmEndSessionBtn": "세션 종료 확인",
+      "cancel": "취소"
     },
     "offline": {
       "title": "다운로드 가능한 수업",
@@ -34129,7 +34548,11 @@
       "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.",
       "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.",
       "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요.",
-      "purpose": "선택한 학습 자료를 오프라인에서도 사용할 수 있게 보관하세요."
+      "purpose": "선택한 학습 자료를 오프라인에서도 사용할 수 있게 보관하세요.",
+      "savedForLater": "나중에 보려고 저장됨",
+      "clockCheck": "기기의 날짜 및 시간 설정을 확인한 후 다시 연결해 주세요.",
+      "verifyUnavailable": "지금 이 기기에서는 다운로드를 확인할 수 없습니다.",
+      "storageInsufficient": "이 다운로드를 저장할 공간이 부족합니다. 공간을 확보한 후 다시 시도해 주세요."
     }
   },
   "oversight": {
@@ -37211,7 +37634,8 @@
     "retry": "다시 해 보기",
     "unavailable": "지금은 풀이를 가져오지 못했어요. 잠시 후 다시 해 보세요.",
     "verificationRequired": "확인된 풀이가 아직 준비되지 않았어요. 나중에 다시 해 보세요.",
-    "readAloud": "소리 내어 읽기"
+    "readAloud": "소리 내어 읽기",
+    "tellGrownUp": "어른에게 알리기"
   },
   "generatedLessonWorkspace": {
     "unsupported": "이 활동은 다른 방법이 필요해요. 작업은 저장되어 있어요.",

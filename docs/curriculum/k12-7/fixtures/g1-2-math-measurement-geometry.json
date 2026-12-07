@@ -34,7 +34,7 @@
       "id": "math-1-fall-2026",
       "version": "2.1.0",
       "gradeLabel": "1",
-      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+      "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
       "source": "default:math-1-fall-2026",
       "draftContent": false
      },
@@ -189,7 +189,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -348,7 +348,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -500,7 +500,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -617,7 +617,8 @@
          "math-1-time-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -644,7 +645,8 @@
          "math-1-time-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -695,7 +697,7 @@
       "id": "math-1-fall-2026",
       "version": "2.1.0",
       "gradeLabel": "1",
-      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+      "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
       "source": "default:math-1-fall-2026",
       "draftContent": false
      },
@@ -849,7 +851,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -1007,7 +1009,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -1159,7 +1161,7 @@
        "id": "math-1-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "1",
-       "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+       "contentDigest": "d28c22bad6dfa09d95ebe3a529aec89acb3cbfb60c4da6c1e12701babfdf653f",
        "source": "default:math-1-fall-2026",
        "draftContent": false
       },
@@ -1262,7 +1264,7 @@
          "math-1-geo-ind-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "pointing"
         ],
         "rubricScored": false
        },
@@ -1275,6 +1277,7 @@
          "math-1-summ-03"
         ],
         "responseMethodOptions": [
+         "pointing",
          "manipulation"
         ],
         "rubricScored": true
@@ -1354,7 +1357,7 @@
       "id": "math-2-fall-2026",
       "version": "2.1.0",
       "gradeLabel": "2",
-      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+      "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
       "source": "default:math-2-fall-2026",
       "draftContent": false
      },
@@ -1509,7 +1512,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -1668,7 +1671,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -1822,7 +1825,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -1939,7 +1942,8 @@
          "math-2-meas-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -1967,7 +1971,8 @@
          "math-2-meas-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -2018,7 +2023,7 @@
       "id": "math-2-fall-2026",
       "version": "2.1.0",
       "gradeLabel": "2",
-      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+      "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
       "source": "default:math-2-fall-2026",
       "draftContent": false
      },
@@ -2172,7 +2177,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -2330,7 +2335,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -2483,7 +2488,7 @@
        "id": "math-2-fall-2026",
        "version": "2.1.0",
        "gradeLabel": "2",
-       "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
+       "contentDigest": "4c5d251d0b9a58e78e6517e5066e0e49e37b7410105f6d4e3feef92b4284e644",
        "source": "default:math-2-fall-2026",
        "draftContent": false
       },
@@ -2586,6 +2591,7 @@
          "math-2-geo-ind-02"
         ],
         "responseMethodOptions": [
+         "selection",
          "pointing"
         ],
         "rubricScored": false
@@ -2610,10 +2616,11 @@
         "skillId": "ccss-math.2.G.A.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "math-2-trans-02"
+         "math-2-trans-02",
+         "math-2-geo-trans-01"
         ],
         "responseMethodOptions": [
-         "gesture"
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -2626,7 +2633,9 @@
          "math-2-trans-02"
         ],
         "responseMethodOptions": [
-         "gesture"
+         "pointing",
+         "gesture",
+         "manipulation"
         ],
         "rubricScored": true
        }

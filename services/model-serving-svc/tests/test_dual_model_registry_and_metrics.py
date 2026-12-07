@@ -53,8 +53,15 @@ def test_model_registry_publishes_derived_state_never_asserted_values(client):
     assert res.status_code == 200, res.text
     body = res.json()
     models = {row["modelId"]: row for row in body["models"]}
-    assert set(models) == {"aivo-tutor", "aivo-reasoner"}
-    for model_id, row in models.items():
+    assert set(models) == {"aivo-tutor", "aivo-reasoner", "aivo-video"}
+    video = models["aivo-video"]
+    assert video["recordIssues"] == []
+    assert video["modalities"] == ["video"]
+    assert "pool" not in video
+    assert video["readinessStatus"] == "metadata_unverified"
+    assert video["serving"]["activeTrafficBinding"] is None
+    for model_id in ("aivo-tutor", "aivo-reasoner"):
+        row = models[model_id]
         assert row["recordIssues"] == [], model_id
         # readiness comes from the acquisition registry + signed ladder, never
         # from the record: both pool bases completed the four-rung ladder

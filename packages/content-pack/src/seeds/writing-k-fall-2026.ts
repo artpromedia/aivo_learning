@@ -19,7 +19,7 @@
  * every low-communication claim.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const OPINION_FRAME_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><rect x='5' y='5' width='250' height='100' rx='10' fill='#fff8e7' stroke='#e0a' stroke-width='3'/><path d='M232 22 c-4 -7 -14 -5 -14 3 c0 6 14 14 14 14 c0 0 14 -8 14 -14 c0 -8 -10 -10 -14 -3 Z' fill='#e0447c'/><g font-family='sans-serif' fill='#333'><text x='20' y='45' font-size='20'>I like</text><line x1='75' y1='48' x2='165' y2='48' stroke='#999' stroke-width='2'/><text x='20' y='85' font-size='20'>because</text><line x1='105' y1='88' x2='240' y2='88' stroke='#999' stroke-width='2'/></g></svg>`;
 const PLANT_STRIPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'><g fill='#fff' stroke='#888' stroke-width='2'><rect x='5' y='5' width='90' height='100' rx='6'/><rect x='105' y='5' width='90' height='100' rx='6'/><rect x='205' y='5' width='90' height='100' rx='6'/></g><rect x='10' y='75' width='80' height='25' fill='#8b5a2b'/><ellipse cx='50' cy='82' rx='5' ry='7' fill='#f4d59a'/><rect x='110' y='75' width='80' height='25' fill='#8b5a2b'/><line x1='150' y1='78' x2='150' y2='50' stroke='#3a9d4f' stroke-width='4'/><ellipse cx='143' cy='52' rx='8' ry='4' fill='#3a9d4f'/><ellipse cx='157' cy='45' rx='8' ry='4' fill='#3a9d4f'/><rect x='210' y='75' width='80' height='25' fill='#8b5a2b'/><line x1='250' y1='78' x2='250' y2='38' stroke='#3a9d4f' stroke-width='4'/><g fill='#e0447c'><circle cx='250' cy='28' r='7'/><circle cx='240' cy='34' r='7'/><circle cx='260' cy='34' r='7'/><circle cx='244' cy='43' r='7'/><circle cx='256' cy='43' r='7'/></g><circle cx='250' cy='36' r='5' fill='#f9c22e'/><g font-family='sans-serif' font-size='12' fill='#036' text-anchor='middle'><text x='50' y='122'>First</text><text x='150' y='122'>Next</text><text x='250' y='122'>Last</text></g></svg>`;
@@ -919,7 +919,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const writingKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const writingKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

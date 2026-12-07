@@ -55,7 +55,7 @@
  * Agent-authored. See docs/curriculum/k12-7/review/coding-2-depth-fall-2026.md.
  */
 import type { ContentPack, RubricCriterion } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const CREDITS_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'><rect x='6' y='6' width='288' height='118' rx='10' fill='#fdf6e3' stroke='#8a6400' stroke-width='2'/><text x='150' y='27' font-family='sans-serif' font-size='15' text-anchor='middle' fill='#402f00' font-weight='bold'>CREDITS</text><rect x='22' y='40' width='22' height='16' rx='3' fill='#3399cc'/><circle cx='29' cy='47' r='2' fill='#fff'/><circle cx='37' cy='47' r='2' fill='#fff'/><rect x='26' y='58' width='14' height='12' rx='2' fill='#3399cc'/><text x='56' y='60' font-family='sans-serif' font-size='12' text-anchor='start' fill='#123'>robot picture</text><text x='166' y='60' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#555'>by</text><rect x='186' y='42' width='96' height='28' rx='6' fill='#fff' stroke='#33699c' stroke-width='2'/><text x='234' y='61' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>Zainab</text><rect x='20' y='92' width='8' height='12' rx='2' fill='#e67e22'/><rect x='30' y='86' width='8' height='12' rx='2' fill='#e67e22'/><rect x='40' y='92' width='8' height='12' rx='2' fill='#e67e22'/><text x='56' y='102' font-family='sans-serif' font-size='12' text-anchor='start' fill='#123'>dance steps</text><text x='166' y='102' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#555'>by</text><rect x='186' y='84' width='96' height='28' rx='6' fill='#fff' stroke='#33699c' stroke-width='2'/><text x='234' y='103' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>Me</text></svg>`;
 const MADE_OR_SHARED_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'><rect x='8' y='8' width='134' height='94' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='75' y='30' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123' font-weight='bold'>I made it</text><line x1='54' y1='82' x2='96' y2='48' stroke='#f9c22e' stroke-width='9' stroke-linecap='round'/><line x1='54' y1='82' x2='50' y2='85' stroke='#333' stroke-width='5' stroke-linecap='round'/><rect x='158' y='8' width='134' height='94' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='225' y='30' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123' font-weight='bold'>Shared with me</text><circle cx='186' cy='56' r='8' fill='#ffe0bd' stroke='#333' stroke-width='2'/><circle cx='264' cy='56' r='8' fill='#ffe0bd' stroke='#333' stroke-width='2'/><rect x='216' y='44' width='18' height='18' rx='3' fill='#e86a92' stroke='#9b2c50' stroke-width='2'/><line x1='200' y1='74' x2='246' y2='74' stroke='#333' stroke-width='2'/><polygon points='245,70 245,78 252,74' fill='#333'/><text x='186' y='92' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>friend</text><text x='264' y='92' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>me</text></svg>`;
@@ -1531,7 +1531,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding2DepthFall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding2DepthFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

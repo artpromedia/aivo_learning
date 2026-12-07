@@ -219,13 +219,27 @@ function PassageVisual({
   const t = useTranslations("learner.lesson");
   const [highlight, setHighlight] = React.useState(true);
   const [dyslexia, setDyslexia] = React.useState(!!dyslexiaDefault);
+  React.useEffect(() => {
+    if (dyslexiaDefault) setDyslexia(true);
+  }, [dyslexiaDefault]);
   const [openTerm, setOpenTerm] = React.useState<string | null>(null);
   const narrated = new Set(visual.narrated ?? []);
   const fullText = visual.sentences.join(" ");
 
   const bodyStyle: React.CSSProperties = dyslexia
-    ? { fontSize: 17, lineHeight: 2, letterSpacing: "0.03em", wordSpacing: "0.16em" }
-    : { fontSize: largeText ? 17 : 15.5, lineHeight: 1.7 };
+    ? {
+        fontFamily: 'var(--learner-font-family, var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif)',
+        fontSize: 17,
+        lineHeight: "var(--learner-line-height, 2)",
+        letterSpacing: "var(--learner-letter-spacing, 0.03em)",
+        wordSpacing: "0.16em",
+      }
+    : {
+        fontFamily: "var(--learner-font-family, inherit)",
+        fontSize: largeText ? 17 : 15.5,
+        lineHeight: "var(--learner-line-height, 1.7)",
+        letterSpacing: "var(--learner-letter-spacing, normal)",
+      };
 
   return (
     <div className="space-y-2.5">

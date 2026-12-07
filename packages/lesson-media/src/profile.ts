@@ -13,6 +13,8 @@
  * keeps it runtime-neutral; keeping the canonicalization IN this package
  * makes "no PII in the cache key" a single testable function.
  */
+import { OPERATIONAL_GRADE_BANDS, type OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
+import { z } from "zod";
 import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_SCHEMA_VERSION,
@@ -106,14 +108,41 @@ export function explainerProfileClass(profile: ExplainerProfile): ExplainerProfi
   return "P0";
 }
 
+const overviewLevelSchema = z.object({
+  deliveryLevel: z.enum(OPERATIONAL_GRADE_BANDS),
+  readingDemand: z.enum(OPERATIONAL_GRADE_BANDS).nullable(),
+  source: z.literal("lesson_cell"),
+}).strict();
+
+function safeOverviewLevel(level: OverviewLevelInput | null | undefined): OverviewLevelInput | undefined {
+  if (level == null) return undefined;
+  assertNoForbiddenIdentityKeys(level);
+  return overviewLevelSchema.parse(level);
+}
+
+/** Narration uses the reading demand when present, with the delivery band as its fallback. */
+export function explainerNarrationFor(profile: ExplainerProfile, overviewLevel?: OverviewLevelInput | null) {
+  const level = safeOverviewLevel(overviewLevel);
+  const readingBand = level?.readingDemand ?? level?.deliveryLevel;
+  const earlyReader = readingBand === "K" || readingBand === "1" || readingBand === "2";
+  const pacing = profile.pacing === "slow" ? 1.2 : profile.pacing === "fast" ? 0.85 : 1;
+  return {
+    profile: earlyReader ? { ...profile, simplifiedCopy: true } : profile,
+    earlyReader,
+    msPerWord: (earlyReader ? 450 : 380) * pacing,
+  };
+}
+
 /**
  * Canonical fingerprint input: ONLY safe render flags + pacing + locale +
- * tutor + composer version, keys sorted, values normalized. The caller
+ * tutor + composer version + the served lesson cell's bands, when known.
+ * Keys are sorted and values normalized. The caller
  * hashes this with sha256. The full flag set (not just the class) is
  * hashed because flags like simplifiedCopy change the composed narration —
  * two profiles may share a review class yet need different scripts.
  */
-export function canonicalProfileFingerprintInput(profile: ExplainerProfile): string {
+export function canonicalProfileFingerprintInput(profile: ExplainerProfile, overviewLevel?: OverviewLevelInput | null): string {
+  const level = safeOverviewLevel(overviewLevel);
   const cell = {
     aacMode: profile.aacMode,
     audioDescriptionPreferred: profile.audioDescriptionPreferred,
@@ -126,6 +155,7 @@ export function canonicalProfileFingerprintInput(profile: ExplainerProfile): str
     interestTheme: profile.interestTheme ?? null,
     largeText: profile.largeText,
     locale: profile.locale,
+    ...(level ? { overviewLevel: level } : {}),
     pacing: profile.pacing,
     readAloudAuto: profile.readAloudAuto,
     reducedChoices: profile.reducedChoices,
@@ -141,7 +171,7 @@ export function canonicalProfileFingerprintInput(profile: ExplainerProfile): str
 
 /**
  * Canonical asset cache-key input: content identity × profile fingerprint ×
- * locale × tutor × composer version. NO learner identity by construction —
+ * locale × tutor × composer version × optional lesson cell. NO learner identity by construction —
  * callers hash with sha256 and tests assert the string never contains ids.
  */
 export function canonicalCacheKeyInput(args: {
@@ -149,7 +179,9 @@ export function canonicalCacheKeyInput(args: {
   profileFingerprint: string;
   locale: string;
   tutorSlug: string;
+  overviewLevel?: OverviewLevelInput | null;
 }): string {
+  const level = safeOverviewLevel(args.overviewLevel);
   return [
     EXPLAINER_SCHEMA_VERSION,
     EXPLAINER_COMPOSER_VERSION,
@@ -157,5 +189,6 @@ export function canonicalCacheKeyInput(args: {
     args.profileFingerprint,
     normalizeLocale(args.locale),
     args.tutorSlug,
+    ...(level ? [JSON.stringify(level)] : []),
   ].join("|");
 }

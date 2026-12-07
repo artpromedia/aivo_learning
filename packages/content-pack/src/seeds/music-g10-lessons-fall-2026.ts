@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 13 skill(s) in `k12w2-music-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -59,8 +58,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-music-10-voice-leading-basics", "Keep common tones through four harmonic stations", "Music · Grade 10 · Skill Lessons · Fall 2026 · Grade 10", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Keep common tones through four harmonic stations: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess a musical distinction or decision. The pack lacks a separately authored listening, movement or access routine that can observe participation in that distinction."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-instruction", title: "Explain what a music cue changes about a scene: worked example",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring","steps"],
@@ -69,10 +70,8 @@ const activities: Activity[] = [
   }, [
     "Film, television, and video-game composers shape how audiences interpret every frame using deliberate musical cues—and sometimes deliberate silence. Rather than merely decorating visuals, scoring directs emotional subtext through harmonic color, timbre, rhythmic ostinatos, recurring character leitmotifs, and the boundary between diegetic music (heard inside the story world, like a cafe radio) and non-diegetic music (heard only by the audience). Just as striking is a sudden tacet—cutting all music right before a pivotal action so the silence itself magnifies suspense. Analyzing a scene rigorously means citing the exact timestamp, naming the concrete sonic event, and explaining how it steers or even contradicts the visual meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Film, television, and video-game composers shape how audiences interpret every frame using deliberate musical cues—and sometimes deliberate silence. Rather than merely decorating visuals, scoring directs emotional subtext through harmonic color, timbre, rhythmic ostinatos, recurring character leitmotifs, and the boundary between diegetic music (heard inside the story world, like a cafe radio) and non-diegetic music (heard only by the audience). Just as striking is a sudden tacet—cutting all music right before a pivotal action so the silence itself magnifies suspense. Analyzing a scene rigorously means citing the exact timestamp, naming the concrete sonic event, and explaining how it steers or even contradicts the visual meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Film, television, and video-game composers shape how audiences interpret every frame using deliberate musical cues—and sometimes deliberate silence. Rather than merely decorating visuals, scoring directs emotional subtext through harmonic color, timbre, rhythmic ostinatos, recurring character leitmotifs, and the boundary between diegetic music (heard inside the story world, like a cafe radio) and non-diegetic music (heard only by the audience). Just as striking is a sudden tacet—cutting all music right before a pivotal action so the silence itself magnifies suspense. Analyzing a scene rigorously means citing the exact timestamp, naming the concrete sonic event, and explaining how it steers or even contradicts the visual meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards mirroring the lesson board while reading aloud; no response is required yet. Say: Film, television, and video-game composers shape how audiences interpret every frame using deliberate musical cues—and sometimes deliberate silence. Rather than merely decorating visuals, scoring directs emotional subtext through harmonic color, timbre, rhythmic ostinatos, recurring character leitmotifs, and the boundary between diegetic music (heard inside the story world, like a cafe radio) and non-diegetic music (heard only by the audience). Just as striking is a sudden tacet—cutting all music right before a pivotal action so the silence itself magnifies suspense. Analyzing a scene rigorously means citing the exact timestamp, naming the concrete sonic event, and explaining how it steers or even contradicts the visual meaning.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-guided", title: "Explain what a music cue changes about a scene: guided practice",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the 'Platform at Dusk' Cue Sheet at 0:19–0:21, right as the traveler's hand touches the suitcase latch. Why does the composer cut the crescendoing marimba and strings to two full seconds of silence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the 'Platform at Dusk' Cue Sheet at 0:19–0:21, right as the traveler's hand touches the suitcase latch. Why does the composer cut the crescendoing marimba and strings to two full seconds of silence? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the 'Platform at Dusk' Cue Sheet at 0:19–0:21, right as the traveler's hand touches the suitcase latch. Why does the composer cut the crescendoing marimba and strings to two full seconds of silence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, inspect the 'Platform at Dusk' Cue Sheet at 0:19–0:21, right as the traveler's hand touches the suitcase latch. Why does the composer cut the crescendoing marimba and strings to two full seconds of silence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-independent", title: "Explain what a music cue changes about a scene: independent check",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring"],
@@ -96,10 +93,8 @@ const activities: Activity[] = [
   }, [
     "In the same 30-second scene, suppose an alternate cue replaced the warm F-major horn theme at 0:22–0:30 with a slow, hollow bass-clarinet solo playing jagged minor seconds over a low timpani roll. How would that single musical substitution alter the scene's meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the same 30-second scene, suppose an alternate cue replaced the warm F-major horn theme at 0:22–0:30 with a slow, hollow bass-clarinet solo playing jagged minor seconds over a low timpani roll. How would that single musical substitution alter the scene's meaning? Answer with a single key word, number, tap, or card choice.",
-    "In the same 30-second scene, suppose an alternate cue replaced the warm F-major horn theme at 0:22–0:30 with a slow, hollow bass-clarinet solo playing jagged minor seconds over a low timpani roll. How would that single musical substitution alter the scene's meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, in the same 30-second scene, suppose an alternate cue replaced the warm F-major horn theme at 0:22–0:30 with a slow, hollow bass-clarinet solo playing jagged minor seconds over a low timpani roll. How would that single musical substitution alter the scene's meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-match", title: "Explain what a music cue changes about a scene: sort and match",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring"],
@@ -115,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Match each media-scoring technique to its concrete narrative function in a film or game scene. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each media-scoring technique to its concrete narrative function in a film or game scene. Tap, slide, or name each matching pair.",
-    "Match each media-scoring technique to its concrete narrative function in a film or game scene. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, match each media-scoring technique to its concrete narrative function in a film or game scene. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-check", title: "Explain what a music cue changes about a scene: formative check",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring","rubric-cards"],
@@ -129,10 +122,8 @@ const activities: Activity[] = [
   }, [
     "During a game-design critique, a student notes that a stealth level plays a steady ticking woodblock loop at 0:00–0:45, then layers low brass stabs only when a guard enters the hallway. Which analytical statement cites specific scoring mechanics accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a game-design critique, a student notes that a stealth level plays a steady ticking woodblock loop at 0:00–0:45, then layers low brass stabs only when a guard enters the hallway. Which analytical statement cites specific scoring mechanics accurately? Answer with a single key word, number, tap, or card choice.",
-    "During a game-design critique, a student notes that a stealth level plays a steady ticking woodblock loop at 0:00–0:45, then layers low brass stabs only when a guard enters the hallway. Which analytical statement cites specific scoring mechanics accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, during a game-design critique, a student notes that a stealth level plays a steady ticking woodblock loop at 0:00–0:45, then layers low brass stabs only when a guard enters the hallway. Which analytical statement cites specific scoring mechanics accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-reteach", title: "Explain what a music cue changes about a scene: another way in",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring","steps"],
@@ -141,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "Imagine watching the exact same 15-second clip of a person walking down an empty hallway three times with three different soundtracks: first with a playful plucked pizzicato bounce, second with a sparse dissonant drone and sudden silence, and third with a soaring legato string melody. Not a single pixel on screen changed, yet the viewer reads the scene as comedy, thriller, or heartfelt reunion. When you analyze media scoring, tie every claim to a timestamp, name the exact instrument, harmony, rhythm, or silence, and show how that sound bends the viewer's interpretation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine watching the exact same 15-second clip of a person walking down an empty hallway three times with three different soundtracks: first with a playful plucked pizzicato bounce, second with a sparse dissonant drone and sudden silence, and third with a soaring legato string melody. Not a single pixel on screen changed, yet the viewer reads the scene as comedy, thriller, or heartfelt reunion. When you analyze media scoring, tie every claim to a timestamp, name the exact instrument, harmony, rhythm, or silence, and show how that sound bends the viewer's interpretation. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine watching the exact same 15-second clip of a person walking down an empty hallway three times with three different soundtracks: first with a playful plucked pizzicato bounce, second with a sparse dissonant drone and sudden silence, and third with a soaring legato string melody. Not a single pixel on screen changed, yet the viewer reads the scene as comedy, thriller, or heartfelt reunion. When you analyze media scoring, tie every claim to a timestamp, name the exact instrument, harmony, rhythm, or silence, and show how that sound bends the viewer's interpretation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine watching the exact same 15-second clip of a person walking down an empty hallway three times with three different soundtracks: first with a playful plucked pizzicato bounce, second with a sparse dissonant drone and sudden silence, and third with a soaring legato string melody. Not a single pixel on screen changed, yet the viewer reads the scene as comedy, thriller, or heartfelt reunion. When you analyze media scoring, tie every claim to a timestamp, name the exact instrument, harmony, rhythm, or silence, and show how that sound bends the viewer's interpretation.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-transfer", title: "Explain what a music cue changes about a scene: in a documentary post-production edit",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -156,10 +145,8 @@ const activities: Activity[] = [
   }, [
     "An editor cuts a documentary segment about a neighborhood bakery reopening after a storm. At 1:12, the owner unlocks the front door; the current track blasts heavy electronic trailer percussion. Which scoring revision aligns better with grounded warmth and community resilience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An editor cuts a documentary segment about a neighborhood bakery reopening after a storm. At 1:12, the owner unlocks the front door; the current track blasts heavy electronic trailer percussion. Which scoring revision aligns better with grounded warmth and community resilience? Answer with a single key word, number, tap, or card choice.",
-    "An editor cuts a documentary segment about a neighborhood bakery reopening after a storm. At 1:12, the owner unlocks the front door; the current track blasts heavy electronic trailer percussion. Which scoring revision aligns better with grounded warmth and community resilience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, an editor cuts a documentary segment about a neighborhood bakery reopening after a storm. At 1:12, the owner unlocks the front door; the current track blasts heavy electronic trailer percussion. Which scoring revision aligns better with grounded warmth and community resilience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-analyze-media-scoring-show", title: "Explain what a music cue changes about a scene: show what you know",
     skillId: S_aivoMusic10AnalyzeMediaScoring, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-analyze-media-scoring","rubric-cards","help-cards"],
@@ -171,10 +158,8 @@ const activities: Activity[] = [
   }, [
     "Compare two student analyses of 'Platform at Dusk': Analysis 1 says 'The music was spooky at first and happier later.' Analysis 2 cites the pp C2 pedal and G5–F#5 minor-2nd piano at 0:00–0:09 for isolation, the 5/4 marimba ostinato at 0:10–0:18 for rising unease, the 2-second tacet at 0:19–0:21 for suspended reveal, and the F-major horn swell at 0:22–0:30 for resolution. Why is Analysis 2 stronger? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two student analyses of 'Platform at Dusk': Analysis 1 says 'The music was spooky at first and happier later.' Analysis 2 cites the pp C2 pedal and G5–F#5 minor-2nd piano at 0:00–0:09 for isolation, the 5/4 marimba ostinato at 0:10–0:18 for rising unease, the 2-second tacet at 0:19–0:21 for suspended reveal, and the F-major horn swell at 0:22–0:30 for resolution. Why is Analysis 2 stronger? Answer with a single key word, number, tap, or card choice.",
-    "Compare two student analyses of 'Platform at Dusk': Analysis 1 says 'The music was spooky at first and happier later.' Analysis 2 cites the pp C2 pedal and G5–F#5 minor-2nd piano at 0:00–0:09 for isolation, the 5/4 marimba ostinato at 0:10–0:18 for rising unease, the 2-second tacet at 0:19–0:21 for suspended reveal, and the F-major horn swell at 0:22–0:30 for resolution. Why is Analysis 2 stronger? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards on the desk, compare two student analyses of 'Platform at Dusk': Analysis 1 says 'The music was spooky at first and happier later.' Analysis 2 cites the pp C2 pedal and G5–F#5 minor-2nd piano at 0:00–0:09 for isolation, the 5/4 marimba ostinato at 0:10–0:18 for rising unease, the 2-second tacet at 0:19–0:21 for suspended reveal, and the F-major horn swell at 0:22–0:30 for resolution. Why is Analysis 2 stronger? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-instruction", title: "Adapt a tune to three playable parts: worked example",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble","steps"],
@@ -183,10 +168,8 @@ const activities: Activity[] = [
   }, [
     "Arranging an existing melody for three or more instruments or voices means translating one single line into a rich, playable miniature ecosystem where every player has a clear role. A reliable three-part texture assigns foreground melody to one voice, foundational chord roots and bass motion to the lowest voice, and inner harmony or rhythmic countermelody to the middle voice. Arrangers must verify three technical realities on every staff: comfortable practical ranges (avoiding extreme strains), accurate transposition for transposing instruments such as Bb clarinet (written a major second above concert pitch, adding two sharps to the concert key signature), and complementary rhythmic spacing so parts converse rather than collide. Follow the worked example step by step; replay or pause any part before continuing.",
     "Arranging an existing melody for three or more instruments or voices means translating one single line into a rich, playable miniature ecosystem where every player has a clear role. A reliable three-part texture assigns foreground melody to one voice, foundational chord roots and bass motion to the lowest voice, and inner harmony or rhythmic countermelody to the middle voice. Arrangers must verify three technical realities on every staff: comfortable practical ranges (avoiding extreme strains), accurate transposition for transposing instruments such as Bb clarinet (written a major second above concert pitch, adding two sharps to the concert key signature), and complementary rhythmic spacing so parts converse rather than collide. Listen or read along; use a key word, tap, or card when ready.",
-    "Arranging an existing melody for three or more instruments or voices means translating one single line into a rich, playable miniature ecosystem where every player has a clear role. A reliable three-part texture assigns foreground melody to one voice, foundational chord roots and bass motion to the lowest voice, and inner harmony or rhythmic countermelody to the middle voice. Arrangers must verify three technical realities on every staff: comfortable practical ranges (avoiding extreme strains), accurate transposition for transposing instruments such as Bb clarinet (written a major second above concert pitch, adding two sharps to the concert key signature), and complementary rhythmic spacing so parts converse rather than collide. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards mirroring the lesson board while reading aloud; no response is required yet. Say: Arranging an existing melody for three or more instruments or voices means translating one single line into a rich, playable miniature ecosystem where every player has a clear role. A reliable three-part texture assigns foreground melody to one voice, foundational chord roots and bass motion to the lowest voice, and inner harmony or rhythmic countermelody to the middle voice. Arrangers must verify three technical realities on every staff: comfortable practical ranges (avoiding extreme strains), accurate transposition for transposing instruments such as Bb clarinet (written a major second above concert pitch, adding two sharps to the concert key signature), and complementary rhythmic spacing so parts converse rather than collide.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-guided", title: "Adapt a tune to three playable parts: guided practice",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble","steps"],
@@ -196,10 +179,8 @@ const activities: Activity[] = [
   }, [
     "Check the Bb Clarinet transposition rule on the Arrangement Chart. You want the Bb clarinet to sound concert pitch A4 (the third of the F-major triad) during measure 1. What written note and written key signature belong on the clarinet's individual part? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Check the Bb Clarinet transposition rule on the Arrangement Chart. You want the Bb clarinet to sound concert pitch A4 (the third of the F-major triad) during measure 1. What written note and written key signature belong on the clarinet's individual part? Answer with a single key word, number, tap, or card choice.",
-    "Check the Bb Clarinet transposition rule on the Arrangement Chart. You want the Bb clarinet to sound concert pitch A4 (the third of the F-major triad) during measure 1. What written note and written key signature belong on the clarinet's individual part? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, check the Bb Clarinet transposition rule on the Arrangement Chart. You want the Bb clarinet to sound concert pitch A4 (the third of the F-major triad) during measure 1. What written note and written key signature belong on the clarinet's individual part? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-independent", title: "Adapt a tune to three playable parts: independent check",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble"],
@@ -210,10 +191,8 @@ const activities: Activity[] = [
   }, [
     "In measures 3–4 of your 3-part arrangement, the Flute sustains a dotted half note on C5 while the Cello holds a half note on F2. How can you write Part 2 (Clarinet) to strengthen the arrangement without muddying the melody? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In measures 3–4 of your 3-part arrangement, the Flute sustains a dotted half note on C5 while the Cello holds a half note on F2. How can you write Part 2 (Clarinet) to strengthen the arrangement without muddying the melody? Answer with a single key word, number, tap, or card choice.",
-    "In measures 3–4 of your 3-part arrangement, the Flute sustains a dotted half note on C5 while the Cello holds a half note on F2. How can you write Part 2 (Clarinet) to strengthen the arrangement without muddying the melody? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, in measures 3–4 of your 3-part arrangement, the Flute sustains a dotted half note on C5 while the Cello holds a half note on F2. How can you write Part 2 (Clarinet) to strengthen the arrangement without muddying the melody? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-match", title: "Adapt a tune to three playable parts: sort and match",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble"],
@@ -229,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Match each arrangement voice or technical check to its primary musical role in a 3-part ensemble score. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each arrangement voice or technical check to its primary musical role in a 3-part ensemble score. Tap, slide, or name each matching pair.",
-    "Match each arrangement voice or technical check to its primary musical role in a 3-part ensemble score. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, match each arrangement voice or technical check to its primary musical role in a 3-part ensemble score. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-check", title: "Adapt a tune to three playable parts: formative check",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble","rubric-cards"],
@@ -243,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "A student arranges a gentle vocal round in C major for Flute, Alto Saxophone (in Eb), and Bass Guitar, writing the Flute line down to A3 and placing the Bass Guitar on E4 right on top of the Alto Saxophone. What two arrangement problems appear in this score? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student arranges a gentle vocal round in C major for Flute, Alto Saxophone (in Eb), and Bass Guitar, writing the Flute line down to A3 and placing the Bass Guitar on E4 right on top of the Alto Saxophone. What two arrangement problems appear in this score? Answer with a single key word, number, tap, or card choice.",
-    "A student arranges a gentle vocal round in C major for Flute, Alto Saxophone (in Eb), and Bass Guitar, writing the Flute line down to A3 and placing the Bass Guitar on E4 right on top of the Alto Saxophone. What two arrangement problems appear in this score? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, a student arranges a gentle vocal round in C major for Flute, Alto Saxophone (in Eb), and Bass Guitar, writing the Flute line down to A3 and placing the Bass Guitar on E4 right on top of the Alto Saxophone. What two arrangement problems appear in this score? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-reteach", title: "Adapt a tune to three playable parts: another way in",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble","steps"],
@@ -255,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Think of arranging a melody for three players like designing a three-story townhouse where each resident needs comfortable ceiling height and clear furniture space. The top floor holds the main melody cleanly in view; the ground floor anchors the structure with sturdy bass chord roots; and the middle floor adds warm inner harmony and conversational fills whenever the top floor pauses on a long note. Checking each instrument's comfortable range and transposition before printing parts guarantees every player's room fits them naturally. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of arranging a melody for three players like designing a three-story townhouse where each resident needs comfortable ceiling height and clear furniture space. The top floor holds the main melody cleanly in view; the ground floor anchors the structure with sturdy bass chord roots; and the middle floor adds warm inner harmony and conversational fills whenever the top floor pauses on a long note. Checking each instrument's comfortable range and transposition before printing parts guarantees every player's room fits them naturally. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of arranging a melody for three players like designing a three-story townhouse where each resident needs comfortable ceiling height and clear furniture space. The top floor holds the main melody cleanly in view; the ground floor anchors the structure with sturdy bass chord roots; and the middle floor adds warm inner harmony and conversational fills whenever the top floor pauses on a long note. Checking each instrument's comfortable range and transposition before printing parts guarantees every player's room fits them naturally. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of arranging a melody for three players like designing a three-story townhouse where each resident needs comfortable ceiling height and clear furniture space. The top floor holds the main melody cleanly in view; the ground floor anchors the structure with sturdy bass chord roots; and the middle floor adds warm inner harmony and conversational fills whenever the top floor pauses on a long note. Checking each instrument's comfortable range and transposition before printing parts guarantees every player's room fits them naturally.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-transfer", title: "Adapt a tune to three playable parts: for a school chamber recital",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -270,10 +243,8 @@ const activities: Activity[] = [
   }, [
     "Your trio (Violin, Viola in alto clef, Cello—or three digital synth voices) wants to arrange a traditional Korean pentatonic folk tune ('Arirang' in concert G major, 3/4) for three parts. Which blueprint preserves the tune's lyrical character while giving all three players engaging, playable parts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your trio (Violin, Viola in alto clef, Cello—or three digital synth voices) wants to arrange a traditional Korean pentatonic folk tune ('Arirang' in concert G major, 3/4) for three parts. Which blueprint preserves the tune's lyrical character while giving all three players engaging, playable parts? Answer with a single key word, number, tap, or card choice.",
-    "Your trio (Violin, Viola in alto clef, Cello—or three digital synth voices) wants to arrange a traditional Korean pentatonic folk tune ('Arirang' in concert G major, 3/4) for three parts. Which blueprint preserves the tune's lyrical character while giving all three players engaging, playable parts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, your trio (Violin, Viola in alto clef, Cello—or three digital synth voices) wants to arrange a traditional Korean pentatonic folk tune ('Arirang' in concert G major, 3/4) for three parts. Which blueprint preserves the tune's lyrical character while giving all three players engaging, playable parts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-arrange-for-ensemble-show", title: "Adapt a tune to three playable parts: show what you know",
     skillId: S_aivoMusic10ArrangeForEnsemble, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-arrange-for-ensemble","rubric-cards","help-cards"],
@@ -285,10 +256,8 @@ const activities: Activity[] = [
   }, [
     "Review a 10th-grade student's 3-part score (Flute, Bb Clarinet, Cello) arranged in concert F major: Flute plays F4–F5; Bb Clarinet is written in G major (concert notes raised M2) with complementary countermelody inside written F4–D5; Cello plays bass-clef chord roots F2–C3; every measure totals 4 beats across all staves. Which evaluation is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review a 10th-grade student's 3-part score (Flute, Bb Clarinet, Cello) arranged in concert F major: Flute plays F4–F5; Bb Clarinet is written in G major (concert notes raised M2) with complementary countermelody inside written F4–D5; Cello plays bass-clef chord roots F2–C3; every measure totals 4 beats across all staves. Which evaluation is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Review a 10th-grade student's 3-part score (Flute, Bb Clarinet, Cello) arranged in concert F major: Flute plays F4–F5; Bb Clarinet is written in G major (concert notes raised M2) with complementary countermelody inside written F4–D5; Cello plays bass-clef chord roots F2–C3; every measure totals 4 beats across all staves. Which evaluation is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards on the desk, review a 10th-grade student's 3-part score (Flute, Bb Clarinet, Cello) arranged in concert F major: Flute plays F4–F5; Bb Clarinet is written in G major (concert notes raised M2) with complementary countermelody inside written F4–D5; Cello plays bass-clef chord roots F2–C3; every measure totals 4 beats across all staves. Which evaluation is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-instruction", title: "Plan pulse references through a mixed-meter score: worked example",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-changing-meter-passages","steps"],
@@ -297,10 +266,8 @@ const activities: Activity[] = [
   }, [
     "Changing smoothly among 3/4, 7/8, and 4/4 without losing your footing depends on locking onto the smallest shared rhythmic brick: the constant eighth-note subdivision (marked ♪ = ♪ above the barline). In simple meters like 3/4 and 4/4, every quarter-note beat contains two eighth notes (2+2+2 or 2+2+2+2). In an asymmetric meter like 7/8—central to Bulgarian rachenitsa (2+2+3) and Greek kalamatianos (3+2+2) folk dances as well as modern orchestral and fusion repertoire—those same steady eighth notes regroup into two short beats (2 eighths each) and one long beat (3 eighths). Keeping the eighth-note clock mathematically unchanging while feeling the macro-beat beams (short vs. long) lets an entire ensemble glide across barlines cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Changing smoothly among 3/4, 7/8, and 4/4 without losing your footing depends on locking onto the smallest shared rhythmic brick: the constant eighth-note subdivision (marked ♪ = ♪ above the barline). In simple meters like 3/4 and 4/4, every quarter-note beat contains two eighth notes (2+2+2 or 2+2+2+2). In an asymmetric meter like 7/8—central to Bulgarian rachenitsa (2+2+3) and Greek kalamatianos (3+2+2) folk dances as well as modern orchestral and fusion repertoire—those same steady eighth notes regroup into two short beats (2 eighths each) and one long beat (3 eighths). Keeping the eighth-note clock mathematically unchanging while feeling the macro-beat beams (short vs. long) lets an entire ensemble glide across barlines cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Changing smoothly among 3/4, 7/8, and 4/4 without losing your footing depends on locking onto the smallest shared rhythmic brick: the constant eighth-note subdivision (marked ♪ = ♪ above the barline). In simple meters like 3/4 and 4/4, every quarter-note beat contains two eighth notes (2+2+2 or 2+2+2+2). In an asymmetric meter like 7/8—central to Bulgarian rachenitsa (2+2+3) and Greek kalamatianos (3+2+2) folk dances as well as modern orchestral and fusion repertoire—those same steady eighth notes regroup into two short beats (2 eighths each) and one long beat (3 eighths). Keeping the eighth-note clock mathematically unchanging while feeling the macro-beat beams (short vs. long) lets an entire ensemble glide across barlines cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip mirroring the lesson board while reading aloud; no response is required yet. Say: Changing smoothly among 3/4, 7/8, and 4/4 without losing your footing depends on locking onto the smallest shared rhythmic brick: the constant eighth-note subdivision (marked ♪ = ♪ above the barline). In simple meters like 3/4 and 4/4, every quarter-note beat contains two eighth notes (2+2+2 or 2+2+2+2). In an asymmetric meter like 7/8—central to Bulgarian rachenitsa (2+2+3) and Greek kalamatianos (3+2+2) folk dances as well as modern orchestral and fusion repertoire—those same steady eighth notes regroup into two short beats (2 eighths each) and one long beat (3 eighths). Keeping the eighth-note clock mathematically unchanging while feeling the macro-beat beams (short vs. long) lets an entire ensemble glide across barlines cleanly.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-guided", title: "Plan pulse references through a mixed-meter score: guided practice",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-changing-meter-passages","steps"],
@@ -310,10 +277,8 @@ const activities: Activity[] = [
   }, [
     "Inspect the Mixed-Meter Score Strip above where ♪ = ♪ stays constant across measures 1 through 4. How many total eighth-note pulses fill measures 1–4 combined, and how do measures 2 and 4 differ internally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect the Mixed-Meter Score Strip above where ♪ = ♪ stays constant across measures 1 through 4. How many total eighth-note pulses fill measures 1–4 combined, and how do measures 2 and 4 differ internally? Answer with a single key word, number, tap, or card choice.",
-    "Inspect the Mixed-Meter Score Strip above where ♪ = ♪ stays constant across measures 1 through 4. How many total eighth-note pulses fill measures 1–4 combined, and how do measures 2 and 4 differ internally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, inspect the Mixed-Meter Score Strip above where ♪ = ♪ stays constant across measures 1 through 4. How many total eighth-note pulses fill measures 1–4 combined, and how do measures 2 and 4 differ internally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-independent", title: "Plan pulse references through a mixed-meter score: independent check",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-changing-meter-passages"],
@@ -324,10 +289,8 @@ const activities: Activity[] = [
   }, [
     "During rehearsal of the transition from m. 1 (3/4) into m. 2 (7/8, 2+2+3), a player tries to squeeze all seven eighth notes of m. 2 into the same clock time as six eighth notes, causing the pulse to speed up sharply. Which mental anchor corrects this habit? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During rehearsal of the transition from m. 1 (3/4) into m. 2 (7/8, 2+2+3), a player tries to squeeze all seven eighth notes of m. 2 into the same clock time as six eighth notes, causing the pulse to speed up sharply. Which mental anchor corrects this habit? Answer with a single key word, number, tap, or card choice.",
-    "During rehearsal of the transition from m. 1 (3/4) into m. 2 (7/8, 2+2+3), a player tries to squeeze all seven eighth notes of m. 2 into the same clock time as six eighth notes, causing the pulse to speed up sharply. Which mental anchor corrects this habit? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, during rehearsal of the transition from m. 1 (3/4) into m. 2 (7/8, 2+2+3), a player tries to squeeze all seven eighth notes of m. 2 into the same clock time as six eighth notes, causing the pulse to speed up sharply. Which mental anchor corrects this habit? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-match", title: "Plan pulse references through a mixed-meter score: sort and match",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-changing-meter-passages"],
@@ -343,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "Match each meter and beaming pattern (with ♪ = ♪ constant) to its exact eighth-note total and macro-beat feel. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each meter and beaming pattern (with ♪ = ♪ constant) to its exact eighth-note total and macro-beat feel. Tap, slide, or name each matching pair.",
-    "Match each meter and beaming pattern (with ♪ = ♪ constant) to its exact eighth-note total and macro-beat feel. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, match each meter and beaming pattern (with ♪ = ♪ constant) to its exact eighth-note total and macro-beat feel. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-check", title: "Plan pulse references through a mixed-meter score: formative check",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-changing-meter-passages","rubric-cards"],
@@ -357,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "A composer writes a 7/8 measure beamed 3+2+2 using a dotted quarter note, a quarter note, and two beamed eighth notes. Does this measure contain the exact required duration for 7/8? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A composer writes a 7/8 measure beamed 3+2+2 using a dotted quarter note, a quarter note, and two beamed eighth notes. Does this measure contain the exact required duration for 7/8? Answer with a single key word, number, tap, or card choice.",
-    "A composer writes a 7/8 measure beamed 3+2+2 using a dotted quarter note, a quarter note, and two beamed eighth notes. Does this measure contain the exact required duration for 7/8? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, a composer writes a 7/8 measure beamed 3+2+2 using a dotted quarter note, a quarter note, and two beamed eighth notes. Does this measure contain the exact required duration for 7/8? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-reteach", title: "Plan pulse references through a mixed-meter score: another way in",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-changing-meter-passages","steps"],
@@ -369,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "Picture laying down identical square tiles (eighth notes) along a hallway at a completely steady rhythm. Every tile is the exact same width—you never shrink or stretch a tile when the meter changes! All the time signature does is change how many tiles you group inside each carpet mat: 3/4 lays mats of 2-2-2 (6 tiles), 7/8 lays mats of 2-2-3 or 3-2-2 (7 tiles), and 4/4 lays mats of 2-2-2-2 (8 tiles). Tap or track those constant tiles continuously (or use a visual 8th-note grid), and mixed-meter barlines become effortless landmarks instead of stumbling blocks. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture laying down identical square tiles (eighth notes) along a hallway at a completely steady rhythm. Every tile is the exact same width—you never shrink or stretch a tile when the meter changes! All the time signature does is change how many tiles you group inside each carpet mat: 3/4 lays mats of 2-2-2 (6 tiles), 7/8 lays mats of 2-2-3 or 3-2-2 (7 tiles), and 4/4 lays mats of 2-2-2-2 (8 tiles). Tap or track those constant tiles continuously (or use a visual 8th-note grid), and mixed-meter barlines become effortless landmarks instead of stumbling blocks. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture laying down identical square tiles (eighth notes) along a hallway at a completely steady rhythm. Every tile is the exact same width—you never shrink or stretch a tile when the meter changes! All the time signature does is change how many tiles you group inside each carpet mat: 3/4 lays mats of 2-2-2 (6 tiles), 7/8 lays mats of 2-2-3 or 3-2-2 (7 tiles), and 4/4 lays mats of 2-2-2-2 (8 tiles). Tap or track those constant tiles continuously (or use a visual 8th-note grid), and mixed-meter barlines become effortless landmarks instead of stumbling blocks. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip mirroring the lesson board while reading aloud; no response is required yet. Say: Picture laying down identical square tiles (eighth notes) along a hallway at a completely steady rhythm. Every tile is the exact same width—you never shrink or stretch a tile when the meter changes! All the time signature does is change how many tiles you group inside each carpet mat: 3/4 lays mats of 2-2-2 (6 tiles), 7/8 lays mats of 2-2-3 or 3-2-2 (7 tiles), and 4/4 lays mats of 2-2-2-2 (8 tiles). Tap or track those constant tiles continuously (or use a visual 8th-note grid), and mixed-meter barlines become effortless landmarks instead of stumbling blocks.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-transfer", title: "Plan pulse references through a mixed-meter score: in a progressive-rock band rehearsal",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -384,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "Your band's bridge cycles continuously through a 3-bar pattern at constant eighth note (♪ = ♪): 4/4 → 7/8 (2+2+3) → 3/4. To program a drummer/DAW visual click track that supports every musician (including players following visual LED cues), how should you set the accented macro-beats? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your band's bridge cycles continuously through a 3-bar pattern at constant eighth note (♪ = ♪): 4/4 → 7/8 (2+2+3) → 3/4. To program a drummer/DAW visual click track that supports every musician (including players following visual LED cues), how should you set the accented macro-beats? Answer with a single key word, number, tap, or card choice.",
-    "Your band's bridge cycles continuously through a 3-bar pattern at constant eighth note (♪ = ♪): 4/4 → 7/8 (2+2+3) → 3/4. To program a drummer/DAW visual click track that supports every musician (including players following visual LED cues), how should you set the accented macro-beats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, your band's bridge cycles continuously through a 3-bar pattern at constant eighth note (♪ = ♪): 4/4 → 7/8 (2+2+3) → 3/4. To program a drummer/DAW visual click track that supports every musician (including players following visual LED cues), how should you set the accented macro-beats? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-changing-meter-passages-show", title: "Plan pulse references through a mixed-meter score: show what you know",
     skillId: S_aivoMusic10ChangingMeterPassages, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-changing-meter-passages","rubric-cards","help-cards"],
@@ -399,10 +354,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a percussionist's rehearsal markings for the 4-bar Mixed-Meter Strip (3/4 | 7/8 [2+2+3] | 4/4 | 7/8 [3+2+2]): they pencil '♪=♪' at the top, draw triangles over each 3-eighth group and dashes over each 2-eighth group, and check that bar sums equal 6, 7, 8, and 7 eighths. Why is this preparation strategy effective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a percussionist's rehearsal markings for the 4-bar Mixed-Meter Strip (3/4 | 7/8 [2+2+3] | 4/4 | 7/8 [3+2+2]): they pencil '♪=♪' at the top, draw triangles over each 3-eighth group and dashes over each 2-eighth group, and check that bar sums equal 6, 7, 8, and 7 eighths. Why is this preparation strategy effective? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a percussionist's rehearsal markings for the 4-bar Mixed-Meter Strip (3/4 | 7/8 [2+2+3] | 4/4 | 7/8 [3+2+2]): they pencil '♪=♪' at the top, draw triangles over each 3-eighth group and dashes over each 2-eighth group, and check that bar sums equal 6, 7, 8, and 7 eighths. Why is this preparation strategy effective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip on the desk, inspect a percussionist's rehearsal markings for the 4-bar Mixed-Meter Strip (3/4 | 7/8 [2+2+3] | 4/4 | 7/8 [3+2+2]): they pencil '♪=♪' at the top, draw triangles over each 3-eighth group and dashes over each 2-eighth group, and check that bar sums equal 6, 7, 8, and 7 eighths. Why is this preparation strategy effective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-instruction", title: "Argue for a likely style period from a recording: worked example",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-hear-historical-periods","steps"],
@@ -411,10 +364,8 @@ const activities: Activity[] = [
   }, [
     "Placing an unfamiliar Western art-music work into its likely historical period works like musical forensics: one isolated clue can mislead you, so strong listeners triangulate at least two independent traits—such as instrumentation/texture paired with harmony, rhythm, or phrasing. A harpsichord continuo driving interlocking polyphonic lines points strongly to the Baroque era, whereas symmetrical four-bar phrases floating over an Alberti-bass accompaniment signal Classical clarity. Sweeping rubato, rich chromaticism, and huge brass-heavy dynamic swells indicate Romantic expressivity, while asymmetric shifting meters, unresolved dissonance, or extended timbral effects point to the 20th century and beyond. Remembering that these four eras describe European concert traditions—running alongside vibrant classical and folk lineages worldwide—keeps historical placement culturally accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Placing an unfamiliar Western art-music work into its likely historical period works like musical forensics: one isolated clue can mislead you, so strong listeners triangulate at least two independent traits—such as instrumentation/texture paired with harmony, rhythm, or phrasing. A harpsichord continuo driving interlocking polyphonic lines points strongly to the Baroque era, whereas symmetrical four-bar phrases floating over an Alberti-bass accompaniment signal Classical clarity. Sweeping rubato, rich chromaticism, and huge brass-heavy dynamic swells indicate Romantic expressivity, while asymmetric shifting meters, unresolved dissonance, or extended timbral effects point to the 20th century and beyond. Remembering that these four eras describe European concert traditions—running alongside vibrant classical and folk lineages worldwide—keeps historical placement culturally accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Placing an unfamiliar Western art-music work into its likely historical period works like musical forensics: one isolated clue can mislead you, so strong listeners triangulate at least two independent traits—such as instrumentation/texture paired with harmony, rhythm, or phrasing. A harpsichord continuo driving interlocking polyphonic lines points strongly to the Baroque era, whereas symmetrical four-bar phrases floating over an Alberti-bass accompaniment signal Classical clarity. Sweeping rubato, rich chromaticism, and huge brass-heavy dynamic swells indicate Romantic expressivity, while asymmetric shifting meters, unresolved dissonance, or extended timbral effects point to the 20th century and beyond. Remembering that these four eras describe European concert traditions—running alongside vibrant classical and folk lineages worldwide—keeps historical placement culturally accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards mirroring the lesson board while reading aloud; no response is required yet. Say: Placing an unfamiliar Western art-music work into its likely historical period works like musical forensics: one isolated clue can mislead you, so strong listeners triangulate at least two independent traits—such as instrumentation/texture paired with harmony, rhythm, or phrasing. A harpsichord continuo driving interlocking polyphonic lines points strongly to the Baroque era, whereas symmetrical four-bar phrases floating over an Alberti-bass accompaniment signal Classical clarity. Sweeping rubato, rich chromaticism, and huge brass-heavy dynamic swells indicate Romantic expressivity, while asymmetric shifting meters, unresolved dissonance, or extended timbral effects point to the 20th century and beyond. Remembering that these four eras describe European concert traditions—running alongside vibrant classical and folk lineages worldwide—keeps historical placement culturally accurate.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-guided", title: "Argue for a likely style period from a recording: guided practice",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-hear-historical-periods","steps"],
@@ -424,10 +375,8 @@ const activities: Activity[] = [
   }, [
     "You hear an unfamiliar chamber recording featuring a harpsichord and cello anchoring a continuous bass line while two violins trade an identical rapid sixteenth-note theme back and forth in strict imitation with crisp sudden loud-to-soft echoes. Which period placement and dual-trait justification are strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You hear an unfamiliar chamber recording featuring a harpsichord and cello anchoring a continuous bass line while two violins trade an identical rapid sixteenth-note theme back and forth in strict imitation with crisp sudden loud-to-soft echoes. Which period placement and dual-trait justification are strongest? Answer with a single key word, number, tap, or card choice.",
-    "You hear an unfamiliar chamber recording featuring a harpsichord and cello anchoring a continuous bass line while two violins trade an identical rapid sixteenth-note theme back and forth in strict imitation with crisp sudden loud-to-soft echoes. Which period placement and dual-trait justification are strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, you hear an unfamiliar chamber recording featuring a harpsichord and cello anchoring a continuous bass line while two violins trade an identical rapid sixteenth-note theme back and forth in strict imitation with crisp sudden loud-to-soft echoes. Which period placement and dual-trait justification are strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-independent", title: "Argue for a likely style period from a recording: independent check",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-hear-historical-periods"],
@@ -438,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "An unfamiliar solo piano recording opens with a delicate, singing right-hand melody over a rolling left-hand chord pattern, stretches the beat emotionally with generous rubato, climbs through rich chromatic modulations to a thunderous fff climax, and fades to ppp. Which style period does this evidence support? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An unfamiliar solo piano recording opens with a delicate, singing right-hand melody over a rolling left-hand chord pattern, stretches the beat emotionally with generous rubato, climbs through rich chromatic modulations to a thunderous fff climax, and fades to ppp. Which style period does this evidence support? Answer with a single key word, number, tap, or card choice.",
-    "An unfamiliar solo piano recording opens with a delicate, singing right-hand melody over a rolling left-hand chord pattern, stretches the beat emotionally with generous rubato, climbs through rich chromatic modulations to a thunderous fff climax, and fades to ppp. Which style period does this evidence support? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, an unfamiliar solo piano recording opens with a delicate, singing right-hand melody over a rolling left-hand chord pattern, stretches the beat emotionally with generous rubato, climbs through rich chromatic modulations to a thunderous fff climax, and fades to ppp. Which style period does this evidence support? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-match", title: "Argue for a likely style period from a recording: sort and match",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-hear-historical-periods"],
@@ -457,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "Match each paired listening clue to the Western historical style period it most strongly indicates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each paired listening clue to the Western historical style period it most strongly indicates. Tap, slide, or name each matching pair.",
-    "Match each paired listening clue to the Western historical style period it most strongly indicates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, match each paired listening clue to the Western historical style period it most strongly indicates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-check", title: "Argue for a likely style period from a recording: formative check",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-hear-historical-periods","rubric-cards"],
@@ -471,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "A student hears a string quartet playing crisp, balanced four-bar phrases where the first violin sings a graceful tune above transparent, light accompaniment in a clear major key, and argues: 'Because it has strings and sounds polite, it must be Baroque.' What counter-evidence corrects this placement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student hears a string quartet playing crisp, balanced four-bar phrases where the first violin sings a graceful tune above transparent, light accompaniment in a clear major key, and argues: 'Because it has strings and sounds polite, it must be Baroque.' What counter-evidence corrects this placement? Answer with a single key word, number, tap, or card choice.",
-    "A student hears a string quartet playing crisp, balanced four-bar phrases where the first violin sings a graceful tune above transparent, light accompaniment in a clear major key, and argues: 'Because it has strings and sounds polite, it must be Baroque.' What counter-evidence corrects this placement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, a student hears a string quartet playing crisp, balanced four-bar phrases where the first violin sings a graceful tune above transparent, light accompaniment in a clear major key, and argues: 'Because it has strings and sounds polite, it must be Baroque.' What counter-evidence corrects this placement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-reteach", title: "Argue for a likely style period from a recording: another way in",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-hear-historical-periods","steps"],
@@ -483,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Think of these four Western art-music eras as four distinct architectural styles you can spot by checking two features at once—structure plus decoration. Baroque is an ornate cathedral full of interlocking arches (polyphony) anchored by a stone harpsichord continuo floor. Classical is a sunlit neoclassical hall with symmetrical 4+4 columns and clean open sightlines (homophony). Romantic is a dramatic cliffside castle painted in bold chromatic light and sweeping emotional shadows (rubato, ppp–fff). Twentieth-century modernism breaks traditional blueprints open with asymmetric rhythms, novel scales, and unexpected timbral textures. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of these four Western art-music eras as four distinct architectural styles you can spot by checking two features at once—structure plus decoration. Baroque is an ornate cathedral full of interlocking arches (polyphony) anchored by a stone harpsichord continuo floor. Classical is a sunlit neoclassical hall with symmetrical 4+4 columns and clean open sightlines (homophony). Romantic is a dramatic cliffside castle painted in bold chromatic light and sweeping emotional shadows (rubato, ppp–fff). Twentieth-century modernism breaks traditional blueprints open with asymmetric rhythms, novel scales, and unexpected timbral textures. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of these four Western art-music eras as four distinct architectural styles you can spot by checking two features at once—structure plus decoration. Baroque is an ornate cathedral full of interlocking arches (polyphony) anchored by a stone harpsichord continuo floor. Classical is a sunlit neoclassical hall with symmetrical 4+4 columns and clean open sightlines (homophony). Romantic is a dramatic cliffside castle painted in bold chromatic light and sweeping emotional shadows (rubato, ppp–fff). Twentieth-century modernism breaks traditional blueprints open with asymmetric rhythms, novel scales, and unexpected timbral textures. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of these four Western art-music eras as four distinct architectural styles you can spot by checking two features at once—structure plus decoration. Baroque is an ornate cathedral full of interlocking arches (polyphony) anchored by a stone harpsichord continuo floor. Classical is a sunlit neoclassical hall with symmetrical 4+4 columns and clean open sightlines (homophony). Romantic is a dramatic cliffside castle painted in bold chromatic light and sweeping emotional shadows (rubato, ppp–fff). Twentieth-century modernism breaks traditional blueprints open with asymmetric rhythms, novel scales, and unexpected timbral textures.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-transfer", title: "Argue for a likely style period from a recording: on a music-history radio trivia panel",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -498,10 +439,8 @@ const activities: Activity[] = [
   }, [
     "The host plays an unannounced orchestral excerpt featuring jolting accents in changing 7/8 and 5/4 meters, stacked dissonant chords (polychords), and flutter-tongued flutes trading fragments with xylophone. Which concise on-air justification places the excerpt convincingly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The host plays an unannounced orchestral excerpt featuring jolting accents in changing 7/8 and 5/4 meters, stacked dissonant chords (polychords), and flutter-tongued flutes trading fragments with xylophone. Which concise on-air justification places the excerpt convincingly? Answer with a single key word, number, tap, or card choice.",
-    "The host plays an unannounced orchestral excerpt featuring jolting accents in changing 7/8 and 5/4 meters, stacked dissonant chords (polychords), and flutter-tongued flutes trading fragments with xylophone. Which concise on-air justification places the excerpt convincingly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, the host plays an unannounced orchestral excerpt featuring jolting accents in changing 7/8 and 5/4 meters, stacked dissonant chords (polychords), and flutter-tongued flutes trading fragments with xylophone. Which concise on-air justification places the excerpt convincingly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-hear-historical-periods-show", title: "Argue for a likely style period from a recording: show what you know",
     skillId: S_aivoMusic10HearHistoricalPeriods, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-hear-historical-periods","rubric-cards","help-cards"],
@@ -513,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "Two students place an unfamiliar orchestral movement featuring symphonic harp, dense chromatic string swells from pp to fff, flexible tempo rubato, and a soaring French horn solo: Student A picks Classical ('it uses an orchestra'); Student B picks Romantic ('it pairs expanded harp/horn orchestration with chromatic harmony, wide dynamic extremes, and expressive rubato'). Whose argument meets Grade 10 historical-listening standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two students place an unfamiliar orchestral movement featuring symphonic harp, dense chromatic string swells from pp to fff, flexible tempo rubato, and a soaring French horn solo: Student A picks Classical ('it uses an orchestra'); Student B picks Romantic ('it pairs expanded harp/horn orchestration with chromatic harmony, wide dynamic extremes, and expressive rubato'). Whose argument meets Grade 10 historical-listening standards? Answer with a single key word, number, tap, or card choice.",
-    "Two students place an unfamiliar orchestral movement featuring symphonic harp, dense chromatic string swells from pp to fff, flexible tempo rubato, and a soaring French horn solo: Student A picks Classical ('it uses an orchestra'); Student B picks Romantic ('it pairs expanded harp/horn orchestration with chromatic harmony, wide dynamic extremes, and expressive rubato'). Whose argument meets Grade 10 historical-listening standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Western art-music style-trait comparison matrix (Baroque–20th Century), timeline cards, score-and-recording cue sheets, and AAC period-evidence cards on the desk, two students place an unfamiliar orchestral movement featuring symphonic harp, dense chromatic string swells from pp to fff, flexible tempo rubato, and a soaring French horn solo: Student A picks Classical ('it uses an orchestra'); Student B picks Romantic ('it pairs expanded harp/horn orchestration with chromatic harmony, wide dynamic extremes, and expressive rubato'). Whose argument meets Grade 10 historical-listening standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-instruction", title: "Use repeated listening to settle pitch and rhythm: worked example",
     skillId: S_aivoMusic10MelodicDictation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-melodic-dictation","steps"],
@@ -525,10 +462,8 @@ const activities: Activity[] = [
   }, [
     "Transcribing a short diatonic melody accurately within four hearings is a strategy skill rather than a feat of superhuman memory. Trying to write every pitch and duration sequentially on the very first hearing almost always causes listeners to freeze by measure 2. Instead, split the four hearings into distinct jobs: Hearing 1 captures the big frame (meter, tonic, starting note, and cadence endings); Hearing 2 locks in the complete rhythmic skeleton above the staff; Hearing 3 plots pitch anchors, scale-degree runs, and leaps directly beneath those rhythms; and Hearing 4 verifies every barline, leap, and key-signature accidental against the final playback. Follow the worked example step by step; replay or pause any part before continuing.",
     "Transcribing a short diatonic melody accurately within four hearings is a strategy skill rather than a feat of superhuman memory. Trying to write every pitch and duration sequentially on the very first hearing almost always causes listeners to freeze by measure 2. Instead, split the four hearings into distinct jobs: Hearing 1 captures the big frame (meter, tonic, starting note, and cadence endings); Hearing 2 locks in the complete rhythmic skeleton above the staff; Hearing 3 plots pitch anchors, scale-degree runs, and leaps directly beneath those rhythms; and Hearing 4 verifies every barline, leap, and key-signature accidental against the final playback. Listen or read along; use a key word, tap, or card when ready.",
-    "Transcribing a short diatonic melody accurately within four hearings is a strategy skill rather than a feat of superhuman memory. Trying to write every pitch and duration sequentially on the very first hearing almost always causes listeners to freeze by measure 2. Instead, split the four hearings into distinct jobs: Hearing 1 captures the big frame (meter, tonic, starting note, and cadence endings); Hearing 2 locks in the complete rhythmic skeleton above the staff; Hearing 3 plots pitch anchors, scale-degree runs, and leaps directly beneath those rhythms; and Hearing 4 verifies every barline, leap, and key-signature accidental against the final playback. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool mirroring the lesson board while reading aloud; no response is required yet. Say: Transcribing a short diatonic melody accurately within four hearings is a strategy skill rather than a feat of superhuman memory. Trying to write every pitch and duration sequentially on the very first hearing almost always causes listeners to freeze by measure 2. Instead, split the four hearings into distinct jobs: Hearing 1 captures the big frame (meter, tonic, starting note, and cadence endings); Hearing 2 locks in the complete rhythmic skeleton above the staff; Hearing 3 plots pitch anchors, scale-degree runs, and leaps directly beneath those rhythms; and Hearing 4 verifies every barline, leap, and key-signature accidental against the final playback.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-guided", title: "Use repeated listening to settle pitch and rhythm: guided practice",
     skillId: S_aivoMusic10MelodicDictation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-melodic-dictation","steps"],
@@ -538,10 +473,8 @@ const activities: Activity[] = [
   }, [
     "Review the Four-Hearing Dictation Protocol above. On Hearing 1, why should a student capture the meter, starting degree, and measure 2 & 4 cadence pitches BEFORE trying to write beat-by-beat notes in measure 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review the Four-Hearing Dictation Protocol above. On Hearing 1, why should a student capture the meter, starting degree, and measure 2 & 4 cadence pitches BEFORE trying to write beat-by-beat notes in measure 1? Answer with a single key word, number, tap, or card choice.",
-    "Review the Four-Hearing Dictation Protocol above. On Hearing 1, why should a student capture the meter, starting degree, and measure 2 & 4 cadence pitches BEFORE trying to write beat-by-beat notes in measure 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, review the Four-Hearing Dictation Protocol above. On Hearing 1, why should a student capture the meter, starting degree, and measure 2 & 4 cadence pitches BEFORE trying to write beat-by-beat notes in measure 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-independent", title: "Use repeated listening to settle pitch and rhythm: independent check",
     skillId: S_aivoMusic10MelodicDictation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-melodic-dictation"],
@@ -552,10 +485,8 @@ const activities: Activity[] = [
   }, [
     "During Hearing 3 of the G-major target melody, you have already written the rhythm for bar 1 (four quarter notes) and recognized that beats 1–3 climb stepwise from tonic (G4–A4–B4), then beat 4 jumps up to the dominant scale degree (5) before stepping down through C5–B4–A4 in bar 2. Which pitch belongs on beat 4 of bar 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During Hearing 3 of the G-major target melody, you have already written the rhythm for bar 1 (four quarter notes) and recognized that beats 1–3 climb stepwise from tonic (G4–A4–B4), then beat 4 jumps up to the dominant scale degree (5) before stepping down through C5–B4–A4 in bar 2. Which pitch belongs on beat 4 of bar 1? Answer with a single key word, number, tap, or card choice.",
-    "During Hearing 3 of the G-major target melody, you have already written the rhythm for bar 1 (four quarter notes) and recognized that beats 1–3 climb stepwise from tonic (G4–A4–B4), then beat 4 jumps up to the dominant scale degree (5) before stepping down through C5–B4–A4 in bar 2. Which pitch belongs on beat 4 of bar 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, during Hearing 3 of the G-major target melody, you have already written the rhythm for bar 1 (four quarter notes) and recognized that beats 1–3 climb stepwise from tonic (G4–A4–B4), then beat 4 jumps up to the dominant scale degree (5) before stepping down through C5–B4–A4 in bar 2. Which pitch belongs on beat 4 of bar 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-match", title: "Use repeated listening to settle pitch and rhythm: sort and match",
     skillId: S_aivoMusic10MelodicDictation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-melodic-dictation"],
@@ -571,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "Match each hearing pass (1 through 4) in a disciplined dictation session to its primary analytical task. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each hearing pass (1 through 4) in a disciplined dictation session to its primary analytical task. Tap, slide, or name each matching pair.",
-    "Match each hearing pass (1 through 4) in a disciplined dictation session to its primary analytical task. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, match each hearing pass (1 through 4) in a disciplined dictation session to its primary analytical task. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-check", title: "Use repeated listening to settle pitch and rhythm: formative check",
     skillId: S_aivoMusic10MelodicDictation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-melodic-dictation","rubric-cards"],
@@ -585,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "On Hearing 4 of a 4/4 dictation in F major (1 flat: Bb), a student inspects their draft of bar 3: quarter note A4, eighth note G4, quarter note F4, half note E4. What rhythmic error should they catch immediately before final submission? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Hearing 4 of a 4/4 dictation in F major (1 flat: Bb), a student inspects their draft of bar 3: quarter note A4, eighth note G4, quarter note F4, half note E4. What rhythmic error should they catch immediately before final submission? Answer with a single key word, number, tap, or card choice.",
-    "On Hearing 4 of a 4/4 dictation in F major (1 flat: Bb), a student inspects their draft of bar 3: quarter note A4, eighth note G4, quarter note F4, half note E4. What rhythmic error should they catch immediately before final submission? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, on Hearing 4 of a 4/4 dictation in F major (1 flat: Bb), a student inspects their draft of bar 3: quarter note A4, eighth note G4, quarter note F4, half note E4. What rhythmic error should they catch immediately before final submission? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-reteach", title: "Use repeated listening to settle pitch and rhythm: another way in",
     skillId: S_aivoMusic10MelodicDictation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-melodic-dictation","steps"],
@@ -597,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Picture sketching a bridge across a river in four quick passes. On Pass 1, you mark both riverbanks and the center pier (opening note, midpoint cadence, final tonic). On Pass 2, you lay down the evenly spaced road planks (the rhythmic skeleton above each bar). On Pass 3, you curve the suspension cables across those planks (the pitch contour and leaps). On Pass 4, you inspect every bolt to make sure the planks fit the bridge span exactly. Separating rhythm, frame, and pitch across four passes turns overwhelming sound into calm, solvable layers. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture sketching a bridge across a river in four quick passes. On Pass 1, you mark both riverbanks and the center pier (opening note, midpoint cadence, final tonic). On Pass 2, you lay down the evenly spaced road planks (the rhythmic skeleton above each bar). On Pass 3, you curve the suspension cables across those planks (the pitch contour and leaps). On Pass 4, you inspect every bolt to make sure the planks fit the bridge span exactly. Separating rhythm, frame, and pitch across four passes turns overwhelming sound into calm, solvable layers. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture sketching a bridge across a river in four quick passes. On Pass 1, you mark both riverbanks and the center pier (opening note, midpoint cadence, final tonic). On Pass 2, you lay down the evenly spaced road planks (the rhythmic skeleton above each bar). On Pass 3, you curve the suspension cables across those planks (the pitch contour and leaps). On Pass 4, you inspect every bolt to make sure the planks fit the bridge span exactly. Separating rhythm, frame, and pitch across four passes turns overwhelming sound into calm, solvable layers. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool mirroring the lesson board while reading aloud; no response is required yet. Say: Picture sketching a bridge across a river in four quick passes. On Pass 1, you mark both riverbanks and the center pier (opening note, midpoint cadence, final tonic). On Pass 2, you lay down the evenly spaced road planks (the rhythmic skeleton above each bar). On Pass 3, you curve the suspension cables across those planks (the pitch contour and leaps). On Pass 4, you inspect every bolt to make sure the planks fit the bridge span exactly. Separating rhythm, frame, and pitch across four passes turns overwhelming sound into calm, solvable layers.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-transfer", title: "Use repeated listening to settle pitch and rhythm: in a band-rehearsal riff transcription",
     skillId: S_aivoMusic10MelodicDictation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -612,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "Your jazz combo director plays a 4-bar diatonic horn line in Bb major four times so you can jot it down for rehearsal. You catch the 4/4 groove and final Bb4 on Hearing 1, and capture every dotted-quarter and eighth rhythm on Hearing 2. What is your highest-value focus for Hearing 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your jazz combo director plays a 4-bar diatonic horn line in Bb major four times so you can jot it down for rehearsal. You catch the 4/4 groove and final Bb4 on Hearing 1, and capture every dotted-quarter and eighth rhythm on Hearing 2. What is your highest-value focus for Hearing 3? Answer with a single key word, number, tap, or card choice.",
-    "Your jazz combo director plays a 4-bar diatonic horn line in Bb major four times so you can jot it down for rehearsal. You catch the 4/4 groove and final Bb4 on Hearing 1, and capture every dotted-quarter and eighth rhythm on Hearing 2. What is your highest-value focus for Hearing 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, your jazz combo director plays a 4-bar diatonic horn line in Bb major four times so you can jot it down for rehearsal. You catch the 4/4 groove and final Bb4 on Hearing 1, and capture every dotted-quarter and eighth rhythm on Hearing 2. What is your highest-value focus for Hearing 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-melodic-dictation-show", title: "Use repeated listening to settle pitch and rhythm: show what you know",
     skillId: S_aivoMusic10MelodicDictation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-melodic-dictation","rubric-cards","help-cards"],
@@ -627,10 +550,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a student's completed Hearing 4 verification check for a 4/4 dictation in D major (F#, C#): Rhythm skeleton totals 4 beats per bar; bar 1 rises 1–2–3–5 (D4–E4–F#4–A4); bar 2 steps down 4–3–2 (G4–F#4–E4 half); bar 3 moves 3–2–1–7 (F#4–E4–D4–C#4); bar 4 closes on whole note D4. Which evaluation is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a student's completed Hearing 4 verification check for a 4/4 dictation in D major (F#, C#): Rhythm skeleton totals 4 beats per bar; bar 1 rises 1–2–3–5 (D4–E4–F#4–A4); bar 2 steps down 4–3–2 (G4–F#4–E4 half); bar 3 moves 3–2–1–7 (F#4–E4–D4–C#4); bar 4 closes on whole note D4. Which evaluation is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a student's completed Hearing 4 verification check for a 4/4 dictation in D major (F#, C#): Rhythm skeleton totals 4 beats per bar; bar 1 rises 1–2–3–5 (D4–E4–F#4–A4); bar 2 steps down 4–3–2 (G4–F#4–E4 half); bar 3 moves 3–2–1–7 (F#4–E4–D4–C#4); bar 4 closes on whole note D4. Which evaluation is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-hearing dictation worksheet (staff + rhythm lane above), G-major tonic cue card, pencil, and keyboard or digital playback verification tool on the desk, inspect a student's completed Hearing 4 verification check for a 4/4 dictation in D major (F#, C#): Rhythm skeleton totals 4 beats per bar; bar 1 rises 1–2–3–5 (D4–E4–F#4–A4); bar 2 steps down 4–3–2 (G4–F#4–E4 half); bar 3 moves 3–2–1–7 (F#4–E4–D4–C#4); bar 4 closes on whole note D4. Which evaluation is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-instruction", title: "Plan a whole-work expressive arc: worked example",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes","steps"],
@@ -639,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "Shaping expression across an entire movement requires architectural thinking: if an ensemble spends its full volume too early, the true climax has nowhere left to go. Skilled performers and conductors protect dynamic headroom—starting softly enough in opening sections and pulling back deliberately after smaller local peaks so the primary climax stands unmistakably above everything else. During an extended eight-measure crescendo (like measures 17–24 above), pacing dynamics in deliberate steps (p → mp → mf → f) prevents premature peaking while allowing added orchestration and rising pitch register to magnify the arrival at fortissimo. Follow the worked example step by step; replay or pause any part before continuing.",
     "Shaping expression across an entire movement requires architectural thinking: if an ensemble spends its full volume too early, the true climax has nowhere left to go. Skilled performers and conductors protect dynamic headroom—starting softly enough in opening sections and pulling back deliberately after smaller local peaks so the primary climax stands unmistakably above everything else. During an extended eight-measure crescendo (like measures 17–24 above), pacing dynamics in deliberate steps (p → mp → mf → f) prevents premature peaking while allowing added orchestration and rising pitch register to magnify the arrival at fortissimo. Listen or read along; use a key word, tap, or card when ready.",
-    "Shaping expression across an entire movement requires architectural thinking: if an ensemble spends its full volume too early, the true climax has nowhere left to go. Skilled performers and conductors protect dynamic headroom—starting softly enough in opening sections and pulling back deliberately after smaller local peaks so the primary climax stands unmistakably above everything else. During an extended eight-measure crescendo (like measures 17–24 above), pacing dynamics in deliberate steps (p → mp → mf → f) prevents premature peaking while allowing added orchestration and rising pitch register to magnify the arrival at fortissimo. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards mirroring the lesson board while reading aloud; no response is required yet. Say: Shaping expression across an entire movement requires architectural thinking: if an ensemble spends its full volume too early, the true climax has nowhere left to go. Skilled performers and conductors protect dynamic headroom—starting softly enough in opening sections and pulling back deliberately after smaller local peaks so the primary climax stands unmistakably above everything else. During an extended eight-measure crescendo (like measures 17–24 above), pacing dynamics in deliberate steps (p → mp → mf → f) prevents premature peaking while allowing added orchestration and rising pitch register to magnify the arrival at fortissimo.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-guided", title: "Plan a whole-work expressive arc: guided practice",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes","steps"],
@@ -652,10 +571,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Section 2 (measures 9–16) and Section 3 (measures 17–24) of the Dynamic Architecture Map. Why is the deliberate pullback to piano in measures 15–16 crucial for the primary climax at measure 25? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Section 2 (measures 9–16) and Section 3 (measures 17–24) of the Dynamic Architecture Map. Why is the deliberate pullback to piano in measures 15–16 crucial for the primary climax at measure 25? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Section 2 (measures 9–16) and Section 3 (measures 17–24) of the Dynamic Architecture Map. Why is the deliberate pullback to piano in measures 15–16 crucial for the primary climax at measure 25? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, inspect Section 2 (measures 9–16) and Section 3 (measures 17–24) of the Dynamic Architecture Map. Why is the deliberate pullback to piano in measures 15–16 crucial for the primary climax at measure 25? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-independent", title: "Plan a whole-work expressive arc: independent check",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes"],
@@ -666,10 +583,8 @@ const activities: Activity[] = [
   }, [
     "During rehearsal of the 8-measure crescendo in mm. 17–24 (p → ff at m. 25), the ensemble hits full fortissimo by measure 20 and stays maxed out through measure 27. How does this premature peak weaken the piece's expressive arc? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During rehearsal of the 8-measure crescendo in mm. 17–24 (p → ff at m. 25), the ensemble hits full fortissimo by measure 20 and stays maxed out through measure 27. How does this premature peak weaken the piece's expressive arc? Answer with a single key word, number, tap, or card choice.",
-    "During rehearsal of the 8-measure crescendo in mm. 17–24 (p → ff at m. 25), the ensemble hits full fortissimo by measure 20 and stays maxed out through measure 27. How does this premature peak weaken the piece's expressive arc? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, during rehearsal of the 8-measure crescendo in mm. 17–24 (p → ff at m. 25), the ensemble hits full fortissimo by measure 20 and stays maxed out through measure 27. How does this premature peak weaken the piece's expressive arc? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-match", title: "Plan a whole-work expressive arc: sort and match",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes"],
@@ -685,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Match each measure span on the 32-bar Dynamic Architecture Map to its structural pacing function. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each measure span on the 32-bar Dynamic Architecture Map to its structural pacing function. Tap, slide, or name each matching pair.",
-    "Match each measure span on the 32-bar Dynamic Architecture Map to its structural pacing function. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, match each measure span on the 32-bar Dynamic Architecture Map to its structural pacing function. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-check", title: "Plan a whole-work expressive arc: formative check",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes","rubric-cards"],
@@ -699,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "A solo pianist (or digital score programmer) wants to avoid peaking too early during a 6-bar crescendo marked from p to ff. Which quantitative rehearsal plan keeps the build steady and controlled? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A solo pianist (or digital score programmer) wants to avoid peaking too early during a 6-bar crescendo marked from p to ff. Which quantitative rehearsal plan keeps the build steady and controlled? Answer with a single key word, number, tap, or card choice.",
-    "A solo pianist (or digital score programmer) wants to avoid peaking too early during a 6-bar crescendo marked from p to ff. Which quantitative rehearsal plan keeps the build steady and controlled? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, a solo pianist (or digital score programmer) wants to avoid peaking too early during a 6-bar crescendo marked from p to ff. Which quantitative rehearsal plan keeps the build steady and controlled? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-reteach", title: "Plan a whole-work expressive arc: another way in",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes","steps"],
@@ -711,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Imagine hiking toward a mountain summit with two smaller foothills along the trail. If you sprint up the first foothill at 100 percent effort, you arrive at the main summit exhausted and unable to rise any higher. Great musicians map dynamic elevation just like a trail guide: keep energy poised in the valley (pp–mp), crest the foothill modestly (mf), descend into the saddle (p) to catch your breath, and climb the final ridge in measured tiers so the summit (ff) truly towers over the entire landscape. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine hiking toward a mountain summit with two smaller foothills along the trail. If you sprint up the first foothill at 100 percent effort, you arrive at the main summit exhausted and unable to rise any higher. Great musicians map dynamic elevation just like a trail guide: keep energy poised in the valley (pp–mp), crest the foothill modestly (mf), descend into the saddle (p) to catch your breath, and climb the final ridge in measured tiers so the summit (ff) truly towers over the entire landscape. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine hiking toward a mountain summit with two smaller foothills along the trail. If you sprint up the first foothill at 100 percent effort, you arrive at the main summit exhausted and unable to rise any higher. Great musicians map dynamic elevation just like a trail guide: keep energy poised in the valley (pp–mp), crest the foothill modestly (mf), descend into the saddle (p) to catch your breath, and climb the final ridge in measured tiers so the summit (ff) truly towers over the entire landscape. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine hiking toward a mountain summit with two smaller foothills along the trail. If you sprint up the first foothill at 100 percent effort, you arrive at the main summit exhausted and unable to rise any higher. Great musicians map dynamic elevation just like a trail guide: keep energy poised in the valley (pp–mp), crest the foothill modestly (mf), descend into the saddle (p) to catch your breath, and climb the final ridge in measured tiers so the summit (ff) truly towers over the entire landscape.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-transfer", title: "Plan a whole-work expressive arc: in a concert-choir dress rehearsal",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -726,10 +635,8 @@ const activities: Activity[] = [
   }, [
     "Your choir performs a 4-minute ballad whose lyric centerpiece lands on bar 68 (marked ff). Earlier, bar 32 carries an emotional phrase marked mf with a brief swell. What direction ensures bar 68 remains the undisputed peak of the whole piece? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your choir performs a 4-minute ballad whose lyric centerpiece lands on bar 68 (marked ff). Earlier, bar 32 carries an emotional phrase marked mf with a brief swell. What direction ensures bar 68 remains the undisputed peak of the whole piece? Answer with a single key word, number, tap, or card choice.",
-    "Your choir performs a 4-minute ballad whose lyric centerpiece lands on bar 68 (marked ff). Earlier, bar 32 carries an emotional phrase marked mf with a brief swell. What direction ensures bar 68 remains the undisputed peak of the whole piece? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, your choir performs a 4-minute ballad whose lyric centerpiece lands on bar 68 (marked ff). Earlier, bar 32 carries an emotional phrase marked mf with a brief swell. What direction ensures bar 68 remains the undisputed peak of the whole piece? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-pace-long-climaxes-show", title: "Plan a whole-work expressive arc: show what you know",
     skillId: S_aivoMusic10PaceLongClimaxes, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-pace-long-climaxes","rubric-cards","help-cards"],
@@ -741,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Compare two dynamic roadmaps drawn onto a 40-bar orchestra piece whose composer placed the sole ff mark at bar 33: Plan A marks mm.1–12 pp–mp, mm.13–20 local peak mf tapering to p at m.22, mm.23–32 terraced build p→f, m.33 ff climax, mm.35–40 dim. to pp; Plan B plays mf–f everywhere from bar 5 onward. Which critique accurately distinguishes Plan A from Plan B? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two dynamic roadmaps drawn onto a 40-bar orchestra piece whose composer placed the sole ff mark at bar 33: Plan A marks mm.1–12 pp–mp, mm.13–20 local peak mf tapering to p at m.22, mm.23–32 terraced build p→f, m.33 ff climax, mm.35–40 dim. to pp; Plan B plays mf–f everywhere from bar 5 onward. Which critique accurately distinguishes Plan A from Plan B? Answer with a single key word, number, tap, or card choice.",
-    "Compare two dynamic roadmaps drawn onto a 40-bar orchestra piece whose composer placed the sole ff mark at bar 33: Plan A marks mm.1–12 pp–mp, mm.13–20 local peak mf tapering to p at m.22, mm.23–32 terraced build p→f, m.33 ff climax, mm.35–40 dim. to pp; Plan B plays mf–f everywhere from bar 5 onward. Which critique accurately distinguishes Plan A from Plan B? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 32-bar dynamic contour graph, orchestra/band full-score reduction, volume-fader/DAW automation strip, and AAC dynamic-tier cards on the desk, compare two dynamic roadmaps drawn onto a 40-bar orchestra piece whose composer placed the sole ff mark at bar 33: Plan A marks mm.1–12 pp–mp, mm.13–20 local peak mf tapering to p at m.22, mm.23–32 terraced build p→f, m.33 ff climax, mm.35–40 dim. to pp; Plan B plays mf–f everywhere from bar 5 onward. Which critique accurately distinguishes Plan A from Plan B? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-instruction", title: "Fit an irregular subdivision inside its written span: worked example",
     skillId: S_aivoMusic10PerformTuplets, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-perform-tuplets","steps"],
@@ -753,10 +658,8 @@ const activities: Activity[] = [
   }, [
     "A tuplet temporarily divides a fixed beat span into an irregular number of strictly equal parts without bending the underlying steady click. Reading any tuplet accurately begins with its ratio: an eighth-note triplet (3:2) spreads three equal notes evenly across one quarter-note beat; a quarter-note triplet (3:2 at the half-note level) spreads three equal notes cleanly across two beats; a sixteenth-note quintuplet (5:4) fits five even attacks into one beat; and in compound 6/8, a duplet (2:3) stretches two even notes across a dotted-quarter beat normally holding three. Because tuplets alter note density while keeping bar totals mathematically exact, anchoring the first attack squarely onto the click and spacing every interior note evenly prevents uneven 'galloping' rhythms. Follow the worked example step by step; replay or pause any part before continuing.",
     "A tuplet temporarily divides a fixed beat span into an irregular number of strictly equal parts without bending the underlying steady click. Reading any tuplet accurately begins with its ratio: an eighth-note triplet (3:2) spreads three equal notes evenly across one quarter-note beat; a quarter-note triplet (3:2 at the half-note level) spreads three equal notes cleanly across two beats; a sixteenth-note quintuplet (5:4) fits five even attacks into one beat; and in compound 6/8, a duplet (2:3) stretches two even notes across a dotted-quarter beat normally holding three. Because tuplets alter note density while keeping bar totals mathematically exact, anchoring the first attack squarely onto the click and spacing every interior note evenly prevents uneven 'galloping' rhythms. Listen or read along; use a key word, tap, or card when ready.",
-    "A tuplet temporarily divides a fixed beat span into an irregular number of strictly equal parts without bending the underlying steady click. Reading any tuplet accurately begins with its ratio: an eighth-note triplet (3:2) spreads three equal notes evenly across one quarter-note beat; a quarter-note triplet (3:2 at the half-note level) spreads three equal notes cleanly across two beats; a sixteenth-note quintuplet (5:4) fits five even attacks into one beat; and in compound 6/8, a duplet (2:3) stretches two even notes across a dotted-quarter beat normally holding three. Because tuplets alter note density while keeping bar totals mathematically exact, anchoring the first attack squarely onto the click and spacing every interior note evenly prevents uneven 'galloping' rhythms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device mirroring the lesson board while reading aloud; no response is required yet. Say: A tuplet temporarily divides a fixed beat span into an irregular number of strictly equal parts without bending the underlying steady click. Reading any tuplet accurately begins with its ratio: an eighth-note triplet (3:2) spreads three equal notes evenly across one quarter-note beat; a quarter-note triplet (3:2 at the half-note level) spreads three equal notes cleanly across two beats; a sixteenth-note quintuplet (5:4) fits five even attacks into one beat; and in compound 6/8, a duplet (2:3) stretches two even notes across a dotted-quarter beat normally holding three. Because tuplets alter note density while keeping bar totals mathematically exact, anchoring the first attack squarely onto the click and spacing every interior note evenly prevents uneven 'galloping' rhythms.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-guided", title: "Fit an irregular subdivision inside its written span: guided practice",
     skillId: S_aivoMusic10PerformTuplets, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-perform-tuplets","steps"],
@@ -766,10 +669,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Bar A in the Tuplet Reference Table (4/4 meter): beat 1 is a quarter note (1 beat), beat 2 is an eighth-note triplet (1 beat), and beats 3–4 contain a quarter-note triplet. How many beats does the quarter-note triplet span, and how long is each of its three notes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Bar A in the Tuplet Reference Table (4/4 meter): beat 1 is a quarter note (1 beat), beat 2 is an eighth-note triplet (1 beat), and beats 3–4 contain a quarter-note triplet. How many beats does the quarter-note triplet span, and how long is each of its three notes? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Bar A in the Tuplet Reference Table (4/4 meter): beat 1 is a quarter note (1 beat), beat 2 is an eighth-note triplet (1 beat), and beats 3–4 contain a quarter-note triplet. How many beats does the quarter-note triplet span, and how long is each of its three notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, inspect Bar A in the Tuplet Reference Table (4/4 meter): beat 1 is a quarter note (1 beat), beat 2 is an eighth-note triplet (1 beat), and beats 3–4 contain a quarter-note triplet. How many beats does the quarter-note triplet span, and how long is each of its three notes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-independent", title: "Fit an irregular subdivision inside its written span: independent check",
     skillId: S_aivoMusic10PerformTuplets, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-perform-tuplets"],
@@ -780,10 +681,8 @@ const activities: Activity[] = [
   }, [
     "A drummer programs a sixteenth-note quintuplet (5 equal notes in 1 beat) on beat 1 of a 4/4 bar, followed by two standard eighth notes on beat 2. What single note value completes beats 3–4 cleanly so the bar equals 4 beats? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drummer programs a sixteenth-note quintuplet (5 equal notes in 1 beat) on beat 1 of a 4/4 bar, followed by two standard eighth notes on beat 2. What single note value completes beats 3–4 cleanly so the bar equals 4 beats? Answer with a single key word, number, tap, or card choice.",
-    "A drummer programs a sixteenth-note quintuplet (5 equal notes in 1 beat) on beat 1 of a 4/4 bar, followed by two standard eighth notes on beat 2. What single note value completes beats 3–4 cleanly so the bar equals 4 beats? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, a drummer programs a sixteenth-note quintuplet (5 equal notes in 1 beat) on beat 1 of a 4/4 bar, followed by two standard eighth notes on beat 2. What single note value completes beats 3–4 cleanly so the bar equals 4 beats? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-match", title: "Fit an irregular subdivision inside its written span: sort and match",
     skillId: S_aivoMusic10PerformTuplets, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-perform-tuplets"],
@@ -799,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Match each tuplet figure to the exact written beat span it occupies against a steady pulse. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each tuplet figure to the exact written beat span it occupies against a steady pulse. Tap, slide, or name each matching pair.",
-    "Match each tuplet figure to the exact written beat span it occupies against a steady pulse. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, match each tuplet figure to the exact written beat span it occupies against a steady pulse. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-check", title: "Fit an irregular subdivision inside its written span: formative check",
     skillId: S_aivoMusic10PerformTuplets, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-perform-tuplets","rubric-cards"],
@@ -813,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "When practicing a quarter-note triplet across beats 1 and 2 of 4/4 (3 notes against 2 steady clicks), why does subdividing silent eighth-note triplets underneath (6 pulses: 1-2-3-4-5-6, attacking on 1, 3, and 5) guarantee exact placement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When practicing a quarter-note triplet across beats 1 and 2 of 4/4 (3 notes against 2 steady clicks), why does subdividing silent eighth-note triplets underneath (6 pulses: 1-2-3-4-5-6, attacking on 1, 3, and 5) guarantee exact placement? Answer with a single key word, number, tap, or card choice.",
-    "When practicing a quarter-note triplet across beats 1 and 2 of 4/4 (3 notes against 2 steady clicks), why does subdividing silent eighth-note triplets underneath (6 pulses: 1-2-3-4-5-6, attacking on 1, 3, and 5) guarantee exact placement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, when practicing a quarter-note triplet across beats 1 and 2 of 4/4 (3 notes against 2 steady clicks), why does subdividing silent eighth-note triplets underneath (6 pulses: 1-2-3-4-5-6, attacking on 1, 3, and 5) guarantee exact placement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-reteach", title: "Fit an irregular subdivision inside its written span: another way in",
     skillId: S_aivoMusic10PerformTuplets, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-perform-tuplets","steps"],
@@ -825,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Picture stretching a rubber band across two fixed thumbtacks on a wooden board—the tacks are the steady metronome clicks, and they never move. Standard subdivision marks the halfway point cleanly between tacks; an eighth-note triplet places three evenly spaced beads between two adjacent tacks; a quintuplet spaces five equal beads across that exact same gap; and a quarter-note triplet stretches three equal beads across TWO gaps at once. Using a DAW piano-roll grid or a lowest-common-multiple chant (like '1-2-3-4-5-6' for 3-against-2) lets you see and feel exact spacing without rushing or dragging the click. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture stretching a rubber band across two fixed thumbtacks on a wooden board—the tacks are the steady metronome clicks, and they never move. Standard subdivision marks the halfway point cleanly between tacks; an eighth-note triplet places three evenly spaced beads between two adjacent tacks; a quintuplet spaces five equal beads across that exact same gap; and a quarter-note triplet stretches three equal beads across TWO gaps at once. Using a DAW piano-roll grid or a lowest-common-multiple chant (like '1-2-3-4-5-6' for 3-against-2) lets you see and feel exact spacing without rushing or dragging the click. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture stretching a rubber band across two fixed thumbtacks on a wooden board—the tacks are the steady metronome clicks, and they never move. Standard subdivision marks the halfway point cleanly between tacks; an eighth-note triplet places three evenly spaced beads between two adjacent tacks; a quintuplet spaces five equal beads across that exact same gap; and a quarter-note triplet stretches three equal beads across TWO gaps at once. Using a DAW piano-roll grid or a lowest-common-multiple chant (like '1-2-3-4-5-6' for 3-against-2) lets you see and feel exact spacing without rushing or dragging the click. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device mirroring the lesson board while reading aloud; no response is required yet. Say: Picture stretching a rubber band across two fixed thumbtacks on a wooden board—the tacks are the steady metronome clicks, and they never move. Standard subdivision marks the halfway point cleanly between tacks; an eighth-note triplet places three evenly spaced beads between two adjacent tacks; a quintuplet spaces five equal beads across that exact same gap; and a quarter-note triplet stretches three equal beads across TWO gaps at once. Using a DAW piano-roll grid or a lowest-common-multiple chant (like '1-2-3-4-5-6' for 3-against-2) lets you see and feel exact spacing without rushing or dragging the click.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-transfer", title: "Fit an irregular subdivision inside its written span: in a film-score MIDI quantization check",
     skillId: S_aivoMusic10PerformTuplets, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -840,10 +733,8 @@ const activities: Activity[] = [
   }, [
     "You record a harp flourish in 6/8 (compound duple: two dotted-quarter beats per bar) where beat 1 plays three normal eighth notes and beat 2 plays a smooth duplet (2 equal notes across the dotted-quarter beat). Your DAW quantizes beat 2 onto a regular 3-eighth grid by mistake, making it sound lopsided (2+1). How do you fix the DAW grid for beat 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You record a harp flourish in 6/8 (compound duple: two dotted-quarter beats per bar) where beat 1 plays three normal eighth notes and beat 2 plays a smooth duplet (2 equal notes across the dotted-quarter beat). Your DAW quantizes beat 2 onto a regular 3-eighth grid by mistake, making it sound lopsided (2+1). How do you fix the DAW grid for beat 2? Answer with a single key word, number, tap, or card choice.",
-    "You record a harp flourish in 6/8 (compound duple: two dotted-quarter beats per bar) where beat 1 plays three normal eighth notes and beat 2 plays a smooth duplet (2 equal notes across the dotted-quarter beat). Your DAW quantizes beat 2 onto a regular 3-eighth grid by mistake, making it sound lopsided (2+1). How do you fix the DAW grid for beat 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, you record a harp flourish in 6/8 (compound duple: two dotted-quarter beats per bar) where beat 1 plays three normal eighth notes and beat 2 plays a smooth duplet (2 equal notes across the dotted-quarter beat). Your DAW quantizes beat 2 onto a regular 3-eighth grid by mistake, making it sound lopsided (2+1). How do you fix the DAW grid for beat 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-perform-tuplets-show", title: "Fit an irregular subdivision inside its written span: show what you know",
     skillId: S_aivoMusic10PerformTuplets, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-perform-tuplets","rubric-cards","help-cards"],
@@ -855,10 +746,8 @@ const activities: Activity[] = [
   }, [
     "Inspect two rhythmic explanations for a 4/4 bar containing [beat 1: eighth-note triplet | beat 2: sixteenth-note quintuplet | beats 3–4: quarter-note triplet]. Explanation X says the bar contains 4 beats (1 + 1 + 2) with 3 even attacks on beat 1, 5 even attacks on beat 2, and 3 even attacks spread evenly across beats 3–4; Explanation Y says the bar contains 11 beats because there are 11 total noteheads. Which explanation is musically sound? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect two rhythmic explanations for a 4/4 bar containing [beat 1: eighth-note triplet | beat 2: sixteenth-note quintuplet | beats 3–4: quarter-note triplet]. Explanation X says the bar contains 4 beats (1 + 1 + 2) with 3 even attacks on beat 1, 5 even attacks on beat 2, and 3 even attacks spread evenly across beats 3–4; Explanation Y says the bar contains 11 beats because there are 11 total noteheads. Which explanation is musically sound? Answer with a single key word, number, tap, or card choice.",
-    "Inspect two rhythmic explanations for a 4/4 bar containing [beat 1: eighth-note triplet | beat 2: sixteenth-note quintuplet | beats 3–4: quarter-note triplet]. Explanation X says the bar contains 4 beats (1 + 1 + 2) with 3 even attacks on beat 1, 5 even attacks on beat 2, and 3 even attacks spread evenly across beats 3–4; Explanation Y says the bar contains 11 beats because there are 11 total noteheads. Which explanation is musically sound? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tuplet subdivision ratio grid, DAW piano-roll quantize comparison view, steady click-track reference, and percussion pad or switch-trigger device on the desk, inspect two rhythmic explanations for a 4/4 bar containing [beat 1: eighth-note triplet | beat 2: sixteenth-note quintuplet | beats 3–4: quarter-note triplet]. Explanation X says the bar contains 4 beats (1 + 1 + 2) with 3 even attacks on beat 1, 5 even attacks on beat 2, and 3 even attacks spread evenly across beats 3–4; Explanation Y says the bar contains 11 beats because there are 11 total noteheads. Which explanation is musically sound? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-instruction", title: "Shape a complete recorded production: worked example",
     skillId: S_aivoMusic10ProduceFullTrack, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-produce-full-track","steps"],
@@ -867,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Producing a complete track in a Digital Audio Workstation (DAW) unites songwriting structure with audio engineering craft. First, an intentional section roadmap—such as Intro, Verse, Chorus, Bridge, and Outro—guides listener energy through tension, payoff, and contrast. Second, clean gain staging and frequency/stereo separation prevent a crowded, muddy mix: anchoring kick, bass, and lead center while panning chord instruments wider and applying high-pass filtering (~100–120 Hz) to non-bass tracks keeps low frequencies uncluttered and preserves master headroom below 0 dBFS to avoid harsh digital clipping. Finally, programming time-based automation—filter sweeps, subtle chorus volume lifts, and reverb swells—gives a digital production dynamic life across every transition. Follow the worked example step by step; replay or pause any part before continuing.",
     "Producing a complete track in a Digital Audio Workstation (DAW) unites songwriting structure with audio engineering craft. First, an intentional section roadmap—such as Intro, Verse, Chorus, Bridge, and Outro—guides listener energy through tension, payoff, and contrast. Second, clean gain staging and frequency/stereo separation prevent a crowded, muddy mix: anchoring kick, bass, and lead center while panning chord instruments wider and applying high-pass filtering (~100–120 Hz) to non-bass tracks keeps low frequencies uncluttered and preserves master headroom below 0 dBFS to avoid harsh digital clipping. Finally, programming time-based automation—filter sweeps, subtle chorus volume lifts, and reverb swells—gives a digital production dynamic life across every transition. Listen or read along; use a key word, tap, or card when ready.",
-    "Producing a complete track in a Digital Audio Workstation (DAW) unites songwriting structure with audio engineering craft. First, an intentional section roadmap—such as Intro, Verse, Chorus, Bridge, and Outro—guides listener energy through tension, payoff, and contrast. Second, clean gain staging and frequency/stereo separation prevent a crowded, muddy mix: anchoring kick, bass, and lead center while panning chord instruments wider and applying high-pass filtering (~100–120 Hz) to non-bass tracks keeps low frequencies uncluttered and preserves master headroom below 0 dBFS to avoid harsh digital clipping. Finally, programming time-based automation—filter sweeps, subtle chorus volume lifts, and reverb swells—gives a digital production dynamic life across every transition. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station mirroring the lesson board while reading aloud; no response is required yet. Say: Producing a complete track in a Digital Audio Workstation (DAW) unites songwriting structure with audio engineering craft. First, an intentional section roadmap—such as Intro, Verse, Chorus, Bridge, and Outro—guides listener energy through tension, payoff, and contrast. Second, clean gain staging and frequency/stereo separation prevent a crowded, muddy mix: anchoring kick, bass, and lead center while panning chord instruments wider and applying high-pass filtering (~100–120 Hz) to non-bass tracks keeps low frequencies uncluttered and preserves master headroom below 0 dBFS to avoid harsh digital clipping. Finally, programming time-based automation—filter sweeps, subtle chorus volume lifts, and reverb swells—gives a digital production dynamic life across every transition.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-guided", title: "Shape a complete recorded production: guided practice",
     skillId: S_aivoMusic10ProduceFullTrack, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-produce-full-track","steps"],
@@ -880,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Track 3 (Rhythm Keys / Guitars) on the DAW Production Blueprint. Why does the producer place a High-Pass Filter (HPF) at 110 Hz on the keys and guitars while leaving the Bass and Kick unfiltered in the low range? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Track 3 (Rhythm Keys / Guitars) on the DAW Production Blueprint. Why does the producer place a High-Pass Filter (HPF) at 110 Hz on the keys and guitars while leaving the Bass and Kick unfiltered in the low range? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Track 3 (Rhythm Keys / Guitars) on the DAW Production Blueprint. Why does the producer place a High-Pass Filter (HPF) at 110 Hz on the keys and guitars while leaving the Bass and Kick unfiltered in the low range? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, inspect Track 3 (Rhythm Keys / Guitars) on the DAW Production Blueprint. Why does the producer place a High-Pass Filter (HPF) at 110 Hz on the keys and guitars while leaving the Bass and Kick unfiltered in the low range? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-independent", title: "Shape a complete recorded production: independent check",
     skillId: S_aivoMusic10ProduceFullTrack, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-produce-full-track"],
@@ -894,10 +779,8 @@ const activities: Activity[] = [
   }, [
     "During final mixing of your 64-bar session, the Master Bus meter flashes red at +2.4 dBFS during the Final Chorus, introducing harsh digital distortion. Which engineering adjustment restores clean headroom while keeping your internal track balance intact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During final mixing of your 64-bar session, the Master Bus meter flashes red at +2.4 dBFS during the Final Chorus, introducing harsh digital distortion. Which engineering adjustment restores clean headroom while keeping your internal track balance intact? Answer with a single key word, number, tap, or card choice.",
-    "During final mixing of your 64-bar session, the Master Bus meter flashes red at +2.4 dBFS during the Final Chorus, introducing harsh digital distortion. Which engineering adjustment restores clean headroom while keeping your internal track balance intact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, during final mixing of your 64-bar session, the Master Bus meter flashes red at +2.4 dBFS during the Final Chorus, introducing harsh digital distortion. Which engineering adjustment restores clean headroom while keeping your internal track balance intact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-match", title: "Shape a complete recorded production: sort and match",
     skillId: S_aivoMusic10ProduceFullTrack, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-produce-full-track"],
@@ -913,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Match each DAW production move to the musical or sonic problem it resolves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each DAW production move to the musical or sonic problem it resolves. Tap, slide, or name each matching pair.",
-    "Match each DAW production move to the musical or sonic problem it resolves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, match each DAW production move to the musical or sonic problem it resolves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-check", title: "Shape a complete recorded production: formative check",
     skillId: S_aivoMusic10ProduceFullTrack, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-produce-full-track","rubric-cards"],
@@ -927,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "A student builds a 64-bar track where all eight tracks play at identical fader volumes with zero section dropouts and zero automation from bar 1 to bar 64. Why do peers say the finished mix feels flat despite strong chord progressions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student builds a 64-bar track where all eight tracks play at identical fader volumes with zero section dropouts and zero automation from bar 1 to bar 64. Why do peers say the finished mix feels flat despite strong chord progressions? Answer with a single key word, number, tap, or card choice.",
-    "A student builds a 64-bar track where all eight tracks play at identical fader volumes with zero section dropouts and zero automation from bar 1 to bar 64. Why do peers say the finished mix feels flat despite strong chord progressions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, a student builds a 64-bar track where all eight tracks play at identical fader volumes with zero section dropouts and zero automation from bar 1 to bar 64. Why do peers say the finished mix feels flat despite strong chord progressions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-reteach", title: "Shape a complete recorded production: another way in",
     skillId: S_aivoMusic10ProduceFullTrack, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-produce-full-track","steps"],
@@ -939,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "Think of mixing a full DAW track like curating a three-dimensional museum gallery. Left-to-right panning places exhibits across the width of the room so nothing piles up in the middle; EQ filtering assigns each instrument its own vertical shelf height (bass on the floor, keys in the middle, shimmering cymbals up high); fader balance puts the star exhibit (the lead) spotlighted in front; and automation acts as the lighting operator dimming and brightening smoothly as visitors walk from the Intro foyer into the grand Final Chorus hall. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of mixing a full DAW track like curating a three-dimensional museum gallery. Left-to-right panning places exhibits across the width of the room so nothing piles up in the middle; EQ filtering assigns each instrument its own vertical shelf height (bass on the floor, keys in the middle, shimmering cymbals up high); fader balance puts the star exhibit (the lead) spotlighted in front; and automation acts as the lighting operator dimming and brightening smoothly as visitors walk from the Intro foyer into the grand Final Chorus hall. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of mixing a full DAW track like curating a three-dimensional museum gallery. Left-to-right panning places exhibits across the width of the room so nothing piles up in the middle; EQ filtering assigns each instrument its own vertical shelf height (bass on the floor, keys in the middle, shimmering cymbals up high); fader balance puts the star exhibit (the lead) spotlighted in front; and automation acts as the lighting operator dimming and brightening smoothly as visitors walk from the Intro foyer into the grand Final Chorus hall. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station mirroring the lesson board while reading aloud; no response is required yet. Say: Think of mixing a full DAW track like curating a three-dimensional museum gallery. Left-to-right panning places exhibits across the width of the room so nothing piles up in the middle; EQ filtering assigns each instrument its own vertical shelf height (bass on the floor, keys in the middle, shimmering cymbals up high); fader balance puts the star exhibit (the lead) spotlighted in front; and automation acts as the lighting operator dimming and brightening smoothly as visitors walk from the Intro foyer into the grand Final Chorus hall.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-transfer", title: "Shape a complete recorded production: in a school podcast-theme commission",
     skillId: S_aivoMusic10ProduceFullTrack, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -954,10 +831,8 @@ const activities: Activity[] = [
   }, [
     "You are commissioned to produce a 48-bar instrumental theme for your school's science podcast, with a quiet spoken-intro bed in bars 9–24 and a punchy full-band outro in bars 41–48. Which DAW automation plan fulfills the brief cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are commissioned to produce a 48-bar instrumental theme for your school's science podcast, with a quiet spoken-intro bed in bars 9–24 and a punchy full-band outro in bars 41–48. Which DAW automation plan fulfills the brief cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You are commissioned to produce a 48-bar instrumental theme for your school's science podcast, with a quiet spoken-intro bed in bars 9–24 and a punchy full-band outro in bars 41–48. Which DAW automation plan fulfills the brief cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, you are commissioned to produce a 48-bar instrumental theme for your school's science podcast, with a quiet spoken-intro bed in bars 9–24 and a punchy full-band outro in bars 41–48. Which DAW automation plan fulfills the brief cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-produce-full-track-show", title: "Shape a complete recorded production: show what you know",
     skillId: S_aivoMusic10ProduceFullTrack, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-produce-full-track","rubric-cards","help-cards"],
@@ -969,10 +844,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate a peer's DAW bounce checklist before exporting their finished track: (1) Clear Intro–Verse–Chorus–Bridge–Outro form; (2) Kick, Bass, and Lead centered with chords panned L/R and HPF at 110 Hz; (3) Volume and filter automation shaping transitions; (4) Master peaks at -4.2 dBFS with zero clipping. Which assessment is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate a peer's DAW bounce checklist before exporting their finished track: (1) Clear Intro–Verse–Chorus–Bridge–Outro form; (2) Kick, Bass, and Lead centered with chords panned L/R and HPF at 110 Hz; (3) Volume and filter automation shaping transitions; (4) Master peaks at -4.2 dBFS with zero clipping. Which assessment is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate a peer's DAW bounce checklist before exporting their finished track: (1) Clear Intro–Verse–Chorus–Bridge–Outro form; (2) Kick, Bass, and Lead centered with chords panned L/R and HPF at 110 Hz; (3) Volume and filter automation shaping transitions; (4) Master peaks at -4.2 dBFS with zero clipping. Which assessment is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DAW 64-bar session blueprint, multitrack mixer & EQ diagram, automation lane reference, and accessible MIDI/switch controller or mouse/keyboard DAW station on the desk, evaluate a peer's DAW bounce checklist before exporting their finished track: (1) Clear Intro–Verse–Chorus–Bridge–Outro form; (2) Kick, Bass, and Lead centered with chords panned L/R and HPF at 110 Hz; (3) Volume and filter automation shaping transitions; (4) Master peaks at -4.2 dBFS with zero clipping. Which assessment is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-instruction", title: "Realize a tune and accompaniment from a compact chart: worked example",
     skillId: S_aivoMusic10ReadLeadSheets, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-read-lead-sheets","steps"],
@@ -981,10 +854,8 @@ const activities: Activity[] = [
   }, [
     "A lead sheet condenses an entire song onto one readable page: the single melody staff sits in the center, while chord symbols printed directly above specific beats tell accompanists (on piano, guitar, ukulele, bass, harp, or digital MIDI chord controllers) what harmony to realize. Decoding chord symbols fluently means spotting the exact quality suffix—distinguishing major seventh (Cmaj7: C–E–G–B), minor seventh (Dm7: D–F–A–C), and dominant seventh (G7: G–B–D–F)—and reading slash chords accurately as 'chord on the left over bass note on the right' (C/E puts E in the bass beneath a C-major triad to create a smooth walking bass line C → E → F). Musical realization balances steady rhythmic comping with clear register spacing so the accompaniment supports the melody without colliding with it. Follow the worked example step by step; replay or pause any part before continuing.",
     "A lead sheet condenses an entire song onto one readable page: the single melody staff sits in the center, while chord symbols printed directly above specific beats tell accompanists (on piano, guitar, ukulele, bass, harp, or digital MIDI chord controllers) what harmony to realize. Decoding chord symbols fluently means spotting the exact quality suffix—distinguishing major seventh (Cmaj7: C–E–G–B), minor seventh (Dm7: D–F–A–C), and dominant seventh (G7: G–B–D–F)—and reading slash chords accurately as 'chord on the left over bass note on the right' (C/E puts E in the bass beneath a C-major triad to create a smooth walking bass line C → E → F). Musical realization balances steady rhythmic comping with clear register spacing so the accompaniment supports the melody without colliding with it. Listen or read along; use a key word, tap, or card when ready.",
-    "A lead sheet condenses an entire song onto one readable page: the single melody staff sits in the center, while chord symbols printed directly above specific beats tell accompanists (on piano, guitar, ukulele, bass, harp, or digital MIDI chord controllers) what harmony to realize. Decoding chord symbols fluently means spotting the exact quality suffix—distinguishing major seventh (Cmaj7: C–E–G–B), minor seventh (Dm7: D–F–A–C), and dominant seventh (G7: G–B–D–F)—and reading slash chords accurately as 'chord on the left over bass note on the right' (C/E puts E in the bass beneath a C-major triad to create a smooth walking bass line C → E → F). Musical realization balances steady rhythmic comping with clear register spacing so the accompaniment supports the melody without colliding with it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards mirroring the lesson board while reading aloud; no response is required yet. Say: A lead sheet condenses an entire song onto one readable page: the single melody staff sits in the center, while chord symbols printed directly above specific beats tell accompanists (on piano, guitar, ukulele, bass, harp, or digital MIDI chord controllers) what harmony to realize. Decoding chord symbols fluently means spotting the exact quality suffix—distinguishing major seventh (Cmaj7: C–E–G–B), minor seventh (Dm7: D–F–A–C), and dominant seventh (G7: G–B–D–F)—and reading slash chords accurately as 'chord on the left over bass note on the right' (C/E puts E in the bass beneath a C-major triad to create a smooth walking bass line C → E → F). Musical realization balances steady rhythmic comping with clear register spacing so the accompaniment supports the melody without colliding with it.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-guided", title: "Realize a tune and accompaniment from a compact chart: guided practice",
     skillId: S_aivoMusic10ReadLeadSheets, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-read-lead-sheets","steps"],
@@ -994,10 +865,8 @@ const activities: Activity[] = [
   }, [
     "Inspect measures 1 through 3 of the 'Harbor Lights' Lead Sheet (| Cmaj7 | C/E | Fmaj7 |). What exact bass-note motion and chord spelling does the slash chord C/E specify in measure 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect measures 1 through 3 of the 'Harbor Lights' Lead Sheet (| Cmaj7 | C/E | Fmaj7 |). What exact bass-note motion and chord spelling does the slash chord C/E specify in measure 2? Answer with a single key word, number, tap, or card choice.",
-    "Inspect measures 1 through 3 of the 'Harbor Lights' Lead Sheet (| Cmaj7 | C/E | Fmaj7 |). What exact bass-note motion and chord spelling does the slash chord C/E specify in measure 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, inspect measures 1 through 3 of the 'Harbor Lights' Lead Sheet (| Cmaj7 | C/E | Fmaj7 |). What exact bass-note motion and chord spelling does the slash chord C/E specify in measure 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-independent", title: "Realize a tune and accompaniment from a compact chart: independent check",
     skillId: S_aivoMusic10ReadLeadSheets, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-read-lead-sheets"],
@@ -1008,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "Compare two seventh-chord symbols in the chart: Cmaj7 (m. 1) and G7 (m. 4). What pitch difference separates a 'maj7' chord quality from a plain '7' (dominant seventh) chord quality? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two seventh-chord symbols in the chart: Cmaj7 (m. 1) and G7 (m. 4). What pitch difference separates a 'maj7' chord quality from a plain '7' (dominant seventh) chord quality? Answer with a single key word, number, tap, or card choice.",
-    "Compare two seventh-chord symbols in the chart: Cmaj7 (m. 1) and G7 (m. 4). What pitch difference separates a 'maj7' chord quality from a plain '7' (dominant seventh) chord quality? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, compare two seventh-chord symbols in the chart: Cmaj7 (m. 1) and G7 (m. 4). What pitch difference separates a 'maj7' chord quality from a plain '7' (dominant seventh) chord quality? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-match", title: "Realize a tune and accompaniment from a compact chart: sort and match",
     skillId: S_aivoMusic10ReadLeadSheets, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-read-lead-sheets"],
@@ -1027,10 +894,8 @@ const activities: Activity[] = [
   }, [
     "Match each lead-sheet chord symbol to its exact pitch spelling and bass assignment. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each lead-sheet chord symbol to its exact pitch spelling and bass assignment. Tap, slide, or name each matching pair.",
-    "Match each lead-sheet chord symbol to its exact pitch spelling and bass assignment. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, match each lead-sheet chord symbol to its exact pitch spelling and bass assignment. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-check", title: "Realize a tune and accompaniment from a compact chart: formative check",
     skillId: S_aivoMusic10ReadLeadSheets, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-read-lead-sheets","rubric-cards"],
@@ -1041,10 +906,8 @@ const activities: Activity[] = [
   }, [
     "While realizing 'Harbor Lights' on keyboard (melody in E4–D5), a student plays dense four-note block chords in the exact same octave (C4–E4–G4–B4) loudly on every beat, obscuring the tune. Which voicing adjustment fixes the realization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While realizing 'Harbor Lights' on keyboard (melody in E4–D5), a student plays dense four-note block chords in the exact same octave (C4–E4–G4–B4) loudly on every beat, obscuring the tune. Which voicing adjustment fixes the realization? Answer with a single key word, number, tap, or card choice.",
-    "While realizing 'Harbor Lights' on keyboard (melody in E4–D5), a student plays dense four-note block chords in the exact same octave (C4–E4–G4–B4) loudly on every beat, obscuring the tune. Which voicing adjustment fixes the realization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, while realizing 'Harbor Lights' on keyboard (melody in E4–D5), a student plays dense four-note block chords in the exact same octave (C4–E4–G4–B4) loudly on every beat, obscuring the tune. Which voicing adjustment fixes the realization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-reteach", title: "Realize a tune and accompaniment from a compact chart: another way in",
     skillId: S_aivoMusic10ReadLeadSheets, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-read-lead-sheets","steps"],
@@ -1053,10 +916,8 @@ const activities: Activity[] = [
   }, [
     "Think of a lead sheet like a chef's recipe card rather than a pre-packaged frozen dinner: the melody is the signature dish, and the chord symbols are the exact spice blends you assemble fresh to taste. Always read every symbol left to right: root letter first, quality second (blank = major triad, m = minor, 7 = dominant seventh, maj7 = major seventh), and any slash note last as the bass foundation. Keeping your accompaniment rhythm groovy and tucked neatly below the melody's octave lets tune and chords lock together effortlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a lead sheet like a chef's recipe card rather than a pre-packaged frozen dinner: the melody is the signature dish, and the chord symbols are the exact spice blends you assemble fresh to taste. Always read every symbol left to right: root letter first, quality second (blank = major triad, m = minor, 7 = dominant seventh, maj7 = major seventh), and any slash note last as the bass foundation. Keeping your accompaniment rhythm groovy and tucked neatly below the melody's octave lets tune and chords lock together effortlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a lead sheet like a chef's recipe card rather than a pre-packaged frozen dinner: the melody is the signature dish, and the chord symbols are the exact spice blends you assemble fresh to taste. Always read every symbol left to right: root letter first, quality second (blank = major triad, m = minor, 7 = dominant seventh, maj7 = major seventh), and any slash note last as the bass foundation. Keeping your accompaniment rhythm groovy and tucked neatly below the melody's octave lets tune and chords lock together effortlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a lead sheet like a chef's recipe card rather than a pre-packaged frozen dinner: the melody is the signature dish, and the chord symbols are the exact spice blends you assemble fresh to taste. Always read every symbol left to right: root letter first, quality second (blank = major triad, m = minor, 7 = dominant seventh, maj7 = major seventh), and any slash note last as the bass foundation. Keeping your accompaniment rhythm groovy and tucked neatly below the melody's octave lets tune and chords lock together effortlessly.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-transfer", title: "Realize a tune and accompaniment from a compact chart: at a jazz-combo jam session",
     skillId: S_aivoMusic10ReadLeadSheets, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -1068,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "A bassist and pianist sit down to sight-read a brand-new 4-bar standard turnaround in F major: | Fmaj7 | Dm7 | Gm7 | C7 |. Which exact pitch spellings keep both players harmonized without clashing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bassist and pianist sit down to sight-read a brand-new 4-bar standard turnaround in F major: | Fmaj7 | Dm7 | Gm7 | C7 |. Which exact pitch spellings keep both players harmonized without clashing? Answer with a single key word, number, tap, or card choice.",
-    "A bassist and pianist sit down to sight-read a brand-new 4-bar standard turnaround in F major: | Fmaj7 | Dm7 | Gm7 | C7 |. Which exact pitch spellings keep both players harmonized without clashing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, a bassist and pianist sit down to sight-read a brand-new 4-bar standard turnaround in F major: | Fmaj7 | Dm7 | Gm7 | C7 |. Which exact pitch spellings keep both players harmonized without clashing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-read-lead-sheets-show", title: "Realize a tune and accompaniment from a compact chart: show what you know",
     skillId: S_aivoMusic10ReadLeadSheets, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-read-lead-sheets","rubric-cards","help-cards"],
@@ -1083,10 +942,8 @@ const activities: Activity[] = [
   }, [
     "A student prepares a solo keyboard/MIDI lead-sheet plan for | Cmaj7 | C/E | Fmaj7 | G7 |: right hand plays the printed E4–D5 tune legato; left hand plays bass roots C2 → E2 → F2 → G2 with compact middle-register comping (E–G–B, C–G, A–C–E, B–D–F) on syncopated beats. Which evaluation describes this realization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student prepares a solo keyboard/MIDI lead-sheet plan for | Cmaj7 | C/E | Fmaj7 | G7 |: right hand plays the printed E4–D5 tune legato; left hand plays bass roots C2 → E2 → F2 → G2 with compact middle-register comping (E–G–B, C–G, A–C–E, B–D–F) on syncopated beats. Which evaluation describes this realization? Answer with a single key word, number, tap, or card choice.",
-    "A student prepares a solo keyboard/MIDI lead-sheet plan for | Cmaj7 | C/E | Fmaj7 | G7 |: right hand plays the printed E4–D5 tune legato; left hand plays bass roots C2 → E2 → F2 → G2 with compact middle-register comping (E–G–B, C–G, A–C–E, B–D–F) on syncopated beats. Which evaluation describes this realization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8-bar lead-sheet chart with chord symbols, chord-spelling reference strip (maj7, m7, 7, slash chords), keyboard/guitar/MIDI chord pad, and AAC chord-quality cards on the desk, a student prepares a solo keyboard/MIDI lead-sheet plan for | Cmaj7 | C/E | Fmaj7 | G7 |: right hand plays the printed E4–D5 tune legato; left hand plays bass roots C2 → E2 → F2 → G2 with compact middle-register comping (E–G–B, C–G, A–C–E, B–D–F) on syncopated beats. Which evaluation describes this realization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-instruction", title: "Read the raised leading tone in a minor melody: worked example",
     skillId: S_aivoMusic10SightSingMinor, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-sight-sing-minor","steps"],
@@ -1095,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Sight-reading melodies in minor keys—using voice, instrument, keyboard, or digital pitch controller—demands instant awareness of the raised seventh scale degree, the leading tone. Unlike major keys, where the leading tone is baked into the key signature, minor keys require a printed accidental right beside scale degree 7 whenever the harmony shifts to dominant (V) or approaches a tonic resolution. In sharp or neutral minor keys like A minor, E minor, and D minor, that accidental is a sharp (G#, D#, C#); in flat minor keys like C minor (where Bb sits in the signature), raising degree 7 requires a natural sign (B♮). Spotting that raised 7th during your pre-read—and anticipating the wider 3-semitone augmented second whenever ♭6 moves straight to raised 7 (like C5 → D#5 in E minor)—keeps pitch intonation rock-solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sight-reading melodies in minor keys—using voice, instrument, keyboard, or digital pitch controller—demands instant awareness of the raised seventh scale degree, the leading tone. Unlike major keys, where the leading tone is baked into the key signature, minor keys require a printed accidental right beside scale degree 7 whenever the harmony shifts to dominant (V) or approaches a tonic resolution. In sharp or neutral minor keys like A minor, E minor, and D minor, that accidental is a sharp (G#, D#, C#); in flat minor keys like C minor (where Bb sits in the signature), raising degree 7 requires a natural sign (B♮). Spotting that raised 7th during your pre-read—and anticipating the wider 3-semitone augmented second whenever ♭6 moves straight to raised 7 (like C5 → D#5 in E minor)—keeps pitch intonation rock-solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Sight-reading melodies in minor keys—using voice, instrument, keyboard, or digital pitch controller—demands instant awareness of the raised seventh scale degree, the leading tone. Unlike major keys, where the leading tone is baked into the key signature, minor keys require a printed accidental right beside scale degree 7 whenever the harmony shifts to dominant (V) or approaches a tonic resolution. In sharp or neutral minor keys like A minor, E minor, and D minor, that accidental is a sharp (G#, D#, C#); in flat minor keys like C minor (where Bb sits in the signature), raising degree 7 requires a natural sign (B♮). Spotting that raised 7th during your pre-read—and anticipating the wider 3-semitone augmented second whenever ♭6 moves straight to raised 7 (like C5 → D#5 in E minor)—keeps pitch intonation rock-solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Sight-reading melodies in minor keys—using voice, instrument, keyboard, or digital pitch controller—demands instant awareness of the raised seventh scale degree, the leading tone. Unlike major keys, where the leading tone is baked into the key signature, minor keys require a printed accidental right beside scale degree 7 whenever the harmony shifts to dominant (V) or approaches a tonic resolution. In sharp or neutral minor keys like A minor, E minor, and D minor, that accidental is a sharp (G#, D#, C#); in flat minor keys like C minor (where Bb sits in the signature), raising degree 7 requires a natural sign (B♮). Spotting that raised 7th during your pre-read—and anticipating the wider 3-semitone augmented second whenever ♭6 moves straight to raised 7 (like C5 → D#5 in E minor)—keeps pitch intonation rock-solid.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-guided", title: "Read the raised leading tone in a minor melody: guided practice",
     skillId: S_aivoMusic10SightSingMinor, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-sight-sing-minor","steps"],
@@ -1108,10 +963,8 @@ const activities: Activity[] = [
   }, [
     "Inspect measure 3 of the E-minor Score Excerpt above: B4 – C5 – D#5 – E5. What interval separates C5 (scale degree ♭6) from D#5 (raised leading tone ♮7), and how does D#5 resolve into beat 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect measure 3 of the E-minor Score Excerpt above: B4 – C5 – D#5 – E5. What interval separates C5 (scale degree ♭6) from D#5 (raised leading tone ♮7), and how does D#5 resolve into beat 4? Answer with a single key word, number, tap, or card choice.",
-    "Inspect measure 3 of the E-minor Score Excerpt above: B4 – C5 – D#5 – E5. What interval separates C5 (scale degree ♭6) from D#5 (raised leading tone ♮7), and how does D#5 resolve into beat 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, inspect measure 3 of the E-minor Score Excerpt above: B4 – C5 – D#5 – E5. What interval separates C5 (scale degree ♭6) from D#5 (raised leading tone ♮7), and how does D#5 resolve into beat 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-independent", title: "Read the raised leading tone in a minor melody: independent check",
     skillId: S_aivoMusic10SightSingMinor, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-sight-sing-minor"],
@@ -1122,10 +975,8 @@ const activities: Activity[] = [
   }, [
     "You are previewing a new sight-reading melody in C minor (key signature: 3 flats — Bb, Eb, Ab). In measure 3, the composer wants a raised leading tone resolving upward to C5 on the final barline. Which printed pitch and accidental will appear on the staff? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are previewing a new sight-reading melody in C minor (key signature: 3 flats — Bb, Eb, Ab). In measure 3, the composer wants a raised leading tone resolving upward to C5 on the final barline. Which printed pitch and accidental will appear on the staff? Answer with a single key word, number, tap, or card choice.",
-    "You are previewing a new sight-reading melody in C minor (key signature: 3 flats — Bb, Eb, Ab). In measure 3, the composer wants a raised leading tone resolving upward to C5 on the final barline. Which printed pitch and accidental will appear on the staff? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, you are previewing a new sight-reading melody in C minor (key signature: 3 flats — Bb, Eb, Ab). In measure 3, the composer wants a raised leading tone resolving upward to C5 on the final barline. Which printed pitch and accidental will appear on the staff? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-match", title: "Read the raised leading tone in a minor melody: sort and match",
     skillId: S_aivoMusic10SightSingMinor, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-sight-sing-minor"],
@@ -1141,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Match each minor key and its key signature to its exact raised leading tone (one semitone below tonic). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each minor key and its key signature to its exact raised leading tone (one semitone below tonic). Tap, slide, or name each matching pair.",
-    "Match each minor key and its key signature to its exact raised leading tone (one semitone below tonic). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, match each minor key and its key signature to its exact raised leading tone (one semitone below tonic). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-check", title: "Read the raised leading tone in a minor melody: formative check",
     skillId: S_aivoMusic10SightSingMinor, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-sight-sing-minor","rubric-cards"],
@@ -1155,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "In a D-minor melody (key signature: 1 flat Bb), measure 3 climbs smoothly upward using B-natural and C-sharp into D5 (A4 – B♮4 – C#5 – D5), while measure 4 descends using C-natural and B-flat (D5 – C♮5 – Bb4 – A4). Which minor scale behavior is this melody using? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a D-minor melody (key signature: 1 flat Bb), measure 3 climbs smoothly upward using B-natural and C-sharp into D5 (A4 – B♮4 – C#5 – D5), while measure 4 descends using C-natural and B-flat (D5 – C♮5 – Bb4 – A4). Which minor scale behavior is this melody using? Answer with a single key word, number, tap, or card choice.",
-    "In a D-minor melody (key signature: 1 flat Bb), measure 3 climbs smoothly upward using B-natural and C-sharp into D5 (A4 – B♮4 – C#5 – D5), while measure 4 descends using C-natural and B-flat (D5 – C♮5 – Bb4 – A4). Which minor scale behavior is this melody using? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, in a D-minor melody (key signature: 1 flat Bb), measure 3 climbs smoothly upward using B-natural and C-sharp into D5 (A4 – B♮4 – C#5 – D5), while measure 4 descends using C-natural and B-flat (D5 – C♮5 – Bb4 – A4). Which minor scale behavior is this melody using? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-reteach", title: "Read the raised leading tone in a minor melody: another way in",
     skillId: S_aivoMusic10SightSingMinor, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-sight-sing-minor","steps"],
@@ -1167,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Think of a minor key's seventh degree as a magnetic door latch. In natural minor, the seventh sits a full whole step below tonic—relaxed, open, and gentle (like G below A). The moment a composer writes an accidental to raise that seventh one half step closer to tonic (G# below A, D# below E, or B♮ below C), the magnet snaps tight: your ear feels an unmistakable half-step pull straight home into tonic. Before sight-reading any minor melody, circle every raised-7th accidental on the page and check whether the note right before it is ♭6 (wide 3-semitone leap) or ♮6 (smooth melodic whole step). Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a minor key's seventh degree as a magnetic door latch. In natural minor, the seventh sits a full whole step below tonic—relaxed, open, and gentle (like G below A). The moment a composer writes an accidental to raise that seventh one half step closer to tonic (G# below A, D# below E, or B♮ below C), the magnet snaps tight: your ear feels an unmistakable half-step pull straight home into tonic. Before sight-reading any minor melody, circle every raised-7th accidental on the page and check whether the note right before it is ♭6 (wide 3-semitone leap) or ♮6 (smooth melodic whole step). Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a minor key's seventh degree as a magnetic door latch. In natural minor, the seventh sits a full whole step below tonic—relaxed, open, and gentle (like G below A). The moment a composer writes an accidental to raise that seventh one half step closer to tonic (G# below A, D# below E, or B♮ below C), the magnet snaps tight: your ear feels an unmistakable half-step pull straight home into tonic. Before sight-reading any minor melody, circle every raised-7th accidental on the page and check whether the note right before it is ♭6 (wide 3-semitone leap) or ♮6 (smooth melodic whole step). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a minor key's seventh degree as a magnetic door latch. In natural minor, the seventh sits a full whole step below tonic—relaxed, open, and gentle (like G below A). The moment a composer writes an accidental to raise that seventh one half step closer to tonic (G# below A, D# below E, or B♮ below C), the magnet snaps tight: your ear feels an unmistakable half-step pull straight home into tonic. Before sight-reading any minor melody, circle every raised-7th accidental on the page and check whether the note right before it is ♭6 (wide 3-semitone leap) or ♮6 (smooth melodic whole step).",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-transfer", title: "Read the raised leading tone in a minor melody: in a sight-reading adjudication room",
     skillId: S_aivoMusic10SightSingMinor, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -1182,10 +1027,8 @@ const activities: Activity[] = [
   }, [
     "Before singing or playing an unfamiliar 8-bar melody in G minor (key signature: Bb, Eb), you spot F#4 on beat 4 of bar 3 and again on beat 3 of bar 7 leading to G4. How should you prepare your inner ear during the untimed silent preview? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before singing or playing an unfamiliar 8-bar melody in G minor (key signature: Bb, Eb), you spot F#4 on beat 4 of bar 3 and again on beat 3 of bar 7 leading to G4. How should you prepare your inner ear during the untimed silent preview? Answer with a single key word, number, tap, or card choice.",
-    "Before singing or playing an unfamiliar 8-bar melody in G minor (key signature: Bb, Eb), you spot F#4 on beat 4 of bar 3 and again on beat 3 of bar 7 leading to G4. How should you prepare your inner ear during the untimed silent preview? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, before singing or playing an unfamiliar 8-bar melody in G minor (key signature: Bb, Eb), you spot F#4 on beat 4 of bar 3 and again on beat 3 of bar 7 leading to G4. How should you prepare your inner ear during the untimed silent preview? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-sight-sing-minor-show", title: "Read the raised leading tone in a minor melody: show what you know",
     skillId: S_aivoMusic10SightSingMinor, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-sight-sing-minor","rubric-cards","help-cards"],
@@ -1197,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a student's pre-reading markup of the E-minor excerpt (m.1: E4–G4–B4–A4 | m.2: G4–F#4–E4 | m.3: B4–C5–D#5–E5 | m.4: B4–E4): they bracket m.1 as minor tonic triad 1–3–5 (E–G–B), circle D#5 in m.3 as the raised leading tone (half step below E5), and mark the 3-semitone augmented 2nd between C5 and D#5. Which assessment is accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a student's pre-reading markup of the E-minor excerpt (m.1: E4–G4–B4–A4 | m.2: G4–F#4–E4 | m.3: B4–C5–D#5–E5 | m.4: B4–E4): they bracket m.1 as minor tonic triad 1–3–5 (E–G–B), circle D#5 in m.3 as the raised leading tone (half step below E5), and mark the 3-semitone augmented 2nd between C5 and D#5. Which assessment is accurate? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a student's pre-reading markup of the E-minor excerpt (m.1: E4–G4–B4–A4 | m.2: G4–F#4–E4 | m.3: B4–C5–D#5–E5 | m.4: B4–E4): they bracket m.1 as minor tonic triad 1–3–5 (E–G–B), circle D#5 in m.3 as the raised leading tone (half step below E5), and mark the 3-semitone augmented 2nd between C5 and D#5. Which assessment is accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful minor-scale comparison strip (Natural / Harmonic / Melodic), treble/bass minor sight-reading cards (A, E, D, C minor), tonic pitch cue tool, and AAC scale-degree tiles on the desk, inspect a student's pre-reading markup of the E-minor excerpt (m.1: E4–G4–B4–A4 | m.2: G4–F#4–E4 | m.3: B4–C5–D#5–E5 | m.4: B4–E4): they bracket m.1 as minor tonic triad 1–3–5 (E–G–B), circle D#5 in m.3 as the raised leading tone (half step below E5), and mark the 3-semitone augmented 2nd between C5 and D#5. Which assessment is accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-instruction", title: "Choose an ornament with evidence from a repertory: worked example",
     skillId: S_aivoMusic10StyleOrnamentation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-style-ornamentation","steps"],
@@ -1209,10 +1050,8 @@ const activities: Activity[] = [
   }, [
     "Musical ornaments are not generic glitter sprinkled identically across every piece; they are dialect markers rooted in specific historical and cultural repertories. In Baroque art music by composers such as Élisabeth Jacquet de La Guerre, J.S. Bach, and George Frideric Handel, a cadential trill historically begins on the beat from the upper neighbor note to create pungent harmonic tension before settling onto the printed pitch, paired with poised, speech-like detached articulation. By contrast, traditional Irish and Scottish folk musicians use crisp grace-note cuts and five-note rolls to articulate repeated notes and propel dance rhythms without losing a microsecond of steady pulse. Choosing an ornament with evidence from the piece's repertory makes both the attack and release sound stylistically authentic. Follow the worked example step by step; replay or pause any part before continuing.",
     "Musical ornaments are not generic glitter sprinkled identically across every piece; they are dialect markers rooted in specific historical and cultural repertories. In Baroque art music by composers such as Élisabeth Jacquet de La Guerre, J.S. Bach, and George Frideric Handel, a cadential trill historically begins on the beat from the upper neighbor note to create pungent harmonic tension before settling onto the printed pitch, paired with poised, speech-like detached articulation. By contrast, traditional Irish and Scottish folk musicians use crisp grace-note cuts and five-note rolls to articulate repeated notes and propel dance rhythms without losing a microsecond of steady pulse. Choosing an ornament with evidence from the piece's repertory makes both the attack and release sound stylistically authentic. Listen or read along; use a key word, tap, or card when ready.",
-    "Musical ornaments are not generic glitter sprinkled identically across every piece; they are dialect markers rooted in specific historical and cultural repertories. In Baroque art music by composers such as Élisabeth Jacquet de La Guerre, J.S. Bach, and George Frideric Handel, a cadential trill historically begins on the beat from the upper neighbor note to create pungent harmonic tension before settling onto the printed pitch, paired with poised, speech-like detached articulation. By contrast, traditional Irish and Scottish folk musicians use crisp grace-note cuts and five-note rolls to articulate repeated notes and propel dance rhythms without losing a microsecond of steady pulse. Choosing an ornament with evidence from the piece's repertory makes both the attack and release sound stylistically authentic. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Musical ornaments are not generic glitter sprinkled identically across every piece; they are dialect markers rooted in specific historical and cultural repertories. In Baroque art music by composers such as Élisabeth Jacquet de La Guerre, J.S. Bach, and George Frideric Handel, a cadential trill historically begins on the beat from the upper neighbor note to create pungent harmonic tension before settling onto the printed pitch, paired with poised, speech-like detached articulation. By contrast, traditional Irish and Scottish folk musicians use crisp grace-note cuts and five-note rolls to articulate repeated notes and propel dance rhythms without losing a microsecond of steady pulse. Choosing an ornament with evidence from the piece's repertory makes both the attack and release sound stylistically authentic.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-guided", title: "Choose an ornament with evidence from a repertory: guided practice",
     skillId: S_aivoMusic10StyleOrnamentation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-style-ornamentation","steps"],
@@ -1222,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "You are preparing a Baroque keyboard or flute minuet in G major (c. 1730) where the penultimate measure places a 'tr' sign over an A4 half note resolving to G4. Based on Baroque repertory convention, how should that cadential trill begin? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are preparing a Baroque keyboard or flute minuet in G major (c. 1730) where the penultimate measure places a 'tr' sign over an A4 half note resolving to G4. Based on Baroque repertory convention, how should that cadential trill begin? Answer with a single key word, number, tap, or card choice.",
-    "You are preparing a Baroque keyboard or flute minuet in G major (c. 1730) where the penultimate measure places a 'tr' sign over an A4 half note resolving to G4. Based on Baroque repertory convention, how should that cadential trill begin? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, you are preparing a Baroque keyboard or flute minuet in G major (c. 1730) where the penultimate measure places a 'tr' sign over an A4 half note resolving to G4. Based on Baroque repertory convention, how should that cadential trill begin? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-independent", title: "Choose an ornament with evidence from a repertory: independent check",
     skillId: S_aivoMusic10StyleOrnamentation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-style-ornamentation"],
@@ -1236,10 +1073,8 @@ const activities: Activity[] = [
   }, [
     "In a traditional Irish flute or fiddle jig in 6/8, a player encounters two consecutive D5 quarter notes on strong dance pulses and wants to separate them crisply while preserving the buoyant lift of the tune. Which folk ornament fits this repertory accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a traditional Irish flute or fiddle jig in 6/8, a player encounters two consecutive D5 quarter notes on strong dance pulses and wants to separate them crisply while preserving the buoyant lift of the tune. Which folk ornament fits this repertory accurately? Answer with a single key word, number, tap, or card choice.",
-    "In a traditional Irish flute or fiddle jig in 6/8, a player encounters two consecutive D5 quarter notes on strong dance pulses and wants to separate them crisply while preserving the buoyant lift of the tune. Which folk ornament fits this repertory accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, in a traditional Irish flute or fiddle jig in 6/8, a player encounters two consecutive D5 quarter notes on strong dance pulses and wants to separate them crisply while preserving the buoyant lift of the tune. Which folk ornament fits this repertory accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-match", title: "Choose an ornament with evidence from a repertory: sort and match",
     skillId: S_aivoMusic10StyleOrnamentation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-style-ornamentation"],
@@ -1255,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific ornament or articulation practice to the historical or cultural repertory it authentically serves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific ornament or articulation practice to the historical or cultural repertory it authentically serves. Tap, slide, or name each matching pair.",
-    "Match each specific ornament or articulation practice to the historical or cultural repertory it authentically serves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, match each specific ornament or articulation practice to the historical or cultural repertory it authentically serves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-check", title: "Choose an ornament with evidence from a repertory: formative check",
     skillId: S_aivoMusic10StyleOrnamentation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-style-ornamentation","rubric-cards"],
@@ -1269,10 +1102,8 @@ const activities: Activity[] = [
   }, [
     "A student performs a lively J.S. Bach Bourrée using thick, smeared Romantic legato throughout and inserts wide jazz-blues bends on every downbeat. What constructive stylistic critique uses repertory evidence effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student performs a lively J.S. Bach Bourrée using thick, smeared Romantic legato throughout and inserts wide jazz-blues bends on every downbeat. What constructive stylistic critique uses repertory evidence effectively? Answer with a single key word, number, tap, or card choice.",
-    "A student performs a lively J.S. Bach Bourrée using thick, smeared Romantic legato throughout and inserts wide jazz-blues bends on every downbeat. What constructive stylistic critique uses repertory evidence effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, a student performs a lively J.S. Bach Bourrée using thick, smeared Romantic legato throughout and inserts wide jazz-blues bends on every downbeat. What constructive stylistic critique uses repertory evidence effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-reteach", title: "Choose an ornament with evidence from a repertory: another way in",
     skillId: S_aivoMusic10StyleOrnamentation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-style-ornamentation","steps"],
@@ -1281,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Think of ornamentation like punctuation and accent in spoken regional dialects—the same basic sentence sounds completely natural when its inflection matches the tradition, and jarring when mismatched. A Baroque sarabande speaks with poised, crisp consonants (articulate non-legato) and poised upper-note trills leaning into the harmony; an Irish reel dances with agile cuts and five-note rolls tucked strictly inside the foot-tapping pulse. Before adding any ornament to a score, ask two quick questions: 'Which repertory does this tune come from?' and 'Does this ornament keep the core beat and harmony intact?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of ornamentation like punctuation and accent in spoken regional dialects—the same basic sentence sounds completely natural when its inflection matches the tradition, and jarring when mismatched. A Baroque sarabande speaks with poised, crisp consonants (articulate non-legato) and poised upper-note trills leaning into the harmony; an Irish reel dances with agile cuts and five-note rolls tucked strictly inside the foot-tapping pulse. Before adding any ornament to a score, ask two quick questions: 'Which repertory does this tune come from?' and 'Does this ornament keep the core beat and harmony intact?' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of ornamentation like punctuation and accent in spoken regional dialects—the same basic sentence sounds completely natural when its inflection matches the tradition, and jarring when mismatched. A Baroque sarabande speaks with poised, crisp consonants (articulate non-legato) and poised upper-note trills leaning into the harmony; an Irish reel dances with agile cuts and five-note rolls tucked strictly inside the foot-tapping pulse. Before adding any ornament to a score, ask two quick questions: 'Which repertory does this tune come from?' and 'Does this ornament keep the core beat and harmony intact?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of ornamentation like punctuation and accent in spoken regional dialects—the same basic sentence sounds completely natural when its inflection matches the tradition, and jarring when mismatched. A Baroque sarabande speaks with poised, crisp consonants (articulate non-legato) and poised upper-note trills leaning into the harmony; an Irish reel dances with agile cuts and five-note rolls tucked strictly inside the foot-tapping pulse. Before adding any ornament to a score, ask two quick questions: 'Which repertory does this tune come from?' and 'Does this ornament keep the core beat and harmony intact?'",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-transfer", title: "Choose an ornament with evidence from a repertory: in a cross-cultural ensemble showcase",
     skillId: S_aivoMusic10StyleOrnamentation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -1296,10 +1125,8 @@ const activities: Activity[] = [
   }, [
     "Your chamber ensemble plays two contrasting pieces back-to-back: a Baroque trio sonata movement by Élisabeth Jacquet de La Guerre, followed by a traditional Scottish/Cape Breton fiddle set. How should the lead melodic players adapt their ornamentation and attack between the two works? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your chamber ensemble plays two contrasting pieces back-to-back: a Baroque trio sonata movement by Élisabeth Jacquet de La Guerre, followed by a traditional Scottish/Cape Breton fiddle set. How should the lead melodic players adapt their ornamentation and attack between the two works? Answer with a single key word, number, tap, or card choice.",
-    "Your chamber ensemble plays two contrasting pieces back-to-back: a Baroque trio sonata movement by Élisabeth Jacquet de La Guerre, followed by a traditional Scottish/Cape Breton fiddle set. How should the lead melodic players adapt their ornamentation and attack between the two works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, your chamber ensemble plays two contrasting pieces back-to-back: a Baroque trio sonata movement by Élisabeth Jacquet de La Guerre, followed by a traditional Scottish/Cape Breton fiddle set. How should the lead melodic players adapt their ornamentation and attack between the two works? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-style-ornamentation-show", title: "Choose an ornament with evidence from a repertory: show what you know",
     skillId: S_aivoMusic10StyleOrnamentation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-style-ornamentation","rubric-cards","help-cards"],
@@ -1311,10 +1138,8 @@ const activities: Activity[] = [
   }, [
     "Compare two rehearsal notes for ornamenting a Handel G-major Violin Sonata slow movement (Baroque, 1730s): Note 1 plans 'Begin the cadential trill on beat 3 from the upper neighbor, add one crisp lower mordent on the opening dotted quarter, and keep unslurred eighths gently articulated'; Note 2 plans 'Add continuous slides between every interval and heavy Irish five-note rolls on every bar.' Which note demonstrates repertory-grounded ornamentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare two rehearsal notes for ornamenting a Handel G-major Violin Sonata slow movement (Baroque, 1730s): Note 1 plans 'Begin the cadential trill on beat 3 from the upper neighbor, add one crisp lower mordent on the opening dotted quarter, and keep unslurred eighths gently articulated'; Note 2 plans 'Add continuous slides between every interval and heavy Irish five-note rolls on every bar.' Which note demonstrates repertory-grounded ornamentation? Answer with a single key word, number, tap, or card choice.",
-    "Compare two rehearsal notes for ornamenting a Handel G-major Violin Sonata slow movement (Baroque, 1730s): Note 1 plans 'Begin the cadential trill on beat 3 from the upper neighbor, add one crisp lower mordent on the opening dotted quarter, and keep unslurred eighths gently articulated'; Note 2 plans 'Add continuous slides between every interval and heavy Irish five-note rolls on every bar.' Which note demonstrates repertory-grounded ornamentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Baroque & traditional folk ornamentation comparison guide, score excerpts (Handel/Bach minuet + Irish fiddle reel), notation playback comparison, and AAC style-cue cards on the desk, compare two rehearsal notes for ornamenting a Handel G-major Violin Sonata slow movement (Baroque, 1730s): Note 1 plans 'Begin the cadential trill on beat 3 from the upper neighbor, add one crisp lower mordent on the opening dotted quarter, and keep unslurred eighths gently articulated'; Note 2 plans 'Add continuous slides between every interval and heavy Irish five-note rolls on every bar.' Which note demonstrates repertory-grounded ornamentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-instruction", title: "Create an accurate digital score from a recording: worked example",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-transcribe-to-software","steps"],
@@ -1323,10 +1148,8 @@ const activities: Activity[] = [
   }, [
     "Transcribing an eight-measure recorded melody into notation software goes far beyond dropping noteheads onto a screen—it requires configuring the digital score so both human performers and software playback match the recording cleanly. Before entering a single pitch, set the exact clef, key signature, time signature, tempo, and any pickup (anacrusis) measure so every strong downbeat lands on beat 1 rather than shifting all eight bars off-grid. During entry, uphold engraving clarity: use diatonic enharmonic spelling matching the key signature (writing Eb instead of D# in Bb major), group eighth-note beams cleanly to expose the meter, and use ties across beats or barlines properly. Finally, play your digital score back alongside the metronome and original recording to catch and fix even subtle rhythm or pitch mismatches. Follow the worked example step by step; replay or pause any part before continuing.",
     "Transcribing an eight-measure recorded melody into notation software goes far beyond dropping noteheads onto a screen—it requires configuring the digital score so both human performers and software playback match the recording cleanly. Before entering a single pitch, set the exact clef, key signature, time signature, tempo, and any pickup (anacrusis) measure so every strong downbeat lands on beat 1 rather than shifting all eight bars off-grid. During entry, uphold engraving clarity: use diatonic enharmonic spelling matching the key signature (writing Eb instead of D# in Bb major), group eighth-note beams cleanly to expose the meter, and use ties across beats or barlines properly. Finally, play your digital score back alongside the metronome and original recording to catch and fix even subtle rhythm or pitch mismatches. Listen or read along; use a key word, tap, or card when ready.",
-    "Transcribing an eight-measure recorded melody into notation software goes far beyond dropping noteheads onto a screen—it requires configuring the digital score so both human performers and software playback match the recording cleanly. Before entering a single pitch, set the exact clef, key signature, time signature, tempo, and any pickup (anacrusis) measure so every strong downbeat lands on beat 1 rather than shifting all eight bars off-grid. During entry, uphold engraving clarity: use diatonic enharmonic spelling matching the key signature (writing Eb instead of D# in Bb major), group eighth-note beams cleanly to expose the meter, and use ties across beats or barlines properly. Finally, play your digital score back alongside the metronome and original recording to catch and fix even subtle rhythm or pitch mismatches. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface mirroring the lesson board while reading aloud; no response is required yet. Say: Transcribing an eight-measure recorded melody into notation software goes far beyond dropping noteheads onto a screen—it requires configuring the digital score so both human performers and software playback match the recording cleanly. Before entering a single pitch, set the exact clef, key signature, time signature, tempo, and any pickup (anacrusis) measure so every strong downbeat lands on beat 1 rather than shifting all eight bars off-grid. During entry, uphold engraving clarity: use diatonic enharmonic spelling matching the key signature (writing Eb instead of D# in Bb major), group eighth-note beams cleanly to expose the meter, and use ties across beats or barlines properly. Finally, play your digital score back alongside the metronome and original recording to catch and fix even subtle rhythm or pitch mismatches.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-guided", title: "Create an accurate digital score from a recording: guided practice",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-transcribe-to-software","steps"],
@@ -1336,10 +1159,8 @@ const activities: Activity[] = [
   }, [
     "Inspect Step 1 and Step 2 of the Digital Score Transcription Workflow above. The recorded 8-bar melody in Bb major (3/4) starts on a 1-quarter-note pickup before the first strong downbeat. What happens if a student omits the pickup-bar setting and enters that opening note on beat 1 of measure 1? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect Step 1 and Step 2 of the Digital Score Transcription Workflow above. The recorded 8-bar melody in Bb major (3/4) starts on a 1-quarter-note pickup before the first strong downbeat. What happens if a student omits the pickup-bar setting and enters that opening note on beat 1 of measure 1? Answer with a single key word, number, tap, or card choice.",
-    "Inspect Step 1 and Step 2 of the Digital Score Transcription Workflow above. The recorded 8-bar melody in Bb major (3/4) starts on a 1-quarter-note pickup before the first strong downbeat. What happens if a student omits the pickup-bar setting and enters that opening note on beat 1 of measure 1? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, inspect Step 1 and Step 2 of the Digital Score Transcription Workflow above. The recorded 8-bar melody in Bb major (3/4) starts on a 1-quarter-note pickup before the first strong downbeat. What happens if a student omits the pickup-bar setting and enters that opening note on beat 1 of measure 1? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-independent", title: "Create an accurate digital score from a recording: independent check",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-transcribe-to-software"],
@@ -1350,10 +1171,8 @@ const activities: Activity[] = [
   }, [
     "While entering notes via MIDI keyboard into a Bb-major (2 flats: Bb, Eb) digital score, the software spells scale degree 4 as D#4 instead of Eb4 in measure 3. Even though D#4 and Eb4 sound identical in MIDI playback, why should you respell D#4 as Eb4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While entering notes via MIDI keyboard into a Bb-major (2 flats: Bb, Eb) digital score, the software spells scale degree 4 as D#4 instead of Eb4 in measure 3. Even though D#4 and Eb4 sound identical in MIDI playback, why should you respell D#4 as Eb4? Answer with a single key word, number, tap, or card choice.",
-    "While entering notes via MIDI keyboard into a Bb-major (2 flats: Bb, Eb) digital score, the software spells scale degree 4 as D#4 instead of Eb4 in measure 3. Even though D#4 and Eb4 sound identical in MIDI playback, why should you respell D#4 as Eb4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, while entering notes via MIDI keyboard into a Bb-major (2 flats: Bb, Eb) digital score, the software spells scale degree 4 as D#4 instead of Eb4 in measure 3. Even though D#4 and Eb4 sound identical in MIDI playback, why should you respell D#4 as Eb4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-match", title: "Create an accurate digital score from a recording: sort and match",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-transcribe-to-software"],
@@ -1369,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Match each notation-software check during an 8-bar transcription to the specific digital-score defect it prevents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each notation-software check during an 8-bar transcription to the specific digital-score defect it prevents. Tap, slide, or name each matching pair.",
-    "Match each notation-software check during an 8-bar transcription to the specific digital-score defect it prevents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, match each notation-software check during an 8-bar transcription to the specific digital-score defect it prevents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-check", title: "Create an accurate digital score from a recording: formative check",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-transcribe-to-software","rubric-cards"],
@@ -1383,10 +1200,8 @@ const activities: Activity[] = [
   }, [
     "On playback audit of an 8-bar 4/4 transcription, measures 1–4 match the recording tightly, but starting at measure 5 every note sounds half a beat early compared to the reference track. Which transcription error in measure 4 most likely caused that persistent half-beat shift? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On playback audit of an 8-bar 4/4 transcription, measures 1–4 match the recording tightly, but starting at measure 5 every note sounds half a beat early compared to the reference track. Which transcription error in measure 4 most likely caused that persistent half-beat shift? Answer with a single key word, number, tap, or card choice.",
-    "On playback audit of an 8-bar 4/4 transcription, measures 1–4 match the recording tightly, but starting at measure 5 every note sounds half a beat early compared to the reference track. Which transcription error in measure 4 most likely caused that persistent half-beat shift? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, on playback audit of an 8-bar 4/4 transcription, measures 1–4 match the recording tightly, but starting at measure 5 every note sounds half a beat early compared to the reference track. Which transcription error in measure 4 most likely caused that persistent half-beat shift? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-reteach", title: "Create an accurate digital score from a recording: another way in",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-transcribe-to-software","steps"],
@@ -1395,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Think of entering a melody into notation software like typing a clean architectural blueprint into CAD software. If your foundation grid is misaligned—wrong meter, missing pickup bar, or wrong tempo—every wall you draw afterward lands slightly crooked even if the individual bricks look fine. Set up clef, key, meter, pickup, and tempo first; enter notes using clean diatonic spelling and beat-clear beaming; then hit Play with the click on and compare bar by bar against the original audio until both tracks lock seamlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of entering a melody into notation software like typing a clean architectural blueprint into CAD software. If your foundation grid is misaligned—wrong meter, missing pickup bar, or wrong tempo—every wall you draw afterward lands slightly crooked even if the individual bricks look fine. Set up clef, key, meter, pickup, and tempo first; enter notes using clean diatonic spelling and beat-clear beaming; then hit Play with the click on and compare bar by bar against the original audio until both tracks lock seamlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of entering a melody into notation software like typing a clean architectural blueprint into CAD software. If your foundation grid is misaligned—wrong meter, missing pickup bar, or wrong tempo—every wall you draw afterward lands slightly crooked even if the individual bricks look fine. Set up clef, key, meter, pickup, and tempo first; enter notes using clean diatonic spelling and beat-clear beaming; then hit Play with the click on and compare bar by bar against the original audio until both tracks lock seamlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface mirroring the lesson board while reading aloud; no response is required yet. Say: Think of entering a melody into notation software like typing a clean architectural blueprint into CAD software. If your foundation grid is misaligned—wrong meter, missing pickup bar, or wrong tempo—every wall you draw afterward lands slightly crooked even if the individual bricks look fine. Set up clef, key, meter, pickup, and tempo first; enter notes using clean diatonic spelling and beat-clear beaming; then hit Play with the click on and compare bar by bar against the original audio until both tracks lock seamlessly.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-transfer", title: "Create an accurate digital score from a recording: in a school songwriting archive project",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -1410,10 +1223,8 @@ const activities: Activity[] = [
   }, [
     "A classmate hums an original 8-bar chorus in G major (4/4, 108 BPM) into a voice memo, and asks you to produce a clean digital lead sheet in notation software for the band. One sustained melody note holds across beat 4 of bar 2 into beat 1 of bar 3. How should you notate that sustained pitch in software? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate hums an original 8-bar chorus in G major (4/4, 108 BPM) into a voice memo, and asks you to produce a clean digital lead sheet in notation software for the band. One sustained melody note holds across beat 4 of bar 2 into beat 1 of bar 3. How should you notate that sustained pitch in software? Answer with a single key word, number, tap, or card choice.",
-    "A classmate hums an original 8-bar chorus in G major (4/4, 108 BPM) into a voice memo, and asks you to produce a clean digital lead sheet in notation software for the band. One sustained melody note holds across beat 4 of bar 2 into beat 1 of bar 3. How should you notate that sustained pitch in software? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, a classmate hums an original 8-bar chorus in G major (4/4, 108 BPM) into a voice memo, and asks you to produce a clean digital lead sheet in notation software for the band. One sustained melody note holds across beat 4 of bar 2 into beat 1 of bar 3. How should you notate that sustained pitch in software? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-transcribe-to-software-show", title: "Create an accurate digital score from a recording: show what you know",
     skillId: S_aivoMusic10TranscribeToSoftware, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-transcribe-to-software","rubric-cards","help-cards"],
@@ -1425,10 +1236,8 @@ const activities: Activity[] = [
   }, [
     "Inspect a student's completed 8-bar digital transcription of the Bb-major (3/4, 96 BPM, 1-beat pickup) recording: pickup bar holds 1 quarter note; mm. 1–7 hold 3 beats each with beat-clear beaming; m. 8 holds a 2-beat half note (completing the pickup); all notes use Bb/Eb diatonic spelling; and playback aligns measure-for-measure with the reference clip. Which evaluation fits this work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspect a student's completed 8-bar digital transcription of the Bb-major (3/4, 96 BPM, 1-beat pickup) recording: pickup bar holds 1 quarter note; mm. 1–7 hold 3 beats each with beat-clear beaming; m. 8 holds a 2-beat half note (completing the pickup); all notes use Bb/Eb diatonic spelling; and playback aligns measure-for-measure with the reference clip. Which evaluation fits this work? Answer with a single key word, number, tap, or card choice.",
-    "Inspect a student's completed 8-bar digital transcription of the Bb-major (3/4, 96 BPM, 1-beat pickup) recording: pickup bar holds 1 quarter note; mm. 1–7 hold 3 beats each with beat-clear beaming; m. 8 holds a 2-beat half note (completing the pickup); all notes use Bb/Eb diatonic spelling; and playback aligns measure-for-measure with the reference clip. Which evaluation fits this work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful notation software workstation (MuseScore / Flat / Dorico / Noteflight), 8-bar recorded reference clip, score-setup checklist, and MIDI/keyboard or switch-accessible note-entry interface on the desk, inspect a student's completed 8-bar digital transcription of the Bb-major (3/4, 96 BPM, 1-beat pickup) recording: pickup bar holds 1 quarter note; mm. 1–7 hold 3 beats each with beat-clear beaming; m. 8 holds a 2-beat half note (completing the pickup); all notes use Bb/Eb diatonic spelling; and playback aligns measure-for-measure with the reference clip. Which evaluation fits this work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-instruction", title: "Keep common tones through four harmonic stations: worked example",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-voice-leading-basics","steps"],
@@ -1437,10 +1246,8 @@ const activities: Activity[] = [
   }, [
     "Smooth voice leading turns a stiff block of disconnected chords into four independent, singable melodic lines moving gracefully together. Connecting root-position I – IV – V – I across SATB voices (Soprano, Alto, Tenor, Bass) follows three crisp principles. First, whenever two successive chords share a common tone—such as C between I and IV, or G between V and I—keep that shared pitch in the exact same voice while the remaining upper voices move by the smallest possible steps. Second, when moving from IV to V (adjacent roots with zero common tones), move all three upper voices in contrary motion—opposite the bass step—to avoid hollow parallel fifths and parallel octaves. Third, always resolve the dominant's leading tone upward by half step into tonic when returning to I. Follow the worked example step by step; replay or pause any part before continuing.",
     "Smooth voice leading turns a stiff block of disconnected chords into four independent, singable melodic lines moving gracefully together. Connecting root-position I – IV – V – I across SATB voices (Soprano, Alto, Tenor, Bass) follows three crisp principles. First, whenever two successive chords share a common tone—such as C between I and IV, or G between V and I—keep that shared pitch in the exact same voice while the remaining upper voices move by the smallest possible steps. Second, when moving from IV to V (adjacent roots with zero common tones), move all three upper voices in contrary motion—opposite the bass step—to avoid hollow parallel fifths and parallel octaves. Third, always resolve the dominant's leading tone upward by half step into tonic when returning to I. Listen or read along; use a key word, tap, or card when ready.",
-    "Smooth voice leading turns a stiff block of disconnected chords into four independent, singable melodic lines moving gracefully together. Connecting root-position I – IV – V – I across SATB voices (Soprano, Alto, Tenor, Bass) follows three crisp principles. First, whenever two successive chords share a common tone—such as C between I and IV, or G between V and I—keep that shared pitch in the exact same voice while the remaining upper voices move by the smallest possible steps. Second, when moving from IV to V (adjacent roots with zero common tones), move all three upper voices in contrary motion—opposite the bass step—to avoid hollow parallel fifths and parallel octaves. Third, always resolve the dominant's leading tone upward by half step into tonic when returning to I. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards mirroring the lesson board while reading aloud; no response is required yet. Say: Smooth voice leading turns a stiff block of disconnected chords into four independent, singable melodic lines moving gracefully together. Connecting root-position I – IV – V – I across SATB voices (Soprano, Alto, Tenor, Bass) follows three crisp principles. First, whenever two successive chords share a common tone—such as C between I and IV, or G between V and I—keep that shared pitch in the exact same voice while the remaining upper voices move by the smallest possible steps. Second, when moving from IV to V (adjacent roots with zero common tones), move all three upper voices in contrary motion—opposite the bass step—to avoid hollow parallel fifths and parallel octaves. Third, always resolve the dominant's leading tone upward by half step into tonic when returning to I.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-guided", title: "Keep common tones through four harmonic stations: guided practice",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-voice-leading-basics","steps"],
@@ -1450,10 +1257,8 @@ const activities: Activity[] = [
   }, [
     "Examine the transition from Chord 1 (I: C3–G3–C4–E4) to Chord 2 (IV: F2–A3–C4–F4) in the SATB Matrix above. Which voice holds the common tone between I and IV, and how do the other two upper voices move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the transition from Chord 1 (I: C3–G3–C4–E4) to Chord 2 (IV: F2–A3–C4–F4) in the SATB Matrix above. Which voice holds the common tone between I and IV, and how do the other two upper voices move? Answer with a single key word, number, tap, or card choice.",
-    "Examine the transition from Chord 1 (I: C3–G3–C4–E4) to Chord 2 (IV: F2–A3–C4–F4) in the SATB Matrix above. Which voice holds the common tone between I and IV, and how do the other two upper voices move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, examine the transition from Chord 1 (I: C3–G3–C4–E4) to Chord 2 (IV: F2–A3–C4–F4) in the SATB Matrix above. Which voice holds the common tone between I and IV, and how do the other two upper voices move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-independent", title: "Keep common tones through four harmonic stations: independent check",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-voice-leading-basics"],
@@ -1464,10 +1269,8 @@ const activities: Activity[] = [
   }, [
     "Now look closely at Chord 2 (IV: F2–A3–C4–F4) moving to Chord 3 (V: G2–G3–B3–D4). Why do the Tenor, Alto, and Soprano all move DOWNWARD while the Bass steps UPWARD from F2 to G2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now look closely at Chord 2 (IV: F2–A3–C4–F4) moving to Chord 3 (V: G2–G3–B3–D4). Why do the Tenor, Alto, and Soprano all move DOWNWARD while the Bass steps UPWARD from F2 to G2? Answer with a single key word, number, tap, or card choice.",
-    "Now look closely at Chord 2 (IV: F2–A3–C4–F4) moving to Chord 3 (V: G2–G3–B3–D4). Why do the Tenor, Alto, and Soprano all move DOWNWARD while the Bass steps UPWARD from F2 to G2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, now look closely at Chord 2 (IV: F2–A3–C4–F4) moving to Chord 3 (V: G2–G3–B3–D4). Why do the Tenor, Alto, and Soprano all move DOWNWARD while the Bass steps UPWARD from F2 to G2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-match", title: "Keep common tones through four harmonic stations: sort and match",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-music-10-voice-leading-basics"],
@@ -1483,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "Match each harmonic station transition in a root-position I – IV – V – I progression to its governing voice-leading rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each harmonic station transition in a root-position I – IV – V – I progression to its governing voice-leading rule. Tap, slide, or name each matching pair.",
-    "Match each harmonic station transition in a root-position I – IV – V – I progression to its governing voice-leading rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, match each harmonic station transition in a root-position I – IV – V – I progression to its governing voice-leading rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-check", title: "Keep common tones through four harmonic stations: formative check",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-music-10-voice-leading-basics","rubric-cards"],
@@ -1497,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Apply the exact same smooth voice-leading rules to G major (I = G–B–D, IV = C–E–G, V = D–F#–A). Starting on IV (Bass C3, Tenor G3, Alto C4, Soprano E4) and stepping the Bass UP to V (D3), which upper-voice voicing uses proper contrary motion with zero parallels? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the exact same smooth voice-leading rules to G major (I = G–B–D, IV = C–E–G, V = D–F#–A). Starting on IV (Bass C3, Tenor G3, Alto C4, Soprano E4) and stepping the Bass UP to V (D3), which upper-voice voicing uses proper contrary motion with zero parallels? Answer with a single key word, number, tap, or card choice.",
-    "Apply the exact same smooth voice-leading rules to G major (I = G–B–D, IV = C–E–G, V = D–F#–A). Starting on IV (Bass C3, Tenor G3, Alto C4, Soprano E4) and stepping the Bass UP to V (D3), which upper-voice voicing uses proper contrary motion with zero parallels? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, apply the exact same smooth voice-leading rules to G major (I = G–B–D, IV = C–E–G, V = D–F#–A). Starting on IV (Bass C3, Tenor G3, Alto C4, Soprano E4) and stepping the Bass UP to V (D3), which upper-voice voicing uses proper contrary motion with zero parallels? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-reteach", title: "Keep common tones through four harmonic stations: another way in",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-music-10-voice-leading-basics","steps"],
@@ -1509,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "Picture four choir singers walking calmly across a narrow bridge from station to station (I → IV → V → I). Good voice leading obeys the 'lazy-but-polite' principle: if your current note already belongs to the next chord, stay right where you are (hold the common tone!). If you must move, take the tiniest step to an available chord tone. And at the one tricky crossing with zero shared notes—IV stepping up to V—all three upper singers step smoothly downhill while the bass steps uphill, keeping every voice independent without sliding together in parallel octaves or fifths. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture four choir singers walking calmly across a narrow bridge from station to station (I → IV → V → I). Good voice leading obeys the 'lazy-but-polite' principle: if your current note already belongs to the next chord, stay right where you are (hold the common tone!). If you must move, take the tiniest step to an available chord tone. And at the one tricky crossing with zero shared notes—IV stepping up to V—all three upper singers step smoothly downhill while the bass steps uphill, keeping every voice independent without sliding together in parallel octaves or fifths. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture four choir singers walking calmly across a narrow bridge from station to station (I → IV → V → I). Good voice leading obeys the 'lazy-but-polite' principle: if your current note already belongs to the next chord, stay right where you are (hold the common tone!). If you must move, take the tiniest step to an available chord tone. And at the one tricky crossing with zero shared notes—IV stepping up to V—all three upper singers step smoothly downhill while the bass steps uphill, keeping every voice independent without sliding together in parallel octaves or fifths. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture four choir singers walking calmly across a narrow bridge from station to station (I → IV → V → I). Good voice leading obeys the 'lazy-but-polite' principle: if your current note already belongs to the next chord, stay right where you are (hold the common tone!). If you must move, take the tiniest step to an available chord tone. And at the one tricky crossing with zero shared notes—IV stepping up to V—all three upper singers step smoothly downhill while the bass steps uphill, keeping every voice independent without sliding together in parallel octaves or fifths.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-transfer", title: "Keep common tones through four harmonic stations: in a choir-arrangement proofreading session",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:music-g10-transfer","band:9-12"],
@@ -1524,10 +1321,8 @@ const activities: Activity[] = [
   }, [
     "You are checking a peer's 4-part chorale cadence in F major (I = F–A–C, IV = Bb–D–F, V = C–E–G): Chord 1 [I]: F2–F3–A3–C4; Chord 2 [IV]: Bb2–F3–Bb3–D4; Chord 3 [V]: C3–E3–G3–C4; Chord 4 [I]: F2–F3–A3–C4. Which voice-leading check confirms this F-major progression is textbook-clean? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are checking a peer's 4-part chorale cadence in F major (I = F–A–C, IV = Bb–D–F, V = C–E–G): Chord 1 [I]: F2–F3–A3–C4; Chord 2 [IV]: Bb2–F3–Bb3–D4; Chord 3 [V]: C3–E3–G3–C4; Chord 4 [I]: F2–F3–A3–C4. Which voice-leading check confirms this F-major progression is textbook-clean? Answer with a single key word, number, tap, or card choice.",
-    "You are checking a peer's 4-part chorale cadence in F major (I = F–A–C, IV = Bb–D–F, V = C–E–G): Chord 1 [I]: F2–F3–A3–C4; Chord 2 [IV]: Bb2–F3–Bb3–D4; Chord 3 [V]: C3–E3–G3–C4; Chord 4 [I]: F2–F3–A3–C4. Which voice-leading check confirms this F-major progression is textbook-clean? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, you are checking a peer's 4-part chorale cadence in F major (I = F–A–C, IV = Bb–D–F, V = C–E–G): Chord 1 [I]: F2–F3–A3–C4; Chord 2 [IV]: Bb2–F3–Bb3–D4; Chord 3 [V]: C3–E3–G3–C4; Chord 4 [I]: F2–F3–A3–C4. Which voice-leading check confirms this F-major progression is textbook-clean? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
-  remActivity({
+  ], "9-12", "music-g10", unclaimedLevels),
+  remWaveActivity({
     id: "music-g10-aivo-music-10-voice-leading-basics-show", title: "Keep common tones through four harmonic stations: show what you know",
     skillId: S_aivoMusic10VoiceLeadingBasics, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-music-10-voice-leading-basics","rubric-cards","help-cards"],
@@ -1539,9 +1334,7 @@ const activities: Activity[] = [
   }, [
     "Review two student solutions for connecting IV (F2–A3–C4–F4) → V (G major) → I (C major): Solution 1 moves IV→V via G2–B3–D4–G4 (all four voices rising together) then jumps to I; Solution 2 moves IV→V via G2–G3–B3–D4 (contrary motion) then holds G3 in Tenor and resolves B3→C4 and D4→E4 into I (C3–G3–C4–E4). Which critique identifies the error in Solution 1 and the strength of Solution 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review two student solutions for connecting IV (F2–A3–C4–F4) → V (G major) → I (C major): Solution 1 moves IV→V via G2–B3–D4–G4 (all four voices rising together) then jumps to I; Solution 2 moves IV→V via G2–G3–B3–D4 (contrary motion) then holds G3 in Tenor and resolves B3→C4 and D4→E4 into I (C3–G3–C4–E4). Which critique identifies the error in Solution 1 and the strength of Solution 2? Answer with a single key word, number, tap, or card choice.",
-    "Review two student solutions for connecting IV (F2–A3–C4–F4) → V (G major) → I (C major): Solution 1 moves IV→V via G2–B3–D4–G4 (all four voices rising together) then jumps to I; Solution 2 moves IV→V via G2–G3–B3–D4 (contrary motion) then holds G3 in Tenor and resolves B3→C4 and D4→E4 into I (C3–G3–C4–E4). Which critique identifies the error in Solution 1 and the strength of Solution 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful SATB 4-part voice-leading matrix (C, G, and F major), grand-staff notation worksheet, keyboard/chorale playback tool, and AAC voice-motion cards on the desk, review two student solutions for connecting IV (F2–A3–C4–F4) → V (G major) → I (C major): Solution 1 moves IV→V via G2–B3–D4–G4 (all four voices rising together) then jumps to I; Solution 2 moves IV→V via G2–G3–B3–D4 (contrary motion) then holds G3 in Tenor and resolves B3→C4 and D4→E4 into I (C3–G3–C4–E4). Which critique identifies the error in Solution 1 and the strength of Solution 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "music-g10"),
+  ], "9-12", "music-g10", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1561,7 +1354,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Music · Grade 10 · Skill Lessons · Fall 2026", "9-12", "timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards; 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards; mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip"),
+  levelAdaptations: remWaveLevelAdaptations("Music · Grade 10 · Skill Lessons · Fall 2026", "9-12", "timestamped film/game cue sheet, storyboard frame cards, DAW video-sync timeline (captioned), and AAC scoring-device cards; 3-stave chamber score template, instrument range & transposition chart, notation software with score playback, and AAC voicing-role cards; mixed-meter subdivision grid (3/4, 7/8, 4/4), eighth-note pulse click track, conductor pattern diagram, and tactile/visual beat-grouping strip", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

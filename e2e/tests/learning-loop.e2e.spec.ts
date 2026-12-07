@@ -818,27 +818,43 @@ test.describe("the learning loop — real services, one family", () => {
       body: {},
     });
     expect(accept.status, JSON.stringify(accept.json).slice(0, 800)).toBe(200);
-    expect(accept.json.recommendation.status).toBe("APPLIED");
-
-    // The applied effect is persisted on the learner's live alignment.
-    const rows = await stack.sql<{ curriculum_alignment: any }>(
-      `SELECT curriculum_alignment FROM learners WHERE id = $1`,
-      [fam.learnerId],
-    );
-    const levels = rows[0].curriculum_alignment?.delivery_levels ?? {};
-    expect(String(levels.reading)).toBe(raisedBand);
+    // DV5 and the progression safeguards (06d522d42): a raise carries a
+    // brain_states effect, so the recommendation stays APPLYING and the
+    // placement stays pending until the brain owner accepts the command.
+    expect(["APPLYING", "APPLIED"]).toContain(accept.json.recommendation.status);
+    const readLevels = async () => {
+      const rows = await stack.sql<{ curriculum_alignment: any }>(
+        `SELECT curriculum_alignment FROM learners WHERE id = $1`,
+        [fam.learnerId],
+      );
+      return rows[0].curriculum_alignment?.delivery_levels ?? {};
+    };
+    // The hub (learners row) does not run ahead of the brain: before the
+    // drain it still shows the old band, so hub and plan agree. This closes
+    // the IX02 finding (run of 2026-10-25: hub 4, next plan still 3).
+    const levelsBeforeDrain = await readLevels();
+    expect(String(levelsBeforeDrain.reading), "learners row raised before the brain owner accepted").not.toBe(raisedBand);
 
     // CC-08: brain-svc OWNS brain_states, so the approved effect reaches it
     // as a typed owner command through recommendation-svc's outbox — the
     // drain worker production runs, here on demand through the sidecar.
     // learning-svc's planner binds the BRAIN's alignment first
     // (routes/lesson-shell.ts), so step 8 serves the raised band only once
-    // this lands; between approval and the drain the hub (learners row) and
-    // the plan disagree — a recorded finding (changes/IX02.md), not papered
-    // over with a looser assertion here. (Run of 2026-10-25 without this
-    // drain: hub 4, next plan still 3.)
+    // this lands.
     const drain = await sidecar("/drain-recommendation-outbox", {});
     expect(drain.delivered, JSON.stringify(drain)).toBeGreaterThanOrEqual(1);
+    const applied = await http("GET", `${R()}/api/recommendations/learner/${fam.learnerId}?status=APPLIED`, {
+      token: fam.parentToken,
+    });
+    expect(applied.status).toBe(200);
+    expect(
+      (applied.json.recommendations as any[]).some((r) => r.id === raiseRecommendationId),
+      `accepted raise not APPLIED after the outbox drain: ${JSON.stringify(drain)}`,
+    ).toBe(true);
+
+    // The confirmed placement is now on the learner's live alignment.
+    const levels = await readLevels();
+    expect(String(levels.reading), `learners alignment after the owner command: ${JSON.stringify(levels)}`).toBe(raisedBand);
     const brainRows = await stack.sql<{ curriculum_alignment: any }>(
       `SELECT curriculum_alignment FROM brain_states WHERE learner_id = $1 ORDER BY version DESC LIMIT 1`,
       [fam.learnerId],

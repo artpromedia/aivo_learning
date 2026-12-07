@@ -16,6 +16,7 @@ export const mockAppState = {
   setScreen: jest.fn(),
   setDetail: jest.fn(),
   navigate: jest.fn(),
+  registerNavGuard: () => () => {},
   intent: { params: { sessionId: "session-1" } },
 };
 

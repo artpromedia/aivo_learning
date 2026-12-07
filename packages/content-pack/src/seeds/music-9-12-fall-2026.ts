@@ -1,5 +1,5 @@
 /** Cadence Grades 9–12. Original notation and sequencer records for review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const SIGNATURES = "aivo.music.9.circle-of-fifths";
@@ -507,7 +507,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const music912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const music912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

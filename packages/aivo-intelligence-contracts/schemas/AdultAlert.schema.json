@@ -1,0 +1,176 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.8.0/AdultAlert.schema.json",
+  "contractVersion": "1.8.0",
+  "$ref": "#/definitions/AdultAlert",
+  "definitions": {
+    "AdultAlert": {
+      "type": "object",
+      "properties": {
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "get_my_adult",
+            "need_help",
+            "pin_help",
+            "break",
+            "too_hard",
+            "too_loud",
+            "i_feel_bad",
+            "quiet",
+            "distress_detected",
+            "unresponsive",
+            "feel_sick",
+            "safety_concern"
+          ]
+        },
+        "urgency": {
+          "type": "string",
+          "enum": [
+            "immediate",
+            "soon",
+            "info"
+          ]
+        },
+        "context": {
+          "type": "string",
+          "enum": [
+            "school_session",
+            "home",
+            "unknown"
+          ]
+        },
+        "safetyCategory": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "suicide",
+                "self_harm",
+                "abuse_disclosure",
+                "distress"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deliveredTo": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "supervising_teacher",
+                  "case_manager",
+                  "parent",
+                  "co_learning_adult",
+                  "school_contact",
+                  "designated_reporter",
+                  "counselor",
+                  "school_nurse",
+                  "safety_moderator"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "sent",
+                  "queued",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "learnerId",
+        "reason",
+        "urgency",
+        "context",
+        "safetyCategory",
+        "deliveredTo"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "A safety concern names its category; no other reason carries one.",
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "safety_concern"
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          },
+          "then": {
+            "properties": {
+              "safetyCategory": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "safetyCategory"
+            ]
+          },
+          "else": {
+            "properties": {
+              "safetyCategory": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "safetyCategory"
+            ]
+          }
+        },
+        {
+          "$comment": "An abuse disclosure is never delivered to a parent or a co-learning adult.",
+          "if": {
+            "properties": {
+              "safetyCategory": {
+                "const": "abuse_disclosure"
+              }
+            },
+            "required": [
+              "safetyCategory"
+            ]
+          },
+          "then": {
+            "properties": {
+              "deliveredTo": {
+                "items": {
+                  "properties": {
+                    "role": {
+                      "not": {
+                        "enum": [
+                          "parent",
+                          "co_learning_adult"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

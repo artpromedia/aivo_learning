@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 12 skill(s) in `k12w2-math-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -57,8 +56,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-math-12-write-antiderivatives", "Undo a slope rule", "Math · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Undo a slope rule: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These scored activities ask the learner to show a specific number, shape or data relationship. This pack has no reviewed object-based routine that observes participation in those relationships."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-instruction", title: "Test for a link between two categories: worked example",
     skillId: S_aivoMath12ChiSquareAssociation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-chi-square-association","steps"],
@@ -66,10 +67,8 @@ const activities: Activity[] = [
   }, [
     "A chi-square test of independence (association) examines whether two categorical variables are related within one sampled population. Under the null hypothesis H₀ of no association, each cell's expected count equals E = (row total × column total) / grand total, with inference conditions requiring random sampling, independence (10% check), and every expected cell count E ≥ 5. The test statistic sums standardized squared deviations across all cells, χ² = Σ (O − E)² / E, evaluated on a right-skewed chi-square curve with df = (r − 1)(c − 1). When the upper-tail p-value falls below α, we reject H₀ and conclude convincing evidence of an association between the two variables. Follow the worked example step by step; replay or pause any part before continuing.",
     "A chi-square test of independence (association) examines whether two categorical variables are related within one sampled population. Under the null hypothesis H₀ of no association, each cell's expected count equals E = (row total × column total) / grand total, with inference conditions requiring random sampling, independence (10% check), and every expected cell count E ≥ 5. The test statistic sums standardized squared deviations across all cells, χ² = Σ (O − E)² / E, evaluated on a right-skewed chi-square curve with df = (r − 1)(c − 1). When the upper-tail p-value falls below α, we reject H₀ and conclude convincing evidence of an association between the two variables. Listen or read along; use a key word, tap, or card when ready.",
-    "A chi-square test of independence (association) examines whether two categorical variables are related within one sampled population. Under the null hypothesis H₀ of no association, each cell's expected count equals E = (row total × column total) / grand total, with inference conditions requiring random sampling, independence (10% check), and every expected cell count E ≥ 5. The test statistic sums standardized squared deviations across all cells, χ² = Σ (O − E)² / E, evaluated on a right-skewed chi-square curve with df = (r − 1)(c − 1). When the upper-tail p-value falls below α, we reject H₀ and conclude convincing evidence of an association between the two variables. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A chi-square test of independence (association) examines whether two categorical variables are related within one sampled population. Under the null hypothesis H₀ of no association, each cell's expected count equals E = (row total × column total) / grand total, with inference conditions requiring random sampling, independence (10% check), and every expected cell count E ≥ 5. The test statistic sums standardized squared deviations across all cells, χ² = Σ (O − E)² / E, evaluated on a right-skewed chi-square curve with df = (r − 1)(c − 1). When the upper-tail p-value falls below α, we reject H₀ and conclude convincing evidence of an association between the two variables.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-guided", title: "Test for a link between two categories: guided practice",
     skillId: S_aivoMath12ChiSquareAssociation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-chi-square-association","steps"],
@@ -78,10 +77,8 @@ const activities: Activity[] = [
   }, [
     "A random survey of 200 commuters classifies pass type (120 Monthly, 80 Single-Ride) against satisfaction (150 Satisfied, 50 Unsatisfied). Compute the expected count for (Monthly, Satisfied) under independence and state df. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random survey of 200 commuters classifies pass type (120 Monthly, 80 Single-Ride) against satisfaction (150 Satisfied, 50 Unsatisfied). Compute the expected count for (Monthly, Satisfied) under independence and state df. Answer with a single key word, number, tap, or card choice.",
-    "A random survey of 200 commuters classifies pass type (120 Monthly, 80 Single-Ride) against satisfaction (150 Satisfied, 50 Unsatisfied). Compute the expected count for (Monthly, Satisfied) under independence and state df. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, a random survey of 200 commuters classifies pass type (120 Monthly, 80 Single-Ride) against satisfaction (150 Satisfied, 50 Unsatisfied). Compute the expected count for (Monthly, Satisfied) under independence and state df. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-independent", title: "Test for a link between two categories: independent check",
     skillId: S_aivoMath12ChiSquareAssociation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-chi-square-association"],
@@ -90,10 +87,8 @@ const activities: Activity[] = [
   }, [
     "A 2 × 2 table of 100 students (50 Study Group, 50 Solo; 60 Passed, 40 Retake) observes 36 Study-Pass, 14 Study-Retake, 24 Solo-Pass, and 26 Solo-Retake. Compute the exact χ² test statistic. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 2 × 2 table of 100 students (50 Study Group, 50 Solo; 60 Passed, 40 Retake) observes 36 Study-Pass, 14 Study-Retake, 24 Solo-Pass, and 26 Solo-Retake. Compute the exact χ² test statistic. Answer with a single key word, number, tap, or card choice.",
-    "A 2 × 2 table of 100 students (50 Study Group, 50 Solo; 60 Passed, 40 Retake) observes 36 Study-Pass, 14 Study-Retake, 24 Solo-Pass, and 26 Solo-Retake. Compute the exact χ² test statistic. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, a 2 × 2 table of 100 students (50 Study Group, 50 Solo; 60 Passed, 40 Retake) observes 36 Study-Pass, 14 Study-Retake, 24 Solo-Pass, and 26 Solo-Retake. Compute the exact χ² test statistic. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-match", title: "Test for a link between two categories: sort and match",
     skillId: S_aivoMath12ChiSquareAssociation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-chi-square-association"],
@@ -107,10 +102,8 @@ const activities: Activity[] = [
   }, [
     "Match each feature of a chi-square test of association on a 3 × 4 two-way table to its exact rule or formula. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each feature of a chi-square test of association on a 3 × 4 two-way table to its exact rule or formula. Tap, slide, or name each matching pair.",
-    "Match each feature of a chi-square test of association on a 3 × 4 two-way table to its exact rule or formula. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, match each feature of a chi-square test of association on a 3 × 4 two-way table to its exact rule or formula. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-check", title: "Test for a link between two categories: formative check",
     skillId: S_aivoMath12ChiSquareAssociation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-chi-square-association","rubric-cards"],
@@ -119,10 +112,8 @@ const activities: Activity[] = [
   }, [
     "A 3 × 2 chi-square test on a random sample of 300 voters tests whether age group is associated with transit-bond support at α = 0.05. All expected counts exceed 25, with χ² = 8.42, df = 2, and p-value = 0.0148. Which conclusion is valid? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A 3 × 2 chi-square test on a random sample of 300 voters tests whether age group is associated with transit-bond support at α = 0.05. All expected counts exceed 25, with χ² = 8.42, df = 2, and p-value = 0.0148. Which conclusion is valid? Answer with a single key word, number, tap, or card choice.",
-    "A 3 × 2 chi-square test on a random sample of 300 voters tests whether age group is associated with transit-bond support at α = 0.05. All expected counts exceed 25, with χ² = 8.42, df = 2, and p-value = 0.0148. Which conclusion is valid? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, a 3 × 2 chi-square test on a random sample of 300 voters tests whether age group is associated with transit-bond support at α = 0.05. All expected counts exceed 25, with χ² = 8.42, df = 2, and p-value = 0.0148. Which conclusion is valid? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-reteach", title: "Test for a link between two categories: another way in",
     skillId: S_aivoMath12ChiSquareAssociation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-chi-square-association","steps"],
@@ -130,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Build an expected-count mirror table before touching the χ² formula: compute E = (row total × col total) / n for every cell and check both that every E ≥ 5 and that expected margins match observed margins. Next evaluate (O − E)² / E cell by cell—every contribution is nonnegative—and sum them with df = (r − 1)(c − 1). Remember that an observational chi-square test establishes association between categories, never causation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build an expected-count mirror table before touching the χ² formula: compute E = (row total × col total) / n for every cell and check both that every E ≥ 5 and that expected margins match observed margins. Next evaluate (O − E)² / E cell by cell—every contribution is nonnegative—and sum them with df = (r − 1)(c − 1). Remember that an observational chi-square test establishes association between categories, never causation. Listen or read along; use a key word, tap, or card when ready.",
-    "Build an expected-count mirror table before touching the χ² formula: compute E = (row total × col total) / n for every cell and check both that every E ≥ 5 and that expected margins match observed margins. Next evaluate (O − E)² / E cell by cell—every contribution is nonnegative—and sum them with df = (r − 1)(c − 1). Remember that an observational chi-square test establishes association between categories, never causation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Build an expected-count mirror table before touching the χ² formula: compute E = (row total × col total) / n for every cell and check both that every E ≥ 5 and that expected margins match observed margins. Next evaluate (O − E)² / E cell by cell—every contribution is nonnegative—and sum them with df = (r − 1)(c − 1). Remember that an observational chi-square test establishes association between categories, never causation.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-transfer", title: "Test for a link between two categories: in a hospital clinical-intake audit",
     skillId: S_aivoMath12ChiSquareAssociation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -143,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "An analyst tests whether insurance category (3 types) is associated with follow-up attendance (2 outcomes) in a random sample of 120 patients. One cell has expected count 3.2 while the other five expected counts exceed 12. What condition verdict applies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An analyst tests whether insurance category (3 types) is associated with follow-up attendance (2 outcomes) in a random sample of 120 patients. One cell has expected count 3.2 while the other five expected counts exceed 12. What condition verdict applies? Answer with a single key word, number, tap, or card choice.",
-    "An analyst tests whether insurance category (3 types) is associated with follow-up attendance (2 outcomes) in a random sample of 120 patients. One cell has expected count 3.2 while the other five expected counts exceed 12. What condition verdict applies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, an analyst tests whether insurance category (3 types) is associated with follow-up attendance (2 outcomes) in a random sample of 120 patients. One cell has expected count 3.2 while the other five expected counts exceed 12. What condition verdict applies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-chi-square-association-show", title: "Test for a link between two categories: show what you know",
     skillId: S_aivoMath12ChiSquareAssociation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-chi-square-association","rubric-cards","help-cards"],
@@ -156,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "A random sample of 150 shoppers cross-tabulates store branch (90 North, 60 South) and bag choice (100 Reusable, 50 Paper): observed counts are 66 North-Reusable, 24 North-Paper, 34 South-Reusable, and 26 South-Paper. Compute expected counts, χ², and the decision at α = 0.05 (critical value 3.841 for df = 1). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random sample of 150 shoppers cross-tabulates store branch (90 North, 60 South) and bag choice (100 Reusable, 50 Paper): observed counts are 66 North-Reusable, 24 North-Paper, 34 South-Reusable, and 26 South-Paper. Compute expected counts, χ², and the decision at α = 0.05 (critical value 3.841 for df = 1). Answer with a single key word, number, tap, or card choice.",
-    "A random sample of 150 shoppers cross-tabulates store branch (90 North, 60 South) and bag choice (100 Reusable, 50 Paper): observed counts are 66 North-Reusable, 24 North-Paper, 34 South-Reusable, and 26 South-Paper. Compute expected counts, χ², and the decision at α = 0.05 (critical value 3.841 for df = 1). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators on the desk, a random sample of 150 shoppers cross-tabulates store branch (90 North, 60 South) and bag choice (100 Reusable, 50 Paper): observed counts are 66 North-Reusable, 24 North-Paper, 34 South-Reusable, and 26 South-Paper. Compute expected counts, χ², and the decision at α = 0.05 (critical value 3.841 for df = 1). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-instruction", title: "Put an uncertainty range around an estimate: worked example",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals","steps"],
@@ -167,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "A confidence interval brackets an unknown population parameter (p or μ) using the structure point estimate ± critical value × standard error. For a single proportion, compute p̂ ± z*·√[p̂(1 − p̂) / n] after verifying Random sampling, the 10% check (n ≤ 0.10N), and Large Counts (n·p̂ ≥ 10 and n(1 − p̂) ≥ 10). For a single mean, compute x̄ ± t*_(n−1)·(s / √n) after verifying Random, 10%, and Normal/Large Sample (n ≥ 30 or a roughly symmetric sample free of strong skew and outliers). Interpret a 95% interval as capturing the true population parameter with 95% confidence—never as a probability statement about individual observations or future sample statistics. Follow the worked example step by step; replay or pause any part before continuing.",
     "A confidence interval brackets an unknown population parameter (p or μ) using the structure point estimate ± critical value × standard error. For a single proportion, compute p̂ ± z*·√[p̂(1 − p̂) / n] after verifying Random sampling, the 10% check (n ≤ 0.10N), and Large Counts (n·p̂ ≥ 10 and n(1 − p̂) ≥ 10). For a single mean, compute x̄ ± t*_(n−1)·(s / √n) after verifying Random, 10%, and Normal/Large Sample (n ≥ 30 or a roughly symmetric sample free of strong skew and outliers). Interpret a 95% interval as capturing the true population parameter with 95% confidence—never as a probability statement about individual observations or future sample statistics. Listen or read along; use a key word, tap, or card when ready.",
-    "A confidence interval brackets an unknown population parameter (p or μ) using the structure point estimate ± critical value × standard error. For a single proportion, compute p̂ ± z*·√[p̂(1 − p̂) / n] after verifying Random sampling, the 10% check (n ≤ 0.10N), and Large Counts (n·p̂ ≥ 10 and n(1 − p̂) ≥ 10). For a single mean, compute x̄ ± t*_(n−1)·(s / √n) after verifying Random, 10%, and Normal/Large Sample (n ≥ 30 or a roughly symmetric sample free of strong skew and outliers). Interpret a 95% interval as capturing the true population parameter with 95% confidence—never as a probability statement about individual observations or future sample statistics. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A confidence interval brackets an unknown population parameter (p or μ) using the structure point estimate ± critical value × standard error. For a single proportion, compute p̂ ± z*·√[p̂(1 − p̂) / n] after verifying Random sampling, the 10% check (n ≤ 0.10N), and Large Counts (n·p̂ ≥ 10 and n(1 − p̂) ≥ 10). For a single mean, compute x̄ ± t*_(n−1)·(s / √n) after verifying Random, 10%, and Normal/Large Sample (n ≥ 30 or a roughly symmetric sample free of strong skew and outliers). Interpret a 95% interval as capturing the true population parameter with 95% confidence—never as a probability statement about individual observations or future sample statistics.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-guided", title: "Put an uncertainty range around an estimate: guided practice",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals","steps"],
@@ -179,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A random sample of 400 residents from a city of 50,000 finds 256 support protected bike lanes (p̂ = 0.64). Using z* = 1.96, construct the 95% confidence interval for the population proportion p. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random sample of 400 residents from a city of 50,000 finds 256 support protected bike lanes (p̂ = 0.64). Using z* = 1.96, construct the 95% confidence interval for the population proportion p. Answer with a single key word, number, tap, or card choice.",
-    "A random sample of 400 residents from a city of 50,000 finds 256 support protected bike lanes (p̂ = 0.64). Using z* = 1.96, construct the 95% confidence interval for the population proportion p. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, a random sample of 400 residents from a city of 50,000 finds 256 support protected bike lanes (p̂ = 0.64). Using z* = 1.96, construct the 95% confidence interval for the population proportion p. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-independent", title: "Put an uncertainty range around an estimate: independent check",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals"],
@@ -191,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "A lab randomly inspects 36 ceramic tiles from a lot of 2,000, obtaining mean thickness x̄ = 8.40 mm and s = 0.60 mm with mild skew and no outliers. Using t*_35 = 2.030, build the 95% confidence interval for true mean thickness μ. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A lab randomly inspects 36 ceramic tiles from a lot of 2,000, obtaining mean thickness x̄ = 8.40 mm and s = 0.60 mm with mild skew and no outliers. Using t*_35 = 2.030, build the 95% confidence interval for true mean thickness μ. Answer with a single key word, number, tap, or card choice.",
-    "A lab randomly inspects 36 ceramic tiles from a lot of 2,000, obtaining mean thickness x̄ = 8.40 mm and s = 0.60 mm with mild skew and no outliers. Using t*_35 = 2.030, build the 95% confidence interval for true mean thickness μ. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, a lab randomly inspects 36 ceramic tiles from a lot of 2,000, obtaining mean thickness x̄ = 8.40 mm and s = 0.60 mm with mild skew and no outliers. Using t*_35 = 2.030, build the 95% confidence interval for true mean thickness μ. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-match", title: "Put an uncertainty range around an estimate: sort and match",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals"],
@@ -208,10 +187,8 @@ const activities: Activity[] = [
   }, [
     "Match each adjustment or diagnostic check to its exact role in confidence-interval construction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each adjustment or diagnostic check to its exact role in confidence-interval construction. Tap, slide, or name each matching pair.",
-    "Match each adjustment or diagnostic check to its exact role in confidence-interval construction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, match each adjustment or diagnostic check to its exact role in confidence-interval construction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-check", title: "Put an uncertainty range around an estimate: formative check",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals","rubric-cards"],
@@ -220,10 +197,8 @@ const activities: Activity[] = [
   }, [
     "A random survey reports a 95% confidence interval of (0.44, 0.56) for the proportion of county homes owning backup batteries. Which interpretation is statistically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random survey reports a 95% confidence interval of (0.44, 0.56) for the proportion of county homes owning backup batteries. Which interpretation is statistically accurate? Answer with a single key word, number, tap, or card choice.",
-    "A random survey reports a 95% confidence interval of (0.44, 0.56) for the proportion of county homes owning backup batteries. Which interpretation is statistically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, a random survey reports a 95% confidence interval of (0.44, 0.56) for the proportion of county homes owning backup batteries. Which interpretation is statistically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-reteach", title: "Put an uncertainty range around an estimate: another way in",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals","steps"],
@@ -231,10 +206,8 @@ const activities: Activity[] = [
   }, [
     "Distinguish the confidence interval from the confidence level: one interval estimates a single fixed population number (p or μ), while 95% confidence describes the long-run capture rate of the method across repeated random samples. Check Random, 10%, and Normal/Large Counts before computing, confirm you used z* for proportions and t*_(n−1) for means, and verify that √n sits in the denominator of your standard error. Follow the worked example step by step; replay or pause any part before continuing.",
     "Distinguish the confidence interval from the confidence level: one interval estimates a single fixed population number (p or μ), while 95% confidence describes the long-run capture rate of the method across repeated random samples. Check Random, 10%, and Normal/Large Counts before computing, confirm you used z* for proportions and t*_(n−1) for means, and verify that √n sits in the denominator of your standard error. Listen or read along; use a key word, tap, or card when ready.",
-    "Distinguish the confidence interval from the confidence level: one interval estimates a single fixed population number (p or μ), while 95% confidence describes the long-run capture rate of the method across repeated random samples. Check Random, 10%, and Normal/Large Counts before computing, confirm you used z* for proportions and t*_(n−1) for means, and verify that √n sits in the denominator of your standard error. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Distinguish the confidence interval from the confidence level: one interval estimates a single fixed population number (p or μ), while 95% confidence describes the long-run capture rate of the method across repeated random samples. Check Random, 10%, and Normal/Large Counts before computing, confirm you used z* for proportions and t*_(n−1) for means, and verify that √n sits in the denominator of your standard error.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-transfer", title: "Put an uncertainty range around an estimate: in a municipal drinking-water audit",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -244,10 +217,8 @@ const activities: Activity[] = [
   }, [
     "Inspectors randomly sample 80 water taps from 6,000 homes and find 6 taps exceed a trace-mineral threshold (p̂ = 0.075). Should they publish a standard one-proportion z-interval? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspectors randomly sample 80 water taps from 6,000 homes and find 6 taps exceed a trace-mineral threshold (p̂ = 0.075). Should they publish a standard one-proportion z-interval? Answer with a single key word, number, tap, or card choice.",
-    "Inspectors randomly sample 80 water taps from 6,000 homes and find 6 taps exceed a trace-mineral threshold (p̂ = 0.075). Should they publish a standard one-proportion z-interval? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, inspectors randomly sample 80 water taps from 6,000 homes and find 6 taps exceed a trace-mineral threshold (p̂ = 0.075). Should they publish a standard one-proportion z-interval? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-construct-confidence-intervals-show", title: "Put an uncertainty range around an estimate: show what you know",
     skillId: S_aivoMath12ConstructConfidenceIntervals, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-construct-confidence-intervals","rubric-cards","help-cards"],
@@ -257,10 +228,8 @@ const activities: Activity[] = [
   }, [
     "A random sample of 25 lithium cells from a batch of 1,500 has symmetric charge times with no outliers, x̄ = 48.0 min, and s = 4.0 min. Using t*_24 = 2.064, build the 95% confidence interval for μ and evaluate a manufacturer claim of μ = 45.5 min. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A random sample of 25 lithium cells from a batch of 1,500 has symmetric charge times with no outliers, x̄ = 48.0 min, and s = 4.0 min. Using t*_24 = 2.064, build the 95% confidence interval for μ and evaluate a manufacturer claim of μ = 45.5 min. Answer with a single key word, number, tap, or card choice.",
-    "A random sample of 25 lithium cells from a batch of 1,500 has symmetric charge times with no outliers, x̄ = 48.0 min, and s = 4.0 min. Using t*_24 = 2.064, build the 95% confidence interval for μ and evaluate a manufacturer claim of μ = 45.5 min. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators on the desk, a random sample of 25 lithium cells from a batch of 1,500 has symmetric charge times with no outliers, x̄ = 48.0 min, and s = 4.0 min. Using t*_24 = 2.064, build the 95% confidence interval for μ and evaluate a manufacturer claim of μ = 45.5 min. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-instruction", title: "Track wrong decisions and chances to detect a change: worked example",
     skillId: S_aivoMath12ErrorsAndPower, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-errors-and-power","steps"],
@@ -268,10 +237,8 @@ const activities: Activity[] = [
   }, [
     "Every significance test carries two distinct error risks tied to which hypothesis is truly correct. A Type I error rejects a true H₀ (a false alarm), occurring with probability α; a Type II error fails to reject a false H₀ (a missed real effect), occurring with probability β. Statistical power equals 1 − β: the probability of correctly rejecting H₀ when a specific alternative parameter value is true. Enlarging sample size n narrows the sampling distribution and raises power without increasing α; raising α also raises power (at the cost of higher Type I risk), and larger true effects farther from H₀ are detected with higher power. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every significance test carries two distinct error risks tied to which hypothesis is truly correct. A Type I error rejects a true H₀ (a false alarm), occurring with probability α; a Type II error fails to reject a false H₀ (a missed real effect), occurring with probability β. Statistical power equals 1 − β: the probability of correctly rejecting H₀ when a specific alternative parameter value is true. Enlarging sample size n narrows the sampling distribution and raises power without increasing α; raising α also raises power (at the cost of higher Type I risk), and larger true effects farther from H₀ are detected with higher power. Listen or read along; use a key word, tap, or card when ready.",
-    "Every significance test carries two distinct error risks tied to which hypothesis is truly correct. A Type I error rejects a true H₀ (a false alarm), occurring with probability α; a Type II error fails to reject a false H₀ (a missed real effect), occurring with probability β. Statistical power equals 1 − β: the probability of correctly rejecting H₀ when a specific alternative parameter value is true. Enlarging sample size n narrows the sampling distribution and raises power without increasing α; raising α also raises power (at the cost of higher Type I risk), and larger true effects farther from H₀ are detected with higher power. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every significance test carries two distinct error risks tied to which hypothesis is truly correct. A Type I error rejects a true H₀ (a false alarm), occurring with probability α; a Type II error fails to reject a false H₀ (a missed real effect), occurring with probability β. Statistical power equals 1 − β: the probability of correctly rejecting H₀ when a specific alternative parameter value is true. Enlarging sample size n narrows the sampling distribution and raises power without increasing α; raising α also raises power (at the cost of higher Type I risk), and larger true effects farther from H₀ are detected with higher power.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-guided", title: "Track wrong decisions and chances to detect a change: guided practice",
     skillId: S_aivoMath12ErrorsAndPower, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-errors-and-power","steps"],
@@ -280,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A bridge sensor tests H₀: μ = 12 mm (safe cable stretch) against Hₐ: μ > 12 mm (unsafe stretch requiring closure). Match Type I and Type II errors to their real-world consequences. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A bridge sensor tests H₀: μ = 12 mm (safe cable stretch) against Hₐ: μ > 12 mm (unsafe stretch requiring closure). Match Type I and Type II errors to their real-world consequences. Answer with a single key word, number, tap, or card choice.",
-    "A bridge sensor tests H₀: μ = 12 mm (safe cable stretch) against Hₐ: μ > 12 mm (unsafe stretch requiring closure). Match Type I and Type II errors to their real-world consequences. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, a bridge sensor tests H₀: μ = 12 mm (safe cable stretch) against Hₐ: μ > 12 mm (unsafe stretch requiring closure). Match Type I and Type II errors to their real-world consequences. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-independent", title: "Track wrong decisions and chances to detect a change: independent check",
     skillId: S_aivoMath12ErrorsAndPower, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-errors-and-power"],
@@ -292,10 +257,8 @@ const activities: Activity[] = [
   }, [
     "A drug trial testing H₀: p = 0.50 vs Hₐ: p > 0.50 achieves power 0.68 against true p = 0.60 using α = 0.05 and n = 80. What is β when p = 0.60, and which single change raises power without raising Type I risk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A drug trial testing H₀: p = 0.50 vs Hₐ: p > 0.50 achieves power 0.68 against true p = 0.60 using α = 0.05 and n = 80. What is β when p = 0.60, and which single change raises power without raising Type I risk? Answer with a single key word, number, tap, or card choice.",
-    "A drug trial testing H₀: p = 0.50 vs Hₐ: p > 0.50 achieves power 0.68 against true p = 0.60 using α = 0.05 and n = 80. What is β when p = 0.60, and which single change raises power without raising Type I risk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, a drug trial testing H₀: p = 0.50 vs Hₐ: p > 0.50 achieves power 0.68 against true p = 0.60 using α = 0.05 and n = 80. What is β when p = 0.60, and which single change raises power without raising Type I risk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-match", title: "Track wrong decisions and chances to detect a change: sort and match",
     skillId: S_aivoMath12ErrorsAndPower, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-errors-and-power"],
@@ -309,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Holding all other design settings fixed, match each plan modification to its exact effect on statistical power (1 − β). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Holding all other design settings fixed, match each plan modification to its exact effect on statistical power (1 − β). Tap, slide, or name each matching pair.",
-    "Holding all other design settings fixed, match each plan modification to its exact effect on statistical power (1 − β). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, holding all other design settings fixed, match each plan modification to its exact effect on statistical power (1 − β). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-check", title: "Track wrong decisions and chances to detect a change: formative check",
     skillId: S_aivoMath12ErrorsAndPower, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-errors-and-power","rubric-cards"],
@@ -321,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "A wildfire-smoke monitor tests H₀: air is safe vs Hₐ: air is hazardous. Health leaders judge missing a true smoke hazard (Type II) far worse than issuing a cautious advisory (Type I). Which significance-level choice aligns with that risk priority? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A wildfire-smoke monitor tests H₀: air is safe vs Hₐ: air is hazardous. Health leaders judge missing a true smoke hazard (Type II) far worse than issuing a cautious advisory (Type I). Which significance-level choice aligns with that risk priority? Answer with a single key word, number, tap, or card choice.",
-    "A wildfire-smoke monitor tests H₀: air is safe vs Hₐ: air is hazardous. Health leaders judge missing a true smoke hazard (Type II) far worse than issuing a cautious advisory (Type I). Which significance-level choice aligns with that risk priority? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, a wildfire-smoke monitor tests H₀: air is safe vs Hₐ: air is hazardous. Health leaders judge missing a true smoke hazard (Type II) far worse than issuing a cautious advisory (Type I). Which significance-level choice aligns with that risk priority? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-reteach", title: "Track wrong decisions and chances to detect a change: another way in",
     skillId: S_aivoMath12ErrorsAndPower, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-errors-and-power","steps"],
@@ -332,10 +291,8 @@ const activities: Activity[] = [
   }, [
     "Always build a quick 2 × 2 truth-versus-decision grid before naming errors. Column 1 is 'H₀ is truly right' (rejecting here = Type I, probability α); Column 2 is 'Hₐ is truly right' (not rejecting here = Type II, probability β; rejecting here = Power = 1 − β). Remember that changing α alone trades Type I against Type II in opposite directions, whereas increasing sample size n improves precision and lifts power cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Always build a quick 2 × 2 truth-versus-decision grid before naming errors. Column 1 is 'H₀ is truly right' (rejecting here = Type I, probability α); Column 2 is 'Hₐ is truly right' (not rejecting here = Type II, probability β; rejecting here = Power = 1 − β). Remember that changing α alone trades Type I against Type II in opposite directions, whereas increasing sample size n improves precision and lifts power cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Always build a quick 2 × 2 truth-versus-decision grid before naming errors. Column 1 is 'H₀ is truly right' (rejecting here = Type I, probability α); Column 2 is 'Hₐ is truly right' (not rejecting here = Type II, probability β; rejecting here = Power = 1 − β). Remember that changing α alone trades Type I against Type II in opposite directions, whereas increasing sample size n improves precision and lifts power cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards mirroring the lesson board while reading aloud; no response is required yet. Say: Always build a quick 2 × 2 truth-versus-decision grid before naming errors. Column 1 is 'H₀ is truly right' (rejecting here = Type I, probability α); Column 2 is 'Hₐ is truly right' (not rejecting here = Type II, probability β; rejecting here = Power = 1 − β). Remember that changing α alone trades Type I against Type II in opposite directions, whereas increasing sample size n improves precision and lifts power cleanly.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-transfer", title: "Track wrong decisions and chances to detect a change: in a semiconductor wafer QA line",
     skillId: S_aivoMath12ErrorsAndPower, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -345,10 +302,8 @@ const activities: Activity[] = [
   }, [
     "Engineers test H₀: p = 0.02 vs Hₐ: p > 0.02 for faulty chips, where Type I halts a healthy line and Type II ships defective chips. If engineers shift α from 0.05 down to 0.01 at the same sample size n, what trade-off occurs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Engineers test H₀: p = 0.02 vs Hₐ: p > 0.02 for faulty chips, where Type I halts a healthy line and Type II ships defective chips. If engineers shift α from 0.05 down to 0.01 at the same sample size n, what trade-off occurs? Answer with a single key word, number, tap, or card choice.",
-    "Engineers test H₀: p = 0.02 vs Hₐ: p > 0.02 for faulty chips, where Type I halts a healthy line and Type II ships defective chips. If engineers shift α from 0.05 down to 0.01 at the same sample size n, what trade-off occurs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, engineers test H₀: p = 0.02 vs Hₐ: p > 0.02 for faulty chips, where Type I halts a healthy line and Type II ships defective chips. If engineers shift α from 0.05 down to 0.01 at the same sample size n, what trade-off occurs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-errors-and-power-show", title: "Track wrong decisions and chances to detect a change: show what you know",
     skillId: S_aivoMath12ErrorsAndPower, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-errors-and-power","rubric-cards","help-cards"],
@@ -358,10 +313,8 @@ const activities: Activity[] = [
   }, [
     "A trial tests H₀: μ = 130 mmHg vs Hₐ: μ < 130 mmHg for a blood-pressure medicine at α = 0.05 with n = 50, yielding power 0.74 if true μ = 124 mmHg. Interpret 0.74 in context and state β when true μ = 124 mmHg. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A trial tests H₀: μ = 130 mmHg vs Hₐ: μ < 130 mmHg for a blood-pressure medicine at α = 0.05 with n = 50, yielding power 0.74 if true μ = 124 mmHg. Interpret 0.74 in context and state β when true μ = 124 mmHg. Answer with a single key word, number, tap, or card choice.",
-    "A trial tests H₀: μ = 130 mmHg vs Hₐ: μ < 130 mmHg for a blood-pressure medicine at α = 0.05 with n = 50, yielding power 0.74 if true μ = 124 mmHg. Interpret 0.74 in context and state β when true μ = 124 mmHg. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards on the desk, a trial tests H₀: μ = 130 mmHg vs Hₐ: μ < 130 mmHg for a blood-pressure medicine at α = 0.05 with n = 50, yielding power 0.74 if true μ = 124 mmHg. Interpret 0.74 in context and state β when true μ = 124 mmHg. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-instruction", title: "Compute net accumulation over an interval: worked example",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals","steps"],
@@ -369,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "The Fundamental Theorem of Calculus (Evaluation Part) connects antiderivatives directly to definite integrals: if f is continuous on [a, b] and F is any antiderivative satisfying F′ = f, then ∫ₐᵇ f(x) dx = F(b) − F(a). Because any integration constant +C cancels in (F(b) + C) − (F(a) + C), we evaluate with C = 0. Geometrically, ∫ₐᵇ f(x) dx computes net signed area between y = f(x) and the x-axis (positive above, negative below); physically, integrating a rate function r(t) over [a, b] yields the exact net change accumulated from t = a to t = b. Follow the worked example step by step; replay or pause any part before continuing.",
     "The Fundamental Theorem of Calculus (Evaluation Part) connects antiderivatives directly to definite integrals: if f is continuous on [a, b] and F is any antiderivative satisfying F′ = f, then ∫ₐᵇ f(x) dx = F(b) − F(a). Because any integration constant +C cancels in (F(b) + C) − (F(a) + C), we evaluate with C = 0. Geometrically, ∫ₐᵇ f(x) dx computes net signed area between y = f(x) and the x-axis (positive above, negative below); physically, integrating a rate function r(t) over [a, b] yields the exact net change accumulated from t = a to t = b. Listen or read along; use a key word, tap, or card when ready.",
-    "The Fundamental Theorem of Calculus (Evaluation Part) connects antiderivatives directly to definite integrals: if f is continuous on [a, b] and F is any antiderivative satisfying F′ = f, then ∫ₐᵇ f(x) dx = F(b) − F(a). Because any integration constant +C cancels in (F(b) + C) − (F(a) + C), we evaluate with C = 0. Geometrically, ∫ₐᵇ f(x) dx computes net signed area between y = f(x) and the x-axis (positive above, negative below); physically, integrating a rate function r(t) over [a, b] yields the exact net change accumulated from t = a to t = b. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips mirroring the lesson board while reading aloud; no response is required yet. Say: The Fundamental Theorem of Calculus (Evaluation Part) connects antiderivatives directly to definite integrals: if f is continuous on [a, b] and F is any antiderivative satisfying F′ = f, then ∫ₐᵇ f(x) dx = F(b) − F(a). Because any integration constant +C cancels in (F(b) + C) − (F(a) + C), we evaluate with C = 0. Geometrically, ∫ₐᵇ f(x) dx computes net signed area between y = f(x) and the x-axis (positive above, negative below); physically, integrating a rate function r(t) over [a, b] yields the exact net change accumulated from t = a to t = b.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-guided", title: "Compute net accumulation over an interval: guided practice",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals","steps"],
@@ -381,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "Apply the Fundamental Theorem of Calculus to evaluate the definite integral ∫₁³ (3x² − 2x + 4) dx. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the Fundamental Theorem of Calculus to evaluate the definite integral ∫₁³ (3x² − 2x + 4) dx. Answer with a single key word, number, tap, or card choice.",
-    "Apply the Fundamental Theorem of Calculus to evaluate the definite integral ∫₁³ (3x² − 2x + 4) dx. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, apply the Fundamental Theorem of Calculus to evaluate the definite integral ∫₁³ (3x² − 2x + 4) dx. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-independent", title: "Compute net accumulation over an interval: independent check",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals"],
@@ -393,10 +342,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate ∫₀⁴ (6x − 3x²) dx with the Fundamental Theorem of Calculus and interpret the sign of your result geometrically. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate ∫₀⁴ (6x − 3x²) dx with the Fundamental Theorem of Calculus and interpret the sign of your result geometrically. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate ∫₀⁴ (6x − 3x²) dx with the Fundamental Theorem of Calculus and interpret the sign of your result geometrically. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, evaluate ∫₀⁴ (6x − 3x²) dx with the Fundamental Theorem of Calculus and interpret the sign of your result geometrically. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-match", title: "Compute net accumulation over an interval: sort and match",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals"],
@@ -410,10 +357,8 @@ const activities: Activity[] = [
   }, [
     "Match each definite integral of a polynomial to its exact numerical value. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each definite integral of a polynomial to its exact numerical value. Tap, slide, or name each matching pair.",
-    "Match each definite integral of a polynomial to its exact numerical value. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, match each definite integral of a polynomial to its exact numerical value. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-check", title: "Compute net accumulation over an interval: formative check",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals","rubric-cards"],
@@ -422,10 +367,8 @@ const activities: Activity[] = [
   }, [
     "Water enters a municipal tank at rate R(t) = 12t − 3t² thousand liters per hour for 0 ≤ t ≤ 4 hours. Evaluate ∫₁³ R(t) dt and state its contextual meaning. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Water enters a municipal tank at rate R(t) = 12t − 3t² thousand liters per hour for 0 ≤ t ≤ 4 hours. Evaluate ∫₁³ R(t) dt and state its contextual meaning. Answer with a single key word, number, tap, or card choice.",
-    "Water enters a municipal tank at rate R(t) = 12t − 3t² thousand liters per hour for 0 ≤ t ≤ 4 hours. Evaluate ∫₁³ R(t) dt and state its contextual meaning. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, water enters a municipal tank at rate R(t) = 12t − 3t² thousand liters per hour for 0 ≤ t ≤ 4 hours. Evaluate ∫₁³ R(t) dt and state its contextual meaning. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-reteach", title: "Compute net accumulation over an interval: another way in",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals","steps"],
@@ -433,10 +376,8 @@ const activities: Activity[] = [
   }, [
     "Execute the FTC in three clean lines every time. Line 1: write the antiderivative F(x) and mentally differentiate it back to confirm every coefficient matches f(x). Line 2: compute [F(b)] − [F(a)] with full parentheses around F(a) so subtracting a negative number turns positive cleanly. Line 3: multiply the integrand's rate units by the input units (for example, liters/hour × hours = liters) to write the exact net-accumulation meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Execute the FTC in three clean lines every time. Line 1: write the antiderivative F(x) and mentally differentiate it back to confirm every coefficient matches f(x). Line 2: compute [F(b)] − [F(a)] with full parentheses around F(a) so subtracting a negative number turns positive cleanly. Line 3: multiply the integrand's rate units by the input units (for example, liters/hour × hours = liters) to write the exact net-accumulation meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Execute the FTC in three clean lines every time. Line 1: write the antiderivative F(x) and mentally differentiate it back to confirm every coefficient matches f(x). Line 2: compute [F(b)] − [F(a)] with full parentheses around F(a) so subtracting a negative number turns positive cleanly. Line 3: multiply the integrand's rate units by the input units (for example, liters/hour × hours = liters) to write the exact net-accumulation meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips mirroring the lesson board while reading aloud; no response is required yet. Say: Execute the FTC in three clean lines every time. Line 1: write the antiderivative F(x) and mentally differentiate it back to confirm every coefficient matches f(x). Line 2: compute [F(b)] − [F(a)] with full parentheses around F(a) so subtracting a negative number turns positive cleanly. Line 3: multiply the integrand's rate units by the input units (for example, liters/hour × hours = liters) to write the exact net-accumulation meaning.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-transfer", title: "Compute net accumulation over an interval: in a solar-microgrid energy log",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -446,10 +387,8 @@ const activities: Activity[] = [
   }, [
     "A rooftop array's net power (generation minus load) is P(t) = 3t² − 12t + 9 kilowatts across 0 ≤ t ≤ 4 hours. Compute the net energy change ∫₀⁴ P(t) dt in kilowatt-hours (kWh). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rooftop array's net power (generation minus load) is P(t) = 3t² − 12t + 9 kilowatts across 0 ≤ t ≤ 4 hours. Compute the net energy change ∫₀⁴ P(t) dt in kilowatt-hours (kWh). Answer with a single key word, number, tap, or card choice.",
-    "A rooftop array's net power (generation minus load) is P(t) = 3t² − 12t + 9 kilowatts across 0 ≤ t ≤ 4 hours. Compute the net energy change ∫₀⁴ P(t) dt in kilowatt-hours (kWh). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, a rooftop array's net power (generation minus load) is P(t) = 3t² − 12t + 9 kilowatts across 0 ≤ t ≤ 4 hours. Compute the net energy change ∫₀⁴ P(t) dt in kilowatt-hours (kWh). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-evaluate-definite-integrals-show", title: "Compute net accumulation over an interval: show what you know",
     skillId: S_aivoMath12EvaluateDefiniteIntegrals, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-evaluate-definite-integrals","rubric-cards","help-cards"],
@@ -459,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate ∫₋₁² (4x³ − 6x² + 2x + 5) dx completely using the Fundamental Theorem of Calculus. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate ∫₋₁² (4x³ − 6x² + 2x + 5) dx completely using the Fundamental Theorem of Calculus. Answer with a single key word, number, tap, or card choice.",
-    "Evaluate ∫₋₁² (4x³ − 6x² + 2x + 5) dx completely using the Fundamental Theorem of Calculus. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful signed-area graph boards, FTC evaluation brackets, polynomial antiderivative cards, and net-change interpretation strips on the desk, evaluate ∫₋₁² (4x³ − 6x² + 2x + 5) dx completely using the Fundamental Theorem of Calculus. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-instruction", title: "Find turns from slope signs: worked example",
     skillId: S_aivoMath12FirstDerivativeTest, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-first-derivative-test","steps"],
@@ -470,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "A critical number c inside the domain of f is an input where f′(c) = 0 or f′(c) is undefined. Every local maximum or minimum occurs at a critical number, yet a critical number creates a turn only when f′(x) actually changes sign across c (the First Derivative Test). When f′ switches from positive to negative across c, f climbs then falls to form a local maximum; when f′ switches from negative to positive, f falls then climbs to form a local minimum; when f′ keeps the same sign on both sides of c, the graph flattens momentarily with neither a local maximum nor a local minimum. Follow the worked example step by step; replay or pause any part before continuing.",
     "A critical number c inside the domain of f is an input where f′(c) = 0 or f′(c) is undefined. Every local maximum or minimum occurs at a critical number, yet a critical number creates a turn only when f′(x) actually changes sign across c (the First Derivative Test). When f′ switches from positive to negative across c, f climbs then falls to form a local maximum; when f′ switches from negative to positive, f falls then climbs to form a local minimum; when f′ keeps the same sign on both sides of c, the graph flattens momentarily with neither a local maximum nor a local minimum. Listen or read along; use a key word, tap, or card when ready.",
-    "A critical number c inside the domain of f is an input where f′(c) = 0 or f′(c) is undefined. Every local maximum or minimum occurs at a critical number, yet a critical number creates a turn only when f′(x) actually changes sign across c (the First Derivative Test). When f′ switches from positive to negative across c, f climbs then falls to form a local maximum; when f′ switches from negative to positive, f falls then climbs to form a local minimum; when f′ keeps the same sign on both sides of c, the graph flattens momentarily with neither a local maximum nor a local minimum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats mirroring the lesson board while reading aloud; no response is required yet. Say: A critical number c inside the domain of f is an input where f′(c) = 0 or f′(c) is undefined. Every local maximum or minimum occurs at a critical number, yet a critical number creates a turn only when f′(x) actually changes sign across c (the First Derivative Test). When f′ switches from positive to negative across c, f climbs then falls to form a local maximum; when f′ switches from negative to positive, f falls then climbs to form a local minimum; when f′ keeps the same sign on both sides of c, the graph flattens momentarily with neither a local maximum nor a local minimum.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-guided", title: "Find turns from slope signs: guided practice",
     skillId: S_aivoMath12FirstDerivativeTest, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-first-derivative-test","steps"],
@@ -482,10 +417,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = x³ − 6x² + 9x + 2, factor f′(x) to locate all critical numbers and apply the First Derivative Test. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = x³ − 6x² + 9x + 2, factor f′(x) to locate all critical numbers and apply the First Derivative Test. Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = x³ − 6x² + 9x + 2, factor f′(x) to locate all critical numbers and apply the First Derivative Test. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, for f(x) = x³ − 6x² + 9x + 2, factor f′(x) to locate all critical numbers and apply the First Derivative Test. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-independent", title: "Find turns from slope signs: independent check",
     skillId: S_aivoMath12FirstDerivativeTest, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-first-derivative-test"],
@@ -494,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "A polynomial g has factored derivative g′(x) = (x + 2)²(x − 4). Locate every critical number and classify each using the First Derivative Test. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A polynomial g has factored derivative g′(x) = (x + 2)²(x − 4). Locate every critical number and classify each using the First Derivative Test. Answer with a single key word, number, tap, or card choice.",
-    "A polynomial g has factored derivative g′(x) = (x + 2)²(x − 4). Locate every critical number and classify each using the First Derivative Test. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, a polynomial g has factored derivative g′(x) = (x + 2)²(x − 4). Locate every critical number and classify each using the First Derivative Test. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-match", title: "Find turns from slope signs: sort and match",
     skillId: S_aivoMath12FirstDerivativeTest, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-first-derivative-test"],
@@ -511,10 +442,8 @@ const activities: Activity[] = [
   }, [
     "For a continuous function with critical number c, match each First Derivative Test sign transition across c to its exact conclusion. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "For a continuous function with critical number c, match each First Derivative Test sign transition across c to its exact conclusion. Tap, slide, or name each matching pair.",
-    "For a continuous function with critical number c, match each First Derivative Test sign transition across c to its exact conclusion. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, for a continuous function with critical number c, match each First Derivative Test sign transition across c to its exact conclusion. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-check", title: "Find turns from slope signs: formative check",
     skillId: S_aivoMath12FirstDerivativeTest, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-first-derivative-test","rubric-cards"],
@@ -523,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "For h(x) = 2x³ + 3x² − 36x + 5, determine the open interval where h is decreasing and give the coordinates of its local minimum. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For h(x) = 2x³ + 3x² − 36x + 5, determine the open interval where h is decreasing and give the coordinates of its local minimum. Answer with a single key word, number, tap, or card choice.",
-    "For h(x) = 2x³ + 3x² − 36x + 5, determine the open interval where h is decreasing and give the coordinates of its local minimum. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, for h(x) = 2x³ + 3x² − 36x + 5, determine the open interval where h is decreasing and give the coordinates of its local minimum. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-reteach", title: "Find turns from slope signs: another way in",
     skillId: S_aivoMath12FirstDerivativeTest, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-first-derivative-test","steps"],
@@ -534,10 +461,8 @@ const activities: Activity[] = [
   }, [
     "Sketch a horizontal sign line labeled f′(x) and mark every critical number in order. Pick one clean test value in each open interval, plug it into the factored derivative f′(x) (never into f(x)!) solely to record + or −, and draw rising arrows (↗) under + and falling arrows (↘) under −. Peak shapes (↗ ↘) pinpoint local maxima, valley shapes (↘ ↗) pinpoint local minima, and matching arrows show flat shelves with no extremum. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sketch a horizontal sign line labeled f′(x) and mark every critical number in order. Pick one clean test value in each open interval, plug it into the factored derivative f′(x) (never into f(x)!) solely to record + or −, and draw rising arrows (↗) under + and falling arrows (↘) under −. Peak shapes (↗ ↘) pinpoint local maxima, valley shapes (↘ ↗) pinpoint local minima, and matching arrows show flat shelves with no extremum. Listen or read along; use a key word, tap, or card when ready.",
-    "Sketch a horizontal sign line labeled f′(x) and mark every critical number in order. Pick one clean test value in each open interval, plug it into the factored derivative f′(x) (never into f(x)!) solely to record + or −, and draw rising arrows (↗) under + and falling arrows (↘) under −. Peak shapes (↗ ↘) pinpoint local maxima, valley shapes (↘ ↗) pinpoint local minima, and matching arrows show flat shelves with no extremum. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats mirroring the lesson board while reading aloud; no response is required yet. Say: Sketch a horizontal sign line labeled f′(x) and mark every critical number in order. Pick one clean test value in each open interval, plug it into the factored derivative f′(x) (never into f(x)!) solely to record + or −, and draw rising arrows (↗) under + and falling arrows (↘) under −. Peak shapes (↗ ↘) pinpoint local maxima, valley shapes (↘ ↗) pinpoint local minima, and matching arrows show flat shelves with no extremum.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-transfer", title: "Find turns from slope signs: in a pharmacology dosing curve",
     skillId: S_aivoMath12FirstDerivativeTest, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -547,10 +472,8 @@ const activities: Activity[] = [
   }, [
     "Bloodstream concentration of a medicine (in mg/L) for t > 0 hours has rate of change C′(t) = 12 − 3t². When does concentration reach its local maximum, and what sign change confirms it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Bloodstream concentration of a medicine (in mg/L) for t > 0 hours has rate of change C′(t) = 12 − 3t². When does concentration reach its local maximum, and what sign change confirms it? Answer with a single key word, number, tap, or card choice.",
-    "Bloodstream concentration of a medicine (in mg/L) for t > 0 hours has rate of change C′(t) = 12 − 3t². When does concentration reach its local maximum, and what sign change confirms it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, bloodstream concentration of a medicine (in mg/L) for t > 0 hours has rate of change C′(t) = 12 − 3t². When does concentration reach its local maximum, and what sign change confirms it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-first-derivative-test-show", title: "Find turns from slope signs: show what you know",
     skillId: S_aivoMath12FirstDerivativeTest, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-first-derivative-test","rubric-cards","help-cards"],
@@ -560,10 +483,8 @@ const activities: Activity[] = [
   }, [
     "For p(x) = x⁴ − 4x³ + 10, find all critical numbers, apply the First Derivative Test across each interval, and classify every critical point with coordinates. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For p(x) = x⁴ − 4x³ + 10, find all critical numbers, apply the First Derivative Test across each interval, and classify every critical point with coordinates. Answer with a single key word, number, tap, or card choice.",
-    "For p(x) = x⁴ − 4x³ + 10, find all critical numbers, apply the First Derivative Test across each interval, and classify every critical point with coordinates. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful derivative sign-chart strips, factored critical-point cards, graphing calculators, and local-extremum classification mats on the desk, for p(x) = x⁴ − 4x³ + 10, find all critical numbers, apply the First Derivative Test across each interval, and classify every critical point with coordinates. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-instruction", title: "Read direction and acceleration: worked example",
     skillId: S_aivoMath12MotionDerivatives, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-motion-derivatives","steps"],
@@ -571,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "For straight-line motion modeled by position s(t), the first derivative v(t) = s′(t) gives signed velocity (moving forward when v > 0, backward when v < 0, momentarily at rest when v = 0), while the second derivative a(t) = v′(t) = s″(t) gives acceleration (the instantaneous rate of change of velocity). Avoid assuming positive acceleration always increases speed: an object speeds up whenever velocity and acceleration share the same sign (both positive or both negative), and slows down whenever velocity and acceleration have opposite signs. Follow the worked example step by step; replay or pause any part before continuing.",
     "For straight-line motion modeled by position s(t), the first derivative v(t) = s′(t) gives signed velocity (moving forward when v > 0, backward when v < 0, momentarily at rest when v = 0), while the second derivative a(t) = v′(t) = s″(t) gives acceleration (the instantaneous rate of change of velocity). Avoid assuming positive acceleration always increases speed: an object speeds up whenever velocity and acceleration share the same sign (both positive or both negative), and slows down whenever velocity and acceleration have opposite signs. Listen or read along; use a key word, tap, or card when ready.",
-    "For straight-line motion modeled by position s(t), the first derivative v(t) = s′(t) gives signed velocity (moving forward when v > 0, backward when v < 0, momentarily at rest when v = 0), while the second derivative a(t) = v′(t) = s″(t) gives acceleration (the instantaneous rate of change of velocity). Avoid assuming positive acceleration always increases speed: an object speeds up whenever velocity and acceleration share the same sign (both positive or both negative), and slows down whenever velocity and acceleration have opposite signs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards mirroring the lesson board while reading aloud; no response is required yet. Say: For straight-line motion modeled by position s(t), the first derivative v(t) = s′(t) gives signed velocity (moving forward when v > 0, backward when v < 0, momentarily at rest when v = 0), while the second derivative a(t) = v′(t) = s″(t) gives acceleration (the instantaneous rate of change of velocity). Avoid assuming positive acceleration always increases speed: an object speeds up whenever velocity and acceleration share the same sign (both positive or both negative), and slows down whenever velocity and acceleration have opposite signs.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-guided", title: "Read direction and acceleration: guided practice",
     skillId: S_aivoMath12MotionDerivatives, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-motion-derivatives","steps"],
@@ -583,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "A robotic shuttle moves along a linear track with position s(t) = t³ − 9t² + 24t meters for t ≥ 0 seconds. Find v(t), a(t), and all times when the shuttle is momentarily at rest. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A robotic shuttle moves along a linear track with position s(t) = t³ − 9t² + 24t meters for t ≥ 0 seconds. Find v(t), a(t), and all times when the shuttle is momentarily at rest. Answer with a single key word, number, tap, or card choice.",
-    "A robotic shuttle moves along a linear track with position s(t) = t³ − 9t² + 24t meters for t ≥ 0 seconds. Find v(t), a(t), and all times when the shuttle is momentarily at rest. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, a robotic shuttle moves along a linear track with position s(t) = t³ − 9t² + 24t meters for t ≥ 0 seconds. Find v(t), a(t), and all times when the shuttle is momentarily at rest. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-independent", title: "Read direction and acceleration: independent check",
     skillId: S_aivoMath12MotionDerivatives, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-motion-derivatives"],
@@ -595,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "A particle follows s(t) = t³ − 6t² + 9t + 1 meters for t ≥ 0 seconds. Determine whether its speed is increasing or decreasing at t = 2.5 seconds. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A particle follows s(t) = t³ − 6t² + 9t + 1 meters for t ≥ 0 seconds. Determine whether its speed is increasing or decreasing at t = 2.5 seconds. Answer with a single key word, number, tap, or card choice.",
-    "A particle follows s(t) = t³ − 6t² + 9t + 1 meters for t ≥ 0 seconds. Determine whether its speed is increasing or decreasing at t = 2.5 seconds. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, a particle follows s(t) = t³ − 6t² + 9t + 1 meters for t ≥ 0 seconds. Determine whether its speed is increasing or decreasing at t = 2.5 seconds. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-match", title: "Read direction and acceleration: sort and match",
     skillId: S_aivoMath12MotionDerivatives, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-motion-derivatives"],
@@ -612,10 +527,8 @@ const activities: Activity[] = [
   }, [
     "Match each instantaneous velocity and acceleration sign pair at time t₀ to the object's exact motion description. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each instantaneous velocity and acceleration sign pair at time t₀ to the object's exact motion description. Tap, slide, or name each matching pair.",
-    "Match each instantaneous velocity and acceleration sign pair at time t₀ to the object's exact motion description. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, match each instantaneous velocity and acceleration sign pair at time t₀ to the object's exact motion description. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-check", title: "Read direction and acceleration: formative check",
     skillId: S_aivoMath12MotionDerivatives, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-motion-derivatives","rubric-cards"],
@@ -624,10 +537,8 @@ const activities: Activity[] = [
   }, [
     "A survey drone's altitude is h(t) = −5t² + 30t + 8 meters for t ≥ 0 seconds. Compute v(4) and a(4) and describe the drone's vertical motion at t = 4 seconds. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A survey drone's altitude is h(t) = −5t² + 30t + 8 meters for t ≥ 0 seconds. Compute v(4) and a(4) and describe the drone's vertical motion at t = 4 seconds. Answer with a single key word, number, tap, or card choice.",
-    "A survey drone's altitude is h(t) = −5t² + 30t + 8 meters for t ≥ 0 seconds. Compute v(4) and a(4) and describe the drone's vertical motion at t = 4 seconds. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, a survey drone's altitude is h(t) = −5t² + 30t + 8 meters for t ≥ 0 seconds. Compute v(4) and a(4) and describe the drone's vertical motion at t = 4 seconds. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-reteach", title: "Read direction and acceleration: another way in",
     skillId: S_aivoMath12MotionDerivatives, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-motion-derivatives","steps"],
@@ -635,10 +546,8 @@ const activities: Activity[] = [
   }, [
     "Stack two aligned sign lines directly on top of each other: v(t) on the top track and a(t) on the bottom track. Read travel direction from the v(t) line alone (+ means forward, − means backward, zero with sign switch means turnaround). To judge speed, look straight down across both tracks at your chosen time t: matching signs (+/+ or −/−) mean speeding up, while opposite signs (+/− or −/+) mean slowing down. Follow the worked example step by step; replay or pause any part before continuing.",
     "Stack two aligned sign lines directly on top of each other: v(t) on the top track and a(t) on the bottom track. Read travel direction from the v(t) line alone (+ means forward, − means backward, zero with sign switch means turnaround). To judge speed, look straight down across both tracks at your chosen time t: matching signs (+/+ or −/−) mean speeding up, while opposite signs (+/− or −/+) mean slowing down. Listen or read along; use a key word, tap, or card when ready.",
-    "Stack two aligned sign lines directly on top of each other: v(t) on the top track and a(t) on the bottom track. Read travel direction from the v(t) line alone (+ means forward, − means backward, zero with sign switch means turnaround). To judge speed, look straight down across both tracks at your chosen time t: matching signs (+/+ or −/−) mean speeding up, while opposite signs (+/− or −/+) mean slowing down. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards mirroring the lesson board while reading aloud; no response is required yet. Say: Stack two aligned sign lines directly on top of each other: v(t) on the top track and a(t) on the bottom track. Read travel direction from the v(t) line alone (+ means forward, − means backward, zero with sign switch means turnaround). To judge speed, look straight down across both tracks at your chosen time t: matching signs (+/+ or −/−) mean speeding up, while opposite signs (+/− or −/+) mean slowing down.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-transfer", title: "Read direction and acceleration: in an autonomous-braking test lane",
     skillId: S_aivoMath12MotionDerivatives, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -648,10 +557,8 @@ const activities: Activity[] = [
   }, [
     "An electric test cart's position is s(t) = 2t³ − 15t² + 24t meters for t ≥ 0 seconds. On which open time interval is the cart moving backward? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An electric test cart's position is s(t) = 2t³ − 15t² + 24t meters for t ≥ 0 seconds. On which open time interval is the cart moving backward? Answer with a single key word, number, tap, or card choice.",
-    "An electric test cart's position is s(t) = 2t³ − 15t² + 24t meters for t ≥ 0 seconds. On which open time interval is the cart moving backward? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, an electric test cart's position is s(t) = 2t³ − 15t² + 24t meters for t ≥ 0 seconds. On which open time interval is the cart moving backward? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-motion-derivatives-show", title: "Read direction and acceleration: show what you know",
     skillId: S_aivoMath12MotionDerivatives, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-motion-derivatives","rubric-cards","help-cards"],
@@ -661,10 +568,8 @@ const activities: Activity[] = [
   }, [
     "A sensor sled travels with position s(t) = t³ − 12t² + 36t meters for t ≥ 0 seconds. Evaluate v(3) and a(3), then determine both its direction and whether it is speeding up or slowing down at t = 3 seconds. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sensor sled travels with position s(t) = t³ − 12t² + 36t meters for t ≥ 0 seconds. Evaluate v(3) and a(3), then determine both its direction and whether it is speeding up or slowing down at t = 3 seconds. Answer with a single key word, number, tap, or card choice.",
-    "A sensor sled travels with position s(t) = t³ − 12t² + 36t meters for t ≥ 0 seconds. Evaluate v(3) and a(3), then determine both its direction and whether it is speeding up or slowing down at t = 3 seconds. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful rectilinear-motion number lines, stacked velocity-acceleration sign charts, graphing calculators, and speed-behavior cards on the desk, a sensor sled travels with position s(t) = t³ − 12t² + 36t meters for t ≥ 0 seconds. Evaluate v(3) and a(3), then determine both its direction and whether it is speeding up or slowing down at t = 3 seconds. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-instruction", title: "Estimate area with rectangle strips: worked example",
     skillId: S_aivoMath12RiemannSumEstimates, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates","steps"],
@@ -672,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "A Riemann sum approximates the signed area under y = f(x) across [a, b] by partitioning the interval into n strips of width Δx = (b − a) / n (or individual table widths Δxᵢ) and summing rectangle areas Σ f(xᵢ*)·Δx. Choosing each strip's left edge produces the left sum Lₙ, the right edge produces the right sum Rₙ, and the center produces the midpoint sum Mₙ. Monotonicity predicts error direction cleanly: on a strictly increasing curve, Lₙ underestimates and Rₙ overestimates the exact integral; on a strictly decreasing curve, Lₙ overestimates and Rₙ underestimates. Follow the worked example step by step; replay or pause any part before continuing.",
     "A Riemann sum approximates the signed area under y = f(x) across [a, b] by partitioning the interval into n strips of width Δx = (b − a) / n (or individual table widths Δxᵢ) and summing rectangle areas Σ f(xᵢ*)·Δx. Choosing each strip's left edge produces the left sum Lₙ, the right edge produces the right sum Rₙ, and the center produces the midpoint sum Mₙ. Monotonicity predicts error direction cleanly: on a strictly increasing curve, Lₙ underestimates and Rₙ overestimates the exact integral; on a strictly decreasing curve, Lₙ overestimates and Rₙ underestimates. Listen or read along; use a key word, tap, or card when ready.",
-    "A Riemann sum approximates the signed area under y = f(x) across [a, b] by partitioning the interval into n strips of width Δx = (b − a) / n (or individual table widths Δxᵢ) and summing rectangle areas Σ f(xᵢ*)·Δx. Choosing each strip's left edge produces the left sum Lₙ, the right edge produces the right sum Rₙ, and the center produces the midpoint sum Mₙ. Monotonicity predicts error direction cleanly: on a strictly increasing curve, Lₙ underestimates and Rₙ overestimates the exact integral; on a strictly decreasing curve, Lₙ overestimates and Rₙ underestimates. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: A Riemann sum approximates the signed area under y = f(x) across [a, b] by partitioning the interval into n strips of width Δx = (b − a) / n (or individual table widths Δxᵢ) and summing rectangle areas Σ f(xᵢ*)·Δx. Choosing each strip's left edge produces the left sum Lₙ, the right edge produces the right sum Rₙ, and the center produces the midpoint sum Mₙ. Monotonicity predicts error direction cleanly: on a strictly increasing curve, Lₙ underestimates and Rₙ overestimates the exact integral; on a strictly decreasing curve, Lₙ overestimates and Rₙ underestimates.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-guided", title: "Estimate area with rectangle strips: guided practice",
     skillId: S_aivoMath12RiemannSumEstimates, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates","steps"],
@@ -684,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Approximate ∫₀⁴ x² dx using n = 4 equal subintervals (Δx = 1) with a left Riemann sum L₄, and note how it compares to the exact integral. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Approximate ∫₀⁴ x² dx using n = 4 equal subintervals (Δx = 1) with a left Riemann sum L₄, and note how it compares to the exact integral. Answer with a single key word, number, tap, or card choice.",
-    "Approximate ∫₀⁴ x² dx using n = 4 equal subintervals (Δx = 1) with a left Riemann sum L₄, and note how it compares to the exact integral. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, approximate ∫₀⁴ x² dx using n = 4 equal subintervals (Δx = 1) with a left Riemann sum L₄, and note how it compares to the exact integral. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-independent", title: "Estimate area with rectangle strips: independent check",
     skillId: S_aivoMath12RiemannSumEstimates, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates"],
@@ -696,10 +597,8 @@ const activities: Activity[] = [
   }, [
     "Approximate ∫₁⁵ (2x + 1) dx using n = 2 equal subintervals (Δx = 2) with the midpoint Riemann sum M₂. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Approximate ∫₁⁵ (2x + 1) dx using n = 2 equal subintervals (Δx = 2) with the midpoint Riemann sum M₂. Answer with a single key word, number, tap, or card choice.",
-    "Approximate ∫₁⁵ (2x + 1) dx using n = 2 equal subintervals (Δx = 2) with the midpoint Riemann sum M₂. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, approximate ∫₁⁵ (2x + 1) dx using n = 2 equal subintervals (Δx = 2) with the midpoint Riemann sum M₂. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-match", title: "Estimate area with rectangle strips: sort and match",
     skillId: S_aivoMath12RiemannSumEstimates, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates"],
@@ -713,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Match each Riemann-sum construction on [0, 6] to how its estimate compares with the exact integral ∫₀⁶ f(x) dx. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Riemann-sum construction on [0, 6] to how its estimate compares with the exact integral ∫₀⁶ f(x) dx. Tap, slide, or name each matching pair.",
-    "Match each Riemann-sum construction on [0, 6] to how its estimate compares with the exact integral ∫₀⁶ f(x) dx. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, match each Riemann-sum construction on [0, 6] to how its estimate compares with the exact integral ∫₀⁶ f(x) dx. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-check", title: "Estimate area with rectangle strips: formative check",
     skillId: S_aivoMath12RiemannSumEstimates, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates","rubric-cards"],
@@ -725,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "The strictly decreasing function g(x) = 18 − x² is approximated on [0, 3] with n = 3 equal subintervals (Δx = 1). Compute L₃ and R₃ and state how they bracket the true integral. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "The strictly decreasing function g(x) = 18 − x² is approximated on [0, 3] with n = 3 equal subintervals (Δx = 1). Compute L₃ and R₃ and state how they bracket the true integral. Answer with a single key word, number, tap, or card choice.",
-    "The strictly decreasing function g(x) = 18 − x² is approximated on [0, 3] with n = 3 equal subintervals (Δx = 1). Compute L₃ and R₃ and state how they bracket the true integral. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, the strictly decreasing function g(x) = 18 − x² is approximated on [0, 3] with n = 3 equal subintervals (Δx = 1). Compute L₃ and R₃ and state how they bracket the true integral. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-reteach", title: "Estimate area with rectangle strips: another way in",
     skillId: S_aivoMath12RiemannSumEstimates, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates","steps"],
@@ -736,10 +631,8 @@ const activities: Activity[] = [
   }, [
     "Write down the subinterval brackets first—n rectangles always sit on n intervals separated by n + 1 endpoints—and verify you add exactly n strip areas. On irregular data tables, compute each strip's own width Δxᵢ = xᵢ − xᵢ₋₁ individually before multiplying by its left or right height. Sketching one rectangle on an increasing or decreasing segment immediately confirms whether the flat top protrudes above (overestimate) or tucks under (underestimate) the curve. Follow the worked example step by step; replay or pause any part before continuing.",
     "Write down the subinterval brackets first—n rectangles always sit on n intervals separated by n + 1 endpoints—and verify you add exactly n strip areas. On irregular data tables, compute each strip's own width Δxᵢ = xᵢ − xᵢ₋₁ individually before multiplying by its left or right height. Sketching one rectangle on an increasing or decreasing segment immediately confirms whether the flat top protrudes above (overestimate) or tucks under (underestimate) the curve. Listen or read along; use a key word, tap, or card when ready.",
-    "Write down the subinterval brackets first—n rectangles always sit on n intervals separated by n + 1 endpoints—and verify you add exactly n strip areas. On irregular data tables, compute each strip's own width Δxᵢ = xᵢ − xᵢ₋₁ individually before multiplying by its left or right height. Sketching one rectangle on an increasing or decreasing segment immediately confirms whether the flat top protrudes above (overestimate) or tucks under (underestimate) the curve. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards mirroring the lesson board while reading aloud; no response is required yet. Say: Write down the subinterval brackets first—n rectangles always sit on n intervals separated by n + 1 endpoints—and verify you add exactly n strip areas. On irregular data tables, compute each strip's own width Δxᵢ = xᵢ − xᵢ₋₁ individually before multiplying by its left or right height. Sketching one rectangle on an increasing or decreasing segment immediately confirms whether the flat top protrudes above (overestimate) or tucks under (underestimate) the curve.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-transfer", title: "Estimate area with rectangle strips: in a river-discharge hydrology survey",
     skillId: S_aivoMath12RiemannSumEstimates, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -749,10 +642,8 @@ const activities: Activity[] = [
   }, [
     "Hydrologists log stream flow r(t) (in m³/s) at uneven times: r(0) = 10, r(2) = 14, r(5) = 18, and r(9) = 20. Compute a right Riemann sum over the three intervals to estimate total water volume from t = 0 to t = 9 seconds. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Hydrologists log stream flow r(t) (in m³/s) at uneven times: r(0) = 10, r(2) = 14, r(5) = 18, and r(9) = 20. Compute a right Riemann sum over the three intervals to estimate total water volume from t = 0 to t = 9 seconds. Answer with a single key word, number, tap, or card choice.",
-    "Hydrologists log stream flow r(t) (in m³/s) at uneven times: r(0) = 10, r(2) = 14, r(5) = 18, and r(9) = 20. Compute a right Riemann sum over the three intervals to estimate total water volume from t = 0 to t = 9 seconds. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, hydrologists log stream flow r(t) (in m³/s) at uneven times: r(0) = 10, r(2) = 14, r(5) = 18, and r(9) = 20. Compute a right Riemann sum over the three intervals to estimate total water volume from t = 0 to t = 9 seconds. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-riemann-sum-estimates-show", title: "Estimate area with rectangle strips: show what you know",
     skillId: S_aivoMath12RiemannSumEstimates, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-riemann-sum-estimates","rubric-cards","help-cards"],
@@ -762,10 +653,8 @@ const activities: Activity[] = [
   }, [
     "For f(x) = x² + 2 on [0, 6] with n = 3 equal subintervals (Δx = 2), compute L₃, M₃, and R₃ and order them from smallest to largest. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For f(x) = x² + 2 on [0, 6] with n = 3 equal subintervals (Δx = 2), compute L₃, M₃, and R₃ and order them from smallest to largest. Answer with a single key word, number, tap, or card choice.",
-    "For f(x) = x² + 2 on [0, 6] with n = 3 equal subintervals (Δx = 2), compute L₃, M₃, and R₃ and order them from smallest to largest. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partitioned coordinate grids, transparent rectangle-strip overlays, graphing calculators, and underestimate/overestimate reference cards on the desk, for f(x) = x² + 2 on [0, 6] with n = 3 equal subintervals (Δx = 2), compute L₃, M₃, and R₃ and order them from smallest to largest. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-instruction", title: "Check a population claim against sample evidence: worked example",
     skillId: S_aivoMath12RunSignificanceTests, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-run-significance-tests","steps"],
@@ -773,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A significance test weighs observed sample evidence against a null population claim H₀—always stated using population parameters p or μ, never sample values p̂ or x̄. After confirming Random, 10%, and Normal/Large Counts conditions, compute the test statistic: z = (p̂ − p₀) / √[p₀(1 − p₀) / n] for a proportion (using null p₀ in the denominator) or t = (x̄ − μ₀) / (s / √n) with df = n − 1 for a mean. The p-value gives the probability, assuming H₀ holds, of observing a result at least as extreme in the direction of Hₐ. If p-value < α, reject H₀ (convincing evidence for Hₐ); if p-value ≥ α, fail to reject H₀ (not convincing evidence for Hₐ—never claim H₀ is proven). Follow the worked example step by step; replay or pause any part before continuing.",
     "A significance test weighs observed sample evidence against a null population claim H₀—always stated using population parameters p or μ, never sample values p̂ or x̄. After confirming Random, 10%, and Normal/Large Counts conditions, compute the test statistic: z = (p̂ − p₀) / √[p₀(1 − p₀) / n] for a proportion (using null p₀ in the denominator) or t = (x̄ − μ₀) / (s / √n) with df = n − 1 for a mean. The p-value gives the probability, assuming H₀ holds, of observing a result at least as extreme in the direction of Hₐ. If p-value < α, reject H₀ (convincing evidence for Hₐ); if p-value ≥ α, fail to reject H₀ (not convincing evidence for Hₐ—never claim H₀ is proven). Listen or read along; use a key word, tap, or card when ready.",
-    "A significance test weighs observed sample evidence against a null population claim H₀—always stated using population parameters p or μ, never sample values p̂ or x̄. After confirming Random, 10%, and Normal/Large Counts conditions, compute the test statistic: z = (p̂ − p₀) / √[p₀(1 − p₀) / n] for a proportion (using null p₀ in the denominator) or t = (x̄ − μ₀) / (s / √n) with df = n − 1 for a mean. The p-value gives the probability, assuming H₀ holds, of observing a result at least as extreme in the direction of Hₐ. If p-value < α, reject H₀ (convincing evidence for Hₐ); if p-value ≥ α, fail to reject H₀ (not convincing evidence for Hₐ—never claim H₀ is proven). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips mirroring the lesson board while reading aloud; no response is required yet. Say: A significance test weighs observed sample evidence against a null population claim H₀—always stated using population parameters p or μ, never sample values p̂ or x̄. After confirming Random, 10%, and Normal/Large Counts conditions, compute the test statistic: z = (p̂ − p₀) / √[p₀(1 − p₀) / n] for a proportion (using null p₀ in the denominator) or t = (x̄ − μ₀) / (s / √n) with df = n − 1 for a mean. The p-value gives the probability, assuming H₀ holds, of observing a result at least as extreme in the direction of Hₐ. If p-value < α, reject H₀ (convincing evidence for Hₐ); if p-value ≥ α, fail to reject H₀ (not convincing evidence for Hₐ—never claim H₀ is proven).",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-guided", title: "Check a population claim against sample evidence: guided practice",
     skillId: S_aivoMath12RunSignificanceTests, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-run-significance-tests","steps"],
@@ -785,10 +672,8 @@ const activities: Activity[] = [
   }, [
     "A town asserts 20% of households compost (H₀: p = 0.20 vs Hₐ: p > 0.20). A random sample of 400 households from 10,000 finds 98 that compost (p̂ = 0.245). Calculate the one-proportion z-test statistic. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A town asserts 20% of households compost (H₀: p = 0.20 vs Hₐ: p > 0.20). A random sample of 400 households from 10,000 finds 98 that compost (p̂ = 0.245). Calculate the one-proportion z-test statistic. Answer with a single key word, number, tap, or card choice.",
-    "A town asserts 20% of households compost (H₀: p = 0.20 vs Hₐ: p > 0.20). A random sample of 400 households from 10,000 finds 98 that compost (p̂ = 0.245). Calculate the one-proportion z-test statistic. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, a town asserts 20% of households compost (H₀: p = 0.20 vs Hₐ: p > 0.20). A random sample of 400 households from 10,000 finds 98 that compost (p̂ = 0.245). Calculate the one-proportion z-test statistic. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-independent", title: "Check a population claim against sample evidence: independent check",
     skillId: S_aivoMath12RunSignificanceTests, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-run-significance-tests"],
@@ -797,10 +682,8 @@ const activities: Activity[] = [
   }, [
     "A roaster targets mean bag mass μ₀ = 340 g. A random sample of 25 bags (symmetric, no outliers) yields x̄ = 336 g and s = 8 g. Test H₀: μ = 340 vs Hₐ: μ ≠ 340 at α = 0.05, given P(t ≤ −2.50) = 0.00984 for df = 24. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A roaster targets mean bag mass μ₀ = 340 g. A random sample of 25 bags (symmetric, no outliers) yields x̄ = 336 g and s = 8 g. Test H₀: μ = 340 vs Hₐ: μ ≠ 340 at α = 0.05, given P(t ≤ −2.50) = 0.00984 for df = 24. Answer with a single key word, number, tap, or card choice.",
-    "A roaster targets mean bag mass μ₀ = 340 g. A random sample of 25 bags (symmetric, no outliers) yields x̄ = 336 g and s = 8 g. Test H₀: μ = 340 vs Hₐ: μ ≠ 340 at α = 0.05, given P(t ≤ −2.50) = 0.00984 for df = 24. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, a roaster targets mean bag mass μ₀ = 340 g. A random sample of 25 bags (symmetric, no outliers) yields x̄ = 336 g and s = 8 g. Test H₀: μ = 340 vs Hₐ: μ ≠ 340 at α = 0.05, given P(t ≤ −2.50) = 0.00984 for df = 24. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-match", title: "Check a population claim against sample evidence: sort and match",
     skillId: S_aivoMath12RunSignificanceTests, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-run-significance-tests"],
@@ -814,10 +697,8 @@ const activities: Activity[] = [
   }, [
     "Match each stage of a hypothesis test to its required statistical rule. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stage of a hypothesis test to its required statistical rule. Tap, slide, or name each matching pair.",
-    "Match each stage of a hypothesis test to its required statistical rule. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, match each stage of a hypothesis test to its required statistical rule. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-check", title: "Check a population claim against sample evidence: formative check",
     skillId: S_aivoMath12RunSignificanceTests, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-run-significance-tests","rubric-cards"],
@@ -826,10 +707,8 @@ const activities: Activity[] = [
   }, [
     "A significance test of H₀: p = 0.70 against Hₐ: p < 0.70 yields p-value = 0.18 at α = 0.05. Which conclusion states the outcome accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A significance test of H₀: p = 0.70 against Hₐ: p < 0.70 yields p-value = 0.18 at α = 0.05. Which conclusion states the outcome accurately? Answer with a single key word, number, tap, or card choice.",
-    "A significance test of H₀: p = 0.70 against Hₐ: p < 0.70 yields p-value = 0.18 at α = 0.05. Which conclusion states the outcome accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, a significance test of H₀: p = 0.70 against Hₐ: p < 0.70 yields p-value = 0.18 at α = 0.05. Which conclusion states the outcome accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-reteach", title: "Check a population claim against sample evidence: another way in",
     skillId: S_aivoMath12RunSignificanceTests, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-run-significance-tests","steps"],
@@ -837,10 +716,8 @@ const activities: Activity[] = [
   }, [
     "Follow State–Plan–Do–Conclude in fixed sequence. State the parameter in words and write H₀, Hₐ with p or μ. Plan by checking Random, 10%, and Normal/Large Counts (remembering n·p₀ and n(1 − p₀) use p₀!). Do the test statistic and verify whether Hₐ calls for one tail (< or >) or two tails (≠). Conclude by explicitly comparing p-value to α and tying the verdict back to Hₐ in context without claiming to 'prove H₀'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Follow State–Plan–Do–Conclude in fixed sequence. State the parameter in words and write H₀, Hₐ with p or μ. Plan by checking Random, 10%, and Normal/Large Counts (remembering n·p₀ and n(1 − p₀) use p₀!). Do the test statistic and verify whether Hₐ calls for one tail (< or >) or two tails (≠). Conclude by explicitly comparing p-value to α and tying the verdict back to Hₐ in context without claiming to 'prove H₀'. Listen or read along; use a key word, tap, or card when ready.",
-    "Follow State–Plan–Do–Conclude in fixed sequence. State the parameter in words and write H₀, Hₐ with p or μ. Plan by checking Random, 10%, and Normal/Large Counts (remembering n·p₀ and n(1 − p₀) use p₀!). Do the test statistic and verify whether Hₐ calls for one tail (< or >) or two tails (≠). Conclude by explicitly comparing p-value to α and tying the verdict back to Hₐ in context without claiming to 'prove H₀'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips mirroring the lesson board while reading aloud; no response is required yet. Say: Follow State–Plan–Do–Conclude in fixed sequence. State the parameter in words and write H₀, Hₐ with p or μ. Plan by checking Random, 10%, and Normal/Large Counts (remembering n·p₀ and n(1 − p₀) use p₀!). Do the test statistic and verify whether Hₐ calls for one tail (< or >) or two tails (≠). Conclude by explicitly comparing p-value to α and tying the verdict back to Hₐ in context without claiming to 'prove H₀'.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-transfer", title: "Check a population claim against sample evidence: in an urban-transit punctuality audit",
     skillId: S_aivoMath12RunSignificanceTests, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -850,10 +727,8 @@ const activities: Activity[] = [
   }, [
     "A rail agency claims 85% of trains arrive on time (H₀: p = 0.85 vs Hₐ: p < 0.85). A random sample of 200 trips logs 160 on-time arrivals (p̂ = 0.80). Given P(Z ≤ −1.98) = 0.0239, find z and the test decision at α = 0.05. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A rail agency claims 85% of trains arrive on time (H₀: p = 0.85 vs Hₐ: p < 0.85). A random sample of 200 trips logs 160 on-time arrivals (p̂ = 0.80). Given P(Z ≤ −1.98) = 0.0239, find z and the test decision at α = 0.05. Answer with a single key word, number, tap, or card choice.",
-    "A rail agency claims 85% of trains arrive on time (H₀: p = 0.85 vs Hₐ: p < 0.85). A random sample of 200 trips logs 160 on-time arrivals (p̂ = 0.80). Given P(Z ≤ −1.98) = 0.0239, find z and the test decision at α = 0.05. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, a rail agency claims 85% of trains arrive on time (H₀: p = 0.85 vs Hₐ: p < 0.85). A random sample of 200 trips logs 160 on-time arrivals (p̂ = 0.80). Given P(Z ≤ −1.98) = 0.0239, find z and the test decision at α = 0.05. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-run-significance-tests-show", title: "Check a population claim against sample evidence: show what you know",
     skillId: S_aivoMath12RunSignificanceTests, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-run-significance-tests","rubric-cards","help-cards"],
@@ -863,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "A battery maker claims mean life μ₀ = 60 months. A random sample of 36 independent batteries (mild right skew, no outliers) shows x̄ = 58.2 months and s = 4.8 months. Test H₀: μ = 60 vs Hₐ: μ < 60 at α = 0.05, given P(t ≤ −2.25) = 0.0154 for df = 35. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A battery maker claims mean life μ₀ = 60 months. A random sample of 36 independent batteries (mild right skew, no outliers) shows x̄ = 58.2 months and s = 4.8 months. Test H₀: μ = 60 vs Hₐ: μ < 60 at α = 0.05, given P(t ≤ −2.25) = 0.0154 for df = 35. Answer with a single key word, number, tap, or card choice.",
-    "A battery maker claims mean life μ₀ = 60 months. A random sample of 36 independent batteries (mild right skew, no outliers) shows x̄ = 58.2 months and s = 4.8 months. Test H₀: μ = 60 vs Hₐ: μ < 60 at α = 0.05, given P(t ≤ −2.25) = 0.0154 for df = 35. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful State-Plan-Do-Conclude inference templates, standard Normal and Student-t tail tables, scientific calculators, and p-value phrasing strips on the desk, a battery maker claims mean life μ₀ = 60 months. A random sample of 36 independent batteries (mild right skew, no outliers) shows x̄ = 58.2 months and s = 4.8 months. Test H₀: μ = 60 vs Hₐ: μ < 60 at α = 0.05, given P(t ≤ −2.25) = 0.0154 for df = 35. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-instruction", title: "Predict what repeated samples would show: worked example",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt","steps"],
@@ -874,10 +747,8 @@ const activities: Activity[] = [
   }, [
     "A sampling distribution tracks how a sample statistic (p̂ or x̄) varies across all possible random samples of size n from a fixed population. For sample proportions p̂, center is μ_p̂ = p, spread is σ_p̂ = √[p(1 − p) / n] (when n ≤ 0.10N), and shape is approximately Normal when np ≥ 10 and n(1 − p) ≥ 10. For sample means x̄, center is μ_x̄ = μ, spread is σ_x̄ = σ / √n (when n ≤ 0.10N), and the Central Limit Theorem (CLT) guarantees that x̄ becomes approximately Normal for sufficiently large samples (n ≥ 30), even when the underlying population is strongly skewed. Follow the worked example step by step; replay or pause any part before continuing.",
     "A sampling distribution tracks how a sample statistic (p̂ or x̄) varies across all possible random samples of size n from a fixed population. For sample proportions p̂, center is μ_p̂ = p, spread is σ_p̂ = √[p(1 − p) / n] (when n ≤ 0.10N), and shape is approximately Normal when np ≥ 10 and n(1 − p) ≥ 10. For sample means x̄, center is μ_x̄ = μ, spread is σ_x̄ = σ / √n (when n ≤ 0.10N), and the Central Limit Theorem (CLT) guarantees that x̄ becomes approximately Normal for sufficiently large samples (n ≥ 30), even when the underlying population is strongly skewed. Listen or read along; use a key word, tap, or card when ready.",
-    "A sampling distribution tracks how a sample statistic (p̂ or x̄) varies across all possible random samples of size n from a fixed population. For sample proportions p̂, center is μ_p̂ = p, spread is σ_p̂ = √[p(1 − p) / n] (when n ≤ 0.10N), and shape is approximately Normal when np ≥ 10 and n(1 − p) ≥ 10. For sample means x̄, center is μ_x̄ = μ, spread is σ_x̄ = σ / √n (when n ≤ 0.10N), and the Central Limit Theorem (CLT) guarantees that x̄ becomes approximately Normal for sufficiently large samples (n ≥ 30), even when the underlying population is strongly skewed. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: A sampling distribution tracks how a sample statistic (p̂ or x̄) varies across all possible random samples of size n from a fixed population. For sample proportions p̂, center is μ_p̂ = p, spread is σ_p̂ = √[p(1 − p) / n] (when n ≤ 0.10N), and shape is approximately Normal when np ≥ 10 and n(1 − p) ≥ 10. For sample means x̄, center is μ_x̄ = μ, spread is σ_x̄ = σ / √n (when n ≤ 0.10N), and the Central Limit Theorem (CLT) guarantees that x̄ becomes approximately Normal for sufficiently large samples (n ≥ 30), even when the underlying population is strongly skewed.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-guided", title: "Predict what repeated samples would show: guided practice",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt","steps"],
@@ -886,10 +757,8 @@ const activities: Activity[] = [
   }, [
     "Warehouse package weights are strongly right-skewed with mean μ = 500 g and standard deviation σ = 36 g. Describe the center, spread, and shape of the sampling distribution of x̄ for random samples of size n = 81. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Warehouse package weights are strongly right-skewed with mean μ = 500 g and standard deviation σ = 36 g. Describe the center, spread, and shape of the sampling distribution of x̄ for random samples of size n = 81. Answer with a single key word, number, tap, or card choice.",
-    "Warehouse package weights are strongly right-skewed with mean μ = 500 g and standard deviation σ = 36 g. Describe the center, spread, and shape of the sampling distribution of x̄ for random samples of size n = 81. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, warehouse package weights are strongly right-skewed with mean μ = 500 g and standard deviation σ = 36 g. Describe the center, spread, and shape of the sampling distribution of x̄ for random samples of size n = 81. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-independent", title: "Predict what repeated samples would show: independent check",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt"],
@@ -898,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "In a large city, 36% of commuters hold transit passes (p = 0.36). For random samples of size n = 144, find μ_p̂ and σ_p̂, check the Normal condition, and evaluate P(p̂ > 0.44) using P(Z > 2.00) = 0.0228. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a large city, 36% of commuters hold transit passes (p = 0.36). For random samples of size n = 144, find μ_p̂ and σ_p̂, check the Normal condition, and evaluate P(p̂ > 0.44) using P(Z > 2.00) = 0.0228. Answer with a single key word, number, tap, or card choice.",
-    "In a large city, 36% of commuters hold transit passes (p = 0.36). For random samples of size n = 144, find μ_p̂ and σ_p̂, check the Normal condition, and evaluate P(p̂ > 0.44) using P(Z > 2.00) = 0.0228. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, in a large city, 36% of commuters hold transit passes (p = 0.36). For random samples of size n = 144, find μ_p̂ and σ_p̂, check the Normal condition, and evaluate P(p̂ > 0.44) using P(Z > 2.00) = 0.0228. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-match", title: "Predict what repeated samples would show: sort and match",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt"],
@@ -915,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Match each population and sample-size scenario to the accurate shape conclusion for its sampling distribution. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each population and sample-size scenario to the accurate shape conclusion for its sampling distribution. Tap, slide, or name each matching pair.",
-    "Match each population and sample-size scenario to the accurate shape conclusion for its sampling distribution. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, match each population and sample-size scenario to the accurate shape conclusion for its sampling distribution. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-check", title: "Predict what repeated samples would show: formative check",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt","rubric-cards"],
@@ -927,10 +792,8 @@ const activities: Activity[] = [
   }, [
     "Call-center hold times have population mean μ = 12 minutes and σ = 6 minutes. How does the sampling distribution of x̄ change when sample size rises from n = 36 to n = 144? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Call-center hold times have population mean μ = 12 minutes and σ = 6 minutes. How does the sampling distribution of x̄ change when sample size rises from n = 36 to n = 144? Answer with a single key word, number, tap, or card choice.",
-    "Call-center hold times have population mean μ = 12 minutes and σ = 6 minutes. How does the sampling distribution of x̄ change when sample size rises from n = 36 to n = 144? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, call-center hold times have population mean μ = 12 minutes and σ = 6 minutes. How does the sampling distribution of x̄ change when sample size rises from n = 36 to n = 144? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-reteach", title: "Predict what repeated samples would show: another way in",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt","steps"],
@@ -938,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "Keep three separate distributions clear in a sketch: the population (individual measurements), one sample (one set of n measurements), and the sampling distribution (the cloud of x̄ or p̂ values across repeated samples of size n). Raising n never alters the population's own skew; instead, it shrinks the spread of the sampling distribution by 1 / √n and pulls the distribution of x̄ toward a bell shape via the CLT. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep three separate distributions clear in a sketch: the population (individual measurements), one sample (one set of n measurements), and the sampling distribution (the cloud of x̄ or p̂ values across repeated samples of size n). Raising n never alters the population's own skew; instead, it shrinks the spread of the sampling distribution by 1 / √n and pulls the distribution of x̄ toward a bell shape via the CLT. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep three separate distributions clear in a sketch: the population (individual measurements), one sample (one set of n measurements), and the sampling distribution (the cloud of x̄ or p̂ values across repeated samples of size n). Raising n never alters the population's own skew; instead, it shrinks the spread of the sampling distribution by 1 / √n and pulls the distribution of x̄ toward a bell shape via the CLT. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Keep three separate distributions clear in a sketch: the population (individual measurements), one sample (one set of n measurements), and the sampling distribution (the cloud of x̄ or p̂ values across repeated samples of size n). Raising n never alters the population's own skew; instead, it shrinks the spread of the sampling distribution by 1 / √n and pulls the distribution of x̄ toward a bell shape via the CLT.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-transfer", title: "Predict what repeated samples would show: in a botanical seed-germination lab",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -951,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "A vast seed inventory has a 10% defect rate (p = 0.10). A technician compares random sample plans of n = 60 seeds versus n = 225 seeds. For which plan is a Normal model for p̂ valid, and what is σ_p̂? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A vast seed inventory has a 10% defect rate (p = 0.10). A technician compares random sample plans of n = 60 seeds versus n = 225 seeds. For which plan is a Normal model for p̂ valid, and what is σ_p̂? Answer with a single key word, number, tap, or card choice.",
-    "A vast seed inventory has a 10% defect rate (p = 0.10). A technician compares random sample plans of n = 60 seeds versus n = 225 seeds. For which plan is a Normal model for p̂ valid, and what is σ_p̂? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, a vast seed inventory has a 10% defect rate (p = 0.10). A technician compares random sample plans of n = 60 seeds versus n = 225 seeds. For which plan is a Normal model for p̂ valid, and what is σ_p̂? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-sampling-distributions-clt-show", title: "Predict what repeated samples would show: show what you know",
     skillId: S_aivoMath12SamplingDistributionsClt, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-sampling-distributions-clt","rubric-cards","help-cards"],
@@ -964,10 +823,8 @@ const activities: Activity[] = [
   }, [
     "Monthly electricity bills in a large metro region are moderately right-skewed with μ = $140 and σ = $30. For a random sample of n = 100 homes, determine μ_x̄, σ_x̄, and P(x̄ < $135.50) using P(Z < −1.50) = 0.0668. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Monthly electricity bills in a large metro region are moderately right-skewed with μ = $140 and σ = $30. For a random sample of n = 100 homes, determine μ_x̄, σ_x̄, and P(x̄ < $135.50) using P(Z < −1.50) = 0.0668. Answer with a single key word, number, tap, or card choice.",
-    "Monthly electricity bills in a large metro region are moderately right-skewed with μ = $140 and σ = $30. For a random sample of n = 100 homes, determine μ_x̄, σ_x̄, and P(x̄ < $135.50) using P(Z < −1.50) = 0.0668. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful sampling-distribution simulation strips, Normal-table probability cards, CLT condition mats, and scientific calculators on the desk, monthly electricity bills in a large metro region are moderately right-skewed with μ = $140 and σ = $30. For a random sample of n = 100 homes, determine μ_x̄, σ_x̄, and P(x̄ < $135.50) using P(Z < −1.50) = 0.0668. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-instruction", title: "Choose the best feasible design: worked example",
     skillId: S_aivoMath12SolveOptimization, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-solve-optimization","steps"],
@@ -975,10 +832,8 @@ const activities: Activity[] = [
   }, [
     "Applied optimization turns a design choice into a calculus extremum problem in four steps. First write the objective function to maximize or minimize alongside any constraint linking two variables. Second solve the constraint to rewrite the objective in one variable x and record its feasible domain [a, b]. Third differentiate and locate all interior critical numbers where the derivative equals 0 or is undefined. Fourth verify the absolute best value—evaluating the objective at every interior critical point and both domain endpoints on a closed interval (Closed Interval Method), or confirming monotonic sign change on an open interval. Follow the worked example step by step; replay or pause any part before continuing.",
     "Applied optimization turns a design choice into a calculus extremum problem in four steps. First write the objective function to maximize or minimize alongside any constraint linking two variables. Second solve the constraint to rewrite the objective in one variable x and record its feasible domain [a, b]. Third differentiate and locate all interior critical numbers where the derivative equals 0 or is undefined. Fourth verify the absolute best value—evaluating the objective at every interior critical point and both domain endpoints on a closed interval (Closed Interval Method), or confirming monotonic sign change on an open interval. Listen or read along; use a key word, tap, or card when ready.",
-    "Applied optimization turns a design choice into a calculus extremum problem in four steps. First write the objective function to maximize or minimize alongside any constraint linking two variables. Second solve the constraint to rewrite the objective in one variable x and record its feasible domain [a, b]. Third differentiate and locate all interior critical numbers where the derivative equals 0 or is undefined. Fourth verify the absolute best value—evaluating the objective at every interior critical point and both domain endpoints on a closed interval (Closed Interval Method), or confirming monotonic sign change on an open interval. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Applied optimization turns a design choice into a calculus extremum problem in four steps. First write the objective function to maximize or minimize alongside any constraint linking two variables. Second solve the constraint to rewrite the objective in one variable x and record its feasible domain [a, b]. Third differentiate and locate all interior critical numbers where the derivative equals 0 or is undefined. Fourth verify the absolute best value—evaluating the objective at every interior critical point and both domain endpoints on a closed interval (Closed Interval Method), or confirming monotonic sign change on an open interval.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-guided", title: "Choose the best feasible design: guided practice",
     skillId: S_aivoMath12SolveOptimization, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-solve-optimization","steps"],
@@ -987,10 +842,8 @@ const activities: Activity[] = [
   }, [
     "A gardener encloses a rectangular plot with 80 meters of fencing around all four sides. Express area A(x) in terms of width x (meters), find the critical width, and state the maximum area. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A gardener encloses a rectangular plot with 80 meters of fencing around all four sides. Express area A(x) in terms of width x (meters), find the critical width, and state the maximum area. Answer with a single key word, number, tap, or card choice.",
-    "A gardener encloses a rectangular plot with 80 meters of fencing around all four sides. Express area A(x) in terms of width x (meters), find the critical width, and state the maximum area. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, a gardener encloses a rectangular plot with 80 meters of fencing around all four sides. Express area A(x) in terms of width x (meters), find the critical width, and state the maximum area. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-independent", title: "Choose the best feasible design: independent check",
     skillId: S_aivoMath12SolveOptimization, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-solve-optimization"],
@@ -999,10 +852,8 @@ const activities: Activity[] = [
   }, [
     "An open-top shipping crate with a square base of side x ft and height h ft must enclose exactly 32 ft³. Minimize total surface area S = x² + 4xh for x > 0 and state the optimal dimensions and minimum area. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An open-top shipping crate with a square base of side x ft and height h ft must enclose exactly 32 ft³. Minimize total surface area S = x² + 4xh for x > 0 and state the optimal dimensions and minimum area. Answer with a single key word, number, tap, or card choice.",
-    "An open-top shipping crate with a square base of side x ft and height h ft must enclose exactly 32 ft³. Minimize total surface area S = x² + 4xh for x > 0 and state the optimal dimensions and minimum area. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, an open-top shipping crate with a square base of side x ft and height h ft must enclose exactly 32 ft³. Minimize total surface area S = x² + 4xh for x > 0 and state the optimal dimensions and minimum area. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-match", title: "Choose the best feasible design: sort and match",
     skillId: S_aivoMath12SolveOptimization, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-solve-optimization"],
@@ -1016,10 +867,8 @@ const activities: Activity[] = [
   }, [
     "Match each step in solving a rectangular fencing optimization problem to its mathematical role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step in solving a rectangular fencing optimization problem to its mathematical role. Tap, slide, or name each matching pair.",
-    "Match each step in solving a rectangular fencing optimization problem to its mathematical role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, match each step in solving a rectangular fencing optimization problem to its mathematical role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-check", title: "Choose the best feasible design: formative check",
     skillId: S_aivoMath12SolveOptimization, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-solve-optimization","rubric-cards"],
@@ -1028,10 +877,8 @@ const activities: Activity[] = [
   }, [
     "A factory's profit is P(x) = −x³ + 9x² − 15x + 20 (thousands of dollars) across feasible production 0 ≤ x ≤ 7 thousand units. Compare all interior critical points and endpoints to find the maximum profit. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A factory's profit is P(x) = −x³ + 9x² − 15x + 20 (thousands of dollars) across feasible production 0 ≤ x ≤ 7 thousand units. Compare all interior critical points and endpoints to find the maximum profit. Answer with a single key word, number, tap, or card choice.",
-    "A factory's profit is P(x) = −x³ + 9x² − 15x + 20 (thousands of dollars) across feasible production 0 ≤ x ≤ 7 thousand units. Compare all interior critical points and endpoints to find the maximum profit. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, a factory's profit is P(x) = −x³ + 9x² − 15x + 20 (thousands of dollars) across feasible production 0 ≤ x ≤ 7 thousand units. Compare all interior critical points and endpoints to find the maximum profit. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-reteach", title: "Choose the best feasible design: another way in",
     skillId: S_aivoMath12SolveOptimization, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-solve-optimization","steps"],
@@ -1039,10 +886,8 @@ const activities: Activity[] = [
   }, [
     "Box the phrase naming what you want largest or smallest—that gives your objective equation. Underline the fixed number (total fencing, fixed volume, or sheet size)—that gives your constraint equation to isolate the extra variable. After solving f′(x) = 0, never stop early: discard any root outside the feasible domain and build a candidate table comparing every valid interior critical point with both closed-interval endpoints. Follow the worked example step by step; replay or pause any part before continuing.",
     "Box the phrase naming what you want largest or smallest—that gives your objective equation. Underline the fixed number (total fencing, fixed volume, or sheet size)—that gives your constraint equation to isolate the extra variable. After solving f′(x) = 0, never stop early: discard any root outside the feasible domain and build a candidate table comparing every valid interior critical point with both closed-interval endpoints. Listen or read along; use a key word, tap, or card when ready.",
-    "Box the phrase naming what you want largest or smallest—that gives your objective equation. Underline the fixed number (total fencing, fixed volume, or sheet size)—that gives your constraint equation to isolate the extra variable. After solving f′(x) = 0, never stop early: discard any root outside the feasible domain and build a candidate table comparing every valid interior critical point with both closed-interval endpoints. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists mirroring the lesson board while reading aloud; no response is required yet. Say: Box the phrase naming what you want largest or smallest—that gives your objective equation. Underline the fixed number (total fencing, fixed volume, or sheet size)—that gives your constraint equation to isolate the extra variable. After solving f′(x) = 0, never stop early: discard any root outside the feasible domain and build a candidate table comparing every valid interior critical point with both closed-interval endpoints.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-transfer", title: "Choose the best feasible design: in a packaging-engineering studio",
     skillId: S_aivoMath12SolveOptimization, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -1052,10 +897,8 @@ const activities: Activity[] = [
   }, [
     "An open-top tray is folded from a 12 in × 12 in cardboard square by cutting identical x-by-x inch corners (0 ≤ x ≤ 6), giving volume V(x) = x(12 − 2x)². Which cut size x maximizes tray volume, and what is that maximum? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An open-top tray is folded from a 12 in × 12 in cardboard square by cutting identical x-by-x inch corners (0 ≤ x ≤ 6), giving volume V(x) = x(12 − 2x)². Which cut size x maximizes tray volume, and what is that maximum? Answer with a single key word, number, tap, or card choice.",
-    "An open-top tray is folded from a 12 in × 12 in cardboard square by cutting identical x-by-x inch corners (0 ≤ x ≤ 6), giving volume V(x) = x(12 − 2x)². Which cut size x maximizes tray volume, and what is that maximum? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, an open-top tray is folded from a 12 in × 12 in cardboard square by cutting identical x-by-x inch corners (0 ≤ x ≤ 6), giving volume V(x) = x(12 − 2x)². Which cut size x maximizes tray volume, and what is that maximum? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-solve-optimization-show", title: "Choose the best feasible design: show what you know",
     skillId: S_aivoMath12SolveOptimization, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-solve-optimization","rubric-cards","help-cards"],
@@ -1065,10 +908,8 @@ const activities: Activity[] = [
   }, [
     "A solar-tilt controller has efficiency score E(x) = x³ − 9x² + 24x + 5 across the allowed mechanical range 0 ≤ x ≤ 6. Compare every interior critical point and both boundary values to identify the absolute maximum score. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A solar-tilt controller has efficiency score E(x) = x³ − 9x² + 24x + 5 across the allowed mechanical range 0 ≤ x ≤ 6. Compare every interior critical point and both boundary values to identify the absolute maximum score. Answer with a single key word, number, tap, or card choice.",
-    "A solar-tilt controller has efficiency score E(x) = x³ − 9x² + 24x + 5 across the allowed mechanical range 0 ≤ x ≤ 6. Compare every interior critical point and both boundary values to identify the absolute maximum score. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful constraint-and-objective work mats, geometric cut-out diagrams, graphing calculators, and Closed Interval Method checklists on the desk, a solar-tilt controller has efficiency score E(x) = x³ − 9x² + 24x + 5 across the allowed mechanical range 0 ≤ x ≤ 6. Compare every interior critical point and both boundary values to identify the absolute maximum score. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-instruction", title: "Estimate or test a gap between independent groups: worked example",
     skillId: S_aivoMath12TwoSampleInference, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-two-sample-inference","steps"],
@@ -1076,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Two-sample inference compares parameters from two independent populations or two randomized treatment groups by estimating or testing p₁ − p₂ or μ₁ − μ₂. Because variances of independent statistics add even when we subtract the statistics, the confidence-interval standard error is √[p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂] for proportions and √(s₁²/n₁ + s₂²/n₂) for means; a two-proportion significance test of H₀: p₁ = p₂ instead pools successes via p̂_c = (x₁ + x₂)/(n₁ + n₂). State your subtraction order clearly, check whether 0 sits inside a confidence interval to judge evidence of a difference, and reserve paired one-sample t-methods whenever the same units are measured twice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Two-sample inference compares parameters from two independent populations or two randomized treatment groups by estimating or testing p₁ − p₂ or μ₁ − μ₂. Because variances of independent statistics add even when we subtract the statistics, the confidence-interval standard error is √[p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂] for proportions and √(s₁²/n₁ + s₂²/n₂) for means; a two-proportion significance test of H₀: p₁ = p₂ instead pools successes via p̂_c = (x₁ + x₂)/(n₁ + n₂). State your subtraction order clearly, check whether 0 sits inside a confidence interval to judge evidence of a difference, and reserve paired one-sample t-methods whenever the same units are measured twice. Listen or read along; use a key word, tap, or card when ready.",
-    "Two-sample inference compares parameters from two independent populations or two randomized treatment groups by estimating or testing p₁ − p₂ or μ₁ − μ₂. Because variances of independent statistics add even when we subtract the statistics, the confidence-interval standard error is √[p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂] for proportions and √(s₁²/n₁ + s₂²/n₂) for means; a two-proportion significance test of H₀: p₁ = p₂ instead pools successes via p̂_c = (x₁ + x₂)/(n₁ + n₂). State your subtraction order clearly, check whether 0 sits inside a confidence interval to judge evidence of a difference, and reserve paired one-sample t-methods whenever the same units are measured twice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: Two-sample inference compares parameters from two independent populations or two randomized treatment groups by estimating or testing p₁ − p₂ or μ₁ − μ₂. Because variances of independent statistics add even when we subtract the statistics, the confidence-interval standard error is √[p̂₁(1 − p̂₁)/n₁ + p̂₂(1 − p̂₂)/n₂] for proportions and √(s₁²/n₁ + s₂²/n₂) for means; a two-proportion significance test of H₀: p₁ = p₂ instead pools successes via p̂_c = (x₁ + x₂)/(n₁ + n₂). State your subtraction order clearly, check whether 0 sits inside a confidence interval to judge evidence of a difference, and reserve paired one-sample t-methods whenever the same units are measured twice.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-guided", title: "Estimate or test a gap between independent groups: guided practice",
     skillId: S_aivoMath12TwoSampleInference, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-two-sample-inference","steps"],
@@ -1088,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Independent random samples of n₁ = 100 and n₂ = 100 students from two large schools show p̂₁ = 0.60 and p̂₂ = 0.50 support a digital library app. Using z* = 1.96, compute the 95% interval for p₁ − p₂ and judge whether it shows a difference. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Independent random samples of n₁ = 100 and n₂ = 100 students from two large schools show p̂₁ = 0.60 and p̂₂ = 0.50 support a digital library app. Using z* = 1.96, compute the 95% interval for p₁ − p₂ and judge whether it shows a difference. Answer with a single key word, number, tap, or card choice.",
-    "Independent random samples of n₁ = 100 and n₂ = 100 students from two large schools show p̂₁ = 0.60 and p̂₂ = 0.50 support a digital library app. Using z* = 1.96, compute the 95% interval for p₁ − p₂ and judge whether it shows a difference. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, independent random samples of n₁ = 100 and n₂ = 100 students from two large schools show p̂₁ = 0.60 and p̂₂ = 0.50 support a digital library app. Using z* = 1.96, compute the 95% interval for p₁ − p₂ and judge whether it shows a difference. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-independent", title: "Estimate or test a gap between independent groups: independent check",
     skillId: S_aivoMath12TwoSampleInference, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-two-sample-inference"],
@@ -1100,10 +937,8 @@ const activities: Activity[] = [
   }, [
     "Independent random samples of n₁ = 36 flights on Airline A (x̄₁ = 22.0 min delay, s₁ = 9.0 min) and n₂ = 64 flights on Airline B (x̄₂ = 16.0 min, s₂ = 16.0 min) show mild skew and no outliers. Compute the two-sample t-statistic for μ_A − μ_B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Independent random samples of n₁ = 36 flights on Airline A (x̄₁ = 22.0 min delay, s₁ = 9.0 min) and n₂ = 64 flights on Airline B (x̄₂ = 16.0 min, s₂ = 16.0 min) show mild skew and no outliers. Compute the two-sample t-statistic for μ_A − μ_B. Answer with a single key word, number, tap, or card choice.",
-    "Independent random samples of n₁ = 36 flights on Airline A (x̄₁ = 22.0 min delay, s₁ = 9.0 min) and n₂ = 64 flights on Airline B (x̄₂ = 16.0 min, s₂ = 16.0 min) show mild skew and no outliers. Compute the two-sample t-statistic for μ_A − μ_B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, independent random samples of n₁ = 36 flights on Airline A (x̄₁ = 22.0 min delay, s₁ = 9.0 min) and n₂ = 64 flights on Airline B (x̄₂ = 16.0 min, s₂ = 16.0 min) show mild skew and no outliers. Compute the two-sample t-statistic for μ_A − μ_B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-match", title: "Estimate or test a gap between independent groups: sort and match",
     skillId: S_aivoMath12TwoSampleInference, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-two-sample-inference"],
@@ -1117,10 +952,8 @@ const activities: Activity[] = [
   }, [
     "Match each two-group study scenario or formula rule to its correct inference procedure. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each two-group study scenario or formula rule to its correct inference procedure. Tap, slide, or name each matching pair.",
-    "Match each two-group study scenario or formula rule to its correct inference procedure. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, match each two-group study scenario or formula rule to its correct inference procedure. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-check", title: "Estimate or test a gap between independent groups: formative check",
     skillId: S_aivoMath12TwoSampleInference, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-two-sample-inference","rubric-cards"],
@@ -1129,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "A randomized experiment assigns 200 learners to Method A (140 completions, p̂_A = 0.70) and 200 to Method B (116 completions, p̂_B = 0.58). Compute the pooled proportion p̂_c and the two-proportion z-statistic for H₀: p_A = p_B. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A randomized experiment assigns 200 learners to Method A (140 completions, p̂_A = 0.70) and 200 to Method B (116 completions, p̂_B = 0.58). Compute the pooled proportion p̂_c and the two-proportion z-statistic for H₀: p_A = p_B. Answer with a single key word, number, tap, or card choice.",
-    "A randomized experiment assigns 200 learners to Method A (140 completions, p̂_A = 0.70) and 200 to Method B (116 completions, p̂_B = 0.58). Compute the pooled proportion p̂_c and the two-proportion z-statistic for H₀: p_A = p_B. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, a randomized experiment assigns 200 learners to Method A (140 completions, p̂_A = 0.70) and 200 to Method B (116 completions, p̂_B = 0.58). Compute the pooled proportion p̂_c and the two-proportion z-statistic for H₀: p_A = p_B. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-reteach", title: "Estimate or test a gap between independent groups: another way in",
     skillId: S_aivoMath12TwoSampleInference, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-two-sample-inference","steps"],
@@ -1140,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "First run the independence gate: if two readings belong to the same person or matched pair, switch immediately to a paired one-sample t-test on differences. For two genuinely independent samples, remember that standard errors combine under a single square root via Pythagorean variance addition √(SE₁² + SE₂²)—never add raw standard errors linearly or subtract variances. Finally, check whether 0 sits inside a confidence interval and always name your subtraction order (Group 1 minus Group 2). Follow the worked example step by step; replay or pause any part before continuing.",
     "First run the independence gate: if two readings belong to the same person or matched pair, switch immediately to a paired one-sample t-test on differences. For two genuinely independent samples, remember that standard errors combine under a single square root via Pythagorean variance addition √(SE₁² + SE₂²)—never add raw standard errors linearly or subtract variances. Finally, check whether 0 sits inside a confidence interval and always name your subtraction order (Group 1 minus Group 2). Listen or read along; use a key word, tap, or card when ready.",
-    "First run the independence gate: if two readings belong to the same person or matched pair, switch immediately to a paired one-sample t-test on differences. For two genuinely independent samples, remember that standard errors combine under a single square root via Pythagorean variance addition √(SE₁² + SE₂²)—never add raw standard errors linearly or subtract variances. Finally, check whether 0 sits inside a confidence interval and always name your subtraction order (Group 1 minus Group 2). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators mirroring the lesson board while reading aloud; no response is required yet. Say: First run the independence gate: if two readings belong to the same person or matched pair, switch immediately to a paired one-sample t-test on differences. For two genuinely independent samples, remember that standard errors combine under a single square root via Pythagorean variance addition √(SE₁² + SE₂²)—never add raw standard errors linearly or subtract variances. Finally, check whether 0 sits inside a confidence interval and always name your subtraction order (Group 1 minus Group 2).",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-transfer", title: "Estimate or test a gap between independent groups: in a municipal energy-retrofit study",
     skillId: S_aivoMath12TwoSampleInference, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -1153,10 +982,8 @@ const activities: Activity[] = [
   }, [
     "An analyst compares monthly electricity savings across two independent random samples of 50 homes each (Heat Pump minus Insulation-Only) and reports a 95% confidence interval of (+42, +118) kWh. Which interpretation is supported? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An analyst compares monthly electricity savings across two independent random samples of 50 homes each (Heat Pump minus Insulation-Only) and reports a 95% confidence interval of (+42, +118) kWh. Which interpretation is supported? Answer with a single key word, number, tap, or card choice.",
-    "An analyst compares monthly electricity savings across two independent random samples of 50 homes each (Heat Pump minus Insulation-Only) and reports a 95% confidence interval of (+42, +118) kWh. Which interpretation is supported? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, an analyst compares monthly electricity savings across two independent random samples of 50 homes each (Heat Pump minus Insulation-Only) and reports a 95% confidence interval of (+42, +118) kWh. Which interpretation is supported? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-two-sample-inference-show", title: "Estimate or test a gap between independent groups: show what you know",
     skillId: S_aivoMath12TwoSampleInference, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-two-sample-inference","rubric-cards","help-cards"],
@@ -1166,10 +993,8 @@ const activities: Activity[] = [
   }, [
     "Independent random samples of n₁ = 100 widgets from Plant X (x̄₁ = 54.0 g, s₁ = 6.0 g) and n₂ = 100 widgets from Plant Y (x̄₂ = 51.5 g, s₂ = 8.0 g) show mild skew and no outliers. Using t* = 1.973 (Welch df ≈ 183.6), construct the 95% interval for μ_X − μ_Y and state what it indicates. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Independent random samples of n₁ = 100 widgets from Plant X (x̄₁ = 54.0 g, s₁ = 6.0 g) and n₂ = 100 widgets from Plant Y (x̄₂ = 51.5 g, s₂ = 8.0 g) show mild skew and no outliers. Using t* = 1.973 (Welch df ≈ 183.6), construct the 95% interval for μ_X − μ_Y and state what it indicates. Answer with a single key word, number, tap, or card choice.",
-    "Independent random samples of n₁ = 100 widgets from Plant X (x̄₁ = 54.0 g, s₁ = 6.0 g) and n₂ = 100 widgets from Plant Y (x̄₂ = 51.5 g, s₂ = 8.0 g) show mild skew and no outliers. Using t* = 1.973 (Welch df ≈ 183.6), construct the 95% interval for μ_X − μ_Y and state what it indicates. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sample inference reference cards, pooled vs unpooled standard-error sheets, z* and t* tables, and scientific calculators on the desk, independent random samples of n₁ = 100 widgets from Plant X (x̄₁ = 54.0 g, s₁ = 6.0 g) and n₂ = 100 widgets from Plant Y (x̄₂ = 51.5 g, s₂ = 8.0 g) show mild skew and no outliers. Using t* = 1.973 (Welch df ≈ 183.6), construct the 95% interval for μ_X − μ_Y and state what it indicates. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-instruction", title: "Undo a slope rule: worked example",
     skillId: S_aivoMath12WriteAntiderivatives, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-write-antiderivatives","steps"],
@@ -1177,10 +1002,8 @@ const activities: Activity[] = [
   }, [
     "An antiderivative F(x) reverses differentiation so that F′(x) = f(x). Because any constant differentiates to 0, the general antiderivative is a vertical family F(x) + C containing an arbitrary constant of integration C. Reverse the power rule with ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C (for n ≠ −1), and guard radian trigonometric signs carefully: ∫ cos(x) dx = sin(x) + C, whereas ∫ sin(x) dx = −cos(x) + C because d/dx[−cos(x)] = +sin(x). Given an initial condition such as F(a) = b, substitute x = a to solve for the exact constant C. Follow the worked example step by step; replay or pause any part before continuing.",
     "An antiderivative F(x) reverses differentiation so that F′(x) = f(x). Because any constant differentiates to 0, the general antiderivative is a vertical family F(x) + C containing an arbitrary constant of integration C. Reverse the power rule with ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C (for n ≠ −1), and guard radian trigonometric signs carefully: ∫ cos(x) dx = sin(x) + C, whereas ∫ sin(x) dx = −cos(x) + C because d/dx[−cos(x)] = +sin(x). Given an initial condition such as F(a) = b, substitute x = a to solve for the exact constant C. Listen or read along; use a key word, tap, or card when ready.",
-    "An antiderivative F(x) reverses differentiation so that F′(x) = f(x). Because any constant differentiates to 0, the general antiderivative is a vertical family F(x) + C containing an arbitrary constant of integration C. Reverse the power rule with ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C (for n ≠ −1), and guard radian trigonometric signs carefully: ∫ cos(x) dx = sin(x) + C, whereas ∫ sin(x) dx = −cos(x) + C because d/dx[−cos(x)] = +sin(x). Given an initial condition such as F(a) = b, substitute x = a to solve for the exact constant C. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats mirroring the lesson board while reading aloud; no response is required yet. Say: An antiderivative F(x) reverses differentiation so that F′(x) = f(x). Because any constant differentiates to 0, the general antiderivative is a vertical family F(x) + C containing an arbitrary constant of integration C. Reverse the power rule with ∫ xⁿ dx = xⁿ⁺¹ / (n + 1) + C (for n ≠ −1), and guard radian trigonometric signs carefully: ∫ cos(x) dx = sin(x) + C, whereas ∫ sin(x) dx = −cos(x) + C because d/dx[−cos(x)] = +sin(x). Given an initial condition such as F(a) = b, substitute x = a to solve for the exact constant C.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-guided", title: "Undo a slope rule: guided practice",
     skillId: S_aivoMath12WriteAntiderivatives, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-write-antiderivatives","steps"],
@@ -1189,10 +1012,8 @@ const activities: Activity[] = [
   }, [
     "Write the general antiderivative ∫ (8x³ − 6x + 5) dx using the reverse power, sum, and constant-multiple rules. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Write the general antiderivative ∫ (8x³ − 6x + 5) dx using the reverse power, sum, and constant-multiple rules. Answer with a single key word, number, tap, or card choice.",
-    "Write the general antiderivative ∫ (8x³ − 6x + 5) dx using the reverse power, sum, and constant-multiple rules. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, write the general antiderivative ∫ (8x³ − 6x + 5) dx using the reverse power, sum, and constant-multiple rules. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-independent", title: "Undo a slope rule: independent check",
     skillId: S_aivoMath12WriteAntiderivatives, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-write-antiderivatives"],
@@ -1201,10 +1022,8 @@ const activities: Activity[] = [
   }, [
     "Determine the general antiderivative of f(x) = 3sin(x) − 5cos(x) + 4x, where x is measured in radians. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Determine the general antiderivative of f(x) = 3sin(x) − 5cos(x) + 4x, where x is measured in radians. Answer with a single key word, number, tap, or card choice.",
-    "Determine the general antiderivative of f(x) = 3sin(x) − 5cos(x) + 4x, where x is measured in radians. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, determine the general antiderivative of f(x) = 3sin(x) − 5cos(x) + 4x, where x is measured in radians. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-match", title: "Undo a slope rule: sort and match",
     skillId: S_aivoMath12WriteAntiderivatives, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-math-12-write-antiderivatives"],
@@ -1218,10 +1037,8 @@ const activities: Activity[] = [
   }, [
     "Match each indefinite integral (with x in radians) to its exact general antiderivative. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each indefinite integral (with x in radians) to its exact general antiderivative. Tap, slide, or name each matching pair.",
-    "Match each indefinite integral (with x in radians) to its exact general antiderivative. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, match each indefinite integral (with x in radians) to its exact general antiderivative. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-check", title: "Undo a slope rule: formative check",
     skillId: S_aivoMath12WriteAntiderivatives, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-math-12-write-antiderivatives","rubric-cards"],
@@ -1230,10 +1047,8 @@ const activities: Activity[] = [
   }, [
     "Find the specific function F(x) whose derivative is F′(x) = 6x² − 4x + 1 and which passes through (2, 15). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Find the specific function F(x) whose derivative is F′(x) = 6x² − 4x + 1 and which passes through (2, 15). Answer with a single key word, number, tap, or card choice.",
-    "Find the specific function F(x) whose derivative is F′(x) = 6x² − 4x + 1 and which passes through (2, 15). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, find the specific function F(x) whose derivative is F′(x) = 6x² − 4x + 1 and which passes through (2, 15). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-reteach", title: "Undo a slope rule: another way in",
     skillId: S_aivoMath12WriteAntiderivatives, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-math-12-write-antiderivatives","steps"],
@@ -1241,10 +1056,8 @@ const activities: Activity[] = [
   }, [
     "Build a reflexive verification habit: the moment you finish writing an antiderivative, differentiate your answer term by term to confirm it reproduces the integrand with exact coefficients and signs. Remember that integrating sin(x) introduces a negative sign (−cos(x)), while integrating cos(x) stays positive (+sin(x)). When solving an initial-value problem, substitute x = a into every term—including cos(0) = 1—before isolating C. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a reflexive verification habit: the moment you finish writing an antiderivative, differentiate your answer term by term to confirm it reproduces the integrand with exact coefficients and signs. Remember that integrating sin(x) introduces a negative sign (−cos(x)), while integrating cos(x) stays positive (+sin(x)). When solving an initial-value problem, substitute x = a into every term—including cos(0) = 1—before isolating C. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a reflexive verification habit: the moment you finish writing an antiderivative, differentiate your answer term by term to confirm it reproduces the integrand with exact coefficients and signs. Remember that integrating sin(x) introduces a negative sign (−cos(x)), while integrating cos(x) stays positive (+sin(x)). When solving an initial-value problem, substitute x = a into every term—including cos(0) = 1—before isolating C. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats mirroring the lesson board while reading aloud; no response is required yet. Say: Build a reflexive verification habit: the moment you finish writing an antiderivative, differentiate your answer term by term to confirm it reproduces the integrand with exact coefficients and signs. Remember that integrating sin(x) introduces a negative sign (−cos(x)), while integrating cos(x) stays positive (+sin(x)). When solving an initial-value problem, substitute x = a into every term—including cos(0) = 1—before isolating C.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-transfer", title: "Undo a slope rule: in an automotive telemetry review",
     skillId: S_aivoMath12WriteAntiderivatives, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:math-g12-transfer","band:9-12"],
@@ -1254,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "A test vehicle's acceleration is a(t) = 6t − 2 m/s² with initial velocity v(0) = 8 m/s. Recover the velocity rule v(t) and compute its velocity at t = 3 seconds. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A test vehicle's acceleration is a(t) = 6t − 2 m/s² with initial velocity v(0) = 8 m/s. Recover the velocity rule v(t) and compute its velocity at t = 3 seconds. Answer with a single key word, number, tap, or card choice.",
-    "A test vehicle's acceleration is a(t) = 6t − 2 m/s² with initial velocity v(0) = 8 m/s. Recover the velocity rule v(t) and compute its velocity at t = 3 seconds. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, a test vehicle's acceleration is a(t) = 6t − 2 m/s² with initial velocity v(0) = 8 m/s. Recover the velocity rule v(t) and compute its velocity at t = 3 seconds. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
-  remActivity({
+  ], "9-12", "math-g12", unclaimedLevels),
+  remWaveActivity({
     id: "math-g12-aivo-math-12-write-antiderivatives-show", title: "Undo a slope rule: show what you know",
     skillId: S_aivoMath12WriteAntiderivatives, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-math-12-write-antiderivatives","rubric-cards","help-cards"],
@@ -1267,9 +1078,7 @@ const activities: Activity[] = [
   }, [
     "A curve has slope rule g′(x) = 4sin(x) + 3cos(x) − 2x (in radians) and passes through (0, 5). Find the exact equation for g(x). Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A curve has slope rule g′(x) = 4sin(x) + 3cos(x) − 2x (in radians) and passes through (0, 5). Find the exact equation for g(x). Answer with a single key word, number, tap, or card choice.",
-    "A curve has slope rule g′(x) = 4sin(x) + 3cos(x) − 2x (in radians) and passes through (0, 5). Find the exact equation for g(x). Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful reverse power-rule cards, radian trigonometric sign-reversal wheels, family-of-curves graph sheets, and initial-value check mats on the desk, a curve has slope rule g′(x) = 4sin(x) + 3cos(x) − 2x (in radians) and passes through (0, 5). Find the exact equation for g(x). Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "math-g12"),
+  ], "9-12", "math-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1289,7 +1098,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Math · Grade 12 · Skill Lessons · Fall 2026", "9-12", "two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators; confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators; 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards"),
+  levelAdaptations: remWaveLevelAdaptations("Math · Grade 12 · Skill Lessons · Fall 2026", "9-12", "two-way observed-and-expected count grids, chi-square critical-value tables, degrees-of-freedom cards, and scientific calculators; confidence-interval formula cards, z* and t* critical-value tables, condition-verification checklists, and scientific calculators; 2×2 decision-error matrix cards, overlapping null-and-alternative curve overlays, power-lever boards, and contextual risk cards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

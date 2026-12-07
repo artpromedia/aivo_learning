@@ -280,7 +280,9 @@ describe("WS1.4: grade-aware upward delivery candidates", () => {
       learnerId: "persona-7",
       signals: atBandSignals,
       currentProfile: { gradeBand: "7", deliveryLevel: "4", deliveryLevels: { math: "4" } },
-    });
+    }, atBandSignals.map((signal, i) => ({
+      skillId: signal.metadata.skillId, subjectKey: "math", sessionId: `session-${i}`,
+    })));
     expect(stepUp).toHaveLength(1);
     expect(stepUp[0]?.proposedValue).toMatchObject({ subjectKey: "math", from: "4", to: "5" });
     expect(stepUp[0]?.requiredRecipients).toEqual([

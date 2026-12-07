@@ -3,7 +3,7 @@
  * The pull request records the curriculum review for this AI-authored pack.
  */
 import type { Activity, ContentPack, RubricCriterion } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const decimal = "ccss-math.5.NBT.B.7";
 const fraction = "ccss-math.5.NF.A.1";
@@ -742,7 +742,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const math5Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math5Fall2026: ContentPack = sealSeedPack(draft, {
   // This seed metadata binds the candidate's digest. Owner review is recorded
   // by the pull request before this pack may merge.
   reviewerId: "curriculum-review@aivolearning.com",

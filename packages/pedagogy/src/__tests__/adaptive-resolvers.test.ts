@@ -272,16 +272,33 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
     expect(aacExplanation?.teacherFacingSummary).toContain("Do not interpret mode as comprehension");
   });
 
-  it("NEGATIVE: functioning level shapes choices/visuals, not language band", () => {
+  it("NEGATIVE: a legacy communication level never caps choices, the language band or presentation (D1, CC5)", () => {
+    const standard = resolveAccessLevel({ subjectKey: "math", targetGrade: "4", deliveryLevel: "4" }).plan;
+    for (const level of ["SUPPORTED", "LOW_VERBAL", "NON_VERBAL"]) {
+      const { plan } = resolveAccessLevel({
+        subjectKey: "math",
+        targetGrade: "4",
+        deliveryLevel: "4",
+        functioningLevel: level,
+      });
+      expect(plan.choiceCount, level).toBe(4); // a communication label is not a choice load
+      expect(plan.languageComplexity, level).toBe("4"); // support tier ≠ ability band
+      expect(plan.visualSupport, level).toBe(standard.visualSupport);
+      expect(plan.stepSize, level).toBe(standard.stepSize);
+    }
+  });
+
+  it("legacy PRE_SYMBOLIC is read as an early stage: pictures first and small steps, choices and band unchanged", () => {
     const { plan } = resolveAccessLevel({
       subjectKey: "math",
       targetGrade: "4",
       deliveryLevel: "4",
-      functioningLevel: "LOW_VERBAL",
+      functioningLevel: "PRE_SYMBOLIC",
     });
-    expect(plan.choiceCount).toBe(2);
     expect(plan.visualSupport).toBe("high");
-    expect(plan.languageComplexity).toBe("4"); // support tier ≠ ability band
+    expect(plan.stepSize).toBe("micro");
+    expect(plan.choiceCount).toBe(4);
+    expect(plan.languageComplexity).toBe("4");
   });
 
   it("subject-specific reading demand: math at band 3 with reading access at band 2", () => {

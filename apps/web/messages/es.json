@@ -2791,7 +2791,8 @@
         "bufferTitle": "Margen incorporado",
         "energyBody": "Si estás cansado, empieza con un paso de poca energía: el impulso se va creando.",
         "energyTitle": "Chequeo de energía",
-        "sub": "Las tareas grandes se sienten más pequeñas en partes. Marca una cuando estés listo: sin temporizador."
+        "sub": "Las tareas grandes se sienten más pequeñas en partes. Marca una cuando estés listo: sin temporizador.",
+        "empty": "Aún no hay plan. Tu maestro o un adulto puede crear uno."
       },
       "sel": {
         "sub": "No hay respuestas incorrectas. Elige la que mejor te encaje.",
@@ -2829,7 +2830,8 @@
         "lowStimOff": "Modo tranquilo desactivado",
         "returnLesson": "Volver a mi lección",
         "returnHome": "Volver al inicio",
-        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando."
+        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando.",
+        "backToLesson": "Volver a mi lección"
       },
       "tools": {
         "breathe": {
@@ -2936,10 +2938,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Esto baja la luz del Espacio de Calma y detiene el movimiento.",
+        "body": "Esto atenúa toda la aplicación y detiene el movimiento hasta que lo apagues.",
         "on": "Modo tranquilo activado",
         "off": "Modo tranquilo desactivado",
-        "scope": "Esto cambia solo el Espacio de Calma. Para cambiar todas las pantallas, ve a Mi configuración de aprendizaje."
+        "scope": "Sigue activado en Hoy, las lecciones y el Estudio hasta que lo apagues aquí o en Mi configuración de aprendizaje."
       },
       "aac": {
         "title": "Necesito…",
@@ -2954,8 +2956,14 @@
           "quiet": "Silencio",
           "feelBad": "Me siento mal",
           "getMyAdult": "Llamar a mi adulto",
-          "imOkay": "Ya estoy bien"
-        }
+          "imOkay": "Ya estoy bien",
+          "feelSick": "Me siento mal"
+        },
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "adult": {
         "title": "Llamar a mi adulto",
@@ -2973,7 +2981,20 @@
         "failed": "Esto no se envió.",
         "failedSub": "Toca intentar de nuevo, o avisa a una persona adulta cerca de ti.",
         "pending": "{count, plural, one {# mensaje está esperando para enviarse.} other {# mensajes están esperando para enviarse.}}",
-        "alwaysWorks": "Este botón siempre funciona, con o sin conexión."
+        "alwaysWorks": "Este botón siempre funciona, con o sin conexión.",
+        "sentTo": "Avisamos a {recipients}.",
+        "roles": {
+          "parent": "tu familia",
+          "teacher": "tu docente",
+          "supervising_teacher": "tu docente",
+          "case_manager": "tu coordinador",
+          "co_learning_adult": "tu adulto acompañante",
+          "school_contact": "tu escuela",
+          "school_nurse": "enfermería escolar",
+          "designated_reporter": "un adulto de seguridad escolar",
+          "safety_moderator": "el equipo de seguridad",
+          "counselor": "el consejero escolar"
+        }
       }
     },
     "rewards": {
@@ -3118,7 +3139,13 @@
         "falseLabel": "Falso",
         "savedNote": "Se guarda mientras avanzas.",
         "notSavedNote": "Todavía no se guarda. Tus respuestas están solo en esta pantalla."
-      }
+      },
+      "leaveTitle": "¿Salir de este cuestionario? Tus respuestas quedan guardadas en este dispositivo.",
+      "keepGoing": "Seguir",
+      "leaveQuiz": "Salir del cuestionario",
+      "reviewUnanswered": "Aún no respondiste la pregunta {list}.",
+      "answerThem": "Volver y responder",
+      "submitAnyway": "Enviar de todos modos"
     },
     "lesson": {
       "servingPaused": {
@@ -4032,6 +4059,24 @@
           "notReady": "Esta lección aún no está lista. Tu trabajo está guardado. Elige otra cosa por ahora.",
           "readyTitle": "Puedes empezar una de estas ahora",
           "start": "Empezar {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Esta actividad no está en tu lista ahora",
+            "body": "Tu plan de aprendizaje cambió. Vuelve al inicio para elegir tu próxima actividad."
+          },
+          "iepGoalRemoved": {
+            "title": "Tu camino de aprendizaje cambió",
+            "body": "Esta actividad se cambió por un paso nuevo. Vuelve al inicio para seguir."
+          },
+          "noIepInForce": {
+            "title": "Tu próxima actividad se está preparando",
+            "body": "Vuelve en un rato o ve al inicio para elegir otra actividad."
+          },
+          "profileUnavailable": {
+            "title": "Una pausa rápida",
+            "body": "Guardamos tu lugar. Inténtalo de nuevo en un momento."
+          }
         }
       },
       "bridge": {
@@ -4072,7 +4117,14 @@
         "anotherWayUnavailable": "Todavía no hay otra forma lista para este paso. Puedes probar una pista o preguntar a {tutor}.",
         "hintUnavailable": "Ya viste todas las pistas para este paso. Puedes preguntar a {tutor} o descansar un rato.",
         "failed": "Eso no se pudo enviar. Inténtalo de nuevo.",
-        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado."
+        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado.",
+        "tooHard": "Esto es muy difícil",
+        "tooLoud": "Hay demasiado ruido",
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "presym": {
         "hearIt": "Escúchalo",
@@ -5287,6 +5339,36 @@
           "participation": "Se registró tu participación.",
           "plan_recorded": "Se registró tu plan."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Seleccionado: {choice}. ¿Quieres enviar esta respuesta?",
+        "changeChoice": "Cambiar opción",
+        "confirmAction": "Confirmar respuesta",
+        "dwelling": "Confirmando..."
+      },
+      "idleCheckIn": {
+        "title": "¿Estás bien?",
+        "body": "Has estado en silencio un momento. Cuéntanos qué necesitas.",
+        "yes": "Sí",
+        "needBreak": "Necesito un descanso",
+        "needHelp": "Necesito ayuda",
+        "notifyingAdult": "Avisando a tu adulto...",
+        "adultNotified": "Avisamos a tu adulto para que venga a verte.",
+        "adultNotifiedNames": "Avisamos a {names} para que vengan a verte."
+      },
+      "wordPrediction": {
+        "label": "Sugerencias de palabras"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Modo de entrada del bloc",
+        "drawTab": "Dibujar",
+        "keyboardTab": "Escribir",
+        "aacTab": "Tablero AAC",
+        "keyboardLabel": "Escribe tu trabajo",
+        "keyboardPlaceholder": "Escribe tu trabajo para entregar...",
+        "submit": "Entregar trabajo",
+        "turnedIn": "Tu trabajo fue enviado.",
+        "drawingFallback": "Dibujo del bloc"
       }
     },
     "scratchPad": {
@@ -5574,7 +5656,8 @@
         "queuedNotSeen": "Todavía no se ha enviado. Nadie lo ha visto.",
         "noAdult": "Todavía no hay un adulto configurado en tu cuenta.",
         "failed": "Eso no se envió. Puedes intentarlo de nuevo.",
-        "tryAgain": "Intentar de nuevo"
+        "tryAgain": "Intentar de nuevo",
+        "sentTo": "Avisamos a {recipients}."
       }
     },
     "classwork": {
@@ -5979,7 +6062,8 @@
         "adultSetBody": "Lo configuró una persona adulta · pídele que lo cambie",
         "askFailed": "Esa petición no llegó. Puedes intentarlo de nuevo.",
         "cancelFailed": "No pudimos cancelar esa petición ahora."
-      }
+      },
+      "signOut": "Cerrar sesión"
     },
     "recognition": {
       "ceremony": {
@@ -6939,7 +7023,9 @@
         "wellEmpty": "Todavía estamos aprendiendo qué funciona mejor para {name}. Los aspectos destacados aparecerán aquí después de algunas sesiones.",
         "tutorMemoriesLink": "Ver lo que recuerdan los tutores",
         "title": "Resumen del aprendizaje de {name}",
-        "purpose": "Una vista de los avances registrados, los objetivos y las preferencias de aprendizaje."
+        "purpose": "Una vista de los avances registrados, los objetivos y las preferencias de aprendizaje.",
+        "readingRecheckTitle": "El dominio de lectura necesita una nueva comprobación",
+        "readingRecheckBody": "Prácticas de lectura autoinformadas anteriores se sumaron al dominio de lectura. No se ha eliminado nada; la próxima actividad de lectura medida actualizará esto automáticamente."
       },
       "progress": {
         "empty": "Aún no hay datos de progreso",
@@ -7307,6 +7393,20 @@
           "substance_use": "Alcohol, tabaco y drogas",
           "personal_safety_abuse_prevention": "Seguridad personal"
         }
+      },
+      "schoolRecordsRequest": {
+        "title": "Solicitudes de registros escolares",
+        "body": "Si su hijo usa AIVO a través de una escuela, la escuela custodia los registros educativos y de seguridad. Envíe una solicitud al responsable de registros escolares para consultar o destruir registros.",
+        "chooseLearner": "Seleccionar estudiante",
+        "requestView": "Solicitar consulta de registros escolares",
+        "requestDestroy": "Solicitar destrucción de registros escolares",
+        "sending": "Enviando solicitud…",
+        "queuedViewTitle": "Solicitud de consulta enviada al responsable de registros",
+        "queuedDestroyTitle": "Solicitud de destrucción enviada al responsable de registros",
+        "queuedNeutralNote": "El responsable de registros de la escuela revisará esta solicitud como custodio. Enviar una solicitud no confirma la existencia de ningún registro.",
+        "custodianUnavailable": "Actualmente no hay un responsable de registros escolares designado en AIVO para este estudiante. Comuníquese directamente con la escuela.",
+        "error": "No se pudo enviar la solicitud a la escuela. Inténtelo de nuevo o comuníquese directamente con la escuela.",
+        "rateLimited": "Se han enviado demasiadas solicitudes de registros escolares recientemente. Espere e inténtelo más tarde."
       }
     },
     "recommendations": {
@@ -11390,7 +11490,10 @@
         "missingWeek": "Las metas llegaron bien — solo falta la semana. ¿Qué semana cubre este plan?",
         "missingWeekLabel": "Semana que cubre este plan",
         "saveWeek": "Guardar la semana",
-        "failed": "No se guardó. Nada cambió — inténtalo de nuevo."
+        "failed": "No se guardó. Nada cambió — inténtalo de nuevo.",
+        "confirmWithdraw": "¿Retirar este plan semanal?",
+        "confirmWithdrawBtn": "Confirmar retirada",
+        "cancel": "Cancelar"
       },
       "conflict": {
         "title": "Dos planes cubren la misma semana",
@@ -19640,7 +19743,8 @@
       "continuity": "Continuidad",
       "complianceHub": "Cumplimiento normativo",
       "wholeLearnerContent": "Contenido de salud y SEL",
-      "facilitators": "Facilitadores"
+      "facilitators": "Facilitadores",
+      "safeguardingAccess": "Lista de acceso de protección"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -21782,6 +21886,40 @@
         "dpia_required": "Tu región exige tener archivada una evaluación de impacto de protección de datos.",
         "version_conflict": "Alguien cambió la política mientras tanto. Vuelve a cargar e inténtalo de nuevo."
       }
+    },
+    "safeguardingAccess": {
+      "title": "Lista de acceso de protección",
+      "lede": "Nombres y cargos actuales del personal escolar autorizado a acceder a registros de protección con datos personales.",
+      "downloadCsv": "Descargar CSV",
+      "printList": "Imprimir lista",
+      "citationHeading": "Lista de acceso para inspección pública",
+      "citationBody": "Mantenida para inspección pública del personal autorizado a acceder a registros educativos y de protección con datos personales según",
+      "tableLabel": "Personal de protección autorizado",
+      "colName": "Nombre",
+      "colPosition": "Cargo",
+      "emptyTitle": "No hay contactos de protección activos",
+      "emptyBody": "Actualmente no hay personal escolar activo designado como contacto de protección para esta escuela.",
+      "positions": {
+        "designated_reporter": "Informante designado",
+        "counselor": "Consejero escolar",
+        "school_nurse": "Enfermero/a escolar",
+        "records_officer": "Responsable de registros"
+      }
+    },
+    "custodianDestroy": {
+      "title": "Instrucción de destrucción del responsable de registros",
+      "body": "Solo un responsable de registros activo y no revocado de la escuela que creó el registro de seguridad puede ordenar su destrucción. Esta acción no envía avisos a los padres ni muestra palabras del menor.",
+      "alertIdLabel": "ID de alerta del registro de seguridad",
+      "alertIdPlaceholder": "Ingrese el UUID de la alerta",
+      "noticeCheckbox": "Confirmo que se ha entregado el aviso a los padres cuando corresponde según 34 CFR 300.624",
+      "submit": "Ordenar destrucción",
+      "submitting": "Enviando instrucción de destrucción…",
+      "destroyedTitle": "Registro de seguridad destruido por instrucción del custodio",
+      "receiptId": "ID de recibo de destrucción: {id}",
+      "noticeRequired": "Destrucción bloqueada: debe confirmar el aviso a los padres antes de destruir este registro (34 CFR 300.624).",
+      "retained": "Destrucción bloqueada: este registro sigue dentro de su plazo legal de conservación, no tiene regla o espera su evento desencadenante.",
+      "notFoundOrDenied": "No se encontró ningún registro de seguridad accesible bajo su autoridad de responsable de registros escolares.",
+      "error": "No se pudo ejecutar la instrucción de destrucción. Inténtelo de nuevo."
     }
   },
   "mobile": {
@@ -21825,7 +21963,8 @@
       "badgeLabel": "{label}, {count} nuevos",
       "classroomSync": "Aula",
       "classwork": "Trabajo",
-      "work": "Mi trabajo"
+      "work": "Mi trabajo",
+      "reviewQueue": "Cola de revisión"
     },
     "actions": {
       "close": "Cerrar",
@@ -21835,13 +21974,6 @@
       "discardBody": "Tienes cambios sin guardar en esta pantalla. Si sales ahora, se descartarán.",
       "discardConfirm": "Descartar",
       "discardCancel": "Seguir editando"
-    },
-    "avatarName": {
-      "caregiver": "Abuela Lee",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Sra. Alvarez",
-      "therapist": "David Reyes"
     },
     "badge": {
       "caregiver": "Acceso de lectura",
@@ -21855,44 +21987,33 @@
       "acceptError": "No pudimos aceptar esta invitación en este momento. Inténtalo de nuevo.",
       "bannerSub": "Toca para revisar y responder",
       "decline": "Rechazar",
-      "doneBody": "Ahora estás apoyando a Liam. Se ha notificado a Sarah.",
       "doneTitle": "¡Ya formas parte del equipo! 🎉",
       "goDashboard": "Ir a mi panel",
       "invitedAs": "Invitado como {role}",
       "review": "Revisar",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah te invitó a apoyar a Liam",
-          "blurb": "Sigue el progreso de Liam y envíale ánimos. La facturación y la privacidad quedan a cargo de Sarah.",
           "perms": [
-            "Progreso de Liam (solo lectura)",
             "Enviar ánimos",
             "Mensajes familiares"
           ],
-          "roleLabel": "Cuidador",
-          "title": "Sarah te invitó a apoyar a Liam"
+          "roleLabel": "Cuidador"
         },
         "teacher": {
-          "bannerTitle": "Sarah te invitó al equipo de Liam",
-          "blurb": "Alinea el trabajo de clase con el aprendizaje de Liam en Aivo y haz seguimiento de los objetivos del IEP en conjunto.",
           "perms": [
             "Progreso y dominio",
             "Objetivos y revisiones del IEP",
             "Mensajes familiares"
           ],
-          "roleLabel": "Docente",
-          "title": "Sarah te invitó a apoyar a Liam"
+          "roleLabel": "Docente"
         },
         "therapist": {
-          "bannerTitle": "Sarah te invitó al equipo de Liam",
-          "blurb": "Apoya los objetivos del habla de Liam: tus objetivos de terapia se integran en su IEP.",
           "perms": [
             "Objetivos de terapia",
             "Notas de sesión y programación",
             "Mensajes familiares"
           ],
-          "roleLabel": "Terapeuta",
-          "title": "Sarah te invitó a apoyar a Liam"
+          "roleLabel": "Terapeuta"
         }
       },
       "willSee": "Podrás ver"
@@ -21930,25 +22051,29 @@
       },
       "complete": {
         "calmBreak": "Tómate un descanso tranquilo",
-        "recap": [
-          "Resolviste el problema de matemáticas sobre dinero",
-          "Usaste una recta numérica",
-          "Pediste una pista cuando la necesitabas"
-        ],
         "recapTitle": "Esto es lo que lograste",
         "seeRewards": "Ver mis recompensas",
         "sub": "Hoy mostraste concentración y constancia.",
-        "title": "Tarea completada\n¡Buen trabajo, Jordan!",
         "growth": "progreso",
         "starsEarned": "+{stars} estrellas ganadas ⭐",
         "levelSuffix": "  ·  Nivel {level}",
         "newBadge": "🏅 Nueva insignia: {names}",
-        "newBadges": "🏅 Nuevas insignias: {names}"
+        "newBadges": "🏅 Nuevas insignias: {names}",
+        "titleLesson": "Lección completada",
+        "titleLessonNamed": "Lección completada\n¡Buen trabajo, {name}!",
+        "titleHomework": "Tarea completada",
+        "titleHomeworkNamed": "Tarea completada\n¡Buen trabajo, {name}!",
+        "backToToday": "Volver a Hoy",
+        "recapGoal": "Practicaste: {goal}",
+        "recapIndependent": "Hiciste {solo} de {total} por tu cuenta",
+        "recapMinutes": "{count, plural, one {# minuto de aprendizaje} other {# minutos de aprendizaje}}",
+        "recapHints": "{count, plural, one {Usaste # pista} other {Usaste # pistas}}",
+        "recapNoHints": "Lo hiciste sin pistas",
+        "recapBreaks": "{count, plural, one {Tomaste # descanso} other {Tomaste # descansos}}"
       },
       "home": {
         "calm": "Calma",
         "coachBubble": "Me alegra mucho verte. Sigamos aprendiendo juntos.",
-        "greeting": "¡Hola, Jordan! 💜",
         "myStages": "Mis etapas",
         "progressNote": "¡Sigue así, lo estás haciendo genial!",
         "progressTitle": "Estás progresando",
@@ -22015,7 +22140,6 @@
               "title": "Esta semana"
             }
           ],
-          "sub": "Horario de Liam",
           "title": "Calendario"
         },
         "home": {
@@ -22060,14 +22184,12 @@
                   "sub": "Hoy",
                   "title": "Racha de aprendizaje de 5 días"
                 }
-              ],
-              "title": "Lo que Liam ha estado haciendo"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "A Liam le encantan",
                   "title": "Enviar una felicitación"
                 },
                 {
@@ -22078,9 +22200,7 @@
               ],
               "title": "Maneras de ayudar"
             }
-          ],
-          "sub": "Cuidador · Liam",
-          "title": "Hola, abuela Lee"
+          ]
         },
         "messages": {
           "sections": [
@@ -22088,12 +22208,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "¡Gracias por ayudar!",
-                  "title": "Sarah (madre)"
+                  "sub": "¡Gracias por ayudar!"
                 },
                 {
                   "av": "AT",
-                  "sub": "A Liam le va muy bien",
                   "title": "Equipo de tutores Aivo"
                 }
               ],
@@ -22169,7 +22287,6 @@
               "title": "Recomendado"
             }
           ],
-          "sub": "Consejos para apoyar a Liam",
           "title": "Recursos"
         },
         "settings": {
@@ -22178,7 +22295,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Abuela Lee",
                   "title": "Perfil"
                 },
                 {
@@ -22295,7 +22411,6 @@
           "title": "Calendario"
         },
         "home": {
-          "action": "Abrir el aprendizaje de Liam",
           "kpis": [
             {
               "label": "Racha de días",
@@ -22357,9 +22472,7 @@
               "link": "Programar",
               "title": "A continuación"
             }
-          ],
-          "sub": "Padre/madre · Liam",
-          "title": "Hola, Sarah"
+          ]
         },
         "learners": {
           "action": "Añadir estudiante",
@@ -22381,8 +22494,7 @@
                   "sub": "Docente, SLP, cuidador",
                   "title": "Equipo de apoyo de 3"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22412,20 +22524,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "A Liam le fue de maravilla",
                   "tag": "1",
                   "title": "Sra. Johnson"
                 },
                 {
                   "av": "DR",
-                  "sub": "Novedades y consejos de habla",
-                  "title": "David Reyes, SLP"
+                  "sub": "Novedades y consejos de habla"
                 }
               ],
               "title": "Conversaciones"
             }
           ],
-          "sub": "Equipo de apoyo de Liam",
           "title": "Mensajes"
         },
         "progress": {
@@ -22478,7 +22587,6 @@
               "title": "Dominio por materia"
             }
           ],
-          "sub": "Crecimiento de Liam",
           "title": "Progreso"
         },
         "reports": {
@@ -22571,7 +22679,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "Perfil"
                 },
                 {
@@ -22670,14 +22777,12 @@
                 {
                   "av": "LH",
                   "sub": "Revisión del IEP en 3 días",
-                  "tag": "Revisión",
-                  "title": "Liam Hill"
+                  "tag": "Revisión"
                 },
                 {
                   "av": "MC",
                   "sub": "La lectura bajó un 8 %",
-                  "tag": "Vigilar",
-                  "title": "Maya Chen"
+                  "tag": "Vigilar"
                 },
                 {
                   "av": "NP",
@@ -22705,7 +22810,6 @@
               "title": "Hoy"
             }
           ],
-          "sub": "Sra. Alvarez · 2.º grado",
           "title": "Buenos días"
         },
         "iep": {
@@ -22716,14 +22820,12 @@
                 {
                   "av": "LH",
                   "sub": "6 objetivos · 71 % prom.",
-                  "tag": "Al día",
-                  "title": "Liam Hill"
+                  "tag": "Al día"
                 },
                 {
                   "av": "MC",
                   "sub": "5 objetivos · revisión pendiente",
-                  "tag": "Revisión",
-                  "title": "Maya Chen"
+                  "tag": "Revisión"
                 },
                 {
                   "av": "JK",
@@ -22756,7 +22858,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Coordinando sobre Liam",
                   "title": "D. Reyes, SLP"
                 }
               ],
@@ -22801,7 +22902,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sra. Alvarez",
                   "title": "Perfil"
                 },
                 {
@@ -22845,14 +22945,12 @@
                 {
                   "av": "LH",
                   "sub": "Dominio 71 % · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "Dominio 64 % · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22909,8 +23007,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Lun 9:00",
-                  "title": "Liam · Articulación"
+                  "sub": "Lun 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22959,14 +23056,12 @@
                 {
                   "av": "LH",
                   "sub": "Articulación",
-                  "tag": "Distrito",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "Distrito"
                 },
                 {
                   "av": "MC",
                   "sub": "Lenguaje",
-                  "tag": "Padre/madre",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "Padre/madre"
                 },
                 {
                   "av": "NP",
@@ -22981,8 +23076,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "Para hoy",
-                  "title": "Nota para Liam"
+                  "sub": "Para hoy"
                 },
                 {
                   "icon": "🎯",
@@ -23003,7 +23097,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72 %",
                   "tag": "Al día",
                   "title": "Articulación /r/ /s/"
                 },
@@ -23036,9 +23129,7 @@
                   "title": "Familia Hill"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Coordinando sobre Liam",
-                  "title": "Sra. Alvarez"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23060,14 +23151,12 @@
                 {
                   "icon": "📝",
                   "sub": "12 may · firmada",
-                  "tag": "Firmada",
-                  "title": "Liam Hill · Articulación"
+                  "tag": "Firmada"
                 },
                 {
                   "icon": "📝",
                   "sub": "11 may · borrador",
-                  "tag": "Borrador",
-                  "title": "Maya Chen · Lenguaje"
+                  "tag": "Borrador"
                 }
               ],
               "title": "Recientes"
@@ -23082,13 +23171,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Hoy · 9:00",
-                  "title": "Liam Hill"
+                  "sub": "Hoy · 9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "Hoy · 10:30",
-                  "title": "Maya Chen"
+                  "sub": "Hoy · 10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23108,7 +23195,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, SLP",
                   "title": "Perfil"
                 },
                 {
@@ -23148,14 +23234,12 @@
                 {
                   "av": "LH",
                   "sub": "Articulación · semanal",
-                  "tag": "Distrito",
-                  "title": "Liam Hill"
+                  "tag": "Distrito"
                 },
                 {
                   "av": "MC",
                   "sub": "Lenguaje · quincenal",
-                  "tag": "Madre/padre",
-                  "title": "Maya Chen"
+                  "tag": "Madre/padre"
                 },
                 {
                   "av": "NP",
@@ -23295,7 +23379,19 @@
         "appleOriginElsewhere": "Esta suscripción se compró a través del App Store: gestiónala en tu iPhone o iPad.",
         "googleOriginElsewhere": "Esta suscripción se compró a través de Google Play: gestiónala en Google Play en tu dispositivo Android.",
         "playSwitchNoSub": "No encontramos tu suscripción actual en esta cuenta de Google. Inicia sesión con la cuenta de Google que la compró y vuelve a intentarlo.",
-        "playOffersUnavailable": "Las opciones de plan de Google Play aún no se han cargado. Inténtalo de nuevo en un momento."
+        "playOffersUnavailable": "Las opciones de plan de Google Play aún no se han cargado. Inténtalo de nuevo en un momento.",
+        "disclosurePeriodMonth": "mes",
+        "disclosurePeriodYear": "año",
+        "disclosurePlanWithPrice": "{plan} — {price} por {period}.",
+        "disclosurePlanLoading": "{plan} — facturado por {period}.",
+        "disclosureTrialWithPrice": "Incluye una prueba gratuita de {days} días. Al finalizar la prueba, la suscripción se renueva automáticamente por {price} por {period} salvo cancelación previa.",
+        "disclosureTrialNoPrice": "Incluye una prueba gratuita de {days} días. Al finalizar la prueba, la suscripción se renueva automáticamente cada {period} al precio de la tienda salvo cancelación previa.",
+        "disclosureAutoRenewApple": "La suscripción se renueva automáticamente a menos que se cancele al menos 24 horas antes del final del período actual. Puedes administrarla o cancelarla en cualquier momento en la configuración de tu cuenta de App Store.",
+        "disclosureAutoRenewGoogle": "La suscripción se renueva automáticamente a menos que se cancele al menos 24 horas antes del final del período actual. Puedes administrarla o cancelarla en cualquier momento en la configuración de tu cuenta de Google Play.",
+        "consentStoreWithPrice": "Acepto los Términos de uso y la Política de privacidad y suscribirme por {price} al mes, con renovación automática hasta cancelar.",
+        "consentStoreTrialWithPrice": "Acepto los Términos de uso y la Política de privacidad — tras mi prueba gratuita de {days} días, mi suscripción se renovará por {price} al mes salvo cancelación.",
+        "consentStoreDefault": "Acepto los Términos de uso, la Política de privacidad y las condiciones de suscripción con renovación automática indicadas arriba.",
+        "manageExistingExternalIos": "Esta suscripción se gestiona fuera del App Store. Usa el servicio donde te suscribiste originalmente para hacer cambios."
       },
       "parentCalendar": {
         "title": "Calendario",
@@ -23442,7 +23538,10 @@
         "respondError": "No se pudo {kind} esta invitación: inténtalo de nuevo.",
         "statusAccepted": "Aceptado",
         "statusPending": "Pendiente",
-        "nameUnavailable": "Nombre no disponible"
+        "nameUnavailable": "Nombre no disponible",
+        "confirmDecline": "¿Rechazar esta invitación? La familia tendrá que enviar una nueva invitación para dar acceso.",
+        "confirmDeclineBtn": "Confirmar rechazo",
+        "cancel": "Cancelar"
       },
       "learnerDetail": {
         "tabOverview": "Resumen",
@@ -23523,7 +23622,11 @@
         "progressStale": "Última medición hace más de {days} días: toca revisar",
         "sessionsNoReview": "{done} de {total} sesiones · sin fecha de revisión registrada",
         "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
-        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada"
+        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada",
+        "feelingsTitle": "Sentimientos recientes",
+        "feelingsEmpty": "Sin registros de sentimientos en los últimos 14 días.",
+        "readingRecheckTitle": "El dominio de lectura necesita una nueva comprobación",
+        "readingRecheckBody": "Prácticas de lectura autoinformadas anteriores se sumaron al dominio de lectura. No se ha eliminado nada; la próxima actividad de lectura medida actualizará esto automáticamente."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",
@@ -23605,28 +23708,29 @@
         "locationHint": "Buscaremos un plan de estudios según esta ubicación cuando se cree el estudiante.",
         "provisioning": "Aprovisionando…",
         "provisionLearner": "Aprovisionar estudiante",
-        "students": "Estudiantes"
+        "students": "Estudiantes",
+        "unsavedDraft": "El formulario del nuevo estudiante no se ha enviado."
       },
       "learnerSurfaces": {
         "correct": " Correcto.",
         "tryAgain": " Inténtalo de nuevo.",
         "saveFailed": "No se pudo guardar el trabajo.",
         "title": "Superficies de trabajo",
-        "sub": "Paridad de entrada para captura táctil, teclado, conmutador, seguimiento ocular y voz.",
+        "sub": "Dibuja, escribe o resuelve matemáticas aquí mismo.",
         "ink": "Tinta",
         "geometry": "Geometría",
         "math": "Matemáticas",
         "scratchpad": "Bloc de notas",
         "captureTitle": "Captura de {surface}",
-        "savedThrough": "Guardado a través de `/api/learn/surfaces/{learnerId}`.",
+        "savedThrough": "Tu trabajo se guarda en tu cuaderno.",
         "numberLine": "Recta numérica",
         "expression": "Expresión",
         "describeWork": "Describe el trabajo",
         "describePlaceholder": "Escribe lo que hiciste o intentaste.",
         "saveWork": "Guardar trabajo",
         "inputMethods": "Métodos de entrada",
-        "methodsEnabled": "Métodos habilitados para este estudiante.",
-        "note": "Cada guardado devuelve una descripción de accesibilidad y una señal de puntuación cuando el backend puede evaluarla.",
+        "methodsEnabled": "Formas de responder:",
+        "note": "Puedes usar la pantalla táctil, el teclado o un pulsador.",
         "scratchOpenFailed": "No se pudo abrir el bloc de notas.",
         "scratchSaved": "Trabajo del bloc guardado.",
         "openScratchPad": "Abrir bloc de notas",
@@ -23728,7 +23832,7 @@
       "specialNeeds": {
         "saveError": "No se pudo guardar ese intento de apoyo.",
         "title": "Apoyos de aprendizaje",
-        "sub": "Los apoyos de dislexia, habla, concentración y SEL se sincronizan con el backend de aprendizaje.",
+        "sub": "Practica lectura, habla, concentración y sentimientos.",
         "dyslexia": "Lectura",
         "slp": "Habla",
         "ef": "Concentración",
@@ -23738,7 +23842,6 @@
         "speechTrialSaved": "Ensayo de habla guardado.",
         "focusStepUpdated": "Paso de concentración actualizado.",
         "emotionCheckInSaved": "Registro de {emotion} guardado.",
-        "masteryToGate": "{pct}% para el nivel {gate}",
         "blend": "Combina {sound}",
         "gotIt": "¡Lo tengo!",
         "practiceAgain": "Practicar de nuevo",
@@ -23746,7 +23849,25 @@
         "trialsRecorded": "{trials} ensayos registrados",
         "recordTrial": "Registrar ensayo",
         "ok": "Listo",
-        "howAreYouFeeling": "¿Cómo te sientes?"
+        "howAreYouFeeling": "¿Cómo te sientes?",
+        "speechUnavailable": "La práctica del habla todavía no puede guardar intentos. ¡Sigue practicando en voz alta!",
+        "skillLevel": "Lectura · Nivel {level}",
+        "hearIt": "Escuchar",
+        "focusEmpty": "Aún no hay plan. Tu maestro o un adulto puede crear uno.",
+        "calmBreak": "Tomar una pausa tranquila",
+        "tellGrownUp": "Decírselo a un adulto",
+        "tellGrownUpBody": "Busca a un adulto de confianza y cuéntale cómo te sientes.",
+        "messageCalming": "Gracias por contármelo. Está bien sentirse así.",
+        "messagePositive": "¡Gracias por contarme cómo estás!",
+        "speechPractice": "Escucha y luego dilo en voz alta.",
+        "feeling": {
+          "happy": "Feliz",
+          "calm": "Tranquilo",
+          "worried": "Preocupado",
+          "sad": "Triste",
+          "frustrated": "Frustrado",
+          "tired": "Cansado"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Distrito",
@@ -23879,7 +24000,8 @@
           "cancelled": "Solicitud de eliminación cancelada — tu cuenta sigue activa.",
           "requestFailed": "No se pudo enviar la solicitud de eliminación.",
           "cancelFailed": "No se pudo cancelar la solicitud de eliminación.",
-          "openSettings": "Solicita la eliminación de la cuenta en Ajustes"
+          "openSettings": "Solicita la eliminación de la cuenta en Ajustes",
+          "storeSubscriptionNote": "Eliminar tu cuenta no cancela las suscripciones compradas en el App Store o Google Play. Cancela tu suscripción en los ajustes de suscripciones de tu dispositivo para detener renovaciones futuras."
         },
         "focusDeviceSetupTitle": "Configurar este dispositivo",
         "focusDeviceSetupSub": "Vincula este dispositivo a un estudiante y prueba su protección de Enfoque"
@@ -23906,7 +24028,23 @@
         "yourStars": "Tus estrellas",
         "questsCompleted": "Misiones completadas",
         "dayStreak": "Racha de días",
-        "lbNoteGrow": "No se trata de ganar — ¡sigue creciendo a tu propio ritmo!"
+        "lbNoteGrow": "No se trata de ganar — ¡sigue creciendo a tu propio ritmo!",
+        "challengeTypes": {
+          "daily": "Diario",
+          "weekly": "Semanal",
+          "subject": "Materia",
+          "practice": "Práctica",
+          "quest": "Misión",
+          "default": "Reto"
+        },
+        "challengeStatuses": {
+          "active": "Activo",
+          "in_progress": "En progreso",
+          "completed": "Listo",
+          "available": "Disponible",
+          "expired": "Finalizado",
+          "default": "Abierto"
+        }
       },
       "parentNotifications": {
         "title": "Notificaciones",
@@ -24022,7 +24160,12 @@
           "continue": "Continuar",
           "skip": "No tengo uno / omitir por ahora"
         },
-        "continueToPlan": "Continuar para elegir un plan"
+        "continueToPlan": "Continuar para elegir un plan",
+        "pinConfirm": "Vuelve a introducir el mismo PIN para confirmarlo para {who}.",
+        "pinMismatch": "Los dos PIN no coinciden. Introduce un PIN nuevo y luego confírmalo.",
+        "pinSaved": "El PIN de {who} está listo.",
+        "handOff": "Dale el dispositivo a {who}",
+        "backHome": "Volver al inicio"
       },
       "homework": {
         "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
@@ -24118,7 +24261,9 @@
         "saving": "Guardando…",
         "unsavedScores": "Tus cambios de calificación aún no se han guardado.",
         "student": "Estudiante",
-        "grade": "Calificación"
+        "grade": "Calificación",
+        "gradebookRecordBadge": "Registro del libro de calificaciones (no se envía al estudiante)",
+        "notesFamilyVisibility": "Visible para la familia"
       },
       "acceptInvite": {
         "roleTeacher": "Profesor",
@@ -24180,7 +24325,8 @@
         "saveNote": "Guardar nota",
         "draftLabel": "borrador",
         "versionLabel": "v{version}",
-        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada.",
+        "unsavedDraft": "El borrador de la nota de sesión no se ha guardado."
       },
       "roleReports": {
         "title": "Informes",
@@ -24378,7 +24524,12 @@
         "amendWarning": "Ya hay una nota registrada (v{version}). Registrar otra crea una enmienda y conserva la original.",
         "versionConflict": "Alguien registró una nota mientras escribía. Recargue para leerla primero.",
         "versionLabel": "Versión {version}",
-        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada.",
+        "unsavedDraft": "El borrador de la nota de sesión no se ha guardado.",
+        "confirmFileNoteWarning": "Archivar fija esta nota en el registro de la sesión. Los cambios posteriores requieren una enmienda.",
+        "confirmFileNote": "Confirmar archivo de nota",
+        "confirmFileAmendment": "Confirmar archivo de enmienda",
+        "cancel": "Cancelar"
       },
       "rewards": {
         "earnedHeading": "¡Mira cuánto has ganado!",
@@ -24511,7 +24662,10 @@
         "unsavedQuestion": "Tu pregunta aún no se ha añadido.",
         "deleteBlockedPublished": "Este cuestionario está publicado. Primero despublícalo o archívalo y luego elimínalo.",
         "deleteConflict": "Este cuestionario cambió en el servidor desde que lo abriste; se ha actualizado. Revísalo de nuevo antes de eliminarlo.",
-        "checkingImpact": "Comprobando…"
+        "checkingImpact": "Comprobando…",
+        "unpublishConfirm": "Confirmar retirada",
+        "unpublishWarning": "Retirar la publicación oculta este cuestionario a los estudiantes hasta que vuelvas a publicarlo.",
+        "deleteQuestionConfirm": "Confirmar eliminación"
       },
       "therapistCalendar": {
         "title": "Calendario",
@@ -24682,7 +24836,12 @@
           "notifications": "las notificaciones",
           "sessions": "las sesiones",
           "reports": "los informes"
-        }
+        },
+        "loadingTitle": "Comprobando acceso…",
+        "loadingBody": "Cargando lo que se ha compartido contigo.",
+        "unavailableTitle": "No se pudo comprobar el acceso",
+        "unavailableBody": "No pudimos cargar tu configuración compartida en este momento. Inténtalo de nuevo en un momento.",
+        "retry": "Intentar de nuevo"
       },
       "learnerHome": {
         "greeting": "¡Hola, {name}! ☁️",
@@ -24783,7 +24942,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "No pudimos leer esta tarea",
         "ingestFailedBody": "La subida no se procesó. Tu profesor puede enviarla otra vez.",
-        "hintRequest": "¿Me ayudas a pensar en este problema?"
+        "hintRequest": "¿Me ayudas a pensar en este problema?",
+        "tellGrownUp": "Avisar a un adulto",
+        "hideGrownUpDetails": "Ocultar detalles para adultos"
       },
       "parentFocus": {
         "storePrice": "{price} al mes por estudiante — facturado por tu tienda de aplicaciones",
@@ -24907,7 +25068,8 @@
         "requestNotAvailableTitle": "Esa solicitud no está disponible",
         "requestNotAvailableBody": "Puede haber sido retirada, completada en otro lugar, o tu acceso puede haber terminado. Lo de abajo sigue pendiente de ti.",
         "activeLearner": "Estudiante activo",
-        "allLearners": "Todos los estudiantes"
+        "allLearners": "Todos los estudiantes",
+        "unsavedObservation": "El borrador de observación no se ha enviado."
       },
       "webHandoff": {
         "sharing": "Abriendo opciones para compartir…",
@@ -24929,7 +25091,10 @@
         "confirmed": "Confirmado en la web a las {time}.",
         "expired": "Esta confirmación ha caducado. Abre la página de nuevo para obtener otro comprobante.",
         "confirmationUnavailable": "Confirmación no disponible",
-        "confirmationRetry": "Reintentar confirmación"
+        "confirmationRetry": "Reintentar confirmación",
+        "learnerTitle": "Esto se abre en la computadora",
+        "learnerBody": "Esto se abre en la computadora. Pide ayuda a un adulto.",
+        "learnerBackToToday": "Volver a Hoy"
       },
       "parentSuggestions": {
         "title": "Sugerencias",
@@ -25111,11 +25276,23 @@
       },
       "errorBoundary": {
         "title": "Algo salió mal",
-        "body": "No te preocupes: tu trabajo se guarda sobre la marcha. Vamos a intentarlo otra vez.",
-        "tryAgain": "Reintentar"
+        "body": "Ocurrió algo inesperado. Inténtalo de nuevo.",
+        "tryAgain": "Reintentar",
+        "checkUpdate": "Buscar actualización",
+        "checkingUpdate": "Buscando actualización…",
+        "updateUpToDate": "Ya tienes la versión más reciente.",
+        "updateUnavailable": "Las actualizaciones no están disponibles en esta compilación. Inténtalo de nuevo o vuelve a abrir la app.",
+        "updateError": "No se pudieron buscar actualizaciones ahora. Inténtalo de nuevo.",
+        "learnerTitle": "¡Ups! Eso no funcionó.",
+        "learnerBody": "Volvamos a Hoy o pide ayuda a una persona adulta.",
+        "learnerBackToToday": "Volver a Hoy",
+        "learnerAskGrownUp": "Pedir ayuda a un adulto",
+        "learnerAskGrownUpHint": "Muestra esta pantalla a un familiar, docente o adulto para que te ayude.",
+        "learnerReadAloud": "Leer en voz alta"
       },
       "pinPad": {
-        "delete": "Borrar"
+        "delete": "Borrar",
+        "refused": "Ese PIN no funcionó. Inténtalo de nuevo."
       },
       "switchScan": {
         "scanning": "Escaneando · {index}/{total}",
@@ -25128,7 +25305,9 @@
       "tutorSurface": {
         "sayOrType": "Di o escribe tu respuesta",
         "typeAnswer": "Escribe tu respuesta",
-        "submit": "Enviar"
+        "submit": "Enviar",
+        "choiceYes": "Sí",
+        "choiceNotYet": "Todavía no"
       },
       "learnerHeader": {
         "safeSpace": "Espacio seguro",
@@ -25430,6 +25609,22 @@
       "practiceChallenge": "Desafío de práctica",
       "movesTried": "Intentos realizados: {count}",
       "movesTriedWithTarget": "Intentos realizados: {count} · Meta: {target}"
+    },
+    "legal": {
+      "title": "Legal y políticas",
+      "sub": "Consulta nuestros Términos de uso y Política de privacidad.",
+      "termsOfUse": "Términos de uso",
+      "privacyPolicy": "Política de privacidad"
+    },
+    "parentalGate": {
+      "title": "Pide ayuda a un adulto",
+      "subtitle": "Una persona adulta debe responder esta pregunta antes de abrir un enlace web.",
+      "question": "¿Cuánto es {a} × {b}?",
+      "inputLabel": "Respuesta",
+      "inputPlaceholder": "Escribe el número",
+      "wrongAnswer": "No es correcto. Prueba con una pregunta nueva.",
+      "continue": "Continuar",
+      "cancel": "Cancelar"
     }
   },
   "homeworkHelper": {
@@ -27028,7 +27223,10 @@
         "continue": "Abrir el IEP",
         "importedBody": "{count, plural, one {Se agregó # elemento} other {Se agregaron # elementos}} al borrador del IEP del estudiante.",
         "importNeedsEntry": "{count, plural, one {# línea de servicio debe} other {# líneas de servicio deben}} ingresarse a mano en el espacio de trabajo del IEP."
-      }
+      },
+      "confirmDiscardDraft": "¿Descartar este borrador guardado? Se eliminará el progreso sin guardar.",
+      "confirmDiscardBtn": "Confirmar descarte",
+      "cancel": "Cancelar"
     },
     "lifecycle": {
       "evidence_collecting": "◔ Esperando evaluaciones",
@@ -27339,7 +27537,9 @@
         "success": "Gestor de casos asignado.",
         "successCreatedPlan": "Gestor de casos asignado — se abrió un encabezado de plan para este estudiante.",
         "receiptLabel": "Registrado",
-        "done": "Listo"
+        "done": "Listo",
+        "planTypeLabel": "Tipo de plan",
+        "noSchoolForPlan": "Este estudiante no está asignado a una escuela. Los planes IEP, 504 y MTSS requieren una escuela; los padres registran las adaptaciones en el perfil de apoyo."
       }
     },
     "livingCanonical": {
@@ -27566,7 +27766,28 @@
           "save": "Guardar objetivo",
           "add": "Añadir un objetivo",
           "create": "Crear objetivo",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "standardsLabel": "Estándares vinculados",
+          "addStandard": "+ Vincular estándar",
+          "noStandards": "Aún no hay estándares vinculados.",
+          "standardFrameworkLabel": "Marco",
+          "standardCodeLabel": "Código del estándar",
+          "standardDescLabel": "Descripción (opcional)",
+          "skillsLabel": "Habilidades vinculadas",
+          "addSkill": "+ Vincular habilidad",
+          "noSkills": "Aún no hay habilidades vinculadas.",
+          "skillGraphLabel": "Grafo de habilidades",
+          "skillIdLabel": "ID de habilidad",
+          "removeLink": "Quitar",
+          "objectivesRequiredLabel": "Se requieren objetivos a corto plazo para esta meta",
+          "objectivesHeading": "Objetivos a corto plazo",
+          "addObjective": "+ Agregar objetivo",
+          "noObjectives": "Aún no se registraron objetivos a corto plazo.",
+          "objectiveStatementLabel": "Enunciado del objetivo",
+          "objectiveCriterionLabel": "Criterio de dominio",
+          "objectiveTargetDateLabel": "Fecha objetivo (opcional)",
+          "createObjective": "Crear objetivo",
+          "section504Notice": "Los planes de la Sección 504 contienen adaptaciones y apoyos en el aula sin metas de IEP."
         },
         "review": {
           "title": "Revisar y enviar",
@@ -27584,7 +27805,86 @@
           "noPlanHead": "Este estudiante aún no tiene un plan IEP. Un administrador escolar o el responsable de educación especial debe asignar primero un gestor de caso.",
           "planInForce": "El IEP de este estudiante está vigente. Modifícalo mediante una recomendación o una enmienda, no con un borrador nuevo.",
           "underReview": "Este borrador está en revisión por el equipo. Vuelve a abrirlo antes de editarlo.",
-          "notAuthorized": "No tienes autorización para editar este IEP. Solo el gestor de caso activo del estudiante puede redactarlo; consulta al responsable de educación especial de tu escuela."
+          "notAuthorized": "No tienes autorización para editar este IEP. Solo el gestor de caso activo del estudiante puede redactarlo; consulta al responsable de educación especial de tu escuela.",
+          "noGoalsOn504": "Los planes de la Sección 504 no llevan metas de IEP. Registra adaptaciones y apoyos en este plan."
+        },
+        "accommodations": {
+          "empty": "No hay adaptaciones registradas",
+          "emptyBody": "Agrega la primera adaptación a continuación.",
+          "emptyReadOnly": "Esta versión no tiene adaptaciones registradas.",
+          "unmappedBannerTitle": "{count} adaptación(es) sin mapeo automático",
+          "unmappedBannerBody": "Se conserva en el registro legal para aplicación manual en el aula — no corresponde a un ajuste automático de lección:",
+          "unmappedBadge": "Sin mapeo — apoyo manual en el aula",
+          "nameLabel": "Nombre de la adaptación",
+          "frequencyLabel": "Frecuencia (opcional)",
+          "descriptionLabel": "Descripción",
+          "contextsLabel": "Contextos (separados por comas, opcional)",
+          "settingsLabel": "Entornos (separados por comas, opcional)",
+          "save": "Guardar adaptación",
+          "add": "Agregar adaptación",
+          "create": "Crear adaptación",
+          "remove": "Eliminar",
+          "cancel": "Cancelar",
+          "appliedBadge": "Aplicado en lecciones: {support}",
+          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
+          "suggestedBannerBody": "Los ajustes sugeridos no se aplican a las lecciones del estudiante hasta que el gestor del caso los confirme.",
+          "declinedBadge": "Rechazado — apoyo manual en el aula",
+          "agentCheckedBadge": "Verificado por agente",
+          "confirmAction": "Confirmar",
+          "declineAction": "Rechazar",
+          "confirmSaving": "Guardando…",
+          "confirmError": "No se pudo guardar tu decisión. Solo el coordinador del caso asignado puede confirmar o rechazar ajustes de IEP o 504."
+        },
+        "services": {
+          "empty": "No hay servicios prescritos",
+          "emptyBody": "Agrega la primera prescripción de servicio a continuación.",
+          "emptyReadOnly": "Esta versión no tiene servicios prescritos.",
+          "editExistingNote": "Modificar o finalizar un servicio existente se realiza mediante recomendación o enmienda del equipo.",
+          "serviceTypeLabel": "Tipo de servicio",
+          "categoryLabel": "Categoría",
+          "providerRoleLabel": "Rol del proveedor",
+          "locationLabel": "Ubicación",
+          "frequencyCountLabel": "Sesiones por periodo",
+          "frequencyPeriodLabel": "Periodo de frecuencia",
+          "minutesLabel": "Minutos por sesión",
+          "groupSizeLabel": "Tamaño del grupo",
+          "startDateLabel": "Fecha de inicio",
+          "endDateLabel": "Fecha de fin",
+          "add": "Agregar servicio",
+          "create": "Crear servicio",
+          "cancel": "Cancelar"
+        },
+        "placement": {
+          "empty": "No hay ubicación registrada",
+          "emptyBody": "Registra a continuación la ubicación en el entorno menos restrictivo (LRE).",
+          "emptyReadOnly": "Esta versión no tiene ubicación registrada.",
+          "descriptionLabel": "Descripción de la ubicación",
+          "genEdPercentLabel": "% educación general",
+          "lreLabel": "Declaración de entorno menos restrictivo (LRE)",
+          "nonparticipationLabel": "Explicación de no participación en educación general",
+          "save": "Guardar ubicación",
+          "add": "Agregar ubicación",
+          "create": "Crear ubicación",
+          "cancel": "Cancelar"
+        },
+        "transition": {
+          "title": "Plan de transición",
+          "learnerVoiceLabel": "Palabras del estudiante (textuales — solo lectura)",
+          "postsecondaryLabel": "Metas postsecundarias",
+          "addGoal": "+ Agregar meta postsecundaria",
+          "areaLabel": "Área (p. ej. educación, empleo)",
+          "goalLabel": "Meta",
+          "servicesLabel": "Servicios de transición",
+          "addService": "+ Agregar servicio de transición",
+          "serviceLabel": "Servicio",
+          "providerLabel": "Proveedor (opcional)",
+          "timelineLabel": "Cronograma (opcional)",
+          "coursesLabel": "Cursos de estudio (uno por línea)",
+          "ageOfMajorityLabel": "Aviso de mayoría de edad antes de (opcional)",
+          "noneRecorded": "Aún no hay registros.",
+          "remove": "Quitar",
+          "save": "Guardar plan de transición",
+          "create": "Crear plan de transición"
         }
       },
       "consent": {
@@ -28409,6 +28709,58 @@
       "kind_staff_response": "La escuela respondió",
       "kind_closed": "Cerrada",
       "kind_other": "Actualización"
+    },
+    "provenance": {
+      "agentChecked": "Verificado por agente",
+      "agentCheckedTitle": "Verificado por una ejecución automática de agente; sin firma de especialista",
+      "personSigned": "Firmado por una persona",
+      "specialistSigned": "Firmado por especialista",
+      "unchecked": "Sin verificar",
+      "authorship": {
+        "agent_checked": "Escrito y verificado por agentes; no revisado por un especialista",
+        "human": "Redactado por una persona para este nivel de apoyo",
+        "generated_reviewed": "Generado y luego revisado por una persona",
+        "template": "Plantilla estándar con apoyos visuales"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Tiempo adicional",
+      "read_aloud": "Lectura en voz alta",
+      "speech_to_text": "Voz a texto",
+      "captions": "Subtítulos",
+      "audio_description": "Audiodescripción",
+      "large_text": "Texto grande",
+      "high_contrast": "Alto contraste",
+      "reduced_motion": "Movimiento reducido",
+      "chunking": "Pasos divididos",
+      "simplified_language": "Lenguaje simplificado",
+      "visual_supports": "Apoyos visuales",
+      "visual_schedule": "Horario visual",
+      "visual_timer": "Temporizador visual",
+      "first_then": "Tablero primero / después",
+      "transition_warnings": "Avisos de transición",
+      "reduced_choices": "Menos opciones",
+      "breaks": "Pausas programadas",
+      "movement_breaks": "Pausas de movimiento",
+      "switch_access": "Acceso por pulsador",
+      "aac": "Comunicación AAC",
+      "keyboard_input": "Entrada por teclado",
+      "scribe": "Escriba",
+      "alternative_response": "Respuesta alternativa",
+      "calculator": "Calculadora",
+      "manipulatives": "Material manipulativo",
+      "graphic_organizer": "Organizador gráfico",
+      "dyslexia_font": "Fuente de fácil lectura",
+      "low_stimulation": "Baja estimulación",
+      "confirm_before_submit": "Confirmar antes de enviar",
+      "screen_reader": "Lector de pantalla",
+      "haptic_cues": "Señales hápticas",
+      "cvi_presentation": "Presentación CVI",
+      "speech_optional": "Habla opcional",
+      "fluency_support": "Apoyo de fluidez",
+      "speech_intelligibility_support": "Apoyo de claridad del habla",
+      "declarative_language": "Lenguaje declarativo",
+      "literal_language": "Lenguaje literal"
     }
   },
   "integrations": {
@@ -28855,7 +29207,45 @@
     "ftcVal": "Alineado",
     "guardrailsSub": "Cada capa se aplica antes de que un solo token llegue a un estudiante. Toca para configurar.",
     "guardrailsTitle": "Salvaguardas de IA orientada a la infancia",
-    "retention": "Inmutable, a prueba de manipulaciones, conservado durante 7 años. Cada acceso al registro de un menor se registra para FERPA.",
+    "retention": {
+      "unruledTitle": "Conservado: aún no hay regla para este lugar",
+      "unruledBody": "Solo pueden leerlo los contactos de protección designados. Nunca se elimina automáticamente.",
+      "ruledTitle": "Regla de conservación",
+      "retainUntil": "Conservar hasta el {date}",
+      "deleteDue": "Destrucción programada antes del {date}",
+      "custodianDecides": "El custodio decide la destrucción; nunca se elimina automáticamente",
+      "pendingEventDate": "El plazo de conservación comienza cuando ocurre el evento correspondiente",
+      "custodianLabel": "Custodio: {custodian}",
+      "custodians": {
+        "records_officer": "Responsable de registros escolares",
+        "safety_moderator": "Moderador de seguridad de AIVO"
+      },
+      "decisionDue": "Decisión prevista para el {date}",
+      "decisionOverdue": "Vencida",
+      "lastReviewDate": "Última fecha de revisión: {date}",
+      "decisionsHeading": "Decisiones del custodio sobre revelaciones de abuso",
+      "decisionsBody": "Las revelaciones de abuso nunca se eliminan automáticamente. Revise cada registro por ID, registre una decisión de conservación con fecha de revisión dentro de un año o destruya al vencer si cuenta con autorización de moderador.",
+      "decisionsLoading": "Cargando decisiones del custodio...",
+      "decisionsEmpty": "Actualmente no hay decisiones vencidas sobre revelaciones de abuso.",
+      "decisionsForbidden": "No tiene permiso de custodio para ver o decidir sobre estos registros.",
+      "decisionsError": "No es posible completar esta decisión del custodio en este momento.",
+      "decisionRecordId": "Registro {id}",
+      "keepButton": "Conservar",
+      "keepReasonLabel": "Motivo para conservar (1–500 caracteres)",
+      "keepReviewDateLabel": "Próxima fecha de revisión (dentro de 1 año)",
+      "keepSubmitButton": "Guardar decisión de conservación",
+      "keepSaved": "Decisión de conservación registrada.",
+      "keepInvalid": "Ingrese un motivo (1–500 caracteres) y una fecha de revisión válida dentro de 1 año.",
+      "decisionDestroyButton": "Destruir",
+      "decisionDestroyed": "Registro destruido (comprobante {id}).",
+      "decisionDestroyRefused": "El registro aún no puede destruirse (retención activa, retención legal o fecha de decisión no alcanzada).",
+      "keepConflict": "No se puede registrar una decisión de conservación para este registro en su estado actual.",
+      "decisionNotFound": "No se encontró el registro o está fuera de su alcance de custodio.",
+      "decisionDestroyInvalid": "Se requiere un ID de inquilino válido para actuar sobre este registro familiar.",
+      "destroyConfirmPrompt": "¿Destruir permanentemente el registro de revelación de abuso {id}? Esta acción no se puede deshacer.",
+      "destroyConfirmButton": "Confirmar destrucción",
+      "destroyCancelButton": "Cancelar"
+    },
     "review": {
       "clear": "Resolver",
       "crisis": "Crisis",
@@ -29566,6 +29956,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "home": {
@@ -29664,6 +30058,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "routines": {
@@ -29728,6 +30126,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "classroom": {
@@ -29782,6 +30184,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "service": {
@@ -29949,7 +30355,12 @@
         "social_studies": "Estudios sociales",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educación física"
+        "physical_education": "Educación física",
+        "loud_sounds": "Sonidos fuertes",
+        "waiting": "Esperar",
+        "changes_in_routine": "Cambios en la rutina",
+        "too_many_choices": "Demasiadas opciones",
+        "being_rushed": "Que le apuren"
       },
       "settings": {
         "home": "Casa",
@@ -33831,7 +34242,12 @@
         },
         "notCounted": "{count, plural, one {# revisión aún no cuenta} other {# revisiones aún no cuentan}}",
         "note": "Cada objetivo muestra solo su propio trabajo revisado. Terminar el proyecto no significa que se lograron todos los objetivos."
-      }
+      },
+      "draftChoiceTitle": "Tienes cambios que aún no se han guardado.",
+      "keepDraft": "Quedarme con mis cambios nuevos",
+      "useSaved": "Usar mi trabajo guardado",
+      "nothingToSave": "Todavía no hay nada nuevo que guardar.",
+      "emptyNotSaved": "Escribe algo primero. Tu trabajo guardado sigue aquí."
     },
     "voice": {
       "goalSaveFailed": "Aún no pudimos guardar tu objetivo.",
@@ -34155,7 +34571,10 @@
         "evidence_backed_misconception": "La evidencia apunta a una idea errónea compartida.",
         "no_check_in_evidence": "Ninguna comprobación planteó preocupaciones.",
         "unknown": "Según la evidencia de esta sesión."
-      }
+      },
+      "confirmEndSession": "¿Finalizar esta sesión de clase en vivo para todos los estudiantes?",
+      "confirmEndSessionBtn": "Confirmar finalización",
+      "cancel": "Cancelar"
     },
     "offline": {
       "title": "Lecciones descargables",
@@ -34183,7 +34602,11 @@
       "reasonNoBackgroundDownload": "Las descargas no continúan en segundo plano.",
       "reasonRestartNotGuaranteed": "No se garantiza que se pueda reiniciar sin conexión.",
       "reasonStorageQuotaVaries": "El espacio de almacenamiento varía según el navegador.",
-      "purpose": "Ten a mano los materiales de aprendizaje seleccionados cuando no tengas conexión."
+      "purpose": "Ten a mano los materiales de aprendizaje seleccionados cuando no tengas conexión.",
+      "savedForLater": "Guardado para después",
+      "clockCheck": "Revisa la fecha y hora de tu dispositivo y vuelve a conectarte.",
+      "verifyUnavailable": "No se pueden verificar las descargas en este dispositivo ahora.",
+      "storageInsufficient": "No hay suficiente espacio libre para esta descarga. Libera espacio e inténtalo de nuevo."
     }
   },
   "oversight": {
@@ -37265,7 +37688,8 @@
     "retry": "Intentar de nuevo",
     "unavailable": "No pudimos obtener la solución ahora. Inténtalo de nuevo en un momento.",
     "verificationRequired": "Todavía no hay una solución revisada. Inténtalo más tarde.",
-    "readAloud": "Leer en voz alta"
+    "readAloud": "Leer en voz alta",
+    "tellGrownUp": "Avisar a un adulto"
   },
   "generatedLessonWorkspace": {
     "unsupported": "Esta actividad necesita otra forma de hacerse. Tu trabajo está guardado.",

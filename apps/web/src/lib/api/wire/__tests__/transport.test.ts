@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { viaService, viaServiceWrite } from "../transport";
+import { setUnauthorizedHandler } from "../base";
 
 function jsonResponse(body: unknown): Response {
   return {
@@ -192,5 +193,63 @@ describe("opt-in contract error parsing", () => {
   ])("keeps SVC_409 for a non-opted-in %s caller", async (_kind, request) => {
     const result = await request();
     expect(result).toMatchObject({ status: "error", error: { code: "SVC_409" } });
+  });
+});
+
+describe("RT-27: 401 recovery through the unauthorized handler", () => {
+  const unauthorized = () => ({ status: 401, ok: false, json: vi.fn().mockResolvedValue({}) }) as unknown as Response;
+  afterEach(() => {
+    setUnauthorizedHandler(null);
+    vi.unstubAllGlobals();
+  });
+  const fail = async () => { throw new Error("unexpected fallback"); };
+
+  it("401 → refresh → 200 runs exactly one refresh and succeeds (read and write)", async () => {
+    const refresh = vi.fn().mockResolvedValue(true);
+    setUnauthorizedHandler(refresh);
+    const fetchMock = vi.fn().mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(jsonResponse({ ok: 1 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await viaService("family", "/x", (w) => w, fail);
+    expect(r.status).toBe("success");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const writeFetch = vi.fn().mockResolvedValueOnce(unauthorized()).mockResolvedValueOnce(jsonResponse({}));
+    vi.stubGlobal("fetch", writeFetch);
+    const w = await viaServiceWrite("family", "/x", { method: "POST", body: {} }, (x) => x, fail);
+    expect(w.status).toBe("success");
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(writeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("401 → failed refresh returns SVC_401 with no second request", async () => {
+    const refresh = vi.fn().mockResolvedValue(false);
+    setUnauthorizedHandler(refresh);
+    const fetchMock = vi.fn().mockResolvedValue(unauthorized());
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await viaService("family", "/x", (w) => w, fail);
+    expect(r.status).toBe("error");
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a retried request that 401s again is not retried a second time", async () => {
+    const refresh = vi.fn().mockResolvedValue(true);
+    setUnauthorizedHandler(refresh);
+    const fetchMock = vi.fn().mockResolvedValue(unauthorized());
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await viaService("family", "/x", (w) => w, fail);
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("with no handler set a 401 behaves as today", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(unauthorized());
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await viaService("family", "/x", (w) => w, fail);
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -672,7 +672,7 @@ export type OfflinePackageStatus = (typeof OFFLINE_PACKAGE_STATUSES)[number];
 export const OFFLINE_GRANT_STATUSES = ["issued", "ready", "expired", "revoked", "recalled", "update_required", "removed"] as const;
 export type OfflineGrantStatus = (typeof OFFLINE_GRANT_STATUSES)[number];
 
-export const OFFLINE_ASSET_KINDS = ["lesson_json", "image", "audio", "transcript", "font"] as const;
+export const OFFLINE_ASSET_KINDS = ["lesson_json", "image", "audio", "transcript", "font", "explainer"] as const;
 export type OfflineAssetKind = (typeof OFFLINE_ASSET_KINDS)[number];
 
 export interface OfflineAsset {

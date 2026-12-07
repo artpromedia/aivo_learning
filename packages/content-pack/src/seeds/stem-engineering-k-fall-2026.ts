@@ -18,7 +18,7 @@
  * NON_VERBAL / PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DESIGN_LOOP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 210'><rect x='85' y='8' width='70' height='26' rx='9' fill='#f39c12' stroke='#9c640c' stroke-width='2'/><text x='120' y='26' font-size='13' text-anchor='middle' fill='#3d2800'>ASK</text><rect x='165' y='62' width='70' height='26' rx='9' fill='#9b59b6' stroke='#5b2c6f' stroke-width='2'/><text x='200' y='80' font-size='12' text-anchor='middle' fill='#fff'>IMAGINE</text><rect x='140' y='150' width='70' height='26' rx='9' fill='#27ae60' stroke='#145a32' stroke-width='2'/><text x='175' y='168' font-size='12' text-anchor='middle' fill='#fff'>CREATE</text><rect x='30' y='150' width='70' height='26' rx='9' fill='#2980b9' stroke='#154360' stroke-width='2'/><text x='65' y='168' font-size='13' text-anchor='middle' fill='#fff'>TEST</text><rect x='5' y='62' width='70' height='26' rx='9' fill='#c0392b' stroke='#641e16' stroke-width='2'/><text x='40' y='80' font-size='12' text-anchor='middle' fill='#fff'>IMPROVE</text><g stroke='#555' stroke-width='3' fill='#555'><line x1='160' y1='31' x2='185' y2='56'/><polygon points='180,58 190,62 187,50'/><line x1='196' y1='92' x2='183' y2='144'/><polygon points='177,140 183,152 189,142'/><line x1='136' y1='163' x2='106' y2='163'/><polygon points='108,157 96,163 108,169'/><line x1='55' y1='146' x2='42' y2='94'/><polygon points='36,98 40,86 48,96'/><line x1='53' y1='58' x2='80' y2='33'/><polygon points='74,31 86,28 80,40'/></g></svg>`;
 const PUDDLE_GAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 105'><line x1='5' y1='92' x2='235' y2='92' stroke='#8d6e63' stroke-width='4'/><circle cx='24' cy='30' r='6' fill='#8a5a2b'/><circle cx='44' cy='30' r='6' fill='#8a5a2b'/><circle cx='34' cy='41' r='13' fill='#b5651d'/><circle cx='29' cy='38' r='2.2' fill='#2c1600'/><circle cx='39' cy='38' r='2.2' fill='#2c1600'/><ellipse cx='34' cy='70' rx='16' ry='14' fill='#b5651d'/><ellipse cx='34' cy='72' rx='8' ry='7' fill='#e0b085'/><ellipse cx='120' cy='90' rx='52' ry='11' fill='#74b9ff' stroke='#3a77b5' stroke-width='2'/><g stroke='#a04000' stroke-width='2'><rect x='192' y='72' width='16' height='16' fill='#e67e22'/><rect x='210' y='72' width='16' height='16' fill='#f5b041'/><rect x='201' y='55' width='16' height='16' fill='#e67e22'/></g></svg>`;
@@ -818,7 +818,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const stemEngineeringKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const stemEngineeringKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

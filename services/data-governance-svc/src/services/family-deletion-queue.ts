@@ -259,7 +259,14 @@ export async function advanceFamilyDeletion(
       }
       digests.push(receipt.checksum);
     }
-    if (review) return wait("processing", review);
+    if (review) {
+      // A family safety record's 7 years start when the profile is removed:
+      // the learner delete trigger dates it in identity-svc's erasure
+      // transaction, once the DSAR is verified and fulfilling (0508). Review
+      // dates nothing, so a request rejected now leaves no timer running.
+      await wait("processing", review);
+      return true;
+    }
     const [objects] = rows(
       await tx.execute(sql`SELECT count(*) AS pending FROM ${familyDeletionObjects} o
       JOIN family_deletion_subjects s ON s.dsar_id=o.dsar_id

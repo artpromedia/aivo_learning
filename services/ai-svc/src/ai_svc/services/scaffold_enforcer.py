@@ -1,24 +1,10 @@
-"""Sprint 5 — functioning-level scaffold enforcement.
-
-Every learner profile carries a ``functioningLevel`` from the parent
-assessment / IEP (STANDARD, SUPPORTED, LOW_VERBAL, NON_VERBAL,
-PRE_SYMBOLIC). Sprint 0 wrote that level into the LLM prompt as
-advisory text. Sprint 5 enforces it post-generation: an item whose
-shape contradicts the level is rejected, regardless of what the LLM
-returned, so we never ship a 200-word reading passage to a NON_VERBAL
-learner.
-
-For ``PRE_SYMBOLIC`` we bypass the LLM entirely — there's no
-multiple-choice item the learner could meaningfully respond to. The
-generator returns a curated observation checklist the caregiver fills
-in offline.
-"""
+"""Baseline presentation limits and the early-learning observation flow."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, get_args
 
 FUNCTIONING_LEVELS = (
     "STANDARD",
@@ -29,86 +15,30 @@ FUNCTIONING_LEVELS = (
 )
 
 
-@dataclass(frozen=True)
-class ScaffoldRule:
-    """One enforcement rule for a functioning level.
-
-    All thresholds are inclusive maxima — an item whose computed value
-    exceeds the max is rejected. ``None`` means "no limit".
-    """
-
-    level: str
-    max_stem_chars: int | None
-    max_option_chars: int | None
-    max_options: int | None
-    require_emoji_in_options: bool
-    """Allowed interaction types for option labels. Other types still
-    pass — this only restricts when ``require_emoji_in_options`` is
-    true, the rule's evaluator checks each option label contains at
-    least one non-alphanumeric / non-whitespace glyph (a sloppy but
-    effective emoji-ish heuristic)."""
-
-
-RULES: dict[str, ScaffoldRule] = {
-    "STANDARD": ScaffoldRule(
-        level="STANDARD",
-        max_stem_chars=None,
-        max_option_chars=None,
-        max_options=10,
-        require_emoji_in_options=False,
-    ),
-    "SUPPORTED": ScaffoldRule(
-        level="SUPPORTED",
-        max_stem_chars=180,
-        max_option_chars=60,
-        max_options=4,
-        require_emoji_in_options=False,
-    ),
-    "LOW_VERBAL": ScaffoldRule(
-        level="LOW_VERBAL",
-        max_stem_chars=90,
-        max_option_chars=30,
-        max_options=3,
-        require_emoji_in_options=True,
-    ),
-    "NON_VERBAL": ScaffoldRule(
-        level="NON_VERBAL",
-        max_stem_chars=60,
-        max_option_chars=18,
-        max_options=2,
-        require_emoji_in_options=True,
-    ),
-    "PRE_SYMBOLIC": ScaffoldRule(
-        level="PRE_SYMBOLIC",
-        max_stem_chars=0,
-        max_option_chars=0,
-        max_options=0,
-        require_emoji_in_options=False,
-    ),
+ReadingLoad = Literal["none", "symbols", "short", "grade"]
+ChoiceLoad = Literal[2, 3, 4, 6]
+BASELINE_DEFAULT_CHOICES: ChoiceLoad = 4
+# Local character budgets for the upstream reading-load bands.
+BASELINE_STEM_LIMITS: dict[ReadingLoad, int | None] = {
+    "none": 0,
+    "symbols": 60,
+    "short": 180,
+    "grade": None,
 }
+
+
+def support_context_choice_load(support_context: Any) -> int | None:
+    if not isinstance(support_context, dict):
+        return None
+    value = support_context.get("choice_load")
+    return value if isinstance(value, int) and value in get_args(ChoiceLoad) else None
 
 
 def normalize_level(raw: str | None) -> str:
     if not raw:
         return "STANDARD"
     upper = raw.strip().upper()
-    return upper if upper in RULES else "STANDARD"
-
-
-def _looks_emoji_or_pictographic(text: str) -> bool:
-    """Heuristic: at least one codepoint outside the basic ASCII
-    alphanumeric + punctuation range. Matches every emoji / pictograph
-    / box-drawing / non-Latin glyph we'd actually want for a
-    LOW_VERBAL / NON_VERBAL learner without pulling in a heavyweight
-    unicode database.
-    """
-    if not text:
-        return False
-    for ch in text:
-        cp = ord(ch)
-        if cp > 0x2000:  # generic punctuation / arrows / shapes / emoji
-            return True
-    return False
+    return upper if upper in FUNCTIONING_LEVELS else "STANDARD"
 
 
 @dataclass
@@ -125,94 +55,42 @@ class ScaffoldEvaluation:
 
 def evaluate_item(
     item: dict[str, Any],
-    level: str | None,
+    *,
+    reading_load: ReadingLoad = "grade",
+    choice_load: ChoiceLoad = BASELINE_DEFAULT_CHOICES,
 ) -> ScaffoldEvaluation:
-    """Evaluate one baseline question against the rule for ``level``.
-
-    Returns ok=False with a populated violations list when the item
-    contradicts the scaffold; ok=True otherwise. Unknown items / shapes
-    are not rejected — they merely flag a soft violation that the
-    pipeline can choose to ignore or audit.
-    """
-    rule = RULES[normalize_level(level)]
+    """Check a generated question against resolved presentation limits."""
     violations: list[ScaffoldViolation] = []
-
-    # PRE_SYMBOLIC: no MC items are ever allowed.
-    if rule.level == "PRE_SYMBOLIC":
-        return ScaffoldEvaluation(
-            ok=False,
-            violations=[
-                ScaffoldViolation(
-                    code="PRE_SYMBOLIC_REJECTS_MC",
-                    message=(
-                        "PRE_SYMBOLIC learners receive observation prompts, "
-                        "not multiple-choice questions. Switch to the "
-                        "observation flow."
-                    ),
-                ),
-            ],
-        )
-
     stem = str(item.get("questionText", "") or "").strip()
-    if rule.max_stem_chars is not None and len(stem) > rule.max_stem_chars:
+    max_stem_chars = BASELINE_STEM_LIMITS[reading_load]
+    if max_stem_chars is not None and len(stem) > max_stem_chars:
         violations.append(
             ScaffoldViolation(
                 code="STEM_TOO_LONG",
-                message=(
-                    f"Stem is {len(stem)} chars; {rule.level} allows max "
-                    f"{rule.max_stem_chars}."
-                ),
+                message=f"Stem is {len(stem)} chars; reading load allows max {max_stem_chars}.",
             )
         )
 
-    options = item.get("options") or []
-    if not isinstance(options, list):
-        options = []
-    if rule.max_options is not None and len(options) > rule.max_options:
+    options = item.get("options")
+    if isinstance(options, list) and len(options) > choice_load:
         violations.append(
             ScaffoldViolation(
                 code="TOO_MANY_OPTIONS",
-                message=(
-                    f"{len(options)} options provided; {rule.level} allows "
-                    f"max {rule.max_options}."
-                ),
+                message=f"{len(options)} options provided; choice load allows max {choice_load}.",
             )
         )
-
-    for idx, opt in enumerate(options):
-        if not isinstance(opt, dict):
-            continue
-        label = str(opt.get("label", "") or "")
-        if rule.max_option_chars is not None and len(label) > rule.max_option_chars:
-            violations.append(
-                ScaffoldViolation(
-                    code="OPTION_LABEL_TOO_LONG",
-                    message=(
-                        f"options[{idx}] label is {len(label)} chars; "
-                        f"{rule.level} allows max {rule.max_option_chars}."
-                    ),
-                )
-            )
-        if rule.require_emoji_in_options and not _looks_emoji_or_pictographic(label):
-            violations.append(
-                ScaffoldViolation(
-                    code="OPTION_MISSING_PICTOGRAPH",
-                    message=(
-                        f"options[{idx}] label lacks an emoji / picture "
-                        f"glyph but {rule.level} requires visual labels."
-                    ),
-                )
-            )
 
     return ScaffoldEvaluation(ok=not violations, violations=violations)
 
 
 def enforce_batch(
     questions: Iterable[dict[str, Any]],
-    level: str | None,
+    *,
+    reading_load: ReadingLoad = "grade",
+    choice_load: ChoiceLoad = BASELINE_DEFAULT_CHOICES,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Partition a batch of generated items into (allowed, rejected)
-    by scaffold rule. Items remain in their original order within each
+    by presentation limits. Items remain in their original order within each
     bucket. Rejected items are returned with a ``_scaffoldViolations``
     array appended so the route layer can audit them.
     """
@@ -221,7 +99,7 @@ def enforce_batch(
     for q in questions:
         if not isinstance(q, dict):
             continue
-        verdict = evaluate_item(q, level)
+        verdict = evaluate_item(q, reading_load=reading_load, choice_load=choice_load)
         if verdict.ok:
             allowed.append(q)
             continue

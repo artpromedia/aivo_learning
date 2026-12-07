@@ -130,14 +130,18 @@ export function attachNotificationTapHandler(
 
 /** De-register the device token (call on sign-out) and clear the local flag, so
  *  the next signed-in user re-registers and this device stops receiving pushes. */
-export function resetPushRegistration(): void {
+export function resetPushRegistration(timeoutMs = 2500): Promise<void> {
   const token = lastToken;
   registered = false;
   lastToken = null;
-  if (!token) return;
-  // Best-effort; failure is non-fatal (token also pruned server-side on invalid send).
-  void fetch(apiUrl(`${DEVICES_PATH}/${encodeURIComponent(token)}`), {
+  if (!token) return Promise.resolve();
+  // RT-20: headers are read NOW, while the signing-out account's token still
+  // exists. Best-effort and bounded so sign-out never hangs; failure is
+  // non-fatal (the token is also pruned server-side on an invalid send).
+  const headers = { ...authHeaders() };
+  const request = fetch(apiUrl(`${DEVICES_PATH}/${encodeURIComponent(token)}`), {
     method: "DELETE",
-    headers: { ...authHeaders() },
-  }).catch(() => {});
+    headers,
+  }).then(() => undefined, () => undefined);
+  return Promise.race([request, new Promise<void>((resolve) => setTimeout(resolve, timeoutMs))]);
 }

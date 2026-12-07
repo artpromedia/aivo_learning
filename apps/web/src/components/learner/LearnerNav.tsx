@@ -21,6 +21,59 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CircleHelp, Compass, Home, MoreHorizontal, NotebookPen, Star, Wind, type LucideIcon } from "lucide-react";
 import { destinationForPath, phoneTabs, webDestinations } from "@aivo/nav-registry";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
+
+function NavAccessLink({
+  targetId,
+  label,
+  href,
+  className,
+  style,
+  title,
+  ariaLabel,
+  ariaCurrent,
+  children,
+}: {
+  targetId: string;
+  label: string;
+  href: string;
+  className: string;
+  style?: React.CSSProperties;
+  title?: string;
+  ariaLabel?: string;
+  ariaCurrent?: "page";
+  children: React.ReactNode;
+}) {
+  const linkRef = React.useRef<HTMLAnchorElement | null>(null);
+  const access = useLearnerAccessTarget(
+    targetId,
+    label,
+    () => linkRef.current?.click(),
+    true,
+  );
+  const setRef = React.useCallback(
+    (el: HTMLAnchorElement | null) => {
+      linkRef.current = el;
+      access.ref(el);
+    },
+    [access],
+  );
+  return (
+    <Link
+      ref={setRef}
+      href={href}
+      title={title}
+      aria-label={ariaLabel}
+      aria-current={ariaCurrent}
+      data-aac-highlighted={access.isHighlighted ? "true" : undefined}
+      data-dwell-active={access.isDwelling ? "true" : undefined}
+      className={`${className}${access.isHighlighted ? " ring-2 ring-primary ring-offset-2" : ""}`}
+      style={style}
+    >
+      {children}
+    </Link>
+  );
+}
 
 const ICON_BY_ID: Record<string, LucideIcon> = {
   home: Home,
@@ -72,11 +125,14 @@ export function LearnerNav({
         {tabs.map((d) => {
           const active = activeId === d.id;
           const Icon = ICON_BY_ID[d.id];
+          const label = t(d.labelKey as never);
           return (
-            <Link
+            <NavAccessLink
               key={d.id}
+              targetId={`learner-nav-side-${d.id}`}
+              label={label}
               href={d.route}
-              aria-current={active ? "page" : undefined}
+              ariaCurrent={active ? "page" : undefined}
               className="flex w-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold"
               style={
                 active
@@ -85,16 +141,18 @@ export function LearnerNav({
               }
             >
               <Icon size={24} strokeWidth={1.75} aria-hidden />
-              {t(d.labelKey as never)}
-            </Link>
+              {label}
+            </NavAccessLink>
           );
         })}
         <span className="flex-1" />
         {calm && (
-          <Link
+          <NavAccessLink
+            targetId="learner-nav-side-calm"
+            label={t(calm.labelKey as never)}
             href={calm.route}
             title={t("learner.home.calmCorner")}
-            aria-current={activeId === "calm" ? "page" : undefined}
+            ariaCurrent={activeId === "calm" ? "page" : undefined}
             className="mb-1 flex w-14 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-bold"
             style={{
               minHeight: Math.max(56, hitTarget),
@@ -105,7 +163,7 @@ export function LearnerNav({
           >
             <Wind size={24} strokeWidth={1.75} aria-hidden />
             {t(calm.labelKey as never)}
-          </Link>
+          </NavAccessLink>
         )}
         {more.length > 0 && (
           <details className="w-full">
@@ -145,11 +203,14 @@ export function LearnerNav({
       {tabs.map((d) => {
         const active = activeId === d.id;
         const Icon = ICON_BY_ID[d.id];
+        const label = t(d.labelKey as never);
         return (
-          <Link
+          <NavAccessLink
             key={d.id}
+            targetId={`learner-nav-bottom-${d.id}`}
+            label={label}
             href={d.route}
-            aria-current={active ? "page" : undefined}
+            ariaCurrent={active ? "page" : undefined}
             className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-extrabold"
             style={
               active
@@ -158,15 +219,17 @@ export function LearnerNav({
             }
           >
             <Icon size={24} strokeWidth={1.75} aria-hidden />
-            {t(d.labelKey as never)}
-          </Link>
+            {label}
+          </NavAccessLink>
         );
       })}
       {calm && (
-        <Link
+        <NavAccessLink
+          targetId="learner-nav-bottom-calm"
+          label={t("learner.home.calmCorner")}
           href={calm.route}
-          aria-label={t("learner.home.calmCorner")}
-          aria-current={activeId === "calm" ? "page" : undefined}
+          ariaLabel={t("learner.home.calmCorner")}
+          ariaCurrent={activeId === "calm" ? "page" : undefined}
           className="grid w-[52px] flex-none place-items-center rounded-2xl text-xl"
           style={{
             minHeight: bottomCell,
@@ -175,7 +238,7 @@ export function LearnerNav({
           }}
         >
           <Wind size={24} strokeWidth={1.75} aria-hidden />
-        </Link>
+        </NavAccessLink>
       )}
       {more.length > 0 && (
         <details className="relative flex-none">

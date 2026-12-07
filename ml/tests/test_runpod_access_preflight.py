@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "infra/runpod/scripts"))
 
 import access_preflight as preflight  # noqa: E402
+import video_acquire_session as video_session  # noqa: E402
 from aivo_runpod.client import RunPodUnavailable  # noqa: E402
 from aivo_runpod.restv2 import RunPodRestV2Client  # noqa: E402
 
@@ -112,3 +113,36 @@ def test_manual_workflow_exposes_only_the_runpod_key():
     assert serverless["if"] == "${{ !cancelled() }}"
     assert "--data-center US-KS-2" in serverless["run"]
     assert job["steps"][-1]["with"]["path"] == "${{ runner.temp }}/runpod-access-preflight*.json"
+
+
+def test_video_acquisition_prompts_without_persisting_or_forwarding_control_key(monkeypatch, capsys):
+    policy = video_session.SigningPolicy.load()
+    key_name = policy.keyrings["training-receipt"].active_env
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    monkeypatch.delenv(key_name, raising=False)
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", "control-key-must-not-reach-acquisition")
+    values = iter(("private-hf-token", "a" * 64))
+    monkeypatch.setattr(video_session.getpass, "getpass", lambda _prompt: next(values))
+    launched = Mock(return_value=7)
+    monkeypatch.setattr(video_session.subprocess, "call", launched)
+    assert video_session.main(["--", "--candidate", "candidate.json"]) == 7
+    env = launched.call_args.kwargs["env"]
+    assert env["HF_TOKEN"] == "private-hf-token" and env[key_name] == "a" * 64
+    assert "AIVO_RUNPOD_API_KEY" not in env
+    assert "HF_TOKEN" not in video_session.os.environ
+    assert key_name not in video_session.os.environ
+    assert "private-hf-token" not in capsys.readouterr().out
+
+
+def test_video_acquisition_refuses_echoing_prompt_fallback(monkeypatch, capsys):
+    import warnings
+
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    def no_terminal(_prompt):
+        warnings.warn("credential-must-not-appear", video_session.getpass.GetPassWarning, stacklevel=2)
+    monkeypatch.setattr(video_session.getpass, "getpass", no_terminal)
+    launched = Mock()
+    monkeypatch.setattr(video_session.subprocess, "call", launched)
+    assert video_session.main(["--", "--candidate", "candidate.json"]) == 2
+    launched.assert_not_called()
+    assert "credential-must-not-appear" not in capsys.readouterr().err

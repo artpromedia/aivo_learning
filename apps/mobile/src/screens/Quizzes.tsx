@@ -2,6 +2,8 @@ import * as React from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { newIdempotencyKey } from "@mobile/lib/learning-experience/transport";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
@@ -13,9 +15,11 @@ import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { recoveryFor } from "@mobile/recoveryFor";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { minTarget } from "@mobile/lib/minTarget";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Learner "my quizzes" — REAL: api.listQuizzesForLearner() (family-svc scopes
@@ -129,11 +133,11 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
                     </View>
                     {q.submitted ? (
                       <View style={[s.goCircle, { backgroundColor: theme.surface }]}>
-                        <Text style={[s.goArrow, { color: theme.textMuted }]}>→</Text>
+                        <Text style={[s.goArrow, { color: theme.textMuted }]}><DirArrow dir="forward" /></Text>
                       </View>
                     ) : (
                       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.goCircle, shadowPurple(8)]}>
-                        <Text style={[s.goArrow, { color: C.white }]}>→</Text>
+                        <Text style={[s.goArrow, { color: C.white }]}><DirArrow dir="forward" /></Text>
                       </LinearGradient>
                     )}
                   </Pressable>
@@ -154,7 +158,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
   const t = useTranslations("learner.quizzes");
   const tr = useTranslations("mobile.recovery");
   const { theme, a11y } = useLearnerProfile();
-  const { currentUser } = useApp();
+  const { currentUser, registerNavGuard } = useApp();
   // Web parity (/quiz/[id] take surface): the take shape arrives with the
   // answer key stripped server-side — the client never sees correct answers.
   const quiz = useData<QuizForTaking | undefined>(() => api.getQuizForTaking(id), [id], undefined as never);
@@ -163,6 +167,34 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+  // RT-13: answers survive leaving (per learner + quiz), leaving asks first, submit reviews
+  // unanswered questions and carries one Idempotency-Key so a retry never makes a second attempt.
+  const storeKey = currentUser?.userId ? `aivo:quiz-answers:${currentUser.userId}:${id}` : null;
+  const idemKey = React.useRef(newIdempotencyKey());
+  const [pendingLeave, setPendingLeave] = React.useState<null | (() => void)>(null);
+  const [review, setReview] = React.useState<number[] | null>(null);
+  const hasAnswers = Object.values(answers).some((v) => typeof v === "string" && v.trim() !== "");
+  const guardActive = hasAnswers && !result;
+  React.useEffect(() => {
+    if (!storeKey) return;
+    let active = true;
+    void AsyncStorage.getItem(storeKey).then((raw) => {
+      if (!active || !raw) return;
+      try {
+        const saved = JSON.parse(raw) as unknown;
+        if (saved && typeof saved === "object") setAnswers((a) => ({ ...(saved as Record<string, string>), ...a }));
+      } catch { /* a corrupt entry is ignored */ }
+    });
+    return () => { active = false; };
+  }, [storeKey]);
+  React.useEffect(() => {
+    if (storeKey && !result && hasAnswers) void AsyncStorage.setItem(storeKey, JSON.stringify(answers));
+  }, [storeKey, answers, result, hasAnswers]);
+  React.useEffect(() => {
+    if (!guardActive || !registerNavGuard) return;
+    return registerNavGuard("quiz-take", () => "quiz-in-progress", (proceed) => setPendingLeave(() => proceed));
+  }, [guardActive, registerNavGuard]);
+  const setAnswer = (questionId: string, value: string) => setAnswers((a) => ({ ...a, [questionId]: value }));
 
   // AIVO Focus (Phase 14): quiz taking is a protectable session type. The
   // quiz id is the session reference; protection engages only when the
@@ -185,16 +217,23 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     [focus, onDone],
   );
 
-  const submit = async (questions: QuizForTaking["questions"]) => {
+  const submit = async (questions: QuizForTaking["questions"], force = false) => {
     if (submitting || result) return;
+    const missing = questions.flatMap((q, i) => ((answers[q.id] ?? "").trim() ? [] : [i + 1]));
+    if (!force && missing.length > 0) { setReview(missing); return; }
+    setReview(null);
     setSubmitting(true);
     setError(null);
     // Answers only — NEVER a learnerId; the server grades from the LEARNER token.
     const r = await api.submitQuiz(id, {
       answers: questions.map((q) => ({ questionId: q.id, response: answers[q.id] ?? null })),
-    });
+    }, { idempotencyKey: idemKey.current });
     setSubmitting(false);
-    if (r.status === "success" && r.data) setResult(r.data);
+    if (r.status === "success" && r.data) {
+      setResult(r.data);
+      idemKey.current = newIdempotencyKey();
+      if (storeKey) void AsyncStorage.removeItem(storeKey);
+    }
     else setError(t("submitError"));
   };
 
@@ -205,9 +244,20 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     // its record attribute — "direct-to-take, for the linked quiz" is an id
     // assertion, never a copy regex (handoff §04.1).
     <View testID="quiz-take-root" accessibilityValue={{ text: id }}>
-      <Pressable onPress={() => leave(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
-        <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
+      <Pressable testID="quiz-take-back" onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+        <Text style={[s.backText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("back")}</Text>
       </Pressable>
+      {pendingLeave ? (
+        <View testID="quiz-leave-confirm" style={[s.qCard, cardStyle, { marginBottom: 12, gap: 10 }]} accessibilityLiveRegion="polite">
+          <Text style={[s.qPrompt, { color: theme.text }]}>{t("leaveTitle")}</Text>
+          <Pressable testID="quiz-leave-stay" onPress={() => setPendingLeave(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+            <Text style={[s.backText, { color: theme.accentInk }]}>{t("keepGoing")}</Text>
+          </Pressable>
+          <Pressable testID="quiz-leave-go" onPress={() => { const go = pendingLeave; setPendingLeave(null); go(); }} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+            <Text style={[s.backText, { color: theme.accentInk }]}>{t("leaveQuiz")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <DataState<QuizForTaking | undefined> r={quiz} isEmpty={() => false}>
         {(data) =>
@@ -232,14 +282,14 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
             </Text>
 
             {result ? (
-              <View style={[s.resultCard, cardStyle]} accessibilityLiveRegion="polite">
+              <View testID="quiz-take-result" style={[s.resultCard, cardStyle]} accessibilityLiveRegion="polite">
                 <Text style={{ fontSize: 34 }}>🎉</Text>
                 <Text style={[s.resultPct, { color: masteryColor(result.pctCorrect) }]}>{result.pctCorrect}%</Text>
                 <Text style={[s.resultScore, { color: theme.text }]}>{t("score", { pct: result.pctCorrect })}</Text>
                 <Text style={[s.resultMeta, { color: theme.textMuted }]}>{result.score} / {result.maxScore}</Text>
                 <Pressable onPress={() => leave(true)} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 14 }]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                    <Text style={s.primaryText}>{t("title")}  →</Text>
+                    <Text style={s.primaryText}>{t("title")}{"  "}<DirArrow dir="forward" /></Text>
                   </LinearGradient>
                 </Pressable>
               </View>
@@ -256,7 +306,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                   >
                     <View style={s.qHead}>
                       <View style={[s.qNum, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
-                        <Text style={[s.qNumText, { color: theme.accent }]}>{i + 1}</Text>
+                        <Text style={[s.qNumText, { color: theme.accentInk }]}>{i + 1}</Text>
                       </View>
                       <Text style={[s.qPrompt, { color: theme.text }]}>{q.prompt}</Text>
                       {verdict ? (
@@ -269,7 +319,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                       <TextInput
                         value={picked ?? ""}
                         editable={!result}
-                        onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
+                        onChangeText={(v) => setAnswer(q.id, v)}
                         placeholder={t("answerPlaceholder")}
                         placeholderTextColor={theme.textMuted}
                         accessibilityLabel={q.prompt}
@@ -277,24 +327,25 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                       />
                     ) : (
                       <View style={q.type === "true_false" ? s.optRow : s.optCol}>
-                        {(q.type === "true_false" ? ["true", "false"] : q.options ?? []).map((opt) => {
+                        {(q.type === "true_false" ? ["true", "false"] : q.options ?? []).map((opt, j) => {
                           const selected = picked === opt;
                           return (
                             <Pressable
                               key={opt}
-                              onPress={() => { if (!result) setAnswers((a) => ({ ...a, [q.id]: opt })); }}
+                              testID={`quiz-option-${i + 1}-${j + 1}`}
+                              onPress={() => { if (!result) setAnswer(q.id, opt); }}
                               disabled={!!result}
                               accessibilityRole="radio"
                               accessibilityState={{ checked: selected, disabled: !!result }}
                               accessibilityLabel={opt}
                               style={[
                                 s.option,
-                                { borderColor: theme.cardBorder, minHeight: Math.max(44, a11y.hitTarget) },
+                                { borderColor: theme.cardBorder, minHeight: minTarget(a11y) },
                                 q.type === "true_false" && { flex: 1 },
-                                selected && { borderColor: theme.accent, borderWidth: 2 },
+                                selected && { borderColor: theme.accentInk, borderWidth: 2 },
                               ]}
                             >
-                              <View style={[s.optDot, { borderColor: selected ? theme.accent : theme.cardBorder }, selected && { backgroundColor: theme.accent }]}>
+                              <View style={[s.optDot, { borderColor: selected ? theme.accentInk : theme.cardBorder }, selected && { backgroundColor: theme.accentInk }]}>
                                 {selected ? <Text style={s.optDotCheck}>✓</Text> : null}
                               </View>
                               <Text
@@ -302,7 +353,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                                   s.optText,
                                   { color: theme.text },
                                   q.type === "true_false" && { textTransform: "capitalize" },
-                                  selected && { color: theme.accent, fontWeight: "800" },
+                                  selected && { color: theme.accentInk, fontWeight: "800" },
                                 ]}
                               >
                                 {opt}
@@ -318,6 +369,18 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
             </View>
 
             {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+
+            {review && !result ? (
+              <View testID="quiz-review" style={[s.qCard, cardStyle, { marginTop: 14, gap: 10 }]} accessibilityLiveRegion="polite">
+                <Text style={[s.qPrompt, { color: theme.text }]}>{t("reviewUnanswered", { list: review.join(", ") })}</Text>
+                <Pressable testID="quiz-review-back" onPress={() => setReview(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+                  <Text style={[s.backText, { color: theme.accentInk }]}>{t("answerThem")}</Text>
+                </Pressable>
+                <Pressable testID="quiz-review-submit" onPress={() => void submit(data!.questions, true)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+                  <Text style={[s.backText, { color: theme.accentInk }]}>{t("submitAnyway")}</Text>
+                </Pressable>
+              </View>
+            ) : null}
 
             {!result && data!.questions.length > 0 ? (
               submitting ? (

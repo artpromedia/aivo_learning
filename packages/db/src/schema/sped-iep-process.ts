@@ -253,6 +253,14 @@ export const spedNotices = pgTable(
     deliveryMethod: varchar("delivery_method", { length: 60 }),
     deliveryReceiptId: uuid("delivery_receipt_id"),
     documentId: uuid("document_id"),
+    /**
+     * Why the team found a translation clearly not feasible, who decided and
+     * when (DB-15, 0480). Set exactly when `translation` is `not_feasible`,
+     * all three together (CHECK in the migration).
+     */
+    translationNotFeasibleReason: text("translation_not_feasible_reason"),
+    translationNotFeasibleRecordedBy: uuid("translation_not_feasible_recorded_by"),
+    translationNotFeasibleRecordedAt: timestamp("translation_not_feasible_recorded_at", { withTimezone: true }),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),

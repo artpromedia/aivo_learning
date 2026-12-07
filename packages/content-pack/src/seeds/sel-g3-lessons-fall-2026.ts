@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 14 skill(s) in `k12w1-sel-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -61,8 +60,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-sel-3-two-solutions-first", "Think of two ways first", "Social-Emotional Learning · Grade 3 · Skill Lessons · Fall 2026 · Grade 3", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Think of two ways first: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess recognition of feelings or strategies in scenarios. They have no separately authored concrete activity that observes participation without scoring a learner’s feelings."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-instruction", title: "Show I am listening: worked example",
     skillId: S_aivoSel3AgreedListeningSignal, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal","steps"],
@@ -70,10 +71,8 @@ const activities: Activity[] = [
   }, [
     "Listening does not look identical for every student. Some people nod, some turn their shoulders toward the speaker, and others flip a green Listening card or tap a symbol on an AAC board. Before partner talk starts, both classmates pick a signal that feels comfortable so the speaker knows they are heard. After your partner finishes, you show listening by saying, signing, writing, or selecting one real detail from what they shared—like saying, 'You said your dog learned to catch a frisbee.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Listening does not look identical for every student. Some people nod, some turn their shoulders toward the speaker, and others flip a green Listening card or tap a symbol on an AAC board. Before partner talk starts, both classmates pick a signal that feels comfortable so the speaker knows they are heard. After your partner finishes, you show listening by saying, signing, writing, or selecting one real detail from what they shared—like saying, 'You said your dog learned to catch a frisbee.' Listen or read along; use a key word, tap, or card when ready.",
-    "Listening does not look identical for every student. Some people nod, some turn their shoulders toward the speaker, and others flip a green Listening card or tap a symbol on an AAC board. Before partner talk starts, both classmates pick a signal that feels comfortable so the speaker knows they are heard. After your partner finishes, you show listening by saying, signing, writing, or selecting one real detail from what they shared—like saying, 'You said your dog learned to catch a frisbee.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partner listening cards, sentence-frame strips, and desk signal tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Listening does not look identical for every student. Some people nod, some turn their shoulders toward the speaker, and others flip a green Listening card or tap a symbol on an AAC board. Before partner talk starts, both classmates pick a signal that feels comfortable so the speaker knows they are heard. After your partner finishes, you show listening by saying, signing, writing, or selecting one real detail from what they shared—like saying, 'You said your dog learned to catch a frisbee.'",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-guided", title: "Show I am listening: guided practice",
     skillId: S_aivoSel3AgreedListeningSignal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal","steps"],
@@ -82,10 +81,8 @@ const activities: Activity[] = [
   }, [
     "Before partner share, Mateo and Priya agree that Mateo will flip his green Listening card while Priya explains her science project. After Priya finishes telling how her bean sprout grew two inches, what completes Mateo's listening routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before partner share, Mateo and Priya agree that Mateo will flip his green Listening card while Priya explains her science project. After Priya finishes telling how her bean sprout grew two inches, what completes Mateo's listening routine? Answer with a single key word, number, tap, or card choice.",
-    "Before partner share, Mateo and Priya agree that Mateo will flip his green Listening card while Priya explains her science project. After Priya finishes telling how her bean sprout grew two inches, what completes Mateo's listening routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, before partner share, Mateo and Priya agree that Mateo will flip his green Listening card while Priya explains her science project. After Priya finishes telling how her bean sprout grew two inches, what completes Mateo's listening routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-independent", title: "Show I am listening: independent check",
     skillId: S_aivoSel3AgreedListeningSignal, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal"],
@@ -95,10 +92,8 @@ const activities: Activity[] = [
   }, [
     "During reading partners, Jordan does not like holding steady eye contact, so she and Devon agree she will nod slowly while listening. Devon describes a mystery book about a missing compass. Which response fits their agreement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During reading partners, Jordan does not like holding steady eye contact, so she and Devon agree she will nod slowly while listening. Devon describes a mystery book about a missing compass. Which response fits their agreement? Answer with a single key word, number, tap, or card choice.",
-    "During reading partners, Jordan does not like holding steady eye contact, so she and Devon agree she will nod slowly while listening. Devon describes a mystery book about a missing compass. Which response fits their agreement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, during reading partners, Jordan does not like holding steady eye contact, so she and Devon agree she will nod slowly while listening. Devon describes a mystery book about a missing compass. Which response fits their agreement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-match", title: "Show I am listening: sort and match",
     skillId: S_aivoSel3AgreedListeningSignal, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal"],
@@ -113,10 +108,8 @@ const activities: Activity[] = [
   }, [
     "Pair each partner-talk moment with the listening move that matches it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each partner-talk moment with the listening move that matches it. Tap, slide, or name each matching pair.",
-    "Pair each partner-talk moment with the listening move that matches it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, pair each partner-talk moment with the listening move that matches it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-check", title: "Show I am listening: formative check",
     skillId: S_aivoSel3AgreedListeningSignal, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal","rubric-cards"],
@@ -126,10 +119,8 @@ const activities: Activity[] = [
   }, [
     "Liam sits turned toward Elena with his Listening card showing while she describes her clay turtle. When she stops, Liam taps 'clay turtle' on his communication board. Why does Liam's response show strong active listening? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam sits turned toward Elena with his Listening card showing while she describes her clay turtle. When she stops, Liam taps 'clay turtle' on his communication board. Why does Liam's response show strong active listening? Answer with a single key word, number, tap, or card choice.",
-    "Liam sits turned toward Elena with his Listening card showing while she describes her clay turtle. When she stops, Liam taps 'clay turtle' on his communication board. Why does Liam's response show strong active listening? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, liam sits turned toward Elena with his Listening card showing while she describes her clay turtle. When she stops, Liam taps 'clay turtle' on his communication board. Why does Liam's response show strong active listening? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-reteach", title: "Show I am listening: another way in",
     skillId: S_aivoSel3AgreedListeningSignal, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal","steps"],
@@ -137,10 +128,8 @@ const activities: Activity[] = [
   }, [
     "Let's break active listening into two steady steps: Signal, then Echo. Step one is Signal: pick the cue that works best for you—turning your shoulders, giving a slow nod, or placing a Listening card on your desk. Step two is Echo: once your partner pauses, share back one key fact or idea you caught using speech, writing, signing, or AAC. Checking back one detail proves your ears and mind were tuned in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Let's break active listening into two steady steps: Signal, then Echo. Step one is Signal: pick the cue that works best for you—turning your shoulders, giving a slow nod, or placing a Listening card on your desk. Step two is Echo: once your partner pauses, share back one key fact or idea you caught using speech, writing, signing, or AAC. Checking back one detail proves your ears and mind were tuned in. Listen or read along; use a key word, tap, or card when ready.",
-    "Let's break active listening into two steady steps: Signal, then Echo. Step one is Signal: pick the cue that works best for you—turning your shoulders, giving a slow nod, or placing a Listening card on your desk. Step two is Echo: once your partner pauses, share back one key fact or idea you caught using speech, writing, signing, or AAC. Checking back one detail proves your ears and mind were tuned in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partner listening cards, sentence-frame strips, and desk signal tokens mirroring the lesson board while reading aloud; no response is required yet. Say: Let's break active listening into two steady steps: Signal, then Echo. Step one is Signal: pick the cue that works best for you—turning your shoulders, giving a slow nod, or placing a Listening card on your desk. Step two is Echo: once your partner pauses, share back one key fact or idea you caught using speech, writing, signing, or AAC. Checking back one detail proves your ears and mind were tuned in.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-transfer", title: "Show I am listening: at the library book club",
     skillId: S_aivoSel3AgreedListeningSignal, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -151,10 +140,8 @@ const activities: Activity[] = [
   }, [
     "At afternoon book club, Samir listens as Zoe explains why she liked the graphic novel's detective character. They agreed Samir would place a wooden token on his book to show he is tuned in. What should Samir do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At afternoon book club, Samir listens as Zoe explains why she liked the graphic novel's detective character. They agreed Samir would place a wooden token on his book to show he is tuned in. What should Samir do next? Answer with a single key word, number, tap, or card choice.",
-    "At afternoon book club, Samir listens as Zoe explains why she liked the graphic novel's detective character. They agreed Samir would place a wooden token on his book to show he is tuned in. What should Samir do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, at afternoon book club, Samir listens as Zoe explains why she liked the graphic novel's detective character. They agreed Samir would place a wooden token on his book to show he is tuned in. What should Samir do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-agreed-listening-signal-show", title: "Show I am listening: show what you know",
     skillId: S_aivoSel3AgreedListeningSignal, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-agreed-listening-signal","rubric-cards","help-cards"],
@@ -165,10 +152,8 @@ const activities: Activity[] = [
   }, [
     "In a pair check, Tessa shares that she practiced piano scales for her recital. Her partner agreed to use a thumbs-up-on-desk signal. Which partner action demonstrates the full listening skill? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a pair check, Tessa shares that she practiced piano scales for her recital. Her partner agreed to use a thumbs-up-on-desk signal. Which partner action demonstrates the full listening skill? Answer with a single key word, number, tap, or card choice.",
-    "In a pair check, Tessa shares that she practiced piano scales for her recital. Her partner agreed to use a thumbs-up-on-desk signal. Which partner action demonstrates the full listening skill? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner listening cards, sentence-frame strips, and desk signal tokens on the desk, in a pair check, Tessa shares that she practiced piano scales for her recital. Her partner agreed to use a thumbs-up-on-desk signal. Which partner action demonstrates the full listening skill? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-instruction", title: "Apologize and make it right: worked example",
     skillId: S_aivoSel3ApologizeAndRepair, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair","steps"],
@@ -176,10 +161,8 @@ const activities: Activity[] = [
   }, [
     "A quick 'sorry' muttered while walking away rarely helps someone feel better. A complete apology has two clear parts: naming the exact action that caused harm, and offering a concrete repair that fits what happened. For example, if you accidentally bump a classmate's desk and spill their colored pencils, you can say or sign, 'I'm sorry I bumped your desk and spilled your pencils. Can I help pick them up and sort them back into your box?' Naming the action shows honesty, and the repair shows you care. Follow the worked example step by step; replay or pause any part before continuing.",
     "A quick 'sorry' muttered while walking away rarely helps someone feel better. A complete apology has two clear parts: naming the exact action that caused harm, and offering a concrete repair that fits what happened. For example, if you accidentally bump a classmate's desk and spill their colored pencils, you can say or sign, 'I'm sorry I bumped your desk and spilled your pencils. Can I help pick them up and sort them back into your box?' Naming the action shows honesty, and the repair shows you care. Listen or read along; use a key word, tap, or card when ready.",
-    "A quick 'sorry' muttered while walking away rarely helps someone feel better. A complete apology has two clear parts: naming the exact action that caused harm, and offering a concrete repair that fits what happened. For example, if you accidentally bump a classmate's desk and spill their colored pencils, you can say or sign, 'I'm sorry I bumped your desk and spilled your pencils. Can I help pick them up and sort them back into your box?' Naming the action shows honesty, and the repair shows you care. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful apology sentence-frame strips, scenario cards, and repair action cards mirroring the lesson board while reading aloud; no response is required yet. Say: A quick 'sorry' muttered while walking away rarely helps someone feel better. A complete apology has two clear parts: naming the exact action that caused harm, and offering a concrete repair that fits what happened. For example, if you accidentally bump a classmate's desk and spill their colored pencils, you can say or sign, 'I'm sorry I bumped your desk and spilled your pencils. Can I help pick them up and sort them back into your box?' Naming the action shows honesty, and the repair shows you care.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-guided", title: "Apologize and make it right: guided practice",
     skillId: S_aivoSel3ApologizeAndRepair, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair","steps"],
@@ -188,10 +171,8 @@ const activities: Activity[] = [
   }, [
     "Noah borrowed Chloe's blue marker without asking and left the cap off so the tip dried out. Which apology includes both the specific action and a fitting repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Noah borrowed Chloe's blue marker without asking and left the cap off so the tip dried out. Which apology includes both the specific action and a fitting repair? Answer with a single key word, number, tap, or card choice.",
-    "Noah borrowed Chloe's blue marker without asking and left the cap off so the tip dried out. Which apology includes both the specific action and a fitting repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, noah borrowed Chloe's blue marker without asking and left the cap off so the tip dried out. Which apology includes both the specific action and a fitting repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-independent", title: "Apologize and make it right: independent check",
     skillId: S_aivoSel3ApologizeAndRepair, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair"],
@@ -201,10 +182,8 @@ const activities: Activity[] = [
   }, [
     "During art cleanup, Hannah bumped Leo's wet watercolor paper with her backpack and smudged the sky corner. What apology and repair best fits this situation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During art cleanup, Hannah bumped Leo's wet watercolor paper with her backpack and smudged the sky corner. What apology and repair best fits this situation? Answer with a single key word, number, tap, or card choice.",
-    "During art cleanup, Hannah bumped Leo's wet watercolor paper with her backpack and smudged the sky corner. What apology and repair best fits this situation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, during art cleanup, Hannah bumped Leo's wet watercolor paper with her backpack and smudged the sky corner. What apology and repair best fits this situation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-match", title: "Apologize and make it right: sort and match",
     skillId: S_aivoSel3ApologizeAndRepair, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair"],
@@ -219,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday mishap with the concrete repair that directly addresses it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday mishap with the concrete repair that directly addresses it. Tap, slide, or name each matching pair.",
-    "Match each everyday mishap with the concrete repair that directly addresses it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, match each everyday mishap with the concrete repair that directly addresses it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-check", title: "Apologize and make it right: formative check",
     skillId: S_aivoSel3ApologizeAndRepair, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair","rubric-cards"],
@@ -232,10 +209,8 @@ const activities: Activity[] = [
   }, [
     "Owen told Maya, 'I'm sorry I kicked your soccer ball into the bushes. I'll go get it right now and pass it back.' Why is Owen's response a strong apology and repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Owen told Maya, 'I'm sorry I kicked your soccer ball into the bushes. I'll go get it right now and pass it back.' Why is Owen's response a strong apology and repair? Answer with a single key word, number, tap, or card choice.",
-    "Owen told Maya, 'I'm sorry I kicked your soccer ball into the bushes. I'll go get it right now and pass it back.' Why is Owen's response a strong apology and repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, owen told Maya, 'I'm sorry I kicked your soccer ball into the bushes. I'll go get it right now and pass it back.' Why is Owen's response a strong apology and repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-reteach", title: "Apologize and make it right: another way in",
     skillId: S_aivoSel3ApologizeAndRepair, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair","steps"],
@@ -243,10 +218,8 @@ const activities: Activity[] = [
   }, [
     "Think of a real repair apology like a two-piece bridge: Name It + Fix It. Piece one is Name It: state clearly what happened without making excuses ('I'm sorry I grabbed the scissors before you finished'). Piece two is Fix It: pick a repair that actually matches the harm—fix it, redo it, replace it, or help out. You can share both parts aloud, in a written note, or on a symbol strip. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a real repair apology like a two-piece bridge: Name It + Fix It. Piece one is Name It: state clearly what happened without making excuses ('I'm sorry I grabbed the scissors before you finished'). Piece two is Fix It: pick a repair that actually matches the harm—fix it, redo it, replace it, or help out. You can share both parts aloud, in a written note, or on a symbol strip. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a real repair apology like a two-piece bridge: Name It + Fix It. Piece one is Name It: state clearly what happened without making excuses ('I'm sorry I grabbed the scissors before you finished'). Piece two is Fix It: pick a repair that actually matches the harm—fix it, redo it, replace it, or help out. You can share both parts aloud, in a written note, or on a symbol strip. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful apology sentence-frame strips, scenario cards, and repair action cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a real repair apology like a two-piece bridge: Name It + Fix It. Piece one is Name It: state clearly what happened without making excuses ('I'm sorry I grabbed the scissors before you finished'). Piece two is Fix It: pick a repair that actually matches the harm—fix it, redo it, replace it, or help out. You can share both parts aloud, in a written note, or on a symbol strip.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-transfer", title: "Apologize and make it right: at home with a sibling",
     skillId: S_aivoSel3ApologizeAndRepair, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -257,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "At home, Amara rushed past the coffee table and bumped her brother's half-built model airplane, snapping off one wing. Which response uses both parts of a concrete apology? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Amara rushed past the coffee table and bumped her brother's half-built model airplane, snapping off one wing. Which response uses both parts of a concrete apology? Answer with a single key word, number, tap, or card choice.",
-    "At home, Amara rushed past the coffee table and bumped her brother's half-built model airplane, snapping off one wing. Which response uses both parts of a concrete apology? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, at home, Amara rushed past the coffee table and bumped her brother's half-built model airplane, snapping off one wing. Which response uses both parts of a concrete apology? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-apologize-and-repair-show", title: "Apologize and make it right: show what you know",
     skillId: S_aivoSel3ApologizeAndRepair, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-apologize-and-repair","rubric-cards","help-cards"],
@@ -271,10 +242,8 @@ const activities: Activity[] = [
   }, [
     "In a group poster project, Ethan accidentally crossed out the title banner that Sofia spent ten minutes lettering. Which choice shows a specific apology paired with a fitting repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a group poster project, Ethan accidentally crossed out the title banner that Sofia spent ten minutes lettering. Which choice shows a specific apology paired with a fitting repair? Answer with a single key word, number, tap, or card choice.",
-    "In a group poster project, Ethan accidentally crossed out the title banner that Sofia spent ten minutes lettering. Which choice shows a specific apology paired with a fitting repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful apology sentence-frame strips, scenario cards, and repair action cards on the desk, in a group poster project, Ethan accidentally crossed out the title banner that Sofia spent ten minutes lettering. Which choice shows a specific apology paired with a fitting repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-instruction", title: "Different places, different rules: worked example",
     skillId: S_aivoSel3CompareSettingRules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules","steps"],
@@ -282,10 +251,8 @@ const activities: Activity[] = [
   }, [
     "Every school space is built for a different purpose, so the rules shift to match what people are doing there. In the library, voices stay low and feet walk so readers can concentrate. In the gym, cheering voices and running shoes fit because the space is designed for active games. Comparing settings is not about labeling one kind of energy as bad—it is about reading the room and adjusting your voice and movement to fit where you are. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every school space is built for a different purpose, so the rules shift to match what people are doing there. In the library, voices stay low and feet walk so readers can concentrate. In the gym, cheering voices and running shoes fit because the space is designed for active games. Comparing settings is not about labeling one kind of energy as bad—it is about reading the room and adjusting your voice and movement to fit where you are. Listen or read along; use a key word, tap, or card when ready.",
-    "Every school space is built for a different purpose, so the rules shift to match what people are doing there. In the library, voices stay low and feet walk so readers can concentrate. In the gym, cheering voices and running shoes fit because the space is designed for active games. Comparing settings is not about labeling one kind of energy as bad—it is about reading the room and adjusting your voice and movement to fit where you are. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful school location photo cards, expectation sorting mat, and setting rule strips mirroring the lesson board while reading aloud; no response is required yet. Say: Every school space is built for a different purpose, so the rules shift to match what people are doing there. In the library, voices stay low and feet walk so readers can concentrate. In the gym, cheering voices and running shoes fit because the space is designed for active games. Comparing settings is not about labeling one kind of energy as bad—it is about reading the room and adjusting your voice and movement to fit where you are.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-guided", title: "Different places, different rules: guided practice",
     skillId: S_aivoSel3CompareSettingRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules","steps"],
@@ -294,10 +261,8 @@ const activities: Activity[] = [
   }, [
     "Toby's class walks straight from gym dodgeball into the quiet school library to pick out research books. Which rule changes between those two spaces? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Toby's class walks straight from gym dodgeball into the quiet school library to pick out research books. Which rule changes between those two spaces? Answer with a single key word, number, tap, or card choice.",
-    "Toby's class walks straight from gym dodgeball into the quiet school library to pick out research books. Which rule changes between those two spaces? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, toby's class walks straight from gym dodgeball into the quiet school library to pick out research books. Which rule changes between those two spaces? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-independent", title: "Different places, different rules: independent check",
     skillId: S_aivoSel3CompareSettingRules, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules"],
@@ -307,10 +272,8 @@ const activities: Activity[] = [
   }, [
     "Compare the school hallway during class transitions with the outdoor blacktop at recess. Which behavior fits the outdoor blacktop but is not expected in the hallway? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare the school hallway during class transitions with the outdoor blacktop at recess. Which behavior fits the outdoor blacktop but is not expected in the hallway? Answer with a single key word, number, tap, or card choice.",
-    "Compare the school hallway during class transitions with the outdoor blacktop at recess. Which behavior fits the outdoor blacktop but is not expected in the hallway? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, compare the school hallway during class transitions with the outdoor blacktop at recess. Which behavior fits the outdoor blacktop but is not expected in the hallway? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-match", title: "Different places, different rules: sort and match",
     skillId: S_aivoSel3CompareSettingRules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules"],
@@ -325,10 +288,8 @@ const activities: Activity[] = [
   }, [
     "Sort each school behavior under the space where it fits best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each school behavior under the space where it fits best. Tap, slide, or name each matching pair.",
-    "Sort each school behavior under the space where it fits best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, sort each school behavior under the space where it fits best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-check", title: "Different places, different rules: formative check",
     skillId: S_aivoSel3CompareSettingRules, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules","rubric-cards"],
@@ -338,10 +299,8 @@ const activities: Activity[] = [
   }, [
     "During an assembly in the auditorium, Nadia notices everyone sitting quietly while a guest author speaks, even though they just laughed and chatted loudly at lunch. Why did the expectation change? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During an assembly in the auditorium, Nadia notices everyone sitting quietly while a guest author speaks, even though they just laughed and chatted loudly at lunch. Why did the expectation change? Answer with a single key word, number, tap, or card choice.",
-    "During an assembly in the auditorium, Nadia notices everyone sitting quietly while a guest author speaks, even though they just laughed and chatted loudly at lunch. Why did the expectation change? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, during an assembly in the auditorium, Nadia notices everyone sitting quietly while a guest author speaks, even though they just laughed and chatted loudly at lunch. Why did the expectation change? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-reteach", title: "Different places, different rules: another way in",
     skillId: S_aivoSel3CompareSettingRules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules","steps"],
@@ -349,10 +308,8 @@ const activities: Activity[] = [
   }, [
     "Before stepping through a doorway, try a quick two-question Room Check: First, ask 'What is this space built for?' Second, ask 'What voice level and body movement help everyone succeed here?' A gym is built for movement and team calls; a library is built for focus and soft voices; a science room is built for careful hands around tools. Matching the space keeps everyone comfortable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before stepping through a doorway, try a quick two-question Room Check: First, ask 'What is this space built for?' Second, ask 'What voice level and body movement help everyone succeed here?' A gym is built for movement and team calls; a library is built for focus and soft voices; a science room is built for careful hands around tools. Matching the space keeps everyone comfortable. Listen or read along; use a key word, tap, or card when ready.",
-    "Before stepping through a doorway, try a quick two-question Room Check: First, ask 'What is this space built for?' Second, ask 'What voice level and body movement help everyone succeed here?' A gym is built for movement and team calls; a library is built for focus and soft voices; a science room is built for careful hands around tools. Matching the space keeps everyone comfortable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful school location photo cards, expectation sorting mat, and setting rule strips mirroring the lesson board while reading aloud; no response is required yet. Say: Before stepping through a doorway, try a quick two-question Room Check: First, ask 'What is this space built for?' Second, ask 'What voice level and body movement help everyone succeed here?' A gym is built for movement and team calls; a library is built for focus and soft voices; a science room is built for careful hands around tools. Matching the space keeps everyone comfortable.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-transfer", title: "Different places, different rules: at a neighborhood museum",
     skillId: S_aivoSel3CompareSettingRules, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -363,10 +320,8 @@ const activities: Activity[] = [
   }, [
     "On a Saturday family trip, Marco walks from the outdoor picnic lawn into an indoor dinosaur fossil gallery. Which expectation shifts when he steps inside the gallery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a Saturday family trip, Marco walks from the outdoor picnic lawn into an indoor dinosaur fossil gallery. Which expectation shifts when he steps inside the gallery? Answer with a single key word, number, tap, or card choice.",
-    "On a Saturday family trip, Marco walks from the outdoor picnic lawn into an indoor dinosaur fossil gallery. Which expectation shifts when he steps inside the gallery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, on a Saturday family trip, Marco walks from the outdoor picnic lawn into an indoor dinosaur fossil gallery. Which expectation shifts when he steps inside the gallery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-compare-setting-rules-show", title: "Different places, different rules: show what you know",
     skillId: S_aivoSel3CompareSettingRules, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-compare-setting-rules","rubric-cards","help-cards"],
@@ -377,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "A student compares the cafeteria during lunch with the classroom during independent reading. Which statement accurately names one rule that changes between these two settings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student compares the cafeteria during lunch with the classroom during independent reading. Which statement accurately names one rule that changes between these two settings? Answer with a single key word, number, tap, or card choice.",
-    "A student compares the cafeteria during lunch with the classroom during independent reading. Which statement accurately names one rule that changes between these two settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful school location photo cards, expectation sorting mat, and setting rule strips on the desk, a student compares the cafeteria during lunch with the classroom during independent reading. Which statement accurately names one rule that changes between these two settings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-instruction", title: "Push back kindly on an idea: worked example",
     skillId: S_aivoSel3DisagreeWithIdea, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea","steps"],
@@ -388,10 +341,8 @@ const activities: Activity[] = [
   }, [
     "In group projects, people naturally picture different plans—and good teams welcome more than one idea! The key is pushing back on the idea, never attacking the person. A sentence frame helps keep your tone respectful: 'I see it differently because we only have ten minutes,' or 'I like your drawing, and what if we test a cardboard bridge instead?' Targeting the plan keeps classmates feeling safe to share while still letting the group make a stronger choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "In group projects, people naturally picture different plans—and good teams welcome more than one idea! The key is pushing back on the idea, never attacking the person. A sentence frame helps keep your tone respectful: 'I see it differently because we only have ten minutes,' or 'I like your drawing, and what if we test a cardboard bridge instead?' Targeting the plan keeps classmates feeling safe to share while still letting the group make a stronger choice. Listen or read along; use a key word, tap, or card when ready.",
-    "In group projects, people naturally picture different plans—and good teams welcome more than one idea! The key is pushing back on the idea, never attacking the person. A sentence frame helps keep your tone respectful: 'I see it differently because we only have ten minutes,' or 'I like your drawing, and what if we test a cardboard bridge instead?' Targeting the plan keeps classmates feeling safe to share while still letting the group make a stronger choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts mirroring the lesson board while reading aloud; no response is required yet. Say: In group projects, people naturally picture different plans—and good teams welcome more than one idea! The key is pushing back on the idea, never attacking the person. A sentence frame helps keep your tone respectful: 'I see it differently because we only have ten minutes,' or 'I like your drawing, and what if we test a cardboard bridge instead?' Targeting the plan keeps classmates feeling safe to share while still letting the group make a stronger choice.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-guided", title: "Push back kindly on an idea: guided practice",
     skillId: S_aivoSel3DisagreeWithIdea, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea","steps"],
@@ -400,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "During a science poster project, Caleb suggests writing all the text in yellow highlighter. Maya worries yellow will be hard to read from across the room. How can Maya disagree with Caleb's idea respectfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a science poster project, Caleb suggests writing all the text in yellow highlighter. Maya worries yellow will be hard to read from across the room. How can Maya disagree with Caleb's idea respectfully? Answer with a single key word, number, tap, or card choice.",
-    "During a science poster project, Caleb suggests writing all the text in yellow highlighter. Maya worries yellow will be hard to read from across the room. How can Maya disagree with Caleb's idea respectfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, during a science poster project, Caleb suggests writing all the text in yellow highlighter. Maya worries yellow will be hard to read from across the room. How can Maya disagree with Caleb's idea respectfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-independent", title: "Push back kindly on an idea: independent check",
     skillId: S_aivoSel3DisagreeWithIdea, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea"],
@@ -413,10 +362,8 @@ const activities: Activity[] = [
   }, [
     "In a math group, Jonah wants to solve the bar-graph problem by guessing the tallest bar first, while Aisha prefers counting the grid lines carefully. Which statement pushes back on Jonah's method without putting him down? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a math group, Jonah wants to solve the bar-graph problem by guessing the tallest bar first, while Aisha prefers counting the grid lines carefully. Which statement pushes back on Jonah's method without putting him down? Answer with a single key word, number, tap, or card choice.",
-    "In a math group, Jonah wants to solve the bar-graph problem by guessing the tallest bar first, while Aisha prefers counting the grid lines carefully. Which statement pushes back on Jonah's method without putting him down? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, in a math group, Jonah wants to solve the bar-graph problem by guessing the tallest bar first, while Aisha prefers counting the grid lines carefully. Which statement pushes back on Jonah's method without putting him down? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-match", title: "Push back kindly on an idea: sort and match",
     skillId: S_aivoSel3DisagreeWithIdea, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea"],
@@ -431,10 +378,8 @@ const activities: Activity[] = [
   }, [
     "Sort each group-work remark by whether it focuses on the idea or targets the person. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each group-work remark by whether it focuses on the idea or targets the person. Tap, slide, or name each matching pair.",
-    "Sort each group-work remark by whether it focuses on the idea or targets the person. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, sort each group-work remark by whether it focuses on the idea or targets the person. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-check", title: "Push back kindly on an idea: formative check",
     skillId: S_aivoSel3DisagreeWithIdea, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea","rubric-cards"],
@@ -444,10 +389,8 @@ const activities: Activity[] = [
   }, [
     "Sofia tells her reading team, 'I hear why you want to act out chapter one, yet chapter three has more action clues for our presentation.' Why does Sofia's comment follow respectful disagreement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia tells her reading team, 'I hear why you want to act out chapter one, yet chapter three has more action clues for our presentation.' Why does Sofia's comment follow respectful disagreement? Answer with a single key word, number, tap, or card choice.",
-    "Sofia tells her reading team, 'I hear why you want to act out chapter one, yet chapter three has more action clues for our presentation.' Why does Sofia's comment follow respectful disagreement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, sofia tells her reading team, 'I hear why you want to act out chapter one, yet chapter three has more action clues for our presentation.' Why does Sofia's comment follow respectful disagreement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-reteach", title: "Push back kindly on an idea: another way in",
     skillId: S_aivoSel3DisagreeWithIdea, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea","steps"],
@@ -455,10 +398,8 @@ const activities: Activity[] = [
   }, [
     "Picture two separate buckets during teamwork: the Idea Bucket and the Person Bucket. When you disagree, keep every word inside the Idea Bucket. Start with a steady frame like 'I see it differently because...' or 'Another option we could try is...' Check your words for blaming phrases like 'you always' or 'that's dumb.' Kind pushback protects the friendship while sharpening the project. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture two separate buckets during teamwork: the Idea Bucket and the Person Bucket. When you disagree, keep every word inside the Idea Bucket. Start with a steady frame like 'I see it differently because...' or 'Another option we could try is...' Check your words for blaming phrases like 'you always' or 'that's dumb.' Kind pushback protects the friendship while sharpening the project. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture two separate buckets during teamwork: the Idea Bucket and the Person Bucket. When you disagree, keep every word inside the Idea Bucket. Start with a steady frame like 'I see it differently because...' or 'Another option we could try is...' Check your words for blaming phrases like 'you always' or 'that's dumb.' Kind pushback protects the friendship while sharpening the project. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts mirroring the lesson board while reading aloud; no response is required yet. Say: Picture two separate buckets during teamwork: the Idea Bucket and the Person Bucket. When you disagree, keep every word inside the Idea Bucket. Start with a steady frame like 'I see it differently because...' or 'Another option we could try is...' Check your words for blaming phrases like 'you always' or 'that's dumb.' Kind pushback protects the friendship while sharpening the project.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-transfer", title: "Push back kindly on an idea: at after-school art club",
     skillId: S_aivoSel3DisagreeWithIdea, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -469,10 +410,8 @@ const activities: Activity[] = [
   }, [
     "At art club, two teammates building a paper-mâché planet suggest using thin tissue paper for the base layer. Omar thinks newspaper strips will hold up sturdier. What can Omar say? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At art club, two teammates building a paper-mâché planet suggest using thin tissue paper for the base layer. Omar thinks newspaper strips will hold up sturdier. What can Omar say? Answer with a single key word, number, tap, or card choice.",
-    "At art club, two teammates building a paper-mâché planet suggest using thin tissue paper for the base layer. Omar thinks newspaper strips will hold up sturdier. What can Omar say? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, at art club, two teammates building a paper-mâché planet suggest using thin tissue paper for the base layer. Omar thinks newspaper strips will hold up sturdier. What can Omar say? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-disagree-with-idea-show", title: "Push back kindly on an idea: show what you know",
     skillId: S_aivoSel3DisagreeWithIdea, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-disagree-with-idea","rubric-cards","help-cards"],
@@ -483,10 +422,8 @@ const activities: Activity[] = [
   }, [
     "A social studies group is choosing a topic for their community map. One classmate suggests mapping only the playground. Another classmate wants to include the library and fire station too. Which response models disagreeing with an idea kindly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A social studies group is choosing a topic for their community map. One classmate suggests mapping only the playground. Another classmate wants to include the library and fire station too. Which response models disagreeing with an idea kindly? Answer with a single key word, number, tap, or card choice.",
-    "A social studies group is choosing a topic for their community map. One classmate suggests mapping only the playground. Another classmate wants to include the library and fire station too. Which response models disagreeing with an idea kindly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful idea-versus-person sorting cards, respectful disagreement frame strips, and group project prompts on the desk, a social studies group is choosing a topic for their community map. One classmate suggests mapping only the playground. Another classmate wants to include the library and fire station too. Which response models disagreeing with an idea kindly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-instruction", title: "Catch a feeling while it is small: worked example",
     skillId: S_aivoSel3EarlyWarningSignals, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-early-warning-signals","steps"],
@@ -494,10 +431,8 @@ const activities: Activity[] = [
   }, [
     "Big feelings rarely appear out of thin air—most start small and send quiet body clues first. Before anger or worry climbs high, your body might give early signals like warm cheeks, a tight jaw, clenched fingers, a fast heartbeat, or butterflies in your stomach. Every feeling is okay to have, and noticing these early clues is like spotting yellow traffic lights before red. When you catch a feeling while it is still small, you have plenty of space to pick a calming tool. Follow the worked example step by step; replay or pause any part before continuing.",
     "Big feelings rarely appear out of thin air—most start small and send quiet body clues first. Before anger or worry climbs high, your body might give early signals like warm cheeks, a tight jaw, clenched fingers, a fast heartbeat, or butterflies in your stomach. Every feeling is okay to have, and noticing these early clues is like spotting yellow traffic lights before red. When you catch a feeling while it is still small, you have plenty of space to pick a calming tool. Listen or read along; use a key word, tap, or card when ready.",
-    "Big feelings rarely appear out of thin air—most start small and send quiet body clues first. Before anger or worry climbs high, your body might give early signals like warm cheeks, a tight jaw, clenched fingers, a fast heartbeat, or butterflies in your stomach. Every feeling is okay to have, and noticing these early clues is like spotting yellow traffic lights before red. When you catch a feeling while it is still small, you have plenty of space to pick a calming tool. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Big feelings rarely appear out of thin air—most start small and send quiet body clues first. Before anger or worry climbs high, your body might give early signals like warm cheeks, a tight jaw, clenched fingers, a fast heartbeat, or butterflies in your stomach. Every feeling is okay to have, and noticing these early clues is like spotting yellow traffic lights before red. When you catch a feeling while it is still small, you have plenty of space to pick a calming tool.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-guided", title: "Catch a feeling while it is small: guided practice",
     skillId: S_aivoSel3EarlyWarningSignals, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-early-warning-signals","steps"],
@@ -506,10 +441,8 @@ const activities: Activity[] = [
   }, [
     "Right before giving a book report, Ravi notices his palms feeling sweaty and butterflies fluttering in his stomach, even though he still feels calm enough to stand up. What are those sensations telling Ravi? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Right before giving a book report, Ravi notices his palms feeling sweaty and butterflies fluttering in his stomach, even though he still feels calm enough to stand up. What are those sensations telling Ravi? Answer with a single key word, number, tap, or card choice.",
-    "Right before giving a book report, Ravi notices his palms feeling sweaty and butterflies fluttering in his stomach, even though he still feels calm enough to stand up. What are those sensations telling Ravi? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, right before giving a book report, Ravi notices his palms feeling sweaty and butterflies fluttering in his stomach, even though he still feels calm enough to stand up. What are those sensations telling Ravi? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-independent", title: "Catch a feeling while it is small: independent check",
     skillId: S_aivoSel3EarlyWarningSignals, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-early-warning-signals"],
@@ -519,10 +452,8 @@ const activities: Activity[] = [
   }, [
     "During a tough multiplication sheet, Elena notices her eyebrows tightening and her pencil pressing so hard the lead snaps. What makes catching those two clues right now helpful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a tough multiplication sheet, Elena notices her eyebrows tightening and her pencil pressing so hard the lead snaps. What makes catching those two clues right now helpful? Answer with a single key word, number, tap, or card choice.",
-    "During a tough multiplication sheet, Elena notices her eyebrows tightening and her pencil pressing so hard the lead snaps. What makes catching those two clues right now helpful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, during a tough multiplication sheet, Elena notices her eyebrows tightening and her pencil pressing so hard the lead snaps. What makes catching those two clues right now helpful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-match", title: "Catch a feeling while it is small: sort and match",
     skillId: S_aivoSel3EarlyWarningSignals, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-early-warning-signals"],
@@ -537,10 +468,8 @@ const activities: Activity[] = [
   }, [
     "Match each early body signal to the growing feeling it often warns about. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each early body signal to the growing feeling it often warns about. Tap, slide, or name each matching pair.",
-    "Match each early body signal to the growing feeling it often warns about. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, match each early body signal to the growing feeling it often warns about. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-check", title: "Catch a feeling while it is small: formative check",
     skillId: S_aivoSel3EarlyWarningSignals, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-early-warning-signals","rubric-cards"],
@@ -550,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "Marcus maps two early warning signals on his outline: tapping his foot and squeezing his fists when a game gets loud. Why is naming these two clues before a big feeling hits a smart strategy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Marcus maps two early warning signals on his outline: tapping his foot and squeezing his fists when a game gets loud. Why is naming these two clues before a big feeling hits a smart strategy? Answer with a single key word, number, tap, or card choice.",
-    "Marcus maps two early warning signals on his outline: tapping his foot and squeezing his fists when a game gets loud. Why is naming these two clues before a big feeling hits a smart strategy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, marcus maps two early warning signals on his outline: tapping his foot and squeezing his fists when a game gets loud. Why is naming these two clues before a big feeling hits a smart strategy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-reteach", title: "Catch a feeling while it is small: another way in",
     skillId: S_aivoSel3EarlyWarningSignals, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-early-warning-signals","steps"],
@@ -561,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "Try a quick Head-to-Toe Scan when a task or room starts shifting. Check your forehead and jaw—are they tight? Check your chest and stomach—is your breath shallow or fluttery? Check your hands and feet—are they clenched or tapping? None of these signals mean you are in trouble; they are simply helpful dashboard lights letting you know a feeling is rising while it is still easy to steer. Follow the worked example step by step; replay or pause any part before continuing.",
     "Try a quick Head-to-Toe Scan when a task or room starts shifting. Check your forehead and jaw—are they tight? Check your chest and stomach—is your breath shallow or fluttery? Check your hands and feet—are they clenched or tapping? None of these signals mean you are in trouble; they are simply helpful dashboard lights letting you know a feeling is rising while it is still easy to steer. Listen or read along; use a key word, tap, or card when ready.",
-    "Try a quick Head-to-Toe Scan when a task or room starts shifting. Check your forehead and jaw—are they tight? Check your chest and stomach—is your breath shallow or fluttery? Check your hands and feet—are they clenched or tapping? None of these signals mean you are in trouble; they are simply helpful dashboard lights letting you know a feeling is rising while it is still easy to steer. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers mirroring the lesson board while reading aloud; no response is required yet. Say: Try a quick Head-to-Toe Scan when a task or room starts shifting. Check your forehead and jaw—are they tight? Check your chest and stomach—is your breath shallow or fluttery? Check your hands and feet—are they clenched or tapping? None of these signals mean you are in trouble; they are simply helpful dashboard lights letting you know a feeling is rising while it is still easy to steer.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-transfer", title: "Catch a feeling while it is small: during an afternoon soccer scrimmage",
     skillId: S_aivoSel3EarlyWarningSignals, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -575,10 +500,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through a soccer scrimmage, Leah feels her face turning hot and her shoulders hunching up after two missed passes. What is the best way for Leah to read those early signals? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through a soccer scrimmage, Leah feels her face turning hot and her shoulders hunching up after two missed passes. What is the best way for Leah to read those early signals? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through a soccer scrimmage, Leah feels her face turning hot and her shoulders hunching up after two missed passes. What is the best way for Leah to read those early signals? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, halfway through a soccer scrimmage, Leah feels her face turning hot and her shoulders hunching up after two missed passes. What is the best way for Leah to read those early signals? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-early-warning-signals-show", title: "Catch a feeling while it is small: show what you know",
     skillId: S_aivoSel3EarlyWarningSignals, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-early-warning-signals","rubric-cards","help-cards"],
@@ -589,10 +512,8 @@ const activities: Activity[] = [
   }, [
     "A student is filling out an Early Warning Card for moments when a classroom becomes noisy. Which pair lists two realistic early body signals of a growing overwhelmed feeling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is filling out an Early Warning Card for moments when a classroom becomes noisy. Which pair lists two realistic early body signals of a growing overwhelmed feeling? Answer with a single key word, number, tap, or card choice.",
-    "A student is filling out an Early Warning Card for moments when a classroom becomes noisy. Which pair lists two realistic early body signals of a growing overwhelmed feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful body-outline signal map, feeling-size thermometer card, and colored signal stickers on the desk, a student is filling out an Early Warning Card for moments when a classroom becomes noisy. Which pair lists two realistic early body signals of a growing overwhelmed feeling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-instruction", title: "Use clues, then check: worked example",
     skillId: S_aivoSel3FeelingClueChecklist, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist","steps"],
@@ -600,10 +521,8 @@ const activities: Activity[] = [
   }, [
     "You cannot read someone else's mind, yet you can gather clues to make a thoughtful guess—and then check! Our Clue Checklist has four boxes: Face (eyebrows, mouth), Body (posture, hands), Tone (voice volume and pace), and Situation (what just happened). Once you combine all four clues to make a best guess, the most important step is checking by asking kindly, like 'You seem quiet after the quiz—are you feeling bummed, or just tired?' If they answer differently, we believe them and update our guess. Follow the worked example step by step; replay or pause any part before continuing.",
     "You cannot read someone else's mind, yet you can gather clues to make a thoughtful guess—and then check! Our Clue Checklist has four boxes: Face (eyebrows, mouth), Body (posture, hands), Tone (voice volume and pace), and Situation (what just happened). Once you combine all four clues to make a best guess, the most important step is checking by asking kindly, like 'You seem quiet after the quiz—are you feeling bummed, or just tired?' If they answer differently, we believe them and update our guess. Listen or read along; use a key word, tap, or card when ready.",
-    "You cannot read someone else's mind, yet you can gather clues to make a thoughtful guess—and then check! Our Clue Checklist has four boxes: Face (eyebrows, mouth), Body (posture, hands), Tone (voice volume and pace), and Situation (what just happened). Once you combine all four clues to make a best guess, the most important step is checking by asking kindly, like 'You seem quiet after the quiz—are you feeling bummed, or just tired?' If they answer differently, we believe them and update our guess. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles mirroring the lesson board while reading aloud; no response is required yet. Say: You cannot read someone else's mind, yet you can gather clues to make a thoughtful guess—and then check! Our Clue Checklist has four boxes: Face (eyebrows, mouth), Body (posture, hands), Tone (voice volume and pace), and Situation (what just happened). Once you combine all four clues to make a best guess, the most important step is checking by asking kindly, like 'You seem quiet after the quiz—are you feeling bummed, or just tired?' If they answer differently, we believe them and update our guess.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-guided", title: "Use clues, then check: guided practice",
     skillId: S_aivoSel3FeelingClueChecklist, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist","steps"],
@@ -612,10 +531,8 @@ const activities: Activity[] = [
   }, [
     "After recess, Ben sits hunched over his desk, stares at his sneakers, speaks in a tiny voice, and just lost his favorite keychain on the field. Using the four clues, what is a smart best guess AND next step for his friend? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After recess, Ben sits hunched over his desk, stares at his sneakers, speaks in a tiny voice, and just lost his favorite keychain on the field. Using the four clues, what is a smart best guess AND next step for his friend? Answer with a single key word, number, tap, or card choice.",
-    "After recess, Ben sits hunched over his desk, stares at his sneakers, speaks in a tiny voice, and just lost his favorite keychain on the field. Using the four clues, what is a smart best guess AND next step for his friend? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, after recess, Ben sits hunched over his desk, stares at his sneakers, speaks in a tiny voice, and just lost his favorite keychain on the field. Using the four clues, what is a smart best guess AND next step for his friend? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-independent", title: "Use clues, then check: independent check",
     skillId: S_aivoSel3FeelingClueChecklist, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist"],
@@ -625,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Kayla notices her lab partner Tomas frowning slightly with crossed arms while staring at a science diagram. Kayla guesses Tomas is upset with her, so she asks, 'Are you mad at me?' Tomas replies, 'No, I'm just concentrating hard on the tiny labels!' What should Kayla do now? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Kayla notices her lab partner Tomas frowning slightly with crossed arms while staring at a science diagram. Kayla guesses Tomas is upset with her, so she asks, 'Are you mad at me?' Tomas replies, 'No, I'm just concentrating hard on the tiny labels!' What should Kayla do now? Answer with a single key word, number, tap, or card choice.",
-    "Kayla notices her lab partner Tomas frowning slightly with crossed arms while staring at a science diagram. Kayla guesses Tomas is upset with her, so she asks, 'Are you mad at me?' Tomas replies, 'No, I'm just concentrating hard on the tiny labels!' What should Kayla do now? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, kayla notices her lab partner Tomas frowning slightly with crossed arms while staring at a science diagram. Kayla guesses Tomas is upset with her, so she asks, 'Are you mad at me?' Tomas replies, 'No, I'm just concentrating hard on the tiny labels!' What should Kayla do now? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-match", title: "Use clues, then check: sort and match",
     skillId: S_aivoSel3FeelingClueChecklist, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist"],
@@ -643,10 +558,8 @@ const activities: Activity[] = [
   }, [
     "Match each observation to the box it belongs in on the four-part Clue Checklist. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each observation to the box it belongs in on the four-part Clue Checklist. Tap, slide, or name each matching pair.",
-    "Match each observation to the box it belongs in on the four-part Clue Checklist. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, match each observation to the box it belongs in on the four-part Clue Checklist. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-check", title: "Use clues, then check: formative check",
     skillId: S_aivoSel3FeelingClueChecklist, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist","rubric-cards"],
@@ -656,10 +569,8 @@ const activities: Activity[] = [
   }, [
     "Why does the Clue Checklist always include checking by asking after you read a person's face, body, tone, and situation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the Clue Checklist always include checking by asking after you read a person's face, body, tone, and situation? Answer with a single key word, number, tap, or card choice.",
-    "Why does the Clue Checklist always include checking by asking after you read a person's face, body, tone, and situation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, why does the Clue Checklist always include checking by asking after you read a person's face, body, tone, and situation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-reteach", title: "Use clues, then check: another way in",
     skillId: S_aivoSel3FeelingClueChecklist, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist","steps"],
@@ -667,10 +578,8 @@ const activities: Activity[] = [
   }, [
     "Think of yourself as a respectful detective with a four-box notepad: Face, Body, Tone, Situation. Never judge from just one box—someone might squint from bright sun, not anger! Put all four clues together to form a gentle 'maybe' guess, then verify with a caring check-in question like 'Are you feeling stressed, or something else?' Always trust their answer over your guess. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of yourself as a respectful detective with a four-box notepad: Face, Body, Tone, Situation. Never judge from just one box—someone might squint from bright sun, not anger! Put all four clues together to form a gentle 'maybe' guess, then verify with a caring check-in question like 'Are you feeling stressed, or something else?' Always trust their answer over your guess. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of yourself as a respectful detective with a four-box notepad: Face, Body, Tone, Situation. Never judge from just one box—someone might squint from bright sun, not anger! Put all four clues together to form a gentle 'maybe' guess, then verify with a caring check-in question like 'Are you feeling stressed, or something else?' Always trust their answer over your guess. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles mirroring the lesson board while reading aloud; no response is required yet. Say: Think of yourself as a respectful detective with a four-box notepad: Face, Body, Tone, Situation. Never judge from just one box—someone might squint from bright sun, not anger! Put all four clues together to form a gentle 'maybe' guess, then verify with a caring check-in question like 'Are you feeling stressed, or something else?' Always trust their answer over your guess.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-transfer", title: "Use clues, then check: waiting at the bus loop",
     skillId: S_aivoSel3FeelingClueChecklist, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -681,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "At afternoon dismissal, Maya spots her classmate Noah pacing beside the bus pole, checking his watch, and speaking in a shaky voice after the late-bus announcement. Which check-in move fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At afternoon dismissal, Maya spots her classmate Noah pacing beside the bus pole, checking his watch, and speaking in a shaky voice after the late-bus announcement. Which check-in move fits best? Answer with a single key word, number, tap, or card choice.",
-    "At afternoon dismissal, Maya spots her classmate Noah pacing beside the bus pole, checking his watch, and speaking in a shaky voice after the late-bus announcement. Which check-in move fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, at afternoon dismissal, Maya spots her classmate Noah pacing beside the bus pole, checking his watch, and speaking in a shaky voice after the late-bus announcement. Which check-in move fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-feeling-clue-checklist-show", title: "Use clues, then check: show what you know",
     skillId: S_aivoSel3FeelingClueChecklist, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-feeling-clue-checklist","rubric-cards","help-cards"],
@@ -695,10 +602,8 @@ const activities: Activity[] = [
   }, [
     "A scenario card shows Clara with bright eyes, upright posture, and an upbeat voice right after her story gets picked for the class bulletin board. Which action completes the full Clue Checklist routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A scenario card shows Clara with bright eyes, upright posture, and an upbeat voice right after her story gets picked for the class bulletin board. Which action completes the full Clue Checklist routine? Answer with a single key word, number, tap, or card choice.",
-    "A scenario card shows Clara with bright eyes, upright posture, and an upbeat voice right after her story gets picked for the class bulletin board. Which action completes the full Clue Checklist routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-clue checklist cards (face, body, tone, situation), photo scenario cards, and check-in speech bubbles on the desk, a scenario card shows Clara with bright eyes, upright posture, and an upbeat voice right after her story gets picked for the class bulletin board. Which action completes the full Clue Checklist routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-instruction", title: "Pick a focus tool and use it: worked example",
     skillId: S_aivoSel3FocusToolFifteen, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen","steps"],
@@ -706,10 +611,8 @@ const activities: Activity[] = [
   }, [
     "Working in a busy classroom with group chatter, pencil sharpeners, and hallway footsteps takes real strategy. Picking a focus tool ahead of time—like noise-reducing headphones, a fold-up desk screen, or shifting to a quieter corner desk—is a smart way to support your brain, not a sign of weakness. You choose your tool before starting, stay steady with your fifteen-minute work block at your own pace, and afterward check whether that tool actually helped you concentrate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Working in a busy classroom with group chatter, pencil sharpeners, and hallway footsteps takes real strategy. Picking a focus tool ahead of time—like noise-reducing headphones, a fold-up desk screen, or shifting to a quieter corner desk—is a smart way to support your brain, not a sign of weakness. You choose your tool before starting, stay steady with your fifteen-minute work block at your own pace, and afterward check whether that tool actually helped you concentrate. Listen or read along; use a key word, tap, or card when ready.",
-    "Working in a busy classroom with group chatter, pencil sharpeners, and hallway footsteps takes real strategy. Picking a focus tool ahead of time—like noise-reducing headphones, a fold-up desk screen, or shifting to a quieter corner desk—is a smart way to support your brain, not a sign of weakness. You choose your tool before starting, stay steady with your fifteen-minute work block at your own pace, and afterward check whether that tool actually helped you concentrate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip mirroring the lesson board while reading aloud; no response is required yet. Say: Working in a busy classroom with group chatter, pencil sharpeners, and hallway footsteps takes real strategy. Picking a focus tool ahead of time—like noise-reducing headphones, a fold-up desk screen, or shifting to a quieter corner desk—is a smart way to support your brain, not a sign of weakness. You choose your tool before starting, stay steady with your fifteen-minute work block at your own pace, and afterward check whether that tool actually helped you concentrate.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-guided", title: "Pick a focus tool and use it: guided practice",
     skillId: S_aivoSel3FocusToolFifteen, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen","steps"],
@@ -718,10 +621,8 @@ const activities: Activity[] = [
   }, [
     "During a fifteen-minute independent writing block, a reading group is talking softly at the back table and hallway doors keep clicking. Darius knows visual movement pulls his eyes off his notebook. Which focus tool best matches his need? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a fifteen-minute independent writing block, a reading group is talking softly at the back table and hallway doors keep clicking. Darius knows visual movement pulls his eyes off his notebook. Which focus tool best matches his need? Answer with a single key word, number, tap, or card choice.",
-    "During a fifteen-minute independent writing block, a reading group is talking softly at the back table and hallway doors keep clicking. Darius knows visual movement pulls his eyes off his notebook. Which focus tool best matches his need? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, during a fifteen-minute independent writing block, a reading group is talking softly at the back table and hallway doors keep clicking. Darius knows visual movement pulls his eyes off his notebook. Which focus tool best matches his need? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-independent", title: "Pick a focus tool and use it: independent check",
     skillId: S_aivoSel3FocusToolFifteen, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen"],
@@ -731,10 +632,8 @@ const activities: Activity[] = [
   }, [
     "Sofia puts on noise-reducing headphones for a fifteen-minute math practice block in a lively room. She works steadily through her problems and finishes the block. What step finishes the focus-tool routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sofia puts on noise-reducing headphones for a fifteen-minute math practice block in a lively room. She works steadily through her problems and finishes the block. What step finishes the focus-tool routine? Answer with a single key word, number, tap, or card choice.",
-    "Sofia puts on noise-reducing headphones for a fifteen-minute math practice block in a lively room. She works steadily through her problems and finishes the block. What step finishes the focus-tool routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, sofia puts on noise-reducing headphones for a fifteen-minute math practice block in a lively room. She works steadily through her problems and finishes the block. What step finishes the focus-tool routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-match", title: "Pick a focus tool and use it: sort and match",
     skillId: S_aivoSel3FocusToolFifteen, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen"],
@@ -749,10 +648,8 @@ const activities: Activity[] = [
   }, [
     "Match each classroom distraction with the focus tool that fits it best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each classroom distraction with the focus tool that fits it best. Tap, slide, or name each matching pair.",
-    "Match each classroom distraction with the focus tool that fits it best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, match each classroom distraction with the focus tool that fits it best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-check", title: "Pick a focus tool and use it: formative check",
     skillId: S_aivoSel3FocusToolFifteen, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen","rubric-cards"],
@@ -762,10 +659,8 @@ const activities: Activity[] = [
   }, [
     "During independent science notes, Owen tried a desk screen, yet hallway band practice still made it hard to hear his own thoughts. At the end of the block, what is the smartest reflection Owen can make? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During independent science notes, Owen tried a desk screen, yet hallway band practice still made it hard to hear his own thoughts. At the end of the block, what is the smartest reflection Owen can make? Answer with a single key word, number, tap, or card choice.",
-    "During independent science notes, Owen tried a desk screen, yet hallway band practice still made it hard to hear his own thoughts. At the end of the block, what is the smartest reflection Owen can make? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, during independent science notes, Owen tried a desk screen, yet hallway band practice still made it hard to hear his own thoughts. At the end of the block, what is the smartest reflection Owen can make? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-reteach", title: "Pick a focus tool and use it: another way in",
     skillId: S_aivoSel3FocusToolFifteen, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen","steps"],
@@ -773,10 +668,8 @@ const activities: Activity[] = [
   }, [
     "Think of a focus tool like sunglasses on a bright afternoon—you pick the right gear for the conditions. Follow three easy steps: Pick Before, Work Steady, and Rate After. First, notice what might distract you (noise, movement, crowding) and grab the tool that blocks it before the work block begins. Next, work at your own calm pace for the full fifteen minutes. Finally, give your tool a thumbs-up, sideways, or swap-next-time check. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a focus tool like sunglasses on a bright afternoon—you pick the right gear for the conditions. Follow three easy steps: Pick Before, Work Steady, and Rate After. First, notice what might distract you (noise, movement, crowding) and grab the tool that blocks it before the work block begins. Next, work at your own calm pace for the full fifteen minutes. Finally, give your tool a thumbs-up, sideways, or swap-next-time check. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a focus tool like sunglasses on a bright afternoon—you pick the right gear for the conditions. Follow three easy steps: Pick Before, Work Steady, and Rate After. First, notice what might distract you (noise, movement, crowding) and grab the tool that blocks it before the work block begins. Next, work at your own calm pace for the full fifteen minutes. Finally, give your tool a thumbs-up, sideways, or swap-next-time check. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a focus tool like sunglasses on a bright afternoon—you pick the right gear for the conditions. Follow three easy steps: Pick Before, Work Steady, and Rate After. First, notice what might distract you (noise, movement, crowding) and grab the tool that blocks it before the work block begins. Next, work at your own calm pace for the full fifteen minutes. Finally, give your tool a thumbs-up, sideways, or swap-next-time check.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-transfer", title: "Pick a focus tool and use it: doing homework at the kitchen table",
     skillId: S_aivoSel3FocusToolFifteen, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -787,10 +680,8 @@ const activities: Activity[] = [
   }, [
     "At home, Priya needs fifteen minutes to read her social studies chapter while her family prepares dinner and chats nearby. Which plan applies the focus-tool strategy well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At home, Priya needs fifteen minutes to read her social studies chapter while her family prepares dinner and chats nearby. Which plan applies the focus-tool strategy well? Answer with a single key word, number, tap, or card choice.",
-    "At home, Priya needs fifteen minutes to read her social studies chapter while her family prepares dinner and chats nearby. Which plan applies the focus-tool strategy well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, at home, Priya needs fifteen minutes to read her social studies chapter while her family prepares dinner and chats nearby. Which plan applies the focus-tool strategy well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-focus-tool-fifteen-show", title: "Pick a focus tool and use it: show what you know",
     skillId: S_aivoSel3FocusToolFifteen, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-focus-tool-fifteen","rubric-cards","help-cards"],
@@ -801,10 +692,8 @@ const activities: Activity[] = [
   }, [
     "Before a fifteen-minute journal block in a bustling classroom, Mateo knows chair scrapes and whispers distract him. Which full plan shows choosing and evaluating a focus tool? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a fifteen-minute journal block in a bustling classroom, Mateo knows chair scrapes and whispers distract him. Which full plan shows choosing and evaluating a focus tool? Answer with a single key word, number, tap, or card choice.",
-    "Before a fifteen-minute journal block in a bustling classroom, Mateo knows chair scrapes and whispers distract him. Which full plan shows choosing and evaluating a focus tool? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful desk privacy screen, noise-reducing headphones, visual 15-minute sand-block card, and tool reflection slip on the desk, before a fifteen-minute journal block in a bustling classroom, Mateo knows chair scrapes and whispers distract him. Which full plan shows choosing and evaluating a focus tool? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-instruction", title: "Know my triggers: worked example",
     skillId: S_aivoSel3NamePersonalTriggers, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers","steps"],
@@ -812,10 +701,8 @@ const activities: Activity[] = [
   }, [
     "A trigger is an everyday situation that reliably turns up a big feeling for you—like sudden schedule changes, loud lunchrooms, losing a close game, or feeling left out of a partner pick. Everyone has different triggers, and having triggers does not mean anything is wrong with you! When you mark your personal triggers on a checklist ahead of time and match each one to the feeling it brings, you stop getting blindsided and can prepare a plan before those moments arrive. Follow the worked example step by step; replay or pause any part before continuing.",
     "A trigger is an everyday situation that reliably turns up a big feeling for you—like sudden schedule changes, loud lunchrooms, losing a close game, or feeling left out of a partner pick. Everyone has different triggers, and having triggers does not mean anything is wrong with you! When you mark your personal triggers on a checklist ahead of time and match each one to the feeling it brings, you stop getting blindsided and can prepare a plan before those moments arrive. Listen or read along; use a key word, tap, or card when ready.",
-    "A trigger is an everyday situation that reliably turns up a big feeling for you—like sudden schedule changes, loud lunchrooms, losing a close game, or feeling left out of a partner pick. Everyone has different triggers, and having triggers does not mean anything is wrong with you! When you mark your personal triggers on a checklist ahead of time and match each one to the feeling it brings, you stop getting blindsided and can prepare a plan before those moments arrive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark mirroring the lesson board while reading aloud; no response is required yet. Say: A trigger is an everyday situation that reliably turns up a big feeling for you—like sudden schedule changes, loud lunchrooms, losing a close game, or feeling left out of a partner pick. Everyone has different triggers, and having triggers does not mean anything is wrong with you! When you mark your personal triggers on a checklist ahead of time and match each one to the feeling it brings, you stop getting blindsided and can prepare a plan before those moments arrive.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-guided", title: "Know my triggers: guided practice",
     skillId: S_aivoSel3NamePersonalTriggers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers","steps"],
@@ -824,10 +711,8 @@ const activities: Activity[] = [
   }, [
     "On her trigger checklist, Lena marks 'surprise schedule changes' and notices that whenever art gets swapped for an assembly, her stomach knots up with worry. Why is marking that trigger useful for Lena? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On her trigger checklist, Lena marks 'surprise schedule changes' and notices that whenever art gets swapped for an assembly, her stomach knots up with worry. Why is marking that trigger useful for Lena? Answer with a single key word, number, tap, or card choice.",
-    "On her trigger checklist, Lena marks 'surprise schedule changes' and notices that whenever art gets swapped for an assembly, her stomach knots up with worry. Why is marking that trigger useful for Lena? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, on her trigger checklist, Lena marks 'surprise schedule changes' and notices that whenever art gets swapped for an assembly, her stomach knots up with worry. Why is marking that trigger useful for Lena? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-independent", title: "Know my triggers: independent check",
     skillId: S_aivoSel3NamePersonalTriggers, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers"],
@@ -837,10 +722,8 @@ const activities: Activity[] = [
   }, [
     "Looking at a trigger checklist (crowded lockers, losing a board game, unexpected fire drill, blurry directions), Sam realizes two moments often bring frustration for him: losing close games and unclear directions. What should Sam do next on his checklist? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Looking at a trigger checklist (crowded lockers, losing a board game, unexpected fire drill, blurry directions), Sam realizes two moments often bring frustration for him: losing close games and unclear directions. What should Sam do next on his checklist? Answer with a single key word, number, tap, or card choice.",
-    "Looking at a trigger checklist (crowded lockers, losing a board game, unexpected fire drill, blurry directions), Sam realizes two moments often bring frustration for him: losing close games and unclear directions. What should Sam do next on his checklist? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, looking at a trigger checklist (crowded lockers, losing a board game, unexpected fire drill, blurry directions), Sam realizes two moments often bring frustration for him: losing close games and unclear directions. What should Sam do next on his checklist? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-match", title: "Know my triggers: sort and match",
     skillId: S_aivoSel3NamePersonalTriggers, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers"],
@@ -855,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Match each common school trigger to a feeling it might understandably spark for a third grader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each common school trigger to a feeling it might understandably spark for a third grader. Tap, slide, or name each matching pair.",
-    "Match each common school trigger to a feeling it might understandably spark for a third grader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, match each common school trigger to a feeling it might understandably spark for a third grader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-check", title: "Know my triggers: formative check",
     skillId: S_aivoSel3NamePersonalTriggers, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers","rubric-cards"],
@@ -868,10 +749,8 @@ const activities: Activity[] = [
   }, [
     "Devon notices loud fire-alarm tests trigger panic for him, while his desk neighbor Maya feels fine with loud noises yet feels stressed when directions are spoken without a written list. What does this comparison show? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon notices loud fire-alarm tests trigger panic for him, while his desk neighbor Maya feels fine with loud noises yet feels stressed when directions are spoken without a written list. What does this comparison show? Answer with a single key word, number, tap, or card choice.",
-    "Devon notices loud fire-alarm tests trigger panic for him, while his desk neighbor Maya feels fine with loud noises yet feels stressed when directions are spoken without a written list. What does this comparison show? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, devon notices loud fire-alarm tests trigger panic for him, while his desk neighbor Maya feels fine with loud noises yet feels stressed when directions are spoken without a written list. What does this comparison show? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-reteach", title: "Know my triggers: another way in",
     skillId: S_aivoSel3NamePersonalTriggers, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers","steps"],
@@ -879,10 +758,8 @@ const activities: Activity[] = [
   }, [
     "Think of a trigger checklist like a weather forecast for your day. If you know rain is likely at noon, you pack an umbrella; you do not get mad at yourself for needing one! Scan everyday situations—noise, transitions, waiting, tough assignments, or game losses—pick two that often grow big feelings for you, and pair each with the exact feeling word that shows up. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a trigger checklist like a weather forecast for your day. If you know rain is likely at noon, you pack an umbrella; you do not get mad at yourself for needing one! Scan everyday situations—noise, transitions, waiting, tough assignments, or game losses—pick two that often grow big feelings for you, and pair each with the exact feeling word that shows up. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a trigger checklist like a weather forecast for your day. If you know rain is likely at noon, you pack an umbrella; you do not get mad at yourself for needing one! Scan everyday situations—noise, transitions, waiting, tough assignments, or game losses—pick two that often grow big feelings for you, and pair each with the exact feeling word that shows up. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a trigger checklist like a weather forecast for your day. If you know rain is likely at noon, you pack an umbrella; you do not get mad at yourself for needing one! Scan everyday situations—noise, transitions, waiting, tough assignments, or game losses—pick two that often grow big feelings for you, and pair each with the exact feeling word that shows up.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-transfer", title: "Know my triggers: at a busy family gathering",
     skillId: S_aivoSel3NamePersonalTriggers, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -893,10 +770,8 @@ const activities: Activity[] = [
   }, [
     "Before a noisy holiday dinner with twenty relatives, Eli checks his personal trigger list and remembers that crowded, loud rooms often leave him feeling overwhelmed. How can knowing this trigger help Eli? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before a noisy holiday dinner with twenty relatives, Eli checks his personal trigger list and remembers that crowded, loud rooms often leave him feeling overwhelmed. How can knowing this trigger help Eli? Answer with a single key word, number, tap, or card choice.",
-    "Before a noisy holiday dinner with twenty relatives, Eli checks his personal trigger list and remembers that crowded, loud rooms often leave him feeling overwhelmed. How can knowing this trigger help Eli? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, before a noisy holiday dinner with twenty relatives, Eli checks his personal trigger list and remembers that crowded, loud rooms often leave him feeling overwhelmed. How can knowing this trigger help Eli? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-name-personal-triggers-show", title: "Know my triggers: show what you know",
     skillId: S_aivoSel3NamePersonalTriggers, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-name-personal-triggers","rubric-cards","help-cards"],
@@ -907,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "A classmate is building a two-item Personal Trigger Card. Which entry accurately names two realistic triggers and links each to its matching feeling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate is building a two-item Personal Trigger Card. Which entry accurately names two realistic triggers and links each to its matching feeling? Answer with a single key word, number, tap, or card choice.",
-    "A classmate is building a two-item Personal Trigger Card. Which entry accurately names two realistic triggers and links each to its matching feeling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful everyday trigger checklist, feeling-match cards, and personal trigger bookmark on the desk, a classmate is building a two-item Personal Trigger Card. Which entry accurately names two realistic triggers and links each to its matching feeling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-instruction", title: "Own my mistake: worked example",
     skillId: S_aivoSel3OwnUpAndRepair, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair","steps"],
@@ -918,10 +791,8 @@ const activities: Activity[] = [
   }, [
     "Making mistakes is part of being human—what builds real trust is owning your part without pointing fingers and choosing a repair on your own. Owning up means saying clearly, 'That was my mistake,' instead of blaming a classmate or hiding what happened. Then, before any adult tells you what to do, you think up a fitting fix—like cleaning up, returning an item, or redoing a missed part—and carry out your plan. Follow the worked example step by step; replay or pause any part before continuing.",
     "Making mistakes is part of being human—what builds real trust is owning your part without pointing fingers and choosing a repair on your own. Owning up means saying clearly, 'That was my mistake,' instead of blaming a classmate or hiding what happened. Then, before any adult tells you what to do, you think up a fitting fix—like cleaning up, returning an item, or redoing a missed part—and carry out your plan. Listen or read along; use a key word, tap, or card when ready.",
-    "Making mistakes is part of being human—what builds real trust is owning your part without pointing fingers and choosing a repair on your own. Owning up means saying clearly, 'That was my mistake,' instead of blaming a classmate or hiding what happened. Then, before any adult tells you what to do, you think up a fitting fix—like cleaning up, returning an item, or redoing a missed part—and carry out your plan. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips mirroring the lesson board while reading aloud; no response is required yet. Say: Making mistakes is part of being human—what builds real trust is owning your part without pointing fingers and choosing a repair on your own. Owning up means saying clearly, 'That was my mistake,' instead of blaming a classmate or hiding what happened. Then, before any adult tells you what to do, you think up a fitting fix—like cleaning up, returning an item, or redoing a missed part—and carry out your plan.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-guided", title: "Own my mistake: guided practice",
     skillId: S_aivoSel3OwnUpAndRepair, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair","steps"],
@@ -930,10 +801,8 @@ const activities: Activity[] = [
   }, [
     "While tossing a foam ball indoors against class rules, Jordan knocks over the teacher's cup of sharpened pencils. Nobody else saw it happen. Which choice shows owning the mistake and picking a repair independently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While tossing a foam ball indoors against class rules, Jordan knocks over the teacher's cup of sharpened pencils. Nobody else saw it happen. Which choice shows owning the mistake and picking a repair independently? Answer with a single key word, number, tap, or card choice.",
-    "While tossing a foam ball indoors against class rules, Jordan knocks over the teacher's cup of sharpened pencils. Nobody else saw it happen. Which choice shows owning the mistake and picking a repair independently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, while tossing a foam ball indoors against class rules, Jordan knocks over the teacher's cup of sharpened pencils. Nobody else saw it happen. Which choice shows owning the mistake and picking a repair independently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-independent", title: "Own my mistake: independent check",
     skillId: S_aivoSel3OwnUpAndRepair, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair"],
@@ -943,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "Amir forgot to bring the index cards he promised to bring for his team's vocabulary game. When the group sits down to start, what shows Amir taking ownership and inventing his own repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Amir forgot to bring the index cards he promised to bring for his team's vocabulary game. When the group sits down to start, what shows Amir taking ownership and inventing his own repair? Answer with a single key word, number, tap, or card choice.",
-    "Amir forgot to bring the index cards he promised to bring for his team's vocabulary game. When the group sits down to start, what shows Amir taking ownership and inventing his own repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, amir forgot to bring the index cards he promised to bring for his team's vocabulary game. When the group sits down to start, what shows Amir taking ownership and inventing his own repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-match", title: "Own my mistake: sort and match",
     skillId: S_aivoSel3OwnUpAndRepair, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair"],
@@ -961,10 +828,8 @@ const activities: Activity[] = [
   }, [
     "Match each mistake to a response where the student owns up and chooses their own repair. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each mistake to a response where the student owns up and chooses their own repair. Tap, slide, or name each matching pair.",
-    "Match each mistake to a response where the student owns up and chooses their own repair. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, match each mistake to a response where the student owns up and chooses their own repair. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-check", title: "Own my mistake: formative check",
     skillId: S_aivoSel3OwnUpAndRepair, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair","rubric-cards"],
@@ -974,10 +839,8 @@ const activities: Activity[] = [
   }, [
     "Why is choosing your own repair action after admitting a mistake stronger than waiting for an adult to assign a consequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is choosing your own repair action after admitting a mistake stronger than waiting for an adult to assign a consequence? Answer with a single key word, number, tap, or card choice.",
-    "Why is choosing your own repair action after admitting a mistake stronger than waiting for an adult to assign a consequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, why is choosing your own repair action after admitting a mistake stronger than waiting for an adult to assign a consequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-reteach", title: "Own my mistake: another way in",
     skillId: S_aivoSel3OwnUpAndRepair, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair","steps"],
@@ -985,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "When a slip happens, run the three-word checklist: Own, Think, Fix. First, Own it: use an 'I' statement with zero blame shifting ('I left the paint lid loose'). Second, Think: ask yourself, 'What actually puts things right for the people affected?' Third, Fix it: start that repair yourself or share your plan right away. Owning a mistake takes courage and earns lasting trust. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a slip happens, run the three-word checklist: Own, Think, Fix. First, Own it: use an 'I' statement with zero blame shifting ('I left the paint lid loose'). Second, Think: ask yourself, 'What actually puts things right for the people affected?' Third, Fix it: start that repair yourself or share your plan right away. Owning a mistake takes courage and earns lasting trust. Listen or read along; use a key word, tap, or card when ready.",
-    "When a slip happens, run the three-word checklist: Own, Think, Fix. First, Own it: use an 'I' statement with zero blame shifting ('I left the paint lid loose'). Second, Think: ask yourself, 'What actually puts things right for the people affected?' Third, Fix it: start that repair yourself or share your plan right away. Owning a mistake takes courage and earns lasting trust. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips mirroring the lesson board while reading aloud; no response is required yet. Say: When a slip happens, run the three-word checklist: Own, Think, Fix. First, Own it: use an 'I' statement with zero blame shifting ('I left the paint lid loose'). Second, Think: ask yourself, 'What actually puts things right for the people affected?' Third, Fix it: start that repair yourself or share your plan right away. Owning a mistake takes courage and earns lasting trust.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-transfer", title: "Own my mistake: borrowing a neighbor's scooter",
     skillId: S_aivoSel3OwnUpAndRepair, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -999,10 +860,8 @@ const activities: Activity[] = [
   }, [
     "After riding her neighbor's scooter in the driveway, Tessa accidentally leaves it outside in a light rain shower. When she notices, what demonstrates owning up and picking her own repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After riding her neighbor's scooter in the driveway, Tessa accidentally leaves it outside in a light rain shower. When she notices, what demonstrates owning up and picking her own repair? Answer with a single key word, number, tap, or card choice.",
-    "After riding her neighbor's scooter in the driveway, Tessa accidentally leaves it outside in a light rain shower. When she notices, what demonstrates owning up and picking her own repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, after riding her neighbor's scooter in the driveway, Tessa accidentally leaves it outside in a light rain shower. When she notices, what demonstrates owning up and picking her own repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-own-up-and-repair-show", title: "Own my mistake: show what you know",
     skillId: S_aivoSel3OwnUpAndRepair, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-own-up-and-repair","rubric-cards","help-cards"],
@@ -1013,10 +872,8 @@ const activities: Activity[] = [
   }, [
     "During recess equipment cleanup, Leo realized he kicked a jump rope over the fence while fooling around. Which action shows both owning the mistake without blame and choosing a fitting repair? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During recess equipment cleanup, Leo realized he kicked a jump rope over the fence while fooling around. Which action shows both owning the mistake without blame and choosing a fitting repair? Answer with a single key word, number, tap, or card choice.",
-    "During recess equipment cleanup, Leo realized he kicked a jump rope over the fence while fooling around. Which action shows both owning the mistake without blame and choosing a fitting repair? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful responsibility scenario cards, blank repair-plan sticky notes, and ownership stem strips on the desk, during recess equipment cleanup, Leo realized he kicked a jump rope over the fence while fooling around. Which action shows both owning the mistake without blame and choosing a fitting repair? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-instruction", title: "Weigh a choice on a T-chart: worked example",
     skillId: S_aivoSel3ProsConsTChart, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart","steps"],
@@ -1024,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "When a choice feels tricky—like picking between two after-school clubs or deciding which chapter book to check out—your brain can bounce back and forth. A Pros-and-Cons T-Chart slows the choice down on paper. Draw a big T: write the helpful points (Pros) on the left and the drawbacks (Cons) on the right. Seeing at least two pros and two cons side by side lets you weigh which option has the stronger overall case instead of guessing. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a choice feels tricky—like picking between two after-school clubs or deciding which chapter book to check out—your brain can bounce back and forth. A Pros-and-Cons T-Chart slows the choice down on paper. Draw a big T: write the helpful points (Pros) on the left and the drawbacks (Cons) on the right. Seeing at least two pros and two cons side by side lets you weigh which option has the stronger overall case instead of guessing. Listen or read along; use a key word, tap, or card when ready.",
-    "When a choice feels tricky—like picking between two after-school clubs or deciding which chapter book to check out—your brain can bounce back and forth. A Pros-and-Cons T-Chart slows the choice down on paper. Draw a big T: write the helpful points (Pros) on the left and the drawbacks (Cons) on the right. Seeing at least two pros and two cons side by side lets you weigh which option has the stronger overall case instead of guessing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards mirroring the lesson board while reading aloud; no response is required yet. Say: When a choice feels tricky—like picking between two after-school clubs or deciding which chapter book to check out—your brain can bounce back and forth. A Pros-and-Cons T-Chart slows the choice down on paper. Draw a big T: write the helpful points (Pros) on the left and the drawbacks (Cons) on the right. Seeing at least two pros and two cons side by side lets you weigh which option has the stronger overall case instead of guessing.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-guided", title: "Weigh a choice on a T-chart: guided practice",
     skillId: S_aivoSel3ProsConsTChart, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart","steps"],
@@ -1036,10 +891,8 @@ const activities: Activity[] = [
   }, [
     "Nora is choosing whether to join Chess Club on Tuesdays. On her T-chart she writes two Pros (learns cool strategy, friend Omar goes) and two Cons (misses 30 minutes of backyard play, has to carry an extra folder). Looking at her chart, which statement uses the T-chart well? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Nora is choosing whether to join Chess Club on Tuesdays. On her T-chart she writes two Pros (learns cool strategy, friend Omar goes) and two Cons (misses 30 minutes of backyard play, has to carry an extra folder). Looking at her chart, which statement uses the T-chart well? Answer with a single key word, number, tap, or card choice.",
-    "Nora is choosing whether to join Chess Club on Tuesdays. On her T-chart she writes two Pros (learns cool strategy, friend Omar goes) and two Cons (misses 30 minutes of backyard play, has to carry an extra folder). Looking at her chart, which statement uses the T-chart well? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, nora is choosing whether to join Chess Club on Tuesdays. On her T-chart she writes two Pros (learns cool strategy, friend Omar goes) and two Cons (misses 30 minutes of backyard play, has to carry an extra folder). Looking at her chart, which statement uses the T-chart well? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-independent", title: "Weigh a choice on a T-chart: independent check",
     skillId: S_aivoSel3ProsConsTChart, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart"],
@@ -1049,10 +902,8 @@ const activities: Activity[] = [
   }, [
     "Eli has one library checkout slot left and is weighing a giant 400-page encyclopedia against a 120-page mystery novel for a week-long trip. Which entry belongs on the Cons side for the giant encyclopedia? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Eli has one library checkout slot left and is weighing a giant 400-page encyclopedia against a 120-page mystery novel for a week-long trip. Which entry belongs on the Cons side for the giant encyclopedia? Answer with a single key word, number, tap, or card choice.",
-    "Eli has one library checkout slot left and is weighing a giant 400-page encyclopedia against a 120-page mystery novel for a week-long trip. Which entry belongs on the Cons side for the giant encyclopedia? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, eli has one library checkout slot left and is weighing a giant 400-page encyclopedia against a 120-page mystery novel for a week-long trip. Which entry belongs on the Cons side for the giant encyclopedia? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-match", title: "Weigh a choice on a T-chart: sort and match",
     skillId: S_aivoSel3ProsConsTChart, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart"],
@@ -1067,10 +918,8 @@ const activities: Activity[] = [
   }, [
     "Sort each note about joining the school garden club into the Pro or Con side of a T-chart. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each note about joining the school garden club into the Pro or Con side of a T-chart. Tap, slide, or name each matching pair.",
-    "Sort each note about joining the school garden club into the Pro or Con side of a T-chart. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, sort each note about joining the school garden club into the Pro or Con side of a T-chart. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-check", title: "Weigh a choice on a T-chart: formative check",
     skillId: S_aivoSel3ProsConsTChart, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart","rubric-cards"],
@@ -1080,10 +929,8 @@ const activities: Activity[] = [
   }, [
     "Chloe wants to pick a topic for her third-grade animal report: sea otters or snowy owls. She writes only pros for sea otters and leaves the cons column blank. Why should Chloe add at least two cons before deciding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Chloe wants to pick a topic for her third-grade animal report: sea otters or snowy owls. She writes only pros for sea otters and leaves the cons column blank. Why should Chloe add at least two cons before deciding? Answer with a single key word, number, tap, or card choice.",
-    "Chloe wants to pick a topic for her third-grade animal report: sea otters or snowy owls. She writes only pros for sea otters and leaves the cons column blank. Why should Chloe add at least two cons before deciding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, chloe wants to pick a topic for her third-grade animal report: sea otters or snowy owls. She writes only pros for sea otters and leaves the cons column blank. Why should Chloe add at least two cons before deciding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-reteach", title: "Weigh a choice on a T-chart: another way in",
     skillId: S_aivoSel3ProsConsTChart, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart","steps"],
@@ -1091,10 +938,8 @@ const activities: Activity[] = [
   }, [
     "Build a T-chart like a balance scale. Write the option across the top line. On the left side, list at least two Pros—things that help you, excite you, or fit your schedule. On the right side, list at least two Cons—costs, hassles, or trade-offs. Finally, read both columns together and point to the key reason that tips the scale toward your decision. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build a T-chart like a balance scale. Write the option across the top line. On the left side, list at least two Pros—things that help you, excite you, or fit your schedule. On the right side, list at least two Cons—costs, hassles, or trade-offs. Finally, read both columns together and point to the key reason that tips the scale toward your decision. Listen or read along; use a key word, tap, or card when ready.",
-    "Build a T-chart like a balance scale. Write the option across the top line. On the left side, list at least two Pros—things that help you, excite you, or fit your schedule. On the right side, list at least two Cons—costs, hassles, or trade-offs. Finally, read both columns together and point to the key reason that tips the scale toward your decision. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards mirroring the lesson board while reading aloud; no response is required yet. Say: Build a T-chart like a balance scale. Write the option across the top line. On the left side, list at least two Pros—things that help you, excite you, or fit your schedule. On the right side, list at least two Cons—costs, hassles, or trade-offs. Finally, read both columns together and point to the key reason that tips the scale toward your decision.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-transfer", title: "Weigh a choice on a T-chart: planning a Saturday afternoon",
     skillId: S_aivoSel3ProsConsTChart, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -1105,10 +950,8 @@ const activities: Activity[] = [
   }, [
     "On Saturday, Caleb can either bike to the park with his cousin or stay home to build a cardboard marble run. His T-chart for biking shows Pros: fresh air, sees his cousin, tries the new trail; Cons: chilly wind, needs to pack water. Which decision follows his chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On Saturday, Caleb can either bike to the park with his cousin or stay home to build a cardboard marble run. His T-chart for biking shows Pros: fresh air, sees his cousin, tries the new trail; Cons: chilly wind, needs to pack water. Which decision follows his chart? Answer with a single key word, number, tap, or card choice.",
-    "On Saturday, Caleb can either bike to the park with his cousin or stay home to build a cardboard marble run. His T-chart for biking shows Pros: fresh air, sees his cousin, tries the new trail; Cons: chilly wind, needs to pack water. Which decision follows his chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, on Saturday, Caleb can either bike to the park with his cousin or stay home to build a cardboard marble run. His T-chart for biking shows Pros: fresh air, sees his cousin, tries the new trail; Cons: chilly wind, needs to pack water. Which decision follows his chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-pros-cons-t-chart-show", title: "Weigh a choice on a T-chart: show what you know",
     skillId: S_aivoSel3ProsConsTChart, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-pros-cons-t-chart","rubric-cards","help-cards"],
@@ -1119,10 +962,8 @@ const activities: Activity[] = [
   }, [
     "A student is deciding whether to volunteer as classroom librarian for a month. Which T-chart setup best supports a reasoned choice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is deciding whether to volunteer as classroom librarian for a month. Which T-chart setup best supports a reasoned choice? Answer with a single key word, number, tap, or card choice.",
-    "A student is deciding whether to volunteer as classroom librarian for a month. Which T-chart setup best supports a reasoned choice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful laminated pros-and-cons T-chart mat, dry-erase marker, and real-choice decision cards on the desk, a student is deciding whether to volunteer as classroom librarian for a month. Which T-chart setup best supports a reasoned choice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-instruction", title: "Say what each side wants: worked example",
     skillId: S_aivoSel3StateBothSides, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-state-both-sides","steps"],
@@ -1130,10 +971,8 @@ const activities: Activity[] = [
   }, [
     "When two people disagree, it is tempting to pick one hero and one villain. In real life, both sides usually want something understandable! To see the whole picture, write or say two separate perspective sentences—one for each person—and back each sentence with a real clue from the story. For instance: 'Amina wants quiet time to finish her chapter because the test is tomorrow. Leo wants to rehearse his lines aloud because his class play starts soon.' Naming both wants opens the door to fair solutions. Follow the worked example step by step; replay or pause any part before continuing.",
     "When two people disagree, it is tempting to pick one hero and one villain. In real life, both sides usually want something understandable! To see the whole picture, write or say two separate perspective sentences—one for each person—and back each sentence with a real clue from the story. For instance: 'Amina wants quiet time to finish her chapter because the test is tomorrow. Leo wants to rehearse his lines aloud because his class play starts soon.' Naming both wants opens the door to fair solutions. Listen or read along; use a key word, tap, or card when ready.",
-    "When two people disagree, it is tempting to pick one hero and one villain. In real life, both sides usually want something understandable! To see the whole picture, write or say two separate perspective sentences—one for each person—and back each sentence with a real clue from the story. For instance: 'Amina wants quiet time to finish her chapter because the test is tomorrow. Leo wants to rehearse his lines aloud because his class play starts soon.' Naming both wants opens the door to fair solutions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips mirroring the lesson board while reading aloud; no response is required yet. Say: When two people disagree, it is tempting to pick one hero and one villain. In real life, both sides usually want something understandable! To see the whole picture, write or say two separate perspective sentences—one for each person—and back each sentence with a real clue from the story. For instance: 'Amina wants quiet time to finish her chapter because the test is tomorrow. Leo wants to rehearse his lines aloud because his class play starts soon.' Naming both wants opens the door to fair solutions.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-guided", title: "Say what each side wants: guided practice",
     skillId: S_aivoSel3StateBothSides, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-state-both-sides","steps"],
@@ -1142,10 +981,8 @@ const activities: Activity[] = [
   }, [
     "At recess, Jayden wants to play four-square by the official tournament rules so the game stays organized. Priya wants to allow friendly second bounces so younger classmates can stay in longer. Which pair of perspective sentences states both sides accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At recess, Jayden wants to play four-square by the official tournament rules so the game stays organized. Priya wants to allow friendly second bounces so younger classmates can stay in longer. Which pair of perspective sentences states both sides accurately? Answer with a single key word, number, tap, or card choice.",
-    "At recess, Jayden wants to play four-square by the official tournament rules so the game stays organized. Priya wants to allow friendly second bounces so younger classmates can stay in longer. Which pair of perspective sentences states both sides accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, at recess, Jayden wants to play four-square by the official tournament rules so the game stays organized. Priya wants to allow friendly second bounces so younger classmates can stay in longer. Which pair of perspective sentences states both sides accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-independent", title: "Say what each side wants: independent check",
     skillId: S_aivoSel3StateBothSides, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-state-both-sides"],
@@ -1155,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "In a story, twins Sam and Maya share one family tablet after dinner. Sam has a math assignment due at 8:00 a.m. Maya promised her grandmother she would video-call before bedtime. What detail shows Maya's perspective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a story, twins Sam and Maya share one family tablet after dinner. Sam has a math assignment due at 8:00 a.m. Maya promised her grandmother she would video-call before bedtime. What detail shows Maya's perspective? Answer with a single key word, number, tap, or card choice.",
-    "In a story, twins Sam and Maya share one family tablet after dinner. Sam has a math assignment due at 8:00 a.m. Maya promised her grandmother she would video-call before bedtime. What detail shows Maya's perspective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, in a story, twins Sam and Maya share one family tablet after dinner. Sam has a math assignment due at 8:00 a.m. Maya promised her grandmother she would video-call before bedtime. What detail shows Maya's perspective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-match", title: "Say what each side wants: sort and match",
     skillId: S_aivoSel3StateBothSides, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-state-both-sides"],
@@ -1173,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Match each person in a classroom disagreement to the perspective sentence that states what they want. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each person in a classroom disagreement to the perspective sentence that states what they want. Tap, slide, or name each matching pair.",
-    "Match each person in a classroom disagreement to the perspective sentence that states what they want. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, match each person in a classroom disagreement to the perspective sentence that states what they want. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-check", title: "Say what each side wants: formative check",
     skillId: S_aivoSel3StateBothSides, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-state-both-sides","rubric-cards"],
@@ -1186,10 +1019,8 @@ const activities: Activity[] = [
   }, [
     "In a story about the class garden, Mateo wants to plant tall sunflowers along the front edge because they look bright from the hallway. Hannah wants low strawberries in front so tall plants do not shade the rest of the bed. Why does stating both wants help? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a story about the class garden, Mateo wants to plant tall sunflowers along the front edge because they look bright from the hallway. Hannah wants low strawberries in front so tall plants do not shade the rest of the bed. Why does stating both wants help? Answer with a single key word, number, tap, or card choice.",
-    "In a story about the class garden, Mateo wants to plant tall sunflowers along the front edge because they look bright from the hallway. Hannah wants low strawberries in front so tall plants do not shade the rest of the bed. Why does stating both wants help? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, in a story about the class garden, Mateo wants to plant tall sunflowers along the front edge because they look bright from the hallway. Hannah wants low strawberries in front so tall plants do not shade the rest of the bed. Why does stating both wants help? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-reteach", title: "Say what each side wants: another way in",
     skillId: S_aivoSel3StateBothSides, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-state-both-sides","steps"],
@@ -1197,10 +1028,8 @@ const activities: Activity[] = [
   }, [
     "Use a Two-Bubble Mat whenever a story has a clash. Put Person A's name in the left bubble and finish: '[Name] wants ___ because ___.' Put Person B's name in the right bubble with the exact same calm frame. Point to the story clue that supports each bubble. Keep blaming words out of both bubbles—your job is to understand each side clearly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a Two-Bubble Mat whenever a story has a clash. Put Person A's name in the left bubble and finish: '[Name] wants ___ because ___.' Put Person B's name in the right bubble with the exact same calm frame. Point to the story clue that supports each bubble. Keep blaming words out of both bubbles—your job is to understand each side clearly. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a Two-Bubble Mat whenever a story has a clash. Put Person A's name in the left bubble and finish: '[Name] wants ___ because ___.' Put Person B's name in the right bubble with the exact same calm frame. Point to the story clue that supports each bubble. Keep blaming words out of both bubbles—your job is to understand each side clearly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips mirroring the lesson board while reading aloud; no response is required yet. Say: Use a Two-Bubble Mat whenever a story has a clash. Put Person A's name in the left bubble and finish: '[Name] wants ___ because ___.' Put Person B's name in the right bubble with the exact same calm frame. Point to the story clue that supports each bubble. Keep blaming words out of both bubbles—your job is to understand each side clearly.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-transfer", title: "Say what each side wants: planning a neighborhood lemonade stand",
     skillId: S_aivoSel3StateBothSides, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -1211,10 +1040,8 @@ const activities: Activity[] = [
   }, [
     "Two neighbors run a weekend lemonade stand. Elena wants to price cups at 50 cents so more walkers buy a cup. Marcus wants to price cups at 1 dollar so they raise enough money for the animal shelter. Which summary captures both sides fairly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two neighbors run a weekend lemonade stand. Elena wants to price cups at 50 cents so more walkers buy a cup. Marcus wants to price cups at 1 dollar so they raise enough money for the animal shelter. Which summary captures both sides fairly? Answer with a single key word, number, tap, or card choice.",
-    "Two neighbors run a weekend lemonade stand. Elena wants to price cups at 50 cents so more walkers buy a cup. Marcus wants to price cups at 1 dollar so they raise enough money for the animal shelter. Which summary captures both sides fairly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, two neighbors run a weekend lemonade stand. Elena wants to price cups at 50 cents so more walkers buy a cup. Marcus wants to price cups at 1 dollar so they raise enough money for the animal shelter. Which summary captures both sides fairly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-state-both-sides-show", title: "Say what each side wants: show what you know",
     skillId: S_aivoSel3StateBothSides, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-state-both-sides","rubric-cards","help-cards"],
@@ -1225,10 +1052,8 @@ const activities: Activity[] = [
   }, [
     "During music class, Owen wants to practice the loud drum beat right away so he learns the rhythm, while Clara wants two quiet minutes to read the sheet music first. Which pair of sentences names what each classmate hopes for? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During music class, Owen wants to practice the loud drum beat right away so he learns the rhythm, while Clara wants two quiet minutes to read the sheet music first. Which pair of sentences names what each classmate hopes for? Answer with a single key word, number, tap, or card choice.",
-    "During music class, Owen wants to practice the loud drum beat right away so he learns the rhythm, while Clara wants two quiet minutes to read the sheet music first. Which pair of sentences names what each classmate hopes for? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-perspective story cards, double-speech-bubble graphic organizer, and detail highlight strips on the desk, during music class, Owen wants to practice the loud drum beat right away so he learns the rhythm, while Clara wants two quiet minutes to read the sheet music first. Which pair of sentences names what each classmate hopes for? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-instruction", title: "Try my strategy first: worked example",
     skillId: S_aivoSel3TryStrategyFirst, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-try-strategy-first","steps"],
@@ -1236,10 +1061,8 @@ const activities: Activity[] = [
   }, [
     "When frustration or worry hits, trusted adults are always in your corner—and you also have tools you can try right away yourself! Trying a self-chosen strategy first means picking one calm-down tool from your own card (like four-count breathing, wall push-ups, sipping water, or doodling for two minutes), giving it a real try, and then reporting whether it helped using words, a number scale, or a symbol card. If the feeling still feels too big afterward, asking an adult is your smart next move. Follow the worked example step by step; replay or pause any part before continuing.",
     "When frustration or worry hits, trusted adults are always in your corner—and you also have tools you can try right away yourself! Trying a self-chosen strategy first means picking one calm-down tool from your own card (like four-count breathing, wall push-ups, sipping water, or doodling for two minutes), giving it a real try, and then reporting whether it helped using words, a number scale, or a symbol card. If the feeling still feels too big afterward, asking an adult is your smart next move. Listen or read along; use a key word, tap, or card when ready.",
-    "When frustration or worry hits, trusted adults are always in your corner—and you also have tools you can try right away yourself! Trying a self-chosen strategy first means picking one calm-down tool from your own card (like four-count breathing, wall push-ups, sipping water, or doodling for two minutes), giving it a real try, and then reporting whether it helped using words, a number scale, or a symbol card. If the feeling still feels too big afterward, asking an adult is your smart next move. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale mirroring the lesson board while reading aloud; no response is required yet. Say: When frustration or worry hits, trusted adults are always in your corner—and you also have tools you can try right away yourself! Trying a self-chosen strategy first means picking one calm-down tool from your own card (like four-count breathing, wall push-ups, sipping water, or doodling for two minutes), giving it a real try, and then reporting whether it helped using words, a number scale, or a symbol card. If the feeling still feels too big afterward, asking an adult is your smart next move.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-guided", title: "Try my strategy first: guided practice",
     skillId: S_aivoSel3TryStrategyFirst, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-try-strategy-first","steps"],
@@ -1248,10 +1071,8 @@ const activities: Activity[] = [
   }, [
     "During math centers, Aria's fraction tiles keep sliding apart and she feels tears starting. Her personal card lists 'five slow belly breaths' and 'ask teacher for backup.' What should Aria try first? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During math centers, Aria's fraction tiles keep sliding apart and she feels tears starting. Her personal card lists 'five slow belly breaths' and 'ask teacher for backup.' What should Aria try first? Answer with a single key word, number, tap, or card choice.",
-    "During math centers, Aria's fraction tiles keep sliding apart and she feels tears starting. Her personal card lists 'five slow belly breaths' and 'ask teacher for backup.' What should Aria try first? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, during math centers, Aria's fraction tiles keep sliding apart and she feels tears starting. Her personal card lists 'five slow belly breaths' and 'ask teacher for backup.' What should Aria try first? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-independent", title: "Try my strategy first: independent check",
     skillId: S_aivoSel3TryStrategyFirst, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-try-strategy-first"],
@@ -1261,10 +1082,8 @@ const activities: Activity[] = [
   }, [
     "Devon feels overwhelmed after missing three spelling words in a row, so he tries his chosen strategy—stretching his shoulders and taking three slow breaths—before raising his hand. Afterward, his chest still feels tight. What is his next move? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Devon feels overwhelmed after missing three spelling words in a row, so he tries his chosen strategy—stretching his shoulders and taking three slow breaths—before raising his hand. Afterward, his chest still feels tight. What is his next move? Answer with a single key word, number, tap, or card choice.",
-    "Devon feels overwhelmed after missing three spelling words in a row, so he tries his chosen strategy—stretching his shoulders and taking three slow breaths—before raising his hand. Afterward, his chest still feels tight. What is his next move? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, devon feels overwhelmed after missing three spelling words in a row, so he tries his chosen strategy—stretching his shoulders and taking three slow breaths—before raising his hand. Afterward, his chest still feels tight. What is his next move? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-match", title: "Try my strategy first: sort and match",
     skillId: S_aivoSel3TryStrategyFirst, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-try-strategy-first"],
@@ -1279,10 +1098,8 @@ const activities: Activity[] = [
   }, [
     "Match each step of 'Try My Strategy First' with what the student does in that moment. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each step of 'Try My Strategy First' with what the student does in that moment. Tap, slide, or name each matching pair.",
-    "Match each step of 'Try My Strategy First' with what the student does in that moment. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, match each step of 'Try My Strategy First' with what the student does in that moment. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-check", title: "Try my strategy first: formative check",
     skillId: S_aivoSel3TryStrategyFirst, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-try-strategy-first","rubric-cards"],
@@ -1292,10 +1109,8 @@ const activities: Activity[] = [
   }, [
     "After a noisy indoor recess leaves him tense, Malik uses his chosen wall-push stretch for one minute, then taps 'Helped a lot' on his check-in card. Why does reporting how the tool worked matter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After a noisy indoor recess leaves him tense, Malik uses his chosen wall-push stretch for one minute, then taps 'Helped a lot' on his check-in card. Why does reporting how the tool worked matter? Answer with a single key word, number, tap, or card choice.",
-    "After a noisy indoor recess leaves him tense, Malik uses his chosen wall-push stretch for one minute, then taps 'Helped a lot' on his check-in card. Why does reporting how the tool worked matter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, after a noisy indoor recess leaves him tense, Malik uses his chosen wall-push stretch for one minute, then taps 'Helped a lot' on his check-in card. Why does reporting how the tool worked matter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-reteach", title: "Try my strategy first: another way in",
     skillId: S_aivoSel3TryStrategyFirst, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-try-strategy-first","steps"],
@@ -1303,10 +1118,8 @@ const activities: Activity[] = [
   }, [
     "Picture your calm-down tools like a small desk toolkit, with trusted adults standing nearby as your safety net. When a bumpy feeling shows up: first, pick ONE tool you already know works for you. Second, give it a genuine try for a minute or two. Third, check your gauge and report—did it help a lot, a little, or not yet? If 'not yet,' call in your adult backup with pride because you tried first. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture your calm-down tools like a small desk toolkit, with trusted adults standing nearby as your safety net. When a bumpy feeling shows up: first, pick ONE tool you already know works for you. Second, give it a genuine try for a minute or two. Third, check your gauge and report—did it help a lot, a little, or not yet? If 'not yet,' call in your adult backup with pride because you tried first. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture your calm-down tools like a small desk toolkit, with trusted adults standing nearby as your safety net. When a bumpy feeling shows up: first, pick ONE tool you already know works for you. Second, give it a genuine try for a minute or two. Third, check your gauge and report—did it help a lot, a little, or not yet? If 'not yet,' call in your adult backup with pride because you tried first. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale mirroring the lesson board while reading aloud; no response is required yet. Say: Picture your calm-down tools like a small desk toolkit, with trusted adults standing nearby as your safety net. When a bumpy feeling shows up: first, pick ONE tool you already know works for you. Second, give it a genuine try for a minute or two. Third, check your gauge and report—did it help a lot, a little, or not yet? If 'not yet,' call in your adult backup with pride because you tried first.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-transfer", title: "Try my strategy first: at swimming lessons",
     skillId: S_aivoSel3TryStrategyFirst, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -1317,10 +1130,8 @@ const activities: Activity[] = [
   }, [
     "At community pool lessons, Maya feels nervous right before jumping into the deep end for the first time. Which move uses 'Try My Strategy First'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At community pool lessons, Maya feels nervous right before jumping into the deep end for the first time. Which move uses 'Try My Strategy First'? Answer with a single key word, number, tap, or card choice.",
-    "At community pool lessons, Maya feels nervous right before jumping into the deep end for the first time. Which move uses 'Try My Strategy First'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, at community pool lessons, Maya feels nervous right before jumping into the deep end for the first time. Which move uses 'Try My Strategy First'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-try-strategy-first-show", title: "Try my strategy first: show what you know",
     skillId: S_aivoSel3TryStrategyFirst, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-try-strategy-first","rubric-cards","help-cards"],
@@ -1331,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "While writing a rough draft, Noah gets stuck on his opening sentence and feels frustration climbing. Which sequence shows trying a self-chosen strategy first and reporting the result? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While writing a rough draft, Noah gets stuck on his opening sentence and feels frustration climbing. Which sequence shows trying a self-chosen strategy first and reporting the result? Answer with a single key word, number, tap, or card choice.",
-    "While writing a rough draft, Noah gets stuck on his opening sentence and feels frustration climbing. Which sequence shows trying a self-chosen strategy first and reporting the result? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful personal calm-down choice card, five-step strategy strip, and did-it-help check-in scale on the desk, while writing a rough draft, Noah gets stuck on his opening sentence and feels frustration climbing. Which sequence shows trying a self-chosen strategy first and reporting the result? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-instruction", title: "Feel two things at once: worked example",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once","steps"],
@@ -1342,10 +1151,8 @@ const activities: Activity[] = [
   }, [
     "Can you feel excited and nervous at the exact same minute? Absolutely! Humans hold two feelings at once all the time—like feeling proud you finished third grade's science fair board AND a little sad that the fun project is over, or thrilled for a field trip AND butterflies-nervous about riding a big coach bus. Feeling two mixed emotions does not mean you are confused; it means one real event has more than one part that matters to you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Can you feel excited and nervous at the exact same minute? Absolutely! Humans hold two feelings at once all the time—like feeling proud you finished third grade's science fair board AND a little sad that the fun project is over, or thrilled for a field trip AND butterflies-nervous about riding a big coach bus. Feeling two mixed emotions does not mean you are confused; it means one real event has more than one part that matters to you. Listen or read along; use a key word, tap, or card when ready.",
-    "Can you feel excited and nervous at the exact same minute? Absolutely! Humans hold two feelings at once all the time—like feeling proud you finished third grade's science fair board AND a little sad that the fun project is over, or thrilled for a field trip AND butterflies-nervous about riding a big coach bus. Feeling two mixed emotions does not mean you are confused; it means one real event has more than one part that matters to you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips mirroring the lesson board while reading aloud; no response is required yet. Say: Can you feel excited and nervous at the exact same minute? Absolutely! Humans hold two feelings at once all the time—like feeling proud you finished third grade's science fair board AND a little sad that the fun project is over, or thrilled for a field trip AND butterflies-nervous about riding a big coach bus. Feeling two mixed emotions does not mean you are confused; it means one real event has more than one part that matters to you.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-guided", title: "Feel two things at once: guided practice",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once","steps"],
@@ -1354,10 +1161,8 @@ const activities: Activity[] = [
   }, [
     "Tomorrow is the class trip to the planetarium. Tessa keeps smiling about seeing Saturn's rings, yet she also asks twice how dark the dome theater gets. Which two feelings are happening together for Tessa? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Tomorrow is the class trip to the planetarium. Tessa keeps smiling about seeing Saturn's rings, yet she also asks twice how dark the dome theater gets. Which two feelings are happening together for Tessa? Answer with a single key word, number, tap, or card choice.",
-    "Tomorrow is the class trip to the planetarium. Tessa keeps smiling about seeing Saturn's rings, yet she also asks twice how dark the dome theater gets. Which two feelings are happening together for Tessa? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, tomorrow is the class trip to the planetarium. Tessa keeps smiling about seeing Saturn's rings, yet she also asks twice how dark the dome theater gets. Which two feelings are happening together for Tessa? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-independent", title: "Feel two things at once: independent check",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once"],
@@ -1367,10 +1172,8 @@ const activities: Activity[] = [
   }, [
     "Carlos's best friend just won first place in the school art contest while Carlos won an honorable mention. Carlos hugs his friend warmly and also feels a small lump in his throat. What two feelings fit Carlos's clues? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Carlos's best friend just won first place in the school art contest while Carlos won an honorable mention. Carlos hugs his friend warmly and also feels a small lump in his throat. What two feelings fit Carlos's clues? Answer with a single key word, number, tap, or card choice.",
-    "Carlos's best friend just won first place in the school art contest while Carlos won an honorable mention. Carlos hugs his friend warmly and also feels a small lump in his throat. What two feelings fit Carlos's clues? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, carlos's best friend just won first place in the school art contest while Carlos won an honorable mention. Carlos hugs his friend warmly and also feels a small lump in his throat. What two feelings fit Carlos's clues? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-match", title: "Feel two things at once: sort and match",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once"],
@@ -1385,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Pair each everyday upper-elementary moment with the two mixed feelings it could naturally bring. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each everyday upper-elementary moment with the two mixed feelings it could naturally bring. Tap, slide, or name each matching pair.",
-    "Pair each everyday upper-elementary moment with the two mixed feelings it could naturally bring. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, pair each everyday upper-elementary moment with the two mixed feelings it could naturally bring. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-check", title: "Feel two things at once: formative check",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once","rubric-cards"],
@@ -1398,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "During morning meeting, Eli says he feels both relieved and sad on the last day of soccer season. A classmate says, 'You have to pick one—either happy or sad!' How would Harmony explain Eli's feelings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During morning meeting, Eli says he feels both relieved and sad on the last day of soccer season. A classmate says, 'You have to pick one—either happy or sad!' How would Harmony explain Eli's feelings? Answer with a single key word, number, tap, or card choice.",
-    "During morning meeting, Eli says he feels both relieved and sad on the last day of soccer season. A classmate says, 'You have to pick one—either happy or sad!' How would Harmony explain Eli's feelings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, during morning meeting, Eli says he feels both relieved and sad on the last day of soccer season. A classmate says, 'You have to pick one—either happy or sad!' How would Harmony explain Eli's feelings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-reteach", title: "Feel two things at once: another way in",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once","steps"],
@@ -1409,10 +1208,8 @@ const activities: Activity[] = [
   }, [
     "Imagine holding two different colored marbles in the same palm—both fit at once without canceling each other out! Put one event card in the center of your mat, then place two feeling cards beside it. Next to each feeling card, point to the clue that explains why it is there: 'I feel ___ because of this part, AND I feel ___ because of that part.' Both belong. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine holding two different colored marbles in the same palm—both fit at once without canceling each other out! Put one event card in the center of your mat, then place two feeling cards beside it. Next to each feeling card, point to the clue that explains why it is there: 'I feel ___ because of this part, AND I feel ___ because of that part.' Both belong. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine holding two different colored marbles in the same palm—both fit at once without canceling each other out! Put one event card in the center of your mat, then place two feeling cards beside it. Next to each feeling card, point to the clue that explains why it is there: 'I feel ___ because of this part, AND I feel ___ because of that part.' Both belong. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine holding two different colored marbles in the same palm—both fit at once without canceling each other out! Put one event card in the center of your mat, then place two feeling cards beside it. Next to each feeling card, point to the clue that explains why it is there: 'I feel ___ because of this part, AND I feel ___ because of that part.' Both belong.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-transfer", title: "Feel two things at once: getting a new pet at home",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -1423,10 +1220,8 @@ const activities: Activity[] = [
   }, [
     "Priya's family adopts a lively shelter puppy. Priya beams while teaching the puppy to sit, yet worries when the puppy chews near her favorite sneakers. Which pair describes Priya's mixed feelings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Priya's family adopts a lively shelter puppy. Priya beams while teaching the puppy to sit, yet worries when the puppy chews near her favorite sneakers. Which pair describes Priya's mixed feelings? Answer with a single key word, number, tap, or card choice.",
-    "Priya's family adopts a lively shelter puppy. Priya beams while teaching the puppy to sit, yet worries when the puppy chews near her favorite sneakers. Which pair describes Priya's mixed feelings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, priya's family adopts a lively shelter puppy. Priya beams while teaching the puppy to sit, yet worries when the puppy chews near her favorite sneakers. Which pair describes Priya's mixed feelings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-feelings-at-once-show", title: "Feel two things at once: show what you know",
     skillId: S_aivoSel3TwoFeelingsAtOnce, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-feelings-at-once","rubric-cards","help-cards"],
@@ -1437,10 +1232,8 @@ const activities: Activity[] = [
   }, [
     "Before performing a short poem in front of families, Amir smiles at his parents in the front row while his hands shake holding his index card. Which choice spots both feelings and links each to its clue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before performing a short poem in front of families, Amir smiles at his parents in the front row while his hands shake holding his index card. Which choice spots both feelings and links each to its clue? Answer with a single key word, number, tap, or card choice.",
-    "Before performing a short poem in front of families, Amir smiles at his parents in the front row while his hands shake holding his index card. Which choice spots both feelings and links each to its clue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scenario event cards, dual feeling-card mat, and clue-connector strips on the desk, before performing a short poem in front of families, Amir smiles at his parents in the front row while his hands shake holding his index card. Which choice spots both feelings and links each to its clue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-instruction", title: "Think of two ways first: worked example",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-solutions-first","steps"],
@@ -1448,10 +1241,8 @@ const activities: Activity[] = [
   }, [
     "When a problem pops up, our very first idea jumps out fast—and sometimes that first idea is not our strongest one! Holding your first idea until you brainstorm at least a second real solution turns a quick reaction into a thoughtful choice. On your Two-Options Mat, write or place Solution A on the left, think up a different Solution B on the right, compare how each works, and pick the better fit with one clear reason. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a problem pops up, our very first idea jumps out fast—and sometimes that first idea is not our strongest one! Holding your first idea until you brainstorm at least a second real solution turns a quick reaction into a thoughtful choice. On your Two-Options Mat, write or place Solution A on the left, think up a different Solution B on the right, compare how each works, and pick the better fit with one clear reason. Listen or read along; use a key word, tap, or card when ready.",
-    "When a problem pops up, our very first idea jumps out fast—and sometimes that first idea is not our strongest one! Holding your first idea until you brainstorm at least a second real solution turns a quick reaction into a thoughtful choice. On your Two-Options Mat, write or place Solution A on the left, think up a different Solution B on the right, compare how each works, and pick the better fit with one clear reason. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-options planning mat, problem scenario cards, and choice-reason markers mirroring the lesson board while reading aloud; no response is required yet. Say: When a problem pops up, our very first idea jumps out fast—and sometimes that first idea is not our strongest one! Holding your first idea until you brainstorm at least a second real solution turns a quick reaction into a thoughtful choice. On your Two-Options Mat, write or place Solution A on the left, think up a different Solution B on the right, compare how each works, and pick the better fit with one clear reason.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-guided", title: "Think of two ways first: guided practice",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-solutions-first","steps"],
@@ -1460,10 +1251,8 @@ const activities: Activity[] = [
   }, [
     "Two classmates both want the single pair of left-handed scissors at the exact same moment during a craft project. Maya's first idea is 'Let me use them first since I got here first.' Before choosing, what should Maya do next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two classmates both want the single pair of left-handed scissors at the exact same moment during a craft project. Maya's first idea is 'Let me use them first since I got here first.' Before choosing, what should Maya do next? Answer with a single key word, number, tap, or card choice.",
-    "Two classmates both want the single pair of left-handed scissors at the exact same moment during a craft project. Maya's first idea is 'Let me use them first since I got here first.' Before choosing, what should Maya do next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, two classmates both want the single pair of left-handed scissors at the exact same moment during a craft project. Maya's first idea is 'Let me use them first since I got here first.' Before choosing, what should Maya do next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-independent", title: "Think of two ways first: independent check",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-solutions-first"],
@@ -1473,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Owen realizes he left his reading log at home right before morning check-in. His first idea is to skip telling his teacher and hope nobody notices. Which second solution creates a strong real comparison? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Owen realizes he left his reading log at home right before morning check-in. His first idea is to skip telling his teacher and hope nobody notices. Which second solution creates a strong real comparison? Answer with a single key word, number, tap, or card choice.",
-    "Owen realizes he left his reading log at home right before morning check-in. His first idea is to skip telling his teacher and hope nobody notices. Which second solution creates a strong real comparison? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, owen realizes he left his reading log at home right before morning check-in. His first idea is to skip telling his teacher and hope nobody notices. Which second solution creates a strong real comparison? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-match", title: "Think of two ways first: sort and match",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-solutions-first"],
@@ -1491,10 +1278,8 @@ const activities: Activity[] = [
   }, [
     "Match each everyday problem to a pair of two distinct, workable solutions. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each everyday problem to a pair of two distinct, workable solutions. Tap, slide, or name each matching pair.",
-    "Match each everyday problem to a pair of two distinct, workable solutions. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, match each everyday problem to a pair of two distinct, workable solutions. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-check", title: "Think of two ways first: formative check",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-solutions-first","rubric-cards"],
@@ -1504,10 +1289,8 @@ const activities: Activity[] = [
   }, [
     "Elena wants to repair a ripped library book page. She brainstorms two ideas: Option A is taping it herself with thick masking tape; Option B is bringing it to the librarian who has clear book-mending tape. Why was coming up with Option B valuable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Elena wants to repair a ripped library book page. She brainstorms two ideas: Option A is taping it herself with thick masking tape; Option B is bringing it to the librarian who has clear book-mending tape. Why was coming up with Option B valuable? Answer with a single key word, number, tap, or card choice.",
-    "Elena wants to repair a ripped library book page. She brainstorms two ideas: Option A is taping it herself with thick masking tape; Option B is bringing it to the librarian who has clear book-mending tape. Why was coming up with Option B valuable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, elena wants to repair a ripped library book page. She brainstorms two ideas: Option A is taping it herself with thick masking tape; Option B is bringing it to the librarian who has clear book-mending tape. Why was coming up with Option B valuable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-reteach", title: "Think of two ways first: another way in",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-sel-3-two-solutions-first","steps"],
@@ -1515,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Train your brain with the 'Park One, Build Two' rule. When a problem lands in front of you, park your very first solution in Box 1—do not act on it yet! Ask yourself, 'What is a totally different way to solve this?' and fill Box 2. Now you have a real choice: compare Box 1 and Box 2, circle the winner, and name one clear reason it came out ahead. Follow the worked example step by step; replay or pause any part before continuing.",
     "Train your brain with the 'Park One, Build Two' rule. When a problem lands in front of you, park your very first solution in Box 1—do not act on it yet! Ask yourself, 'What is a totally different way to solve this?' and fill Box 2. Now you have a real choice: compare Box 1 and Box 2, circle the winner, and name one clear reason it came out ahead. Listen or read along; use a key word, tap, or card when ready.",
-    "Train your brain with the 'Park One, Build Two' rule. When a problem lands in front of you, park your very first solution in Box 1—do not act on it yet! Ask yourself, 'What is a totally different way to solve this?' and fill Box 2. Now you have a real choice: compare Box 1 and Box 2, circle the winner, and name one clear reason it came out ahead. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-options planning mat, problem scenario cards, and choice-reason markers mirroring the lesson board while reading aloud; no response is required yet. Say: Train your brain with the 'Park One, Build Two' rule. When a problem lands in front of you, park your very first solution in Box 1—do not act on it yet! Ask yourself, 'What is a totally different way to solve this?' and fill Box 2. Now you have a real choice: compare Box 1 and Box 2, circle the winner, and name one clear reason it came out ahead.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-transfer", title: "Think of two ways first: planning an indoor rainy playdate",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:sel-g3-transfer","band:3-5"],
@@ -1529,10 +1310,8 @@ const activities: Activity[] = [
   }, [
     "Sam invited his friend Devon over to ride scooters, but a thunderstorm starts just before Devon arrives. Sam's first idea is watching videos all afternoon. Which second idea gives Sam two genuine options to compare? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Sam invited his friend Devon over to ride scooters, but a thunderstorm starts just before Devon arrives. Sam's first idea is watching videos all afternoon. Which second idea gives Sam two genuine options to compare? Answer with a single key word, number, tap, or card choice.",
-    "Sam invited his friend Devon over to ride scooters, but a thunderstorm starts just before Devon arrives. Sam's first idea is watching videos all afternoon. Which second idea gives Sam two genuine options to compare? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, sam invited his friend Devon over to ride scooters, but a thunderstorm starts just before Devon arrives. Sam's first idea is watching videos all afternoon. Which second idea gives Sam two genuine options to compare? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
-  remActivity({
+  ], "3-5", "sel-g3", unclaimedLevels),
+  remWaveActivity({
     id: "sel-g3-aivo-sel-3-two-solutions-first-show", title: "Think of two ways first: show what you know",
     skillId: S_aivoSel3TwoSolutionsFirst, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-sel-3-two-solutions-first","rubric-cards","help-cards"],
@@ -1543,9 +1322,7 @@ const activities: Activity[] = [
   }, [
     "Two partners disagree on whether to illustrate their animal report with hand drawings or printed photos. Which approach demonstrates generating two solutions before picking one? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two partners disagree on whether to illustrate their animal report with hand drawings or printed photos. Which approach demonstrates generating two solutions before picking one? Answer with a single key word, number, tap, or card choice.",
-    "Two partners disagree on whether to illustrate their animal report with hand drawings or printed photos. Which approach demonstrates generating two solutions before picking one? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-options planning mat, problem scenario cards, and choice-reason markers on the desk, two partners disagree on whether to illustrate their animal report with hand drawings or printed photos. Which approach demonstrates generating two solutions before picking one? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "sel-g3"),
+  ], "3-5", "sel-g3", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1565,7 +1342,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Social-Emotional Learning · Grade 3 · Skill Lessons · Fall 2026", "3-5", "partner listening cards, sentence-frame strips, and desk signal tokens; apology sentence-frame strips, scenario cards, and repair action cards; school location photo cards, expectation sorting mat, and setting rule strips"),
+  levelAdaptations: remWaveLevelAdaptations("Social-Emotional Learning · Grade 3 · Skill Lessons · Fall 2026", "3-5", "partner listening cards, sentence-frame strips, and desk signal tokens; apology sentence-frame strips, scenario cards, and repair action cards; school location photo cards, expectation sorting mat, and setting rule strips", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

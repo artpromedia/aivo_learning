@@ -12,6 +12,13 @@ import { auditEvents, appendAudit } from "@aivo/db";
 import { commsRouteLog } from "./route-log.js";
 
 export type CommsAuditEventType =
+  | "SAFETY_EXCERPT_READ"
+  | "SAFETY_EXCERPT_LIST_READ"
+  | "SAFETY_RECORD_DESTRUCTION_REQUESTED"
+  | "SAFETY_RECORD_MODERATOR_DECISION"
+  // 0510: a custodian kept an abuse disclosure past its decision date, with a review date.
+  | "SAFETY_RECORD_KEEP_DECISION"
+  | "SAFETY_RECORD_REQUEST_SUBMITTED"
   | "NOTIFICATION_QUEUED"
   | "NOTIFICATION_SENT"
   | "NOTIFICATION_FAILED"
@@ -51,6 +58,7 @@ export interface EmitCommsAuditInput {
   tenantId: string | null;
   learnerId?: string | null;
   userId?: string | null;
+  resourceType?: string;
   resourceId?: string | null;
   details?: Record<string, unknown>;
 }
@@ -71,7 +79,7 @@ export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<boolea
       eventType: input.eventType === "NOTIFICATION_SENT" && ["queued", "deferred"].includes(String(input.details?.status)) ? "NOTIFICATION_QUEUED"
         : input.eventType === "NOTIFICATION_SENT" && input.details?.status === "suppressed" ? "NOTIFICATION_SKIPPED"
         : input.eventType,
-      resourceType: "notification",
+      resourceType: input.resourceType ?? "notification",
       resourceId: input.resourceId ?? null,
       details: {
         learnerId: input.learnerId ?? null,

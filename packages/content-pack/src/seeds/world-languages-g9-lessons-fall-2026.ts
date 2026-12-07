@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-world-languages-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-world-languages-9-solve-everyday-problem", "Work out a fix for a mix-up", "World Languages (Spanish) · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Work out a fix for a mix-up: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities require understanding or use of specific language. An object choice without an authored language cue would not show what the learner understood or communicated."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-instruction", title: "Track a research claim to its source: worked example",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources","steps"],
@@ -73,10 +74,8 @@ const activities: Activity[] = [
   }, [
     "Reading Spanish sources for biology, history, or environmental science adds regional data you might not find in English textbooks alone. To integrate a Spanish finding responsibly into another class, separate two tasks: first, extract the exact claim and numerical detail without exaggerating it ('menos del 1 % del territorio', 'cerca del 10 % de las especies de plantas'); second, attach an explicit attribution naming the organization, publication, date, and page number. Spanish attribution frames such as 'Según el Boletín de Bosques de Niebla (2025, p. 14)...' or 'De acuerdo con el Instituto de Ecología de Xalapa...' let any reader trace your evidence directly back to the original document. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading Spanish sources for biology, history, or environmental science adds regional data you might not find in English textbooks alone. To integrate a Spanish finding responsibly into another class, separate two tasks: first, extract the exact claim and numerical detail without exaggerating it ('menos del 1 % del territorio', 'cerca del 10 % de las especies de plantas'); second, attach an explicit attribution naming the organization, publication, date, and page number. Spanish attribution frames such as 'Según el Boletín de Bosques de Niebla (2025, p. 14)...' or 'De acuerdo con el Instituto de Ecología de Xalapa...' let any reader trace your evidence directly back to the original document. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading Spanish sources for biology, history, or environmental science adds regional data you might not find in English textbooks alone. To integrate a Spanish finding responsibly into another class, separate two tasks: first, extract the exact claim and numerical detail without exaggerating it ('menos del 1 % del territorio', 'cerca del 10 % de las especies de plantas'); second, attach an explicit attribution naming the organization, publication, date, and page number. Spanish attribution frames such as 'Según el Boletín de Bosques de Niebla (2025, p. 14)...' or 'De acuerdo con el Instituto de Ecología de Xalapa...' let any reader trace your evidence directly back to the original document. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Reading Spanish sources for biology, history, or environmental science adds regional data you might not find in English textbooks alone. To integrate a Spanish finding responsibly into another class, separate two tasks: first, extract the exact claim and numerical detail without exaggerating it ('menos del 1 % del territorio', 'cerca del 10 % de las especies de plantas'); second, attach an explicit attribution naming the organization, publication, date, and page number. Spanish attribution frames such as 'Según el Boletín de Bosques de Niebla (2025, p. 14)...' or 'De acuerdo con el Instituto de Ecología de Xalapa...' let any reader trace your evidence directly back to the original document.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-guided", title: "Track a research claim to its source: guided practice",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources","steps"],
@@ -86,10 +85,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a ninth-grade biology brief on watershed ecology using the Xalapa cloud-forest bulletin above. Which entry accurately brings a finding from the Spanish source into your notes with traceable attribution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing a ninth-grade biology brief on watershed ecology using the Xalapa cloud-forest bulletin above. Which entry accurately brings a finding from the Spanish source into your notes with traceable attribution? Answer with a single key word, number, tap, or card choice.",
-    "You are writing a ninth-grade biology brief on watershed ecology using the Xalapa cloud-forest bulletin above. Which entry accurately brings a finding from the Spanish source into your notes with traceable attribution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, you are writing a ninth-grade biology brief on watershed ecology using the Xalapa cloud-forest bulletin above. Which entry accurately brings a finding from the Spanish source into your notes with traceable attribution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-independent", title: "Track a research claim to its source: independent check",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wants to verify your Spanish evidence about plant diversity in Veracruz before adding it to a shared Earth-science slide deck. Which Spanish citation sentence reports the bulletin's data faithfully and identifies where it came from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wants to verify your Spanish evidence about plant diversity in Veracruz before adding it to a shared Earth-science slide deck. Which Spanish citation sentence reports the bulletin's data faithfully and identifies where it came from? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wants to verify your Spanish evidence about plant diversity in Veracruz before adding it to a shared Earth-science slide deck. Which Spanish citation sentence reports the bulletin's data faithfully and identifies where it came from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, a classmate wants to verify your Spanish evidence about plant diversity in Veracruz before adding it to a shared Earth-science slide deck. Which Spanish citation sentence reports the bulletin's data faithfully and identifies where it came from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-match", title: "Track a research claim to its source: sort and match",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Match each excerpt from a bilingual research log to the citation or verification element it supplies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each excerpt from a bilingual research log to the citation or verification element it supplies. Tap, slide, or name each matching pair.",
-    "Match each excerpt from a bilingual research log to the citation or verification element it supplies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, match each excerpt from a bilingual research log to the citation or verification element it supplies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-check", title: "Track a research claim to its source: formative check",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources","rubric-cards"],
@@ -133,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "For a world-history report on Andean engineering, you consult a Spanish museum guide: 'Museo Inka del Cusco (2024, p. 9): Los andenes agrícolas regulaban la temperatura del suelo y evitaban la erosión en pendientes pronunciadas.' Which draft footnote preserves both accuracy and traceability? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For a world-history report on Andean engineering, you consult a Spanish museum guide: 'Museo Inka del Cusco (2024, p. 9): Los andenes agrícolas regulaban la temperatura del suelo y evitaban la erosión en pendientes pronunciadas.' Which draft footnote preserves both accuracy and traceability? Answer with a single key word, number, tap, or card choice.",
-    "For a world-history report on Andean engineering, you consult a Spanish museum guide: 'Museo Inka del Cusco (2024, p. 9): Los andenes agrícolas regulaban la temperatura del suelo y evitaban la erosión en pendientes pronunciadas.' Which draft footnote preserves both accuracy and traceability? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, for a world-history report on Andean engineering, you consult a Spanish museum guide: 'Museo Inka del Cusco (2024, p. 9): Los andenes agrícolas regulaban la temperatura del suelo y evitaban la erosión en pendientes pronunciadas.' Which draft footnote preserves both accuracy and traceability? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-reteach", title: "Track a research claim to its source: another way in",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources","steps"],
@@ -145,10 +136,8 @@ const activities: Activity[] = [
   }, [
     "Treat every Spanish cross-curricular fact like a tagged lab specimen with two labels stuck together: Label A holds the exact fact in plain words (keep qualifiers like 'menos del 1 %' or 'hasta una cuarta parte' intact), and Label B holds the trail back to the source (who published it, document title, year, and page or section). When you copy only Label A into a science or history essay, your reader cannot check your evidence; when you pair both labels using 'Según...' or a parenthetical citation, your Spanish research strengthens work across every subject. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every Spanish cross-curricular fact like a tagged lab specimen with two labels stuck together: Label A holds the exact fact in plain words (keep qualifiers like 'menos del 1 %' or 'hasta una cuarta parte' intact), and Label B holds the trail back to the source (who published it, document title, year, and page or section). When you copy only Label A into a science or history essay, your reader cannot check your evidence; when you pair both labels using 'Según...' or a parenthetical citation, your Spanish research strengthens work across every subject. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every Spanish cross-curricular fact like a tagged lab specimen with two labels stuck together: Label A holds the exact fact in plain words (keep qualifiers like 'menos del 1 %' or 'hasta una cuarta parte' intact), and Label B holds the trail back to the source (who published it, document title, year, and page or section). When you copy only Label A into a science or history essay, your reader cannot check your evidence; when you pair both labels using 'Según...' or a parenthetical citation, your Spanish research strengthens work across every subject. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every Spanish cross-curricular fact like a tagged lab specimen with two labels stuck together: Label A holds the exact fact in plain words (keep qualifiers like 'menos del 1 %' or 'hasta una cuarta parte' intact), and Label B holds the trail back to the source (who published it, document title, year, and page or section). When you copy only Label A into a science or history essay, your reader cannot check your evidence; when you pair both labels using 'Según...' or a parenthetical citation, your Spanish research strengthens work across every subject.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-transfer", title: "Track a research claim to its source: in a civics climate panel",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "Your civics group researches urban heat islands and reads a Spanish municipal report: 'Ayuntamiento de Sevilla, Plan de Sombras Urbanas, 2024, sección 3: La instalación de toldos textiles y arbolado redujo la temperatura superficial en plazas céntricas hasta 4 °C durante julio.' Which speaking card cites the source cleanly for the panel? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your civics group researches urban heat islands and reads a Spanish municipal report: 'Ayuntamiento de Sevilla, Plan de Sombras Urbanas, 2024, sección 3: La instalación de toldos textiles y arbolado redujo la temperatura superficial en plazas céntricas hasta 4 °C durante julio.' Which speaking card cites the source cleanly for the panel? Answer with a single key word, number, tap, or card choice.",
-    "Your civics group researches urban heat islands and reads a Spanish municipal report: 'Ayuntamiento de Sevilla, Plan de Sombras Urbanas, 2024, sección 3: La instalación de toldos textiles y arbolado redujo la temperatura superficial en plazas céntricas hasta 4 °C durante julio.' Which speaking card cites the source cleanly for the panel? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, your civics group researches urban heat islands and reads a Spanish municipal report: 'Ayuntamiento de Sevilla, Plan de Sombras Urbanas, 2024, sección 3: La instalación de toldos textiles y arbolado redujo la temperatura superficial en plazas céntricas hasta 4 °C durante julio.' Which speaking card cites the source cleanly for the panel? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-cite-crosscurricular-sources-show", title: "Track a research claim to its source: show what you know",
     skillId: S_aivoWorldLanguages9CiteCrosscurricularSources, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-cite-crosscurricular-sources","rubric-cards","help-cards"],
@@ -175,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "For an astronomy poster, you read an article from Chile: 'Observatorio Alma, Atacama, Guía Educativa 2025, p. 6: La altitud de 5,000 metros y la baja humedad del llano de Chajnantor permiten captar ondas milimétricas con mínima interferencia atmosférica.' Which summary best integrates and attributes this Spanish source? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For an astronomy poster, you read an article from Chile: 'Observatorio Alma, Atacama, Guía Educativa 2025, p. 6: La altitud de 5,000 metros y la baja humedad del llano de Chajnantor permiten captar ondas milimétricas con mínima interferencia atmosférica.' Which summary best integrates and attributes this Spanish source? Answer with a single key word, number, tap, or card choice.",
-    "For an astronomy poster, you read an article from Chile: 'Observatorio Alma, Atacama, Guía Educativa 2025, p. 6: La altitud de 5,000 metros y la baja humedad del llano de Chajnantor permiten captar ondas milimétricas con mínima interferencia atmosférica.' Which summary best integrates and attributes this Spanish source? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers on the desk, for an astronomy poster, you read an article from Chile: 'Observatorio Alma, Atacama, Guía Educativa 2025, p. 6: La altitud de 5,000 metros y la baja humedad del llano de Chajnantor permiten captar ondas milimétricas con mínima interferencia atmosférica.' Which summary best integrates and attributes this Spanish source? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-instruction", title: "Test a sweeping claim about a community: worked example",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence","steps"],
@@ -187,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Sweeping claims about a country or language community—such as 'Everyone in Mexico lives in a hot desert and eats the exact same food'—collapse millions of lives into one rigid image. In Grade 9 Spanish inquiry, you test stereotypes against attributed accounts from specific places and people. Notice how the three testimonies from Monterrey, San Cristóbal de las Casas, and Mérida show distinct climates, languages (including Indigenous languages like tsotsil alongside Spanish), and regional cuisines. Effective Spanish counter-statements replace absolutes ('todos', 'siempre') with grounded scope words ('en algunas regiones', 'mientras que en Chiapas', 'según testimonios de...') backed by specific evidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sweeping claims about a country or language community—such as 'Everyone in Mexico lives in a hot desert and eats the exact same food'—collapse millions of lives into one rigid image. In Grade 9 Spanish inquiry, you test stereotypes against attributed accounts from specific places and people. Notice how the three testimonies from Monterrey, San Cristóbal de las Casas, and Mérida show distinct climates, languages (including Indigenous languages like tsotsil alongside Spanish), and regional cuisines. Effective Spanish counter-statements replace absolutes ('todos', 'siempre') with grounded scope words ('en algunas regiones', 'mientras que en Chiapas', 'según testimonios de...') backed by specific evidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Sweeping claims about a country or language community—such as 'Everyone in Mexico lives in a hot desert and eats the exact same food'—collapse millions of lives into one rigid image. In Grade 9 Spanish inquiry, you test stereotypes against attributed accounts from specific places and people. Notice how the three testimonies from Monterrey, San Cristóbal de las Casas, and Mérida show distinct climates, languages (including Indigenous languages like tsotsil alongside Spanish), and regional cuisines. Effective Spanish counter-statements replace absolutes ('todos', 'siempre') with grounded scope words ('en algunas regiones', 'mientras que en Chiapas', 'según testimonios de...') backed by specific evidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Sweeping claims about a country or language community—such as 'Everyone in Mexico lives in a hot desert and eats the exact same food'—collapse millions of lives into one rigid image. In Grade 9 Spanish inquiry, you test stereotypes against attributed accounts from specific places and people. Notice how the three testimonies from Monterrey, San Cristóbal de las Casas, and Mérida show distinct climates, languages (including Indigenous languages like tsotsil alongside Spanish), and regional cuisines. Effective Spanish counter-statements replace absolutes ('todos', 'siempre') with grounded scope words ('en algunas regiones', 'mientras que en Chiapas', 'según testimonios de...') backed by specific evidence.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-guided", title: "Test a sweeping claim about a community: guided practice",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence","steps"],
@@ -200,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "Someone claims: 'México entero tiene clima desértico y la gente solo habla español.' Based on the three student accounts from Voces (2025), which response challenges that sweeping claim with direct textual evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Someone claims: 'México entero tiene clima desértico y la gente solo habla español.' Based on the three student accounts from Voces (2025), which response challenges that sweeping claim with direct textual evidence? Answer with a single key word, number, tap, or card choice.",
-    "Someone claims: 'México entero tiene clima desértico y la gente solo habla español.' Based on the three student accounts from Voces (2025), which response challenges that sweeping claim with direct textual evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, someone claims: 'México entero tiene clima desértico y la gente solo habla español.' Based on the three student accounts from Voces (2025), which response challenges that sweeping claim with direct textual evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-independent", title: "Test a sweeping claim about a community: independent check",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence"],
@@ -214,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "Which Spanish sentence uses appropriate scope language and evidence from the three testimonies to revise the claim 'En cada estado de México se come siempre la misma comida tradicional'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which Spanish sentence uses appropriate scope language and evidence from the three testimonies to revise the claim 'En cada estado de México se come siempre la misma comida tradicional'? Answer with a single key word, number, tap, or card choice.",
-    "Which Spanish sentence uses appropriate scope language and evidence from the three testimonies to revise the claim 'En cada estado de México se come siempre la misma comida tradicional'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, which Spanish sentence uses appropriate scope language and evidence from the three testimonies to revise the claim 'En cada estado de México se come siempre la misma comida tradicional'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-match", title: "Test a sweeping claim about a community: sort and match",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence"],
@@ -233,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Spanish statement into whether it makes an unsupported sweeping claim or offers an evidence-based cultural nuance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Spanish statement into whether it makes an unsupported sweeping claim or offers an evidence-based cultural nuance. Tap, slide, or name each matching pair.",
-    "Sort each Spanish statement into whether it makes an unsupported sweeping claim or offers an evidence-based cultural nuance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, sort each Spanish statement into whether it makes an unsupported sweeping claim or offers an evidence-based cultural nuance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-check", title: "Test a sweeping claim about a community: formative check",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence","rubric-cards"],
@@ -247,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "A peer repeats a cliché: 'En España nadie trabaja por la tarde porque todos duermen dos horas de siesta.' You check a 2024 Spanish labor survey from Barcelona and Bilbao showing 68 % of urban workers never take weekday naps due to compact office shifts. Which counter-statement handles the evidence best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A peer repeats a cliché: 'En España nadie trabaja por la tarde porque todos duermen dos horas de siesta.' You check a 2024 Spanish labor survey from Barcelona and Bilbao showing 68 % of urban workers never take weekday naps due to compact office shifts. Which counter-statement handles the evidence best? Answer with a single key word, number, tap, or card choice.",
-    "A peer repeats a cliché: 'En España nadie trabaja por la tarde porque todos duermen dos horas de siesta.' You check a 2024 Spanish labor survey from Barcelona and Bilbao showing 68 % of urban workers never take weekday naps due to compact office shifts. Which counter-statement handles the evidence best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, a peer repeats a cliché: 'En España nadie trabaja por la tarde porque todos duermen dos horas de siesta.' You check a 2024 Spanish labor survey from Barcelona and Bilbao showing 68 % of urban workers never take weekday naps due to compact office shifts. Which counter-statement handles the evidence best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-reteach", title: "Test a sweeping claim about a community: another way in",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence","steps"],
@@ -259,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Use a three-step filter whenever you hear a sweeping claim about a Spanish-speaking community: Step 1 — Spot the absolute word ('todos', 'nadie', 'siempre', 'el país entero'). Step 2 — Check at least two attributed local sources from different cities, age groups, or backgrounds. Step 3 — Rewrite the claim using honest boundary phrases such as 'En ciertas zonas...', 'Aunque algunas familias...', or 'Según testimonios de [ciudad]...'. That moves your writing from stereotype to informed intercultural analysis. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use a three-step filter whenever you hear a sweeping claim about a Spanish-speaking community: Step 1 — Spot the absolute word ('todos', 'nadie', 'siempre', 'el país entero'). Step 2 — Check at least two attributed local sources from different cities, age groups, or backgrounds. Step 3 — Rewrite the claim using honest boundary phrases such as 'En ciertas zonas...', 'Aunque algunas familias...', or 'Según testimonios de [ciudad]...'. That moves your writing from stereotype to informed intercultural analysis. Listen or read along; use a key word, tap, or card when ready.",
-    "Use a three-step filter whenever you hear a sweeping claim about a Spanish-speaking community: Step 1 — Spot the absolute word ('todos', 'nadie', 'siempre', 'el país entero'). Step 2 — Check at least two attributed local sources from different cities, age groups, or backgrounds. Step 3 — Rewrite the claim using honest boundary phrases such as 'En ciertas zonas...', 'Aunque algunas familias...', or 'Según testimonios de [ciudad]...'. That moves your writing from stereotype to informed intercultural analysis. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Use a three-step filter whenever you hear a sweeping claim about a Spanish-speaking community: Step 1 — Spot the absolute word ('todos', 'nadie', 'siempre', 'el país entero'). Step 2 — Check at least two attributed local sources from different cities, age groups, or backgrounds. Step 3 — Rewrite the claim using honest boundary phrases such as 'En ciertas zonas...', 'Aunque algunas familias...', or 'Según testimonios de [ciudad]...'. That moves your writing from stereotype to informed intercultural analysis.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-transfer", title: "Test a sweeping claim about a community: on a student exchange Q&A board",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -274,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A student posting before a virtual exchange with Bogotá, Colombia asks: '¿De verdad hace calor tropical en toda Colombia el año entero?' Using attributed geography notes showing Bogotá sits at 2,640 meters with cool average temperatures around 14 °C while Cartagena on the Caribbean coast averages 28 °C, which reply is most accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student posting before a virtual exchange with Bogotá, Colombia asks: '¿De verdad hace calor tropical en toda Colombia el año entero?' Using attributed geography notes showing Bogotá sits at 2,640 meters with cool average temperatures around 14 °C while Cartagena on the Caribbean coast averages 28 °C, which reply is most accurate? Answer with a single key word, number, tap, or card choice.",
-    "A student posting before a virtual exchange with Bogotá, Colombia asks: '¿De verdad hace calor tropical en toda Colombia el año entero?' Using attributed geography notes showing Bogotá sits at 2,640 meters with cool average temperatures around 14 °C while Cartagena on the Caribbean coast averages 28 °C, which reply is most accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, a student posting before a virtual exchange with Bogotá, Colombia asks: '¿De verdad hace calor tropical en toda Colombia el año entero?' Using attributed geography notes showing Bogotá sits at 2,640 meters with cool average temperatures around 14 °C while Cartagena on the Caribbean coast averages 28 °C, which reply is most accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-correct-stereotypes-evidence-show", title: "Test a sweeping claim about a community: show what you know",
     skillId: S_aivoWorldLanguages9CorrectStereotypesEvidence, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-correct-stereotypes-evidence","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "A poster draft reads: 'Los jóvenes hispanohablantes en Estados Unidos solo escuchan música tradicional antigua en casa.' You have interview notes from three bilingual teens in Chicago's Pilsen neighborhood: Sofía produces indie rock podcasts in Spanish, Diego mixes reguetón and cumbia on synthesizers, and Elena plays classical cello while enjoying her grandfather's boleros. Which revision corrects the draft with evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A poster draft reads: 'Los jóvenes hispanohablantes en Estados Unidos solo escuchan música tradicional antigua en casa.' You have interview notes from three bilingual teens in Chicago's Pilsen neighborhood: Sofía produces indie rock podcasts in Spanish, Diego mixes reguetón and cumbia on synthesizers, and Elena plays classical cello while enjoying her grandfather's boleros. Which revision corrects the draft with evidence? Answer with a single key word, number, tap, or card choice.",
-    "A poster draft reads: 'Los jóvenes hispanohablantes en Estados Unidos solo escuchan música tradicional antigua en casa.' You have interview notes from three bilingual teens in Chicago's Pilsen neighborhood: Sofía produces indie rock podcasts in Spanish, Diego mixes reguetón and cumbia on synthesizers, and Elena plays classical cello while enjoying her grandfather's boleros. Which revision corrects the draft with evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips on the desk, a poster draft reads: 'Los jóvenes hispanohablantes en Estados Unidos solo escuchan música tradicional antigua en casa.' You have interview notes from three bilingual teens in Chicago's Pilsen neighborhood: Sofía produces indie rock podcasts in Spanish, Diego mixes reguetón and cumbia on synthesizers, and Elena plays classical cello while enjoying her grandfather's boleros. Which revision corrects the draft with evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-instruction", title: "Track what changes in a film scene: worked example",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline","steps"],
@@ -301,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Following a Spanish film scene requires tracking both plot events and emotional shifts between characters. Notice how a short scene often hinges on one line of new information that changes a character's attitude or plan. At the start of 'El último autobús', Camila sounds frustrated ('Te dije que saliéramos a las cinco') because she fears missing her art-school interview. When Tomás reveals why he was late—he went back to their grandmother's workshop for her forgotten portfolio ('pasé por el taller de la abuela a recoger tu portafolio original')—stage cues ('se detiene', 'suspira con alivio') and her new verb choice ('todavía podemos tomar el trolebús') show both reconciliation and a revised route. Follow the worked example step by step; replay or pause any part before continuing.",
     "Following a Spanish film scene requires tracking both plot events and emotional shifts between characters. Notice how a short scene often hinges on one line of new information that changes a character's attitude or plan. At the start of 'El último autobús', Camila sounds frustrated ('Te dije que saliéramos a las cinco') because she fears missing her art-school interview. When Tomás reveals why he was late—he went back to their grandmother's workshop for her forgotten portfolio ('pasé por el taller de la abuela a recoger tu portafolio original')—stage cues ('se detiene', 'suspira con alivio') and her new verb choice ('todavía podemos tomar el trolebús') show both reconciliation and a revised route. Listen or read along; use a key word, tap, or card when ready.",
-    "Following a Spanish film scene requires tracking both plot events and emotional shifts between characters. Notice how a short scene often hinges on one line of new information that changes a character's attitude or plan. At the start of 'El último autobús', Camila sounds frustrated ('Te dije que saliéramos a las cinco') because she fears missing her art-school interview. When Tomás reveals why he was late—he went back to their grandmother's workshop for her forgotten portfolio ('pasé por el taller de la abuela a recoger tu portafolio original')—stage cues ('se detiene', 'suspira con alivio') and her new verb choice ('todavía podemos tomar el trolebús') show both reconciliation and a revised route. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards mirroring the lesson board while reading aloud; no response is required yet. Say: Following a Spanish film scene requires tracking both plot events and emotional shifts between characters. Notice how a short scene often hinges on one line of new information that changes a character's attitude or plan. At the start of 'El último autobús', Camila sounds frustrated ('Te dije que saliéramos a las cinco') because she fears missing her art-school interview. When Tomás reveals why he was late—he went back to their grandmother's workshop for her forgotten portfolio ('pasé por el taller de la abuela a recoger tu portafolio original')—stage cues ('se detiene', 'suspira con alivio') and her new verb choice ('todavía podemos tomar el trolebús') show both reconciliation and a revised route.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-guided", title: "Track what changes in a film scene: guided practice",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline","steps"],
@@ -314,10 +281,8 @@ const activities: Activity[] = [
   }, [
     "Read Scene 4 of 'El último autobús' carefully. What reveals the relationship between Camila and Tomás and causes Camila's tone to shift mid-scene? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read Scene 4 of 'El último autobús' carefully. What reveals the relationship between Camila and Tomás and causes Camila's tone to shift mid-scene? Answer with a single key word, number, tap, or card choice.",
-    "Read Scene 4 of 'El último autobús' carefully. What reveals the relationship between Camila and Tomás and causes Camila's tone to shift mid-scene? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, read Scene 4 of 'El último autobús' carefully. What reveals the relationship between Camila and Tomás and causes Camila's tone to shift mid-scene? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-independent", title: "Track what changes in a film scene: independent check",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline"],
@@ -328,10 +293,8 @@ const activities: Activity[] = [
   }, [
     "Why does Camila decide to head toward the avenue trolleybus instead of staying upset at the station? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Camila decide to head toward the avenue trolleybus instead of staying upset at the station? Answer with a single key word, number, tap, or card choice.",
-    "Why does Camila decide to head toward the avenue trolleybus instead of staying upset at the station? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, why does Camila decide to head toward the avenue trolleybus instead of staying upset at the station? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-match", title: "Track what changes in a film scene: sort and match",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline"],
@@ -347,10 +310,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish cue from the film script to what it tells a viewer about events, emotions, or character shifts. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish cue from the film script to what it tells a viewer about events, emotions, or character shifts. Tap, slide, or name each matching pair.",
-    "Match each Spanish cue from the film script to what it tells a viewer about events, emotions, or character shifts. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, match each Spanish cue from the film script to what it tells a viewer about events, emotions, or character shifts. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-check", title: "Track what changes in a film scene: formative check",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline","rubric-cards"],
@@ -361,10 +322,8 @@ const activities: Activity[] = [
   }, [
     "In a subsequent scene, a school band scene in Oaxaca shows: [Mateo guarda su trompeta en silencio.] SOFÍA: '¿No vas a audicionar?' MATEO: 'Ayer se rompió la válvula y suena desafinada.' SOFÍA: 'Toma la mía; yo toco en el segundo turno.' [Mateo sonríe y se acerca al escenario.] What changes Mateo's decision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a subsequent scene, a school band scene in Oaxaca shows: [Mateo guarda su trompeta en silencio.] SOFÍA: '¿No vas a audicionar?' MATEO: 'Ayer se rompió la válvula y suena desafinada.' SOFÍA: 'Toma la mía; yo toco en el segundo turno.' [Mateo sonríe y se acerca al escenario.] What changes Mateo's decision? Answer with a single key word, number, tap, or card choice.",
-    "In a subsequent scene, a school band scene in Oaxaca shows: [Mateo guarda su trompeta en silencio.] SOFÍA: '¿No vas a audicionar?' MATEO: 'Ayer se rompió la válvula y suena desafinada.' SOFÍA: 'Toma la mía; yo toco en el segundo turno.' [Mateo sonríe y se acerca al escenario.] What changes Mateo's decision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, in a subsequent scene, a school band scene in Oaxaca shows: [Mateo guarda su trompeta en silencio.] SOFÍA: '¿No vas a audicionar?' MATEO: 'Ayer se rompió la válvula y suena desafinada.' SOFÍA: 'Toma la mía; yo toco en el segundo turno.' [Mateo sonríe y se acerca al escenario.] What changes Mateo's decision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-reteach", title: "Track what changes in a film scene: another way in",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline","steps"],
@@ -373,10 +332,8 @@ const activities: Activity[] = [
   }, [
     "When you watch or read a Spanish film scene, pause at three checkpoints instead of worrying about every word: (1) Opening tension — What does each character want or feel first? Look at facial cues, stage directions, and complaint verbs ('Te dije...', 'Si pierdo...'). (2) Pivot line — What secret, offer, or obstacle appears in the middle? (3) Closing shift — How do body language and the next plan change? Tracking those three beats lets you understand both the storyline and the human relationship underneath it. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you watch or read a Spanish film scene, pause at three checkpoints instead of worrying about every word: (1) Opening tension — What does each character want or feel first? Look at facial cues, stage directions, and complaint verbs ('Te dije...', 'Si pierdo...'). (2) Pivot line — What secret, offer, or obstacle appears in the middle? (3) Closing shift — How do body language and the next plan change? Tracking those three beats lets you understand both the storyline and the human relationship underneath it. Listen or read along; use a key word, tap, or card when ready.",
-    "When you watch or read a Spanish film scene, pause at three checkpoints instead of worrying about every word: (1) Opening tension — What does each character want or feel first? Look at facial cues, stage directions, and complaint verbs ('Te dije...', 'Si pierdo...'). (2) Pivot line — What secret, offer, or obstacle appears in the middle? (3) Closing shift — How do body language and the next plan change? Tracking those three beats lets you understand both the storyline and the human relationship underneath it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards mirroring the lesson board while reading aloud; no response is required yet. Say: When you watch or read a Spanish film scene, pause at three checkpoints instead of worrying about every word: (1) Opening tension — What does each character want or feel first? Look at facial cues, stage directions, and complaint verbs ('Te dije...', 'Si pierdo...'). (2) Pivot line — What secret, offer, or obstacle appears in the middle? (3) Closing shift — How do body language and the next plan change? Tracking those three beats lets you understand both the storyline and the human relationship underneath it.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-transfer", title: "Track what changes in a film scene: in a Spanish cinema club",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -388,10 +345,8 @@ const activities: Activity[] = [
   }, [
     "Your cinema club watches a captioned clip from Madrid: [Inés rechaza una invitación al cine con su amiga Lucía.] LUCÍA: 'Llevas tres semanas evitando al grupo; pensé que estabas molesta conmigo.' INÉS: 'Para nada, Lucía. Mi abuelo estuvo hospitalizado y he estado ayudando en la panadería familiar después de clase.' LUCÍA: 'Haberlo dicho antes; mañana paso a ayudarte a empacar el pan.' What misunderstanding is cleared up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your cinema club watches a captioned clip from Madrid: [Inés rechaza una invitación al cine con su amiga Lucía.] LUCÍA: 'Llevas tres semanas evitando al grupo; pensé que estabas molesta conmigo.' INÉS: 'Para nada, Lucía. Mi abuelo estuvo hospitalizado y he estado ayudando en la panadería familiar después de clase.' LUCÍA: 'Haberlo dicho antes; mañana paso a ayudarte a empacar el pan.' What misunderstanding is cleared up? Answer with a single key word, number, tap, or card choice.",
-    "Your cinema club watches a captioned clip from Madrid: [Inés rechaza una invitación al cine con su amiga Lucía.] LUCÍA: 'Llevas tres semanas evitando al grupo; pensé que estabas molesta conmigo.' INÉS: 'Para nada, Lucía. Mi abuelo estuvo hospitalizado y he estado ayudando en la panadería familiar después de clase.' LUCÍA: 'Haberlo dicho antes; mañana paso a ayudarte a empacar el pan.' What misunderstanding is cleared up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, your cinema club watches a captioned clip from Madrid: [Inés rechaza una invitación al cine con su amiga Lucía.] LUCÍA: 'Llevas tres semanas evitando al grupo; pensé que estabas molesta conmigo.' INÉS: 'Para nada, Lucía. Mi abuelo estuvo hospitalizado y he estado ayudando en la panadería familiar después de clase.' LUCÍA: 'Haberlo dicho antes; mañana paso a ayudarte a empacar el pan.' What misunderstanding is cleared up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-film-scene-storyline-show", title: "Track what changes in a film scene: show what you know",
     skillId: S_aivoWorldLanguages9FilmSceneStoryline, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-film-scene-storyline","rubric-cards","help-cards"],
@@ -403,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "Watch this captioned dialogue set in San Juan, Puerto Rico: [Héctor mira una carta doblada y evita mirar a su entrenadora, Doña Marisol.] MARISOL: 'No viniste a la práctica de natación hoy; ¿piensas dejar el equipo?' HÉCTOR: 'Me aceptaron en el taller de ingeniería naval los martes y jueves a la misma hora.' MARISOL (asintiendo): 'Es una gran oportunidad. Si entrenas en el grupo de las seis de la mañana, puedes mantener las dos cosas.' [Héctor endereza los hombros y anota el horario.] Which summary traces the scene accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Watch this captioned dialogue set in San Juan, Puerto Rico: [Héctor mira una carta doblada y evita mirar a su entrenadora, Doña Marisol.] MARISOL: 'No viniste a la práctica de natación hoy; ¿piensas dejar el equipo?' HÉCTOR: 'Me aceptaron en el taller de ingeniería naval los martes y jueves a la misma hora.' MARISOL (asintiendo): 'Es una gran oportunidad. Si entrenas en el grupo de las seis de la mañana, puedes mantener las dos cosas.' [Héctor endereza los hombros y anota el horario.] Which summary traces the scene accurately? Answer with a single key word, number, tap, or card choice.",
-    "Watch this captioned dialogue set in San Juan, Puerto Rico: [Héctor mira una carta doblada y evita mirar a su entrenadora, Doña Marisol.] MARISOL: 'No viniste a la práctica de natación hoy; ¿piensas dejar el equipo?' HÉCTOR: 'Me aceptaron en el taller de ingeniería naval los martes y jueves a la misma hora.' MARISOL (asintiendo): 'Es una gran oportunidad. Si entrenas en el grupo de las seis de la mañana, puedes mantener las dos cosas.' [Héctor endereza los hombros y anota el horario.] Which summary traces the scene accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards on the desk, watch this captioned dialogue set in San Juan, Puerto Rico: [Héctor mira una carta doblada y evita mirar a su entrenadora, Doña Marisol.] MARISOL: 'No viniste a la práctica de natación hoy; ¿piensas dejar el equipo?' HÉCTOR: 'Me aceptaron en el taller de ingeniería naval los martes y jueves a la misma hora.' MARISOL (asintiendo): 'Es una gran oportunidad. Si entrenas en el grupo de las seis de la mañana, puedes mantener las dos cosas.' [Héctor endereza los hombros y anota el horario.] Which summary traces the scene accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-instruction", title: "Write a request for a formal recipient: worked example",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register","steps"],
@@ -415,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Writing a formal email in Spanish requires aligning every component—subject line, greeting, verb forms, request phrasing, and closing—to the 'usted' register. Unlike casual texts to classmates ('Hola profe, pásame las fotos'), a message to an unfamiliar professional uses an informative subject line ('Solicitud de cita para consulta de archivo'), a respectful salutation ('Estimada Dra. Navarro:'), formal third-person singular verb forms ('le escribo', 'agradecería que me indicara', '¿podría confirmar...?'), and a courteous sign-off ('Atentamente,' or 'Un cordial saludo,') followed by your full name and affiliation. Notice also that Spanish formal salutations end with a colon (:), not a comma. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing a formal email in Spanish requires aligning every component—subject line, greeting, verb forms, request phrasing, and closing—to the 'usted' register. Unlike casual texts to classmates ('Hola profe, pásame las fotos'), a message to an unfamiliar professional uses an informative subject line ('Solicitud de cita para consulta de archivo'), a respectful salutation ('Estimada Dra. Navarro:'), formal third-person singular verb forms ('le escribo', 'agradecería que me indicara', '¿podría confirmar...?'), and a courteous sign-off ('Atentamente,' or 'Un cordial saludo,') followed by your full name and affiliation. Notice also that Spanish formal salutations end with a colon (:), not a comma. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing a formal email in Spanish requires aligning every component—subject line, greeting, verb forms, request phrasing, and closing—to the 'usted' register. Unlike casual texts to classmates ('Hola profe, pásame las fotos'), a message to an unfamiliar professional uses an informative subject line ('Solicitud de cita para consulta de archivo'), a respectful salutation ('Estimada Dra. Navarro:'), formal third-person singular verb forms ('le escribo', 'agradecería que me indicara', '¿podría confirmar...?'), and a courteous sign-off ('Atentamente,' or 'Un cordial saludo,') followed by your full name and affiliation. Notice also that Spanish formal salutations end with a colon (:), not a comma. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates mirroring the lesson board while reading aloud; no response is required yet. Say: Writing a formal email in Spanish requires aligning every component—subject line, greeting, verb forms, request phrasing, and closing—to the 'usted' register. Unlike casual texts to classmates ('Hola profe, pásame las fotos'), a message to an unfamiliar professional uses an informative subject line ('Solicitud de cita para consulta de archivo'), a respectful salutation ('Estimada Dra. Navarro:'), formal third-person singular verb forms ('le escribo', 'agradecería que me indicara', '¿podría confirmar...?'), and a courteous sign-off ('Atentamente,' or 'Un cordial saludo,') followed by your full name and affiliation. Notice also that Spanish formal salutations end with a colon (:), not a comma.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-guided", title: "Write a request for a formal recipient: guided practice",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register","steps"],
@@ -428,10 +379,8 @@ const activities: Activity[] = [
   }, [
     "You are starting the email to Dra. Beatriz Navarro at the Archivo Histórico de Guanajuato. Which subject line and opening greeting match Spanish formal conventions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are starting the email to Dra. Beatriz Navarro at the Archivo Histórico de Guanajuato. Which subject line and opening greeting match Spanish formal conventions? Answer with a single key word, number, tap, or card choice.",
-    "You are starting the email to Dra. Beatriz Navarro at the Archivo Histórico de Guanajuato. Which subject line and opening greeting match Spanish formal conventions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, you are starting the email to Dra. Beatriz Navarro at the Archivo Histórico de Guanajuato. Which subject line and opening greeting match Spanish formal conventions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-independent", title: "Write a request for a formal recipient: independent check",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register"],
@@ -442,10 +391,8 @@ const activities: Activity[] = [
   }, [
     "Which body sentence uses consistent 'usted' verb forms and polite conditional phrasing to ask Dra. Navarro whether a Friday 3:00 p.m. visit is possible? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which body sentence uses consistent 'usted' verb forms and polite conditional phrasing to ask Dra. Navarro whether a Friday 3:00 p.m. visit is possible? Answer with a single key word, number, tap, or card choice.",
-    "Which body sentence uses consistent 'usted' verb forms and polite conditional phrasing to ask Dra. Navarro whether a Friday 3:00 p.m. visit is possible? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, which body sentence uses consistent 'usted' verb forms and polite conditional phrasing to ask Dra. Navarro whether a Friday 3:00 p.m. visit is possible? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-match", title: "Write a request for a formal recipient: sort and match",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register"],
@@ -461,10 +408,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Spanish email phrase into whether it belongs in a formal 'usted' email or an informal message to a close peer. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Spanish email phrase into whether it belongs in a formal 'usted' email or an informal message to a close peer. Tap, slide, or name each matching pair.",
-    "Sort each Spanish email phrase into whether it belongs in a formal 'usted' email or an informal message to a close peer. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, sort each Spanish email phrase into whether it belongs in a formal 'usted' email or an informal message to a close peer. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-check", title: "Write a request for a formal recipient: formative check",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register","rubric-cards"],
@@ -475,10 +420,8 @@ const activities: Activity[] = [
   }, [
     "A student drafts this closing for an email to a museum curator in Madrid: 'Muchas gracias por su ayuda, le envío un saludo. ¡Chao, profe! — Elena.' Which correction fixes the register mismatch? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student drafts this closing for an email to a museum curator in Madrid: 'Muchas gracias por su ayuda, le envío un saludo. ¡Chao, profe! — Elena.' Which correction fixes the register mismatch? Answer with a single key word, number, tap, or card choice.",
-    "A student drafts this closing for an email to a museum curator in Madrid: 'Muchas gracias por su ayuda, le envío un saludo. ¡Chao, profe! — Elena.' Which correction fixes the register mismatch? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, a student drafts this closing for an email to a museum curator in Madrid: 'Muchas gracias por su ayuda, le envío un saludo. ¡Chao, profe! — Elena.' Which correction fixes the register mismatch? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-reteach", title: "Write a request for a formal recipient: another way in",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register","steps"],
@@ -487,10 +430,8 @@ const activities: Activity[] = [
   }, [
     "Check a formal Spanish email with a four-point scan from top to bottom: (1) Asunto — clear purpose in 4–7 words; (2) Saludo — 'Estimado/a + Título + Apellido:' with a colon; (3) Pronombres y verbos — stay strictly in 'usted' ('le escribo', 'su tiempo', '¿podría...?') without slipping into 'tú' ('te', 'puedes'); (4) Despedida — 'Atentamente,' or 'Cordialmente,' plus your full name. Keeping all four parts aligned shows respect and makes it easy for the recipient to answer your request. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check a formal Spanish email with a four-point scan from top to bottom: (1) Asunto — clear purpose in 4–7 words; (2) Saludo — 'Estimado/a + Título + Apellido:' with a colon; (3) Pronombres y verbos — stay strictly in 'usted' ('le escribo', 'su tiempo', '¿podría...?') without slipping into 'tú' ('te', 'puedes'); (4) Despedida — 'Atentamente,' or 'Cordialmente,' plus your full name. Keeping all four parts aligned shows respect and makes it easy for the recipient to answer your request. Listen or read along; use a key word, tap, or card when ready.",
-    "Check a formal Spanish email with a four-point scan from top to bottom: (1) Asunto — clear purpose in 4–7 words; (2) Saludo — 'Estimado/a + Título + Apellido:' with a colon; (3) Pronombres y verbos — stay strictly in 'usted' ('le escribo', 'su tiempo', '¿podría...?') without slipping into 'tú' ('te', 'puedes'); (4) Despedida — 'Atentamente,' or 'Cordialmente,' plus your full name. Keeping all four parts aligned shows respect and makes it easy for the recipient to answer your request. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates mirroring the lesson board while reading aloud; no response is required yet. Say: Check a formal Spanish email with a four-point scan from top to bottom: (1) Asunto — clear purpose in 4–7 words; (2) Saludo — 'Estimado/a + Título + Apellido:' with a colon; (3) Pronombres y verbos — stay strictly in 'usted' ('le escribo', 'su tiempo', '¿podría...?') without slipping into 'tú' ('te', 'puedes'); (4) Despedida — 'Atentamente,' or 'Cordialmente,' plus your full name. Keeping all four parts aligned shows respect and makes it easy for the recipient to answer your request.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-transfer", title: "Write a request for a formal recipient: when requesting an internship shadow",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -502,10 +443,8 @@ const activities: Activity[] = [
   }, [
     "You want to email Ing. Rodrigo Salgado, a civil engineer in San Antonio, to ask about shadowing his team for one afternoon during career week. Which draft maintains formal Spanish register from greeting to closing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to email Ing. Rodrigo Salgado, a civil engineer in San Antonio, to ask about shadowing his team for one afternoon during career week. Which draft maintains formal Spanish register from greeting to closing? Answer with a single key word, number, tap, or card choice.",
-    "You want to email Ing. Rodrigo Salgado, a civil engineer in San Antonio, to ask about shadowing his team for one afternoon during career week. Which draft maintains formal Spanish register from greeting to closing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, you want to email Ing. Rodrigo Salgado, a civil engineer in San Antonio, to ask about shadowing his team for one afternoon during career week. Which draft maintains formal Spanish register from greeting to closing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-formal-email-register-show", title: "Write a request for a formal recipient: show what you know",
     skillId: S_aivoWorldLanguages9FormalEmailRegister, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-formal-email-register","rubric-cards","help-cards"],
@@ -517,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "Review this student draft requesting a bilingual volunteer orientation from Sra. Patricia Vela, coordinator of a public library in Tucson: 'Asunto: Voluntariado juvenil. Estimada Sra. Vela: Le escribo para pedir información sobre el programa de voluntarios bilingües. ¿Me podrías mandar el formulario esta semana? Atentamente, Nadia Gómez.' Which single edit resolves the grammar and register slip? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review this student draft requesting a bilingual volunteer orientation from Sra. Patricia Vela, coordinator of a public library in Tucson: 'Asunto: Voluntariado juvenil. Estimada Sra. Vela: Le escribo para pedir información sobre el programa de voluntarios bilingües. ¿Me podrías mandar el formulario esta semana? Atentamente, Nadia Gómez.' Which single edit resolves the grammar and register slip? Answer with a single key word, number, tap, or card choice.",
-    "Review this student draft requesting a bilingual volunteer orientation from Sra. Patricia Vela, coordinator of a public library in Tucson: 'Asunto: Voluntariado juvenil. Estimada Sra. Vela: Le escribo para pedir información sobre el programa de voluntarios bilingües. ¿Me podrías mandar el formulario esta semana? Atentamente, Nadia Gómez.' Which single edit resolves the grammar and register slip? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish formal vs. informal register matrices (usted vs. tú), email anatomy cards (Asunto / Saludo / Cuerpo / Despedida), and digital message templates on the desk, review this student draft requesting a bilingual volunteer orientation from Sra. Patricia Vela, coordinator of a public library in Tucson: 'Asunto: Voluntariado juvenil. Estimada Sra. Vela: Le escribo para pedir información sobre el programa de voluntarios bilingües. ¿Me podrías mandar el formulario esta semana? Atentamente, Nadia Gómez.' Which single edit resolves the grammar and register slip? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-instruction", title: "Read a comparison from a chart: worked example",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics","steps"],
@@ -529,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Interpreting a Spanish infographic blends language reading with quantitative comparison. First, decode the title, sample size ('muestra: 400 estudiantes'), and every category label ('transporte público', 'bicicleta', 'a pie', 'automóvil particular') so you know what each bar or percentage measures. Next, pay close attention to Spanish comparison structures: 'más... que' (more than), 'el doble de' (twice as many as), and 'puntos porcentuales de diferencia' (percentage-point difference). Checking both the percentage and the student count prevents misreading the chart—for instance, in Bogotá's survey, public transit (45 %) leads cycling (25 %) by 20 percentage points, or 80 students. Follow the worked example step by step; replay or pause any part before continuing.",
     "Interpreting a Spanish infographic blends language reading with quantitative comparison. First, decode the title, sample size ('muestra: 400 estudiantes'), and every category label ('transporte público', 'bicicleta', 'a pie', 'automóvil particular') so you know what each bar or percentage measures. Next, pay close attention to Spanish comparison structures: 'más... que' (more than), 'el doble de' (twice as many as), and 'puntos porcentuales de diferencia' (percentage-point difference). Checking both the percentage and the student count prevents misreading the chart—for instance, in Bogotá's survey, public transit (45 %) leads cycling (25 %) by 20 percentage points, or 80 students. Listen or read along; use a key word, tap, or card when ready.",
-    "Interpreting a Spanish infographic blends language reading with quantitative comparison. First, decode the title, sample size ('muestra: 400 estudiantes'), and every category label ('transporte público', 'bicicleta', 'a pie', 'automóvil particular') so you know what each bar or percentage measures. Next, pay close attention to Spanish comparison structures: 'más... que' (more than), 'el doble de' (twice as many as), and 'puntos porcentuales de diferencia' (percentage-point difference). Checking both the percentage and the student count prevents misreading the chart—for instance, in Bogotá's survey, public transit (45 %) leads cycling (25 %) by 20 percentage points, or 80 students. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards mirroring the lesson board while reading aloud; no response is required yet. Say: Interpreting a Spanish infographic blends language reading with quantitative comparison. First, decode the title, sample size ('muestra: 400 estudiantes'), and every category label ('transporte público', 'bicicleta', 'a pie', 'automóvil particular') so you know what each bar or percentage measures. Next, pay close attention to Spanish comparison structures: 'más... que' (more than), 'el doble de' (twice as many as), and 'puntos porcentuales de diferencia' (percentage-point difference). Checking both the percentage and the student count prevents misreading the chart—for instance, in Bogotá's survey, public transit (45 %) leads cycling (25 %) by 20 percentage points, or 80 students.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-guided", title: "Read a comparison from a chart: guided practice",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics","steps"],
@@ -542,10 +477,8 @@ const activities: Activity[] = [
   }, [
     "Study the Bogotá youth mobility infographic (400 students surveyed). How does the share of students commuting by public transit compare with the share commuting by bicycle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Study the Bogotá youth mobility infographic (400 students surveyed). How does the share of students commuting by public transit compare with the share commuting by bicycle? Answer with a single key word, number, tap, or card choice.",
-    "Study the Bogotá youth mobility infographic (400 students surveyed). How does the share of students commuting by public transit compare with the share commuting by bicycle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, study the Bogotá youth mobility infographic (400 students surveyed). How does the share of students commuting by public transit compare with the share commuting by bicycle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-independent", title: "Read a comparison from a chart: independent check",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics"],
@@ -556,10 +489,8 @@ const activities: Activity[] = [
   }, [
     "According to the same Bogotá infographic, which Spanish comparison statement matches the data accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the same Bogotá infographic, which Spanish comparison statement matches the data accurately? Answer with a single key word, number, tap, or card choice.",
-    "According to the same Bogotá infographic, which Spanish comparison statement matches the data accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, according to the same Bogotá infographic, which Spanish comparison statement matches the data accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-match", title: "Read a comparison from a chart: sort and match",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics"],
@@ -575,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish quantitative comparison phrase to the exact relationship it expresses in a data chart. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish quantitative comparison phrase to the exact relationship it expresses in a data chart. Tap, slide, or name each matching pair.",
-    "Match each Spanish quantitative comparison phrase to the exact relationship it expresses in a data chart. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, match each Spanish quantitative comparison phrase to the exact relationship it expresses in a data chart. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-check", title: "Read a comparison from a chart: formative check",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics","rubric-cards"],
@@ -589,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "Read this Spanish reading-preference chart from a teen library in Valparaíso, Chile (200 lectores): Novelas gráficas 38 %, Ciencia ficción 27 %, Biografías 20 %, Poesía 15 %. Which conclusion is supported by the chart? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this Spanish reading-preference chart from a teen library in Valparaíso, Chile (200 lectores): Novelas gráficas 38 %, Ciencia ficción 27 %, Biografías 20 %, Poesía 15 %. Which conclusion is supported by the chart? Answer with a single key word, number, tap, or card choice.",
-    "Read this Spanish reading-preference chart from a teen library in Valparaíso, Chile (200 lectores): Novelas gráficas 38 %, Ciencia ficción 27 %, Biografías 20 %, Poesía 15 %. Which conclusion is supported by the chart? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, read this Spanish reading-preference chart from a teen library in Valparaíso, Chile (200 lectores): Novelas gráficas 38 %, Ciencia ficción 27 %, Biografías 20 %, Poesía 15 %. Which conclusion is supported by the chart? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-reteach", title: "Read a comparison from a chart: another way in",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics","steps"],
@@ -601,10 +528,8 @@ const activities: Activity[] = [
   }, [
     "When a Spanish infographic feels dense, read it in three calm layers: Layer 1 — Translate the frame (title, total sample size, and units: '%', 'estudiantes', 'horas'). Layer 2 — Circle the two categories named in the question and write their numbers side by side. Layer 3 — Match the Spanish comparison clue ('el doble', 'la mitad', 'supera por...', 'menos que') to your arithmetic check. Verifying whether a difference is in percentage points or raw counts keeps your comparison sharp. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a Spanish infographic feels dense, read it in three calm layers: Layer 1 — Translate the frame (title, total sample size, and units: '%', 'estudiantes', 'horas'). Layer 2 — Circle the two categories named in the question and write their numbers side by side. Layer 3 — Match the Spanish comparison clue ('el doble', 'la mitad', 'supera por...', 'menos que') to your arithmetic check. Verifying whether a difference is in percentage points or raw counts keeps your comparison sharp. Listen or read along; use a key word, tap, or card when ready.",
-    "When a Spanish infographic feels dense, read it in three calm layers: Layer 1 — Translate the frame (title, total sample size, and units: '%', 'estudiantes', 'horas'). Layer 2 — Circle the two categories named in the question and write their numbers side by side. Layer 3 — Match the Spanish comparison clue ('el doble', 'la mitad', 'supera por...', 'menos que') to your arithmetic check. Verifying whether a difference is in percentage points or raw counts keeps your comparison sharp. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards mirroring the lesson board while reading aloud; no response is required yet. Say: When a Spanish infographic feels dense, read it in three calm layers: Layer 1 — Translate the frame (title, total sample size, and units: '%', 'estudiantes', 'horas'). Layer 2 — Circle the two categories named in the question and write their numbers side by side. Layer 3 — Match the Spanish comparison clue ('el doble', 'la mitad', 'supera por...', 'menos que') to your arithmetic check. Verifying whether a difference is in percentage points or raw counts keeps your comparison sharp.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-transfer", title: "Read a comparison from a chart: on a student council club display",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -616,10 +541,8 @@ const activities: Activity[] = [
   }, [
     "A high-school activities infographic in Monterrey, Mexico shows enrollment across 300 students: Robótica 96, Coro 78, Teatro 72, Ajedrez 54. Which Spanish caption reports a verified comparison for the bulletin board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A high-school activities infographic in Monterrey, Mexico shows enrollment across 300 students: Robótica 96, Coro 78, Teatro 72, Ajedrez 54. Which Spanish caption reports a verified comparison for the bulletin board? Answer with a single key word, number, tap, or card choice.",
-    "A high-school activities infographic in Monterrey, Mexico shows enrollment across 300 students: Robótica 96, Coro 78, Teatro 72, Ajedrez 54. Which Spanish caption reports a verified comparison for the bulletin board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, a high-school activities infographic in Monterrey, Mexico shows enrollment across 300 students: Robótica 96, Coro 78, Teatro 72, Ajedrez 54. Which Spanish caption reports a verified comparison for the bulletin board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-interpret-infographics-show", title: "Read a comparison from a chart: show what you know",
     skillId: S_aivoWorldLanguages9InterpretInfographics, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-interpret-infographics","rubric-cards","help-cards"],
@@ -631,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "An environmental infographic from a high school in San José, Costa Rica (250 estudiantes) reports reusable water-bottle habits: Siempre usa botella reutilizable 62 % (155), A veces 26 % (65), Nunca 12 % (30). Which comparison answers how much larger the 'Siempre' group is than the 'A veces' group? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An environmental infographic from a high school in San José, Costa Rica (250 estudiantes) reports reusable water-bottle habits: Siempre usa botella reutilizable 62 % (155), A veces 26 % (65), Nunca 12 % (30). Which comparison answers how much larger the 'Siempre' group is than the 'A veces' group? Answer with a single key word, number, tap, or card choice.",
-    "An environmental infographic from a high school in San José, Costa Rica (250 estudiantes) reports reusable water-bottle habits: Siempre usa botella reutilizable 62 % (155), A veces 26 % (65), Nunca 12 % (30). Which comparison answers how much larger the 'Siempre' group is than the 'A veces' group? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish infographic cards with color-coded legends, bilingual comparison frames (más que, menos que, el doble de, puntos porcentuales), and scratch calculators or tally boards on the desk, an environmental infographic from a high school in San José, Costa Rica (250 estudiantes) reports reusable water-bottle habits: Siempre usa botella reutilizable 62 % (155), A veces 26 % (65), Nunca 12 % (30). Which comparison answers how much larger the 'Siempre' group is than the 'A veces' group? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-instruction", title: "Represent an unfamiliar name in the script: worked example",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions","steps"],
@@ -643,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Every writing system has conventions for folding borrowed words and foreign names into its own rules. In Spanish, adapted loanwords ('préstamos adaptados') take Spanish spelling and accent marks so readers can pronounce them directly: 'football' becomes 'fútbol', 'scanner' becomes 'escáner', and English words starting with 's' + consonant gain an initial 'e' ('eslogan', 'estándar', 'estrés'). When a term remains unadapted ('extranjerismo crudo' like 'software' or 'jazz'), style guides mark it in italics. Personal names keep their bearer's original spelling, while well-known world cities often have established Spanish exonyms ('Nueva York', 'Filadelfia', 'Londres'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Every writing system has conventions for folding borrowed words and foreign names into its own rules. In Spanish, adapted loanwords ('préstamos adaptados') take Spanish spelling and accent marks so readers can pronounce them directly: 'football' becomes 'fútbol', 'scanner' becomes 'escáner', and English words starting with 's' + consonant gain an initial 'e' ('eslogan', 'estándar', 'estrés'). When a term remains unadapted ('extranjerismo crudo' like 'software' or 'jazz'), style guides mark it in italics. Personal names keep their bearer's original spelling, while well-known world cities often have established Spanish exonyms ('Nueva York', 'Filadelfia', 'Londres'). Listen or read along; use a key word, tap, or card when ready.",
-    "Every writing system has conventions for folding borrowed words and foreign names into its own rules. In Spanish, adapted loanwords ('préstamos adaptados') take Spanish spelling and accent marks so readers can pronounce them directly: 'football' becomes 'fútbol', 'scanner' becomes 'escáner', and English words starting with 's' + consonant gain an initial 'e' ('eslogan', 'estándar', 'estrés'). When a term remains unadapted ('extranjerismo crudo' like 'software' or 'jazz'), style guides mark it in italics. Personal names keep their bearer's original spelling, while well-known world cities often have established Spanish exonyms ('Nueva York', 'Filadelfia', 'Londres'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips mirroring the lesson board while reading aloud; no response is required yet. Say: Every writing system has conventions for folding borrowed words and foreign names into its own rules. In Spanish, adapted loanwords ('préstamos adaptados') take Spanish spelling and accent marks so readers can pronounce them directly: 'football' becomes 'fútbol', 'scanner' becomes 'escáner', and English words starting with 's' + consonant gain an initial 'e' ('eslogan', 'estándar', 'estrés'). When a term remains unadapted ('extranjerismo crudo' like 'software' or 'jazz'), style guides mark it in italics. Personal names keep their bearer's original spelling, while well-known world cities often have established Spanish exonyms ('Nueva York', 'Filadelfia', 'Londres').",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-guided", title: "Represent an unfamiliar name in the script: guided practice",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions","steps"],
@@ -656,10 +575,8 @@ const activities: Activity[] = [
   }, [
     "According to the Guadalajara school-paper style guide, why do Spanish adapted words like 'estándar' and 'eslogan' begin with 'e-' while 'escáner' carries a written accent mark? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "According to the Guadalajara school-paper style guide, why do Spanish adapted words like 'estándar' and 'eslogan' begin with 'e-' while 'escáner' carries a written accent mark? Answer with a single key word, number, tap, or card choice.",
-    "According to the Guadalajara school-paper style guide, why do Spanish adapted words like 'estándar' and 'eslogan' begin with 'e-' while 'escáner' carries a written accent mark? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, according to the Guadalajara school-paper style guide, why do Spanish adapted words like 'estándar' and 'eslogan' begin with 'e-' while 'escáner' carries a written accent mark? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-independent", title: "Represent an unfamiliar name in the script: independent check",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions"],
@@ -670,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "You are editing a Spanish sports brief about a visiting coach named Chloe McAllister from London who leads a baseball workshop. Which sentence applies Spanish spelling conventions accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing a Spanish sports brief about a visiting coach named Chloe McAllister from London who leads a baseball workshop. Which sentence applies Spanish spelling conventions accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are editing a Spanish sports brief about a visiting coach named Chloe McAllister from London who leads a baseball workshop. Which sentence applies Spanish spelling conventions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, you are editing a Spanish sports brief about a visiting coach named Chloe McAllister from London who leads a baseball workshop. Which sentence applies Spanish spelling conventions accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-match", title: "Represent an unfamiliar name in the script: sort and match",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions"],
@@ -689,10 +604,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish text item to the orthographic convention that governs how it is written. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish text item to the orthographic convention that governs how it is written. Tap, slide, or name each matching pair.",
-    "Match each Spanish text item to the orthographic convention that governs how it is written. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, match each Spanish text item to the orthographic convention that governs how it is written. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-check", title: "Represent an unfamiliar name in the script: formative check",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions","rubric-cards"],
@@ -703,10 +616,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wants to adapt the borrowed word 'smoking' (tuxedo) and 'leader' into standard Spanish spelling for a formal theater review, following the same patterns as 'eslogan' and 'escáner'. Which pair follows Spanish adaptation conventions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wants to adapt the borrowed word 'smoking' (tuxedo) and 'leader' into standard Spanish spelling for a formal theater review, following the same patterns as 'eslogan' and 'escáner'. Which pair follows Spanish adaptation conventions? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wants to adapt the borrowed word 'smoking' (tuxedo) and 'leader' into standard Spanish spelling for a formal theater review, following the same patterns as 'eslogan' and 'escáner'. Which pair follows Spanish adaptation conventions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, a classmate wants to adapt the borrowed word 'smoking' (tuxedo) and 'leader' into standard Spanish spelling for a formal theater review, following the same patterns as 'eslogan' and 'escáner'. Which pair follows Spanish adaptation conventions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-reteach", title: "Represent an unfamiliar name in the script: another way in",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions","steps"],
@@ -715,10 +626,8 @@ const activities: Activity[] = [
   }, [
     "Sort any borrowed word or foreign name into one of four pockets before typing or writing it in Spanish: Pocket 1 — Adapted common loanwords ('béisbol', 'estrés', 'líder', 'escanear'): spell with Spanish letters and normal tilde rules, adding initial 'e-' before 's'+consonant. Pocket 2 — Unadapted borrowings ('software', 'jazz'): keep original spelling and italicize. Pocket 3 — People's names: respect the exact spelling the person uses. Pocket 4 — Famous places with traditional Spanish names ('Londres', 'Nueva York'): use the established Spanish form in Spanish prose. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sort any borrowed word or foreign name into one of four pockets before typing or writing it in Spanish: Pocket 1 — Adapted common loanwords ('béisbol', 'estrés', 'líder', 'escanear'): spell with Spanish letters and normal tilde rules, adding initial 'e-' before 's'+consonant. Pocket 2 — Unadapted borrowings ('software', 'jazz'): keep original spelling and italicize. Pocket 3 — People's names: respect the exact spelling the person uses. Pocket 4 — Famous places with traditional Spanish names ('Londres', 'Nueva York'): use the established Spanish form in Spanish prose. Listen or read along; use a key word, tap, or card when ready.",
-    "Sort any borrowed word or foreign name into one of four pockets before typing or writing it in Spanish: Pocket 1 — Adapted common loanwords ('béisbol', 'estrés', 'líder', 'escanear'): spell with Spanish letters and normal tilde rules, adding initial 'e-' before 's'+consonant. Pocket 2 — Unadapted borrowings ('software', 'jazz'): keep original spelling and italicize. Pocket 3 — People's names: respect the exact spelling the person uses. Pocket 4 — Famous places with traditional Spanish names ('Londres', 'Nueva York'): use the established Spanish form in Spanish prose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips mirroring the lesson board while reading aloud; no response is required yet. Say: Sort any borrowed word or foreign name into one of four pockets before typing or writing it in Spanish: Pocket 1 — Adapted common loanwords ('béisbol', 'estrés', 'líder', 'escanear'): spell with Spanish letters and normal tilde rules, adding initial 'e-' before 's'+consonant. Pocket 2 — Unadapted borrowings ('software', 'jazz'): keep original spelling and italicize. Pocket 3 — People's names: respect the exact spelling the person uses. Pocket 4 — Famous places with traditional Spanish names ('Londres', 'Nueva York'): use the established Spanish form in Spanish prose.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-transfer", title: "Represent an unfamiliar name in the script: for a bilingual tech newsletter",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -730,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "Your school tech newsletter in El Paso introduces a visiting robotics mentor, Liam Gallagher from Philadelphia, who will demonstrate open-source coding tools and 3D scanning standards. Which Spanish lead follows all script conventions cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school tech newsletter in El Paso introduces a visiting robotics mentor, Liam Gallagher from Philadelphia, who will demonstrate open-source coding tools and 3D scanning standards. Which Spanish lead follows all script conventions cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Your school tech newsletter in El Paso introduces a visiting robotics mentor, Liam Gallagher from Philadelphia, who will demonstrate open-source coding tools and 3D scanning standards. Which Spanish lead follows all script conventions cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, your school tech newsletter in El Paso introduces a visiting robotics mentor, Liam Gallagher from Philadelphia, who will demonstrate open-source coding tools and 3D scanning standards. Which Spanish lead follows all script conventions cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-loanword-conventions-show", title: "Represent an unfamiliar name in the script: show what you know",
     skillId: S_aivoWorldLanguages9LoanwordConventions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-loanword-conventions","rubric-cards","help-cards"],
@@ -745,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A student writes this Spanish music review: 'El festival de jazz en New York incluyó un taller sobre el stress escénico impartido por la pianista Mei-Ling Chen.' Which revision applies Spanish conventions for borrowings, place names, and personal names consistently? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes this Spanish music review: 'El festival de jazz en New York incluyó un taller sobre el stress escénico impartido por la pianista Mei-Ling Chen.' Which revision applies Spanish conventions for borrowings, place names, and personal names consistently? Answer with a single key word, number, tap, or card choice.",
-    "A student writes this Spanish music review: 'El festival de jazz en New York incluyó un taller sobre el stress escénico impartido por la pianista Mei-Ling Chen.' Which revision applies Spanish conventions for borrowings, place names, and personal names consistently? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish orthographic guide cards (adapted loanwords vs. italicized unadapted borrowings, prosthetic e-, accent rules), bilingual news clippings, and spelling-comparison strips on the desk, a student writes this Spanish music review: 'El festival de jazz en New York incluyó un taller sobre el stress escénico impartido por la pianista Mei-Ling Chen.' Which revision applies Spanish conventions for borrowings, place names, and personal names consistently? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-instruction", title: "Shift between time frames in a story: worked example",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives","steps"],
@@ -757,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "A compelling Grade 9 Spanish narrative moves smoothly across past, present, and future time frames so readers can follow how an earlier experience shapes today and inspires tomorrow. Each paragraph signals its time frame through two coordinated tools: time expressions ('el verano pasado', 'hoy', 'el próximo año') and matching verb tenses. Inside the past paragraph, imperfect verbs ('escuchábamos', 'desayunábamos') paint ongoing scenes while preterite verbs ('viajé', 'aprendí') mark completed turning points. Then present verbs ('guardo', 'practico') anchor current reflection, and 'ir a + infinitivo' or future tense ('voy a diseñar', 'presentaré') project concrete next steps. Follow the worked example step by step; replay or pause any part before continuing.",
     "A compelling Grade 9 Spanish narrative moves smoothly across past, present, and future time frames so readers can follow how an earlier experience shapes today and inspires tomorrow. Each paragraph signals its time frame through two coordinated tools: time expressions ('el verano pasado', 'hoy', 'el próximo año') and matching verb tenses. Inside the past paragraph, imperfect verbs ('escuchábamos', 'desayunábamos') paint ongoing scenes while preterite verbs ('viajé', 'aprendí') mark completed turning points. Then present verbs ('guardo', 'practico') anchor current reflection, and 'ir a + infinitivo' or future tense ('voy a diseñar', 'presentaré') project concrete next steps. Listen or read along; use a key word, tap, or card when ready.",
-    "A compelling Grade 9 Spanish narrative moves smoothly across past, present, and future time frames so readers can follow how an earlier experience shapes today and inspires tomorrow. Each paragraph signals its time frame through two coordinated tools: time expressions ('el verano pasado', 'hoy', 'el próximo año') and matching verb tenses. Inside the past paragraph, imperfect verbs ('escuchábamos', 'desayunábamos') paint ongoing scenes while preterite verbs ('viajé', 'aprendí') mark completed turning points. Then present verbs ('guardo', 'practico') anchor current reflection, and 'ir a + infinitivo' or future tense ('voy a diseñar', 'presentaré') project concrete next steps. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames mirroring the lesson board while reading aloud; no response is required yet. Say: A compelling Grade 9 Spanish narrative moves smoothly across past, present, and future time frames so readers can follow how an earlier experience shapes today and inspires tomorrow. Each paragraph signals its time frame through two coordinated tools: time expressions ('el verano pasado', 'hoy', 'el próximo año') and matching verb tenses. Inside the past paragraph, imperfect verbs ('escuchábamos', 'desayunábamos') paint ongoing scenes while preterite verbs ('viajé', 'aprendí') mark completed turning points. Then present verbs ('guardo', 'practico') anchor current reflection, and 'ir a + infinitivo' or future tense ('voy a diseñar', 'presentaré') project concrete next steps.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-guided", title: "Shift between time frames in a story: guided practice",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives","steps"],
@@ -770,10 +673,8 @@ const activities: Activity[] = [
   }, [
     "Look at how Andrés shifts time frames across his three paragraphs. Which transition best links Paragraph 1's completed memory in Oaxaca to Paragraph 2's present-day routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at how Andrés shifts time frames across his three paragraphs. Which transition best links Paragraph 1's completed memory in Oaxaca to Paragraph 2's present-day routine? Answer with a single key word, number, tap, or card choice.",
-    "Look at how Andrés shifts time frames across his three paragraphs. Which transition best links Paragraph 1's completed memory in Oaxaca to Paragraph 2's present-day routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, look at how Andrés shifts time frames across his three paragraphs. Which transition best links Paragraph 1's completed memory in Oaxaca to Paragraph 2's present-day routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-independent", title: "Shift between time frames in a story: independent check",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives"],
@@ -784,10 +685,8 @@ const activities: Activity[] = [
   }, [
     "In Paragraph 1, why does Andrés write 'escuchábamos música... mientras desayunábamos' alongside 'una tarde aprendí a tejer'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Paragraph 1, why does Andrés write 'escuchábamos música... mientras desayunábamos' alongside 'una tarde aprendí a tejer'? Answer with a single key word, number, tap, or card choice.",
-    "In Paragraph 1, why does Andrés write 'escuchábamos música... mientras desayunábamos' alongside 'una tarde aprendí a tejer'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, in Paragraph 1, why does Andrés write 'escuchábamos música... mientras desayunábamos' alongside 'una tarde aprendí a tejer'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-match", title: "Shift between time frames in a story: sort and match",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives"],
@@ -803,10 +702,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Spanish narrative sentence into the time frame it establishes within a multi-paragraph story. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Spanish narrative sentence into the time frame it establishes within a multi-paragraph story. Tap, slide, or name each matching pair.",
-    "Sort each Spanish narrative sentence into the time frame it establishes within a multi-paragraph story. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, sort each Spanish narrative sentence into the time frame it establishes within a multi-paragraph story. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-check", title: "Shift between time frames in a story: formative check",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives","rubric-cards"],
@@ -817,10 +714,8 @@ const activities: Activity[] = [
   }, [
     "Read a peer's Paragraph 3 draft meant to describe next year's goals: 'El próximo otoño viajé a Quito con el coro escolar y cantaba en dos conciertos.' Which revision aligns the verbs with the future time marker? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read a peer's Paragraph 3 draft meant to describe next year's goals: 'El próximo otoño viajé a Quito con el coro escolar y cantaba en dos conciertos.' Which revision aligns the verbs with the future time marker? Answer with a single key word, number, tap, or card choice.",
-    "Read a peer's Paragraph 3 draft meant to describe next year's goals: 'El próximo otoño viajé a Quito con el coro escolar y cantaba en dos conciertos.' Which revision aligns the verbs with the future time marker? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, read a peer's Paragraph 3 draft meant to describe next year's goals: 'El próximo otoño viajé a Quito con el coro escolar y cantaba en dos conciertos.' Which revision aligns the verbs with the future time marker? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-reteach", title: "Shift between time frames in a story: another way in",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives","steps"],
@@ -829,10 +724,8 @@ const activities: Activity[] = [
   }, [
     "Color-code your Spanish narrative into three lanes before revising: Blue = Past ('el año pasado', preterite actions + imperfect scenery); Green = Present ('hoy', 'actualmente', present tense); Gold = Future ('el próximo año', 'voy a + infinitivo' or future '-é/-emos'). Check each paragraph's opening time word against its verb endings. Whenever the time word says Gold ('el próximo mes') but a verb sits in Blue ('fui'), switch the verb to match the lane so your reader never loses the timeline. Follow the worked example step by step; replay or pause any part before continuing.",
     "Color-code your Spanish narrative into three lanes before revising: Blue = Past ('el año pasado', preterite actions + imperfect scenery); Green = Present ('hoy', 'actualmente', present tense); Gold = Future ('el próximo año', 'voy a + infinitivo' or future '-é/-emos'). Check each paragraph's opening time word against its verb endings. Whenever the time word says Gold ('el próximo mes') but a verb sits in Blue ('fui'), switch the verb to match the lane so your reader never loses the timeline. Listen or read along; use a key word, tap, or card when ready.",
-    "Color-code your Spanish narrative into three lanes before revising: Blue = Past ('el año pasado', preterite actions + imperfect scenery); Green = Present ('hoy', 'actualmente', present tense); Gold = Future ('el próximo año', 'voy a + infinitivo' or future '-é/-emos'). Check each paragraph's opening time word against its verb endings. Whenever the time word says Gold ('el próximo mes') but a verb sits in Blue ('fui'), switch the verb to match the lane so your reader never loses the timeline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames mirroring the lesson board while reading aloud; no response is required yet. Say: Color-code your Spanish narrative into three lanes before revising: Blue = Past ('el año pasado', preterite actions + imperfect scenery); Green = Present ('hoy', 'actualmente', present tense); Gold = Future ('el próximo año', 'voy a + infinitivo' or future '-é/-emos'). Check each paragraph's opening time word against its verb endings. Whenever the time word says Gold ('el próximo mes') but a verb sits in Blue ('fui'), switch the verb to match the lane so your reader never loses the timeline.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-transfer", title: "Shift between time frames in a story: for a scholarship personal essay",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -844,10 +737,8 @@ const activities: Activity[] = [
   }, [
     "You are drafting a three-paragraph Spanish essay for a youth science camp in Costa Rica. Paragraph 1 tells how you restored a school garden last spring (past), and Paragraph 2 explains how you monitor soil moisture weekly now (present). Which Paragraph 3 opening closes the arc in a clear future time frame? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are drafting a three-paragraph Spanish essay for a youth science camp in Costa Rica. Paragraph 1 tells how you restored a school garden last spring (past), and Paragraph 2 explains how you monitor soil moisture weekly now (present). Which Paragraph 3 opening closes the arc in a clear future time frame? Answer with a single key word, number, tap, or card choice.",
-    "You are drafting a three-paragraph Spanish essay for a youth science camp in Costa Rica. Paragraph 1 tells how you restored a school garden last spring (past), and Paragraph 2 explains how you monitor soil moisture weekly now (present). Which Paragraph 3 opening closes the arc in a clear future time frame? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, you are drafting a three-paragraph Spanish essay for a youth science camp in Costa Rica. Paragraph 1 tells how you restored a school garden last spring (past), and Paragraph 2 explains how you monitor soil moisture weekly now (present). Which Paragraph 3 opening closes the arc in a clear future time frame? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-multiparagraph-narratives-show", title: "Shift between time frames in a story: show what you know",
     skillId: S_aivoWorldLanguages9MultiparagraphNarratives, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-multiparagraph-narratives","rubric-cards","help-cards"],
@@ -859,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student drafts of a mini-narrative about learning photography. Which draft transitions cleanly from past background/event to present reflection and future intention? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student drafts of a mini-narrative about learning photography. Which draft transitions cleanly from past background/event to present reflection and future intention? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student drafts of a mini-narrative about learning photography. Which draft transitions cleanly from past background/event to present reflection and future intention? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-panel Spanish time-frame storyboards (Pasado / Presente / Futuro), preterite-imperfect-present-future anchor strips, and digital paragraph frames on the desk, compare three student drafts of a mini-narrative about learning photography. Which draft transitions cleanly from past background/event to present reflection and future intention? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-instruction", title: "Organize a past experience and a future plan: worked example",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs","steps"],
@@ -871,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "When you organize a Spanish talk connecting a past experience to a future plan—whether delivered by voice, AAC, sign, keyboard, or cue cards—listeners follow you best when the two sections form a clear cause-and-effect bridge. Part 1 narrates the memory in connected sentences using sequence markers ('en octubre pasado', 'al principio', 'pero en dos horas') and past tenses. Then a bridge phrase such as 'Por eso...' (Therefore), 'A partir de esa experiencia...' (From that experience), or 'Gracias a lo que aprendí...' leads smoothly into Part 2's future goals ('voy a proponer', 'organizaré'). Follow the worked example step by step; replay or pause any part before continuing.",
     "When you organize a Spanish talk connecting a past experience to a future plan—whether delivered by voice, AAC, sign, keyboard, or cue cards—listeners follow you best when the two sections form a clear cause-and-effect bridge. Part 1 narrates the memory in connected sentences using sequence markers ('en octubre pasado', 'al principio', 'pero en dos horas') and past tenses. Then a bridge phrase such as 'Por eso...' (Therefore), 'A partir de esa experiencia...' (From that experience), or 'Gracias a lo que aprendí...' leads smoothly into Part 2's future goals ('voy a proponer', 'organizaré'). Listen or read along; use a key word, tap, or card when ready.",
-    "When you organize a Spanish talk connecting a past experience to a future plan—whether delivered by voice, AAC, sign, keyboard, or cue cards—listeners follow you best when the two sections form a clear cause-and-effect bridge. Part 1 narrates the memory in connected sentences using sequence markers ('en octubre pasado', 'al principio', 'pero en dos horas') and past tenses. Then a bridge phrase such as 'Por eso...' (Therefore), 'A partir de esa experiencia...' (From that experience), or 'Gracias a lo que aprendí...' leads smoothly into Part 2's future goals ('voy a proponer', 'organizaré'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards mirroring the lesson board while reading aloud; no response is required yet. Say: When you organize a Spanish talk connecting a past experience to a future plan—whether delivered by voice, AAC, sign, keyboard, or cue cards—listeners follow you best when the two sections form a clear cause-and-effect bridge. Part 1 narrates the memory in connected sentences using sequence markers ('en octubre pasado', 'al principio', 'pero en dos horas') and past tenses. Then a bridge phrase such as 'Por eso...' (Therefore), 'A partir de esa experiencia...' (From that experience), or 'Gracias a lo que aprendí...' leads smoothly into Part 2's future goals ('voy a proponer', 'organizaré').",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-guided", title: "Organize a past experience and a future plan: guided practice",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs","steps"],
@@ -884,10 +771,8 @@ const activities: Activity[] = [
   }, [
     "Review Sofía's two-part talk outline from Montevideo. Which phrase creates the logical bridge that shows how her October beach cleanup leads directly into next term's cafeteria campaign? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Sofía's two-part talk outline from Montevideo. Which phrase creates the logical bridge that shows how her October beach cleanup leads directly into next term's cafeteria campaign? Answer with a single key word, number, tap, or card choice.",
-    "Review Sofía's two-part talk outline from Montevideo. Which phrase creates the logical bridge that shows how her October beach cleanup leads directly into next term's cafeteria campaign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, review Sofía's two-part talk outline from Montevideo. Which phrase creates the logical bridge that shows how her October beach cleanup leads directly into next term's cafeteria campaign? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-independent", title: "Organize a past experience and a future plan: independent check",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs"],
@@ -898,10 +783,8 @@ const activities: Activity[] = [
   }, [
     "A student is preparing a two-part Spanish talk about tutoring younger readers last semester and launching a bilingual book swap next month. Which closing sentence fits Part 2 cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is preparing a two-part Spanish talk about tutoring younger readers last semester and launching a bilingual book swap next month. Which closing sentence fits Part 2 cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A student is preparing a two-part Spanish talk about tutoring younger readers last semester and launching a bilingual book swap next month. Which closing sentence fits Part 2 cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, a student is preparing a two-part Spanish talk about tutoring younger readers last semester and launching a bilingual book swap next month. Which closing sentence fits Part 2 cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-match", title: "Organize a past experience and a future plan: sort and match",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs"],
@@ -917,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish spoken-outline phrase to its structural role in a past-to-future talk. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish spoken-outline phrase to its structural role in a past-to-future talk. Tap, slide, or name each matching pair.",
-    "Match each Spanish spoken-outline phrase to its structural role in a past-to-future talk. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, match each Spanish spoken-outline phrase to its structural role in a past-to-future talk. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-check", title: "Organize a past experience and a future plan: formative check",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs","rubric-cards"],
@@ -931,10 +812,8 @@ const activities: Activity[] = [
   }, [
     "During peer rehearsal, Luis presents four disconnected lines: 'Fui a un museo en Lima. Me gustó mucho el arte textil. Voy a estudiar biología. Mi primo vive en Arequipa.' How can Luis reorganize his talk so the past experience motivates his future plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During peer rehearsal, Luis presents four disconnected lines: 'Fui a un museo en Lima. Me gustó mucho el arte textil. Voy a estudiar biología. Mi primo vive en Arequipa.' How can Luis reorganize his talk so the past experience motivates his future plan? Answer with a single key word, number, tap, or card choice.",
-    "During peer rehearsal, Luis presents four disconnected lines: 'Fui a un museo en Lima. Me gustó mucho el arte textil. Voy a estudiar biología. Mi primo vive en Arequipa.' How can Luis reorganize his talk so the past experience motivates his future plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, during peer rehearsal, Luis presents four disconnected lines: 'Fui a un museo en Lima. Me gustó mucho el arte textil. Voy a estudiar biología. Mi primo vive en Arequipa.' How can Luis reorganize his talk so the past experience motivates his future plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-reteach", title: "Organize a past experience and a future plan: another way in",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs","steps"],
@@ -943,10 +822,8 @@ const activities: Activity[] = [
   }, [
     "Build your Spanish talk on two sturdy cards laid side by side: Card 1 ('Lo que viví') holds three connected past sentences telling when it happened, what surprised you, and what you learned. Card 2 ('Lo que haré después') begins with a bridge phrase ('Por eso...', 'Con esa idea...') followed by two concrete future steps using 'voy a + infinitivo' or future endings. Whether you speak aloud, trigger AAC phrases, sign, or present typed slides, that two-card bridge keeps your audience tracking your story effortlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build your Spanish talk on two sturdy cards laid side by side: Card 1 ('Lo que viví') holds three connected past sentences telling when it happened, what surprised you, and what you learned. Card 2 ('Lo que haré después') begins with a bridge phrase ('Por eso...', 'Con esa idea...') followed by two concrete future steps using 'voy a + infinitivo' or future endings. Whether you speak aloud, trigger AAC phrases, sign, or present typed slides, that two-card bridge keeps your audience tracking your story effortlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Build your Spanish talk on two sturdy cards laid side by side: Card 1 ('Lo que viví') holds three connected past sentences telling when it happened, what surprised you, and what you learned. Card 2 ('Lo que haré después') begins with a bridge phrase ('Por eso...', 'Con esa idea...') followed by two concrete future steps using 'voy a + infinitivo' or future endings. Whether you speak aloud, trigger AAC phrases, sign, or present typed slides, that two-card bridge keeps your audience tracking your story effortlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards mirroring the lesson board while reading aloud; no response is required yet. Say: Build your Spanish talk on two sturdy cards laid side by side: Card 1 ('Lo que viví') holds three connected past sentences telling when it happened, what surprised you, and what you learned. Card 2 ('Lo que haré después') begins with a bridge phrase ('Por eso...', 'Con esa idea...') followed by two concrete future steps using 'voy a + infinitivo' or future endings. Whether you speak aloud, trigger AAC phrases, sign, or present typed slides, that two-card bridge keeps your audience tracking your story effortlessly.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-transfer", title: "Organize a past experience and a future plan: at a youth leadership showcase",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -958,10 +835,8 @@ const activities: Activity[] = [
   }, [
     "You are preparing a Spanish showcase talk (via speech, AAC, or captioned slides) about mentoring a robotics rookie team last fall and expanding workshops next year. Which two-part sequence maintains tight cohesion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are preparing a Spanish showcase talk (via speech, AAC, or captioned slides) about mentoring a robotics rookie team last fall and expanding workshops next year. Which two-part sequence maintains tight cohesion? Answer with a single key word, number, tap, or card choice.",
-    "You are preparing a Spanish showcase talk (via speech, AAC, or captioned slides) about mentoring a robotics rookie team last fall and expanding workshops next year. Which two-part sequence maintains tight cohesion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, you are preparing a Spanish showcase talk (via speech, AAC, or captioned slides) about mentoring a robotics rookie team last fall and expanding workshops next year. Which two-part sequence maintains tight cohesion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrate-plans-paragraphs-show", title: "Organize a past experience and a future plan: show what you know",
     skillId: S_aivoWorldLanguages9NarratePlansParagraphs, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrate-plans-paragraphs","rubric-cards","help-cards"],
@@ -973,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "A student is choosing between three Spanish talk scripts connecting a summer hospital volunteering experience in Miami to a future health-careers plan. Which script shows connected paragraph structure and an explicit past-to-future transition? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is choosing between three Spanish talk scripts connecting a summer hospital volunteering experience in Miami to a future health-careers plan. Which script shows connected paragraph structure and an explicit past-to-future transition? Answer with a single key word, number, tap, or card choice.",
-    "A student is choosing between three Spanish talk scripts connecting a summer hospital volunteering experience in Miami to a future health-careers plan. Which script shows connected paragraph structure and an explicit past-to-future transition? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-part Spanish talk outline cards (Experiencia pasada -> Plan futuro), sequence connectors (Al principio, Después, Por eso ahora, El próximo mes), and AAC/visual cue boards on the desk, a student is choosing between three Spanish talk scripts connecting a summer hospital volunteering experience in Miami to a future health-careers plan. Which script shows connected paragraph structure and an explicit past-to-future transition? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-instruction", title: "Make an event map from a short text: worked example",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details","steps"],
@@ -985,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Making an event map from a short Spanish narrative starts with separating the central idea from individual plot steps. Ask first: '¿Cuál es el hecho principal?' Here, the main idea is that a youth theater group saved its outdoor performance from rain by relocating to a nearby covered courtyard. Next, trace Spanish time and contrast signals—'primero', 'a las cinco y media', 'sin embargo', 'entre todos', 'y la función comenzó'—to place every supporting event in exact chronological order rather than guessing from sentence position alone. Follow the worked example step by step; replay or pause any part before continuing.",
     "Making an event map from a short Spanish narrative starts with separating the central idea from individual plot steps. Ask first: '¿Cuál es el hecho principal?' Here, the main idea is that a youth theater group saved its outdoor performance from rain by relocating to a nearby covered courtyard. Next, trace Spanish time and contrast signals—'primero', 'a las cinco y media', 'sin embargo', 'entre todos', 'y la función comenzó'—to place every supporting event in exact chronological order rather than guessing from sentence position alone. Listen or read along; use a key word, tap, or card when ready.",
-    "Making an event map from a short Spanish narrative starts with separating the central idea from individual plot steps. Ask first: '¿Cuál es el hecho principal?' Here, the main idea is that a youth theater group saved its outdoor performance from rain by relocating to a nearby covered courtyard. Next, trace Spanish time and contrast signals—'primero', 'a las cinco y media', 'sin embargo', 'entre todos', 'y la función comenzó'—to place every supporting event in exact chronological order rather than guessing from sentence position alone. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Making an event map from a short Spanish narrative starts with separating the central idea from individual plot steps. Ask first: '¿Cuál es el hecho principal?' Here, the main idea is that a youth theater group saved its outdoor performance from rain by relocating to a nearby covered courtyard. Next, trace Spanish time and contrast signals—'primero', 'a las cinco y media', 'sin embargo', 'entre todos', 'y la función comenzó'—to place every supporting event in exact chronological order rather than guessing from sentence position alone.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-guided", title: "Make an event map from a short text: guided practice",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details","steps"],
@@ -998,10 +869,8 @@ const activities: Activity[] = [
   }, [
     "Read the Cuenca youth-theater article carefully. Which statement best expresses the main idea of the narrative? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the Cuenca youth-theater article carefully. Which statement best expresses the main idea of the narrative? Answer with a single key word, number, tap, or card choice.",
-    "Read the Cuenca youth-theater article carefully. Which statement best expresses the main idea of the narrative? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, read the Cuenca youth-theater article carefully. Which statement best expresses the main idea of the narrative? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-independent", title: "Make an event map from a short text: independent check",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details"],
@@ -1012,10 +881,8 @@ const activities: Activity[] = [
   }, [
     "Using the Spanish time and transition cues in the Cuenca article, what happened immediately BEFORE the students carried benches and costumes down the street? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Spanish time and transition cues in the Cuenca article, what happened immediately BEFORE the students carried benches and costumes down the street? Answer with a single key word, number, tap, or card choice.",
-    "Using the Spanish time and transition cues in the Cuenca article, what happened immediately BEFORE the students carried benches and costumes down the street? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, using the Spanish time and transition cues in the Cuenca article, what happened immediately BEFORE the students carried benches and costumes down the street? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-match", title: "Make an event map from a short text: sort and match",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details"],
@@ -1031,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Place each event from the Cuenca chronicle in chronological order by matching it to its position on the event map. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Place each event from the Cuenca chronicle in chronological order by matching it to its position on the event map. Tap, slide, or name each matching pair.",
-    "Place each event from the Cuenca chronicle in chronological order by matching it to its position on the event map. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, place each event from the Cuenca chronicle in chronological order by matching it to its position on the event map. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-check", title: "Make an event map from a short text: formative check",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details","rubric-cards"],
@@ -1045,10 +910,8 @@ const activities: Activity[] = [
   }, [
     "Read this short Spanish article excerpt from Bilbao, Spain: 'Antes de abrir el huerto comunitario en mayo, los vecinos analizaron la tierra del solar vacío en febrero. Después, en marzo, construyeron doce bancales de madera reciclada.' Which event occurred first chronologically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short Spanish article excerpt from Bilbao, Spain: 'Antes de abrir el huerto comunitario en mayo, los vecinos analizaron la tierra del solar vacío en febrero. Después, en marzo, construyeron doce bancales de madera reciclada.' Which event occurred first chronologically? Answer with a single key word, number, tap, or card choice.",
-    "Read this short Spanish article excerpt from Bilbao, Spain: 'Antes de abrir el huerto comunitario en mayo, los vecinos analizaron la tierra del solar vacío en febrero. Después, en marzo, construyeron doce bancales de madera reciclada.' Which event occurred first chronologically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, read this short Spanish article excerpt from Bilbao, Spain: 'Antes de abrir el huerto comunitario en mayo, los vecinos analizaron la tierra del solar vacío en febrero. Después, en marzo, construyeron doce bancales de madera reciclada.' Which event occurred first chronologically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-reteach", title: "Make an event map from a short text: another way in",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details","steps"],
@@ -1057,10 +920,8 @@ const activities: Activity[] = [
   }, [
     "Beware of sentences that open with 'Antes de...' (Before...) or 'Después de...' (After...)—they sometimes mention the later event first in the sentence! To build a foolproof Spanish event map, circle every clock time, month, and sequence connector ('primero', 'luego', 'antes de', 'sin embargo', 'finalmente'). Number the actions by when they actually occurred in time, then write one top headline summarizing what the whole sequence achieved. Follow the worked example step by step; replay or pause any part before continuing.",
     "Beware of sentences that open with 'Antes de...' (Before...) or 'Después de...' (After...)—they sometimes mention the later event first in the sentence! To build a foolproof Spanish event map, circle every clock time, month, and sequence connector ('primero', 'luego', 'antes de', 'sin embargo', 'finalmente'). Number the actions by when they actually occurred in time, then write one top headline summarizing what the whole sequence achieved. Listen or read along; use a key word, tap, or card when ready.",
-    "Beware of sentences that open with 'Antes de...' (Before...) or 'Después de...' (After...)—they sometimes mention the later event first in the sentence! To build a foolproof Spanish event map, circle every clock time, month, and sequence connector ('primero', 'luego', 'antes de', 'sin embargo', 'finalmente'). Number the actions by when they actually occurred in time, then write one top headline summarizing what the whole sequence achieved. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Beware of sentences that open with 'Antes de...' (Before...) or 'Después de...' (After...)—they sometimes mention the later event first in the sentence! To build a foolproof Spanish event map, circle every clock time, month, and sequence connector ('primero', 'luego', 'antes de', 'sin embargo', 'finalmente'). Number the actions by when they actually occurred in time, then write one top headline summarizing what the whole sequence achieved.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-transfer", title: "Make an event map from a short text: reading a Spanish sports recap",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1072,10 +933,8 @@ const activities: Activity[] = [
   }, [
     "Read this basketball recap from Buenos Aires: 'Tras perder por diez puntos en el primer cuarto, el equipo juvenil ajustó su defensa en el descanso. En el tercer cuarto recuperaron seis balones seguidos y finalmente ganaron 64 a 59 gracias a dos triples en el último minuto.' What is the correct event sequence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this basketball recap from Buenos Aires: 'Tras perder por diez puntos en el primer cuarto, el equipo juvenil ajustó su defensa en el descanso. En el tercer cuarto recuperaron seis balones seguidos y finalmente ganaron 64 a 59 gracias a dos triples en el último minuto.' What is the correct event sequence? Answer with a single key word, number, tap, or card choice.",
-    "Read this basketball recap from Buenos Aires: 'Tras perder por diez puntos en el primer cuarto, el equipo juvenil ajustó su defensa en el descanso. En el tercer cuarto recuperaron seis balones seguidos y finalmente ganaron 64 a 59 gracias a dos triples en el último minuto.' What is the correct event sequence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, read this basketball recap from Buenos Aires: 'Tras perder por diez puntos en el primer cuarto, el equipo juvenil ajustó su defensa en el descanso. En el tercer cuarto recuperaron seis balones seguidos y finalmente ganaron 64 a 59 gracias a dos triples en el último minuto.' What is the correct event sequence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-narrative-main-details-show", title: "Make an event map from a short text: show what you know",
     skillId: S_aivoWorldLanguages9NarrativeMainDetails, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-narrative-main-details","rubric-cards","help-cards"],
@@ -1087,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "Read this short account from Antigua, Guatemala: 'Al inicio de la semana, el taller de bicicletas escolares descubrió que faltaban repuestos de frenos para la rodada del sábado. Aunque la tienda local estaba cerrada el miércoles, dos exalumnos donaron piezas nuevas el jueves por la tarde. Así, el viernes los mecánicos dejaron listas quince bicicletas y el grupo completó la ruta sin contratiempos.' Which summary gives the accurate main idea and chronological order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short account from Antigua, Guatemala: 'Al inicio de la semana, el taller de bicicletas escolares descubrió que faltaban repuestos de frenos para la rodada del sábado. Aunque la tienda local estaba cerrada el miércoles, dos exalumnos donaron piezas nuevas el jueves por la tarde. Así, el viernes los mecánicos dejaron listas quince bicicletas y el grupo completó la ruta sin contratiempos.' Which summary gives the accurate main idea and chronological order? Answer with a single key word, number, tap, or card choice.",
-    "Read this short account from Antigua, Guatemala: 'Al inicio de la semana, el taller de bicicletas escolares descubrió que faltaban repuestos de frenos para la rodada del sábado. Aunque la tienda local estaba cerrada el miércoles, dos exalumnos donaron piezas nuevas el jueves por la tarde. Así, el viernes los mecánicos dejaron listas quince bicicletas y el grupo completó la ruta sin contratiempos.' Which summary gives the accurate main idea and chronological order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful short Spanish article strips, numbered event-map timelines (Primero / Luego / Sin embargo / Finalmente), highlighter pens, and AAC sequence tiles on the desk, read this short account from Antigua, Guatemala: 'Al inicio de la semana, el taller de bicicletas escolares descubrió que faltaban repuestos de frenos para la rodada del sábado. Aunque la tienda local estaba cerrada el miércoles, dos exalumnos donaron piezas nuevas el jueves por la tarde. Así, el viernes los mecánicos dejaron listas quince bicicletas y el grupo completó la ruta sin contratiempos.' Which summary gives the accurate main idea and chronological order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-instruction", title: "Separate a news lead from its details: worked example",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details","steps"],
@@ -1099,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Broadcast news clips in Spanish follow an inverted-pyramid structure: the lead sentence ('titular' or 'entrada') announces the main news event right up front, while the following sentences unpack supporting details—who sponsors it, who qualifies, what resources are included, and when extras happen. In the Santo Domingo radio clip, the lead is the launch of a free musical-instrument lending network at three public libraries. Distinguishing that big headline from specific details (ages 12–18, 30-day renewable loans, Saturday tuning workshops) helps you brief a classmate clearly without burying the main news under minor facts. Follow the worked example step by step; replay or pause any part before continuing.",
     "Broadcast news clips in Spanish follow an inverted-pyramid structure: the lead sentence ('titular' or 'entrada') announces the main news event right up front, while the following sentences unpack supporting details—who sponsors it, who qualifies, what resources are included, and when extras happen. In the Santo Domingo radio clip, the lead is the launch of a free musical-instrument lending network at three public libraries. Distinguishing that big headline from specific details (ages 12–18, 30-day renewable loans, Saturday tuning workshops) helps you brief a classmate clearly without burying the main news under minor facts. Listen or read along; use a key word, tap, or card when ready.",
-    "Broadcast news clips in Spanish follow an inverted-pyramid structure: the lead sentence ('titular' or 'entrada') announces the main news event right up front, while the following sentences unpack supporting details—who sponsors it, who qualifies, what resources are included, and when extras happen. In the Santo Domingo radio clip, the lead is the launch of a free musical-instrument lending network at three public libraries. Distinguishing that big headline from specific details (ages 12–18, 30-day renewable loans, Saturday tuning workshops) helps you brief a classmate clearly without burying the main news under minor facts. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls mirroring the lesson board while reading aloud; no response is required yet. Say: Broadcast news clips in Spanish follow an inverted-pyramid structure: the lead sentence ('titular' or 'entrada') announces the main news event right up front, while the following sentences unpack supporting details—who sponsors it, who qualifies, what resources are included, and when extras happen. In the Santo Domingo radio clip, the lead is the launch of a free musical-instrument lending network at three public libraries. Distinguishing that big headline from specific details (ages 12–18, 30-day renewable loans, Saturday tuning workshops) helps you brief a classmate clearly without burying the main news under minor facts.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-guided", title: "Separate a news lead from its details: guided practice",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details","steps"],
@@ -1112,10 +967,8 @@ const activities: Activity[] = [
   }, [
     "Listen to or read the Santo Domingo radio news transcript. Which sentence captures the news lead (main idea) rather than a single supporting detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Listen to or read the Santo Domingo radio news transcript. Which sentence captures the news lead (main idea) rather than a single supporting detail? Answer with a single key word, number, tap, or card choice.",
-    "Listen to or read the Santo Domingo radio news transcript. Which sentence captures the news lead (main idea) rather than a single supporting detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, listen to or read the Santo Domingo radio news transcript. Which sentence captures the news lead (main idea) rather than a single supporting detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-independent", title: "Separate a news lead from its details: independent check",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details"],
@@ -1126,10 +979,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of supporting details from the Santo Domingo report clarifies how a high-school student can participate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of supporting details from the Santo Domingo report clarifies how a high-school student can participate? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of supporting details from the Santo Domingo report clarifies how a high-school student can participate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, which pair of supporting details from the Santo Domingo report clarifies how a high-school student can participate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-match", title: "Separate a news lead from its details: sort and match",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details"],
@@ -1145,10 +996,8 @@ const activities: Activity[] = [
   }, [
     "Sort each piece of information from the Santo Domingo broadcast into whether it is the main news lead or a supporting detail. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each piece of information from the Santo Domingo broadcast into whether it is the main news lead or a supporting detail. Tap, slide, or name each matching pair.",
-    "Sort each piece of information from the Santo Domingo broadcast into whether it is the main news lead or a supporting detail. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, sort each piece of information from the Santo Domingo broadcast into whether it is the main news lead or a supporting detail. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-check", title: "Separate a news lead from its details: formative check",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details","rubric-cards"],
@@ -1159,10 +1008,8 @@ const activities: Activity[] = [
   }, [
     "Read this short Spanish news clip from Medellín, Colombia: 'El Metro de Medellín amplió este lunes sus biciestaciones gratuitas cerca de cuatro paradas universitarias. Cada estación cuenta ahora con cincuenta espacios techados, cámaras de vigilancia y bombas de aire públicas.' Which statement separates the lead from a clarifying detail accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short Spanish news clip from Medellín, Colombia: 'El Metro de Medellín amplió este lunes sus biciestaciones gratuitas cerca de cuatro paradas universitarias. Cada estación cuenta ahora con cincuenta espacios techados, cámaras de vigilancia y bombas de aire públicas.' Which statement separates the lead from a clarifying detail accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this short Spanish news clip from Medellín, Colombia: 'El Metro de Medellín amplió este lunes sus biciestaciones gratuitas cerca de cuatro paradas universitarias. Cada estación cuenta ahora con cincuenta espacios techados, cámaras de vigilancia y bombas de aire públicas.' Which statement separates the lead from a clarifying detail accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, read this short Spanish news clip from Medellín, Colombia: 'El Metro de Medellín amplió este lunes sus biciestaciones gratuitas cerca de cuatro paradas universitarias. Cada estación cuenta ahora con cincuenta espacios techados, cámaras de vigilancia y bombas de aire públicas.' Which statement separates the lead from a clarifying detail accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-reteach", title: "Separate a news lead from its details: another way in",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details","steps"],
@@ -1171,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Think of a Spanish news clip like a newspaper front page: the Headline (Lead) answers 'What big thing just happened?' in one crisp line—usually inside the first sentence. The Sub-bullets (Supporting Details) answer 'Who? How many? How long? When?'. Replay the clip or reread the captions once to grab only the Headline, then play it a second time to collect two exact Sub-bullets. Keeping Headline and Sub-bullets in separate boxes prevents mixing minor logistics with the core news. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a Spanish news clip like a newspaper front page: the Headline (Lead) answers 'What big thing just happened?' in one crisp line—usually inside the first sentence. The Sub-bullets (Supporting Details) answer 'Who? How many? How long? When?'. Replay the clip or reread the captions once to grab only the Headline, then play it a second time to collect two exact Sub-bullets. Keeping Headline and Sub-bullets in separate boxes prevents mixing minor logistics with the core news. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a Spanish news clip like a newspaper front page: the Headline (Lead) answers 'What big thing just happened?' in one crisp line—usually inside the first sentence. The Sub-bullets (Supporting Details) answer 'Who? How many? How long? When?'. Replay the clip or reread the captions once to grab only the Headline, then play it a second time to collect two exact Sub-bullets. Keeping Headline and Sub-bullets in separate boxes prevents mixing minor logistics with the core news. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a Spanish news clip like a newspaper front page: the Headline (Lead) answers 'What big thing just happened?' in one crisp line—usually inside the first sentence. The Sub-bullets (Supporting Details) answer 'Who? How many? How long? When?'. Replay the clip or reread the captions once to grab only the Headline, then play it a second time to collect two exact Sub-bullets. Keeping Headline and Sub-bullets in separate boxes prevents mixing minor logistics with the core news.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-transfer", title: "Separate a news lead from its details: summarizing a local bilingual broadcast",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1186,10 +1031,8 @@ const activities: Activity[] = [
   }, [
     "On a bilingual community newscast in Chicago, a reporter announces: 'El Centro Cultural de Pilsen abrirá este sábado una clínica gratuita de reparación de bicicletas y computadoras portátiles. Técnicos locales y estudiantes de ingeniería atenderán sin cita previa de diez de la mañana a tres de la tarde en la calle 18.' Which briefing cleanly pairs the lead with two useful details for a classmate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "On a bilingual community newscast in Chicago, a reporter announces: 'El Centro Cultural de Pilsen abrirá este sábado una clínica gratuita de reparación de bicicletas y computadoras portátiles. Técnicos locales y estudiantes de ingeniería atenderán sin cita previa de diez de la mañana a tres de la tarde en la calle 18.' Which briefing cleanly pairs the lead with two useful details for a classmate? Answer with a single key word, number, tap, or card choice.",
-    "On a bilingual community newscast in Chicago, a reporter announces: 'El Centro Cultural de Pilsen abrirá este sábado una clínica gratuita de reparación de bicicletas y computadoras portátiles. Técnicos locales y estudiantes de ingeniería atenderán sin cita previa de diez de la mañana a tres de la tarde en la calle 18.' Which briefing cleanly pairs the lead with two useful details for a classmate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, on a bilingual community newscast in Chicago, a reporter announces: 'El Centro Cultural de Pilsen abrirá este sábado una clínica gratuita de reparación de bicicletas y computadoras portátiles. Técnicos locales y estudiantes de ingeniería atenderán sin cita previa de diez de la mañana a tres de la tarde en la calle 18.' Which briefing cleanly pairs the lead with two useful details for a classmate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-news-clip-details-show", title: "Separate a news lead from its details: show what you know",
     skillId: S_aivoWorldLanguages9NewsClipDetails, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-news-clip-details","rubric-cards","help-cards"],
@@ -1201,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "A Spanish podcast interview from Valencia, Spain begins: 'Este verano el jardín botánico municipal ofrecerá recorridos nocturnos guiados sobre polinizadores urbanos. Las visitas durarán noventa minutos cada viernes de julio, incluirán linternas de luz ámbar para no molestar a los insectos y serán gratuitas con registro en línea.' Which report gives the main lead and two accurate supporting details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A Spanish podcast interview from Valencia, Spain begins: 'Este verano el jardín botánico municipal ofrecerá recorridos nocturnos guiados sobre polinizadores urbanos. Las visitas durarán noventa minutos cada viernes de julio, incluirán linternas de luz ámbar para no molestar a los insectos y serán gratuitas con registro en línea.' Which report gives the main lead and two accurate supporting details? Answer with a single key word, number, tap, or card choice.",
-    "A Spanish podcast interview from Valencia, Spain begins: 'Este verano el jardín botánico municipal ofrecerá recorridos nocturnos guiados sobre polinizadores urbanos. Las visitas durarán noventa minutos cada viernes de julio, incluirán linternas de luz ámbar para no molestar a los insectos y serán gratuitas con registro en línea.' Which report gives the main lead and two accurate supporting details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful captioned Spanish radio/TV news transcripts, two-box Lead vs. Supporting Details mats, highlighter strips, and replay controls on the desk, a Spanish podcast interview from Valencia, Spain begins: 'Este verano el jardín botánico municipal ofrecerá recorridos nocturnos guiados sobre polinizadores urbanos. Las visitas durarán noventa minutos cada viernes de julio, incluirán linternas de luz ámbar para no molestar a los insectos y serán gratuitas con registro en línea.' Which report gives the main lead and two accurate supporting details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-instruction", title: "Build a timeline with a partner: worked example",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation","steps"],
@@ -1213,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Building a lively past-tense conversation in Spanish takes more than answering with one verb—it means listening to your partner's detail and asking a tailored follow-up question in past time frames. Notice how Diego picks up on Paula's mention of an artisan fair ('una feria artesanal') by asking specific preterite follow-ups ('¿Compraste algo...? ¿Probaste...?'). And notice how Paula mixes past tenses naturally: imperfect ('hacía sol', 'había música', 'regresábamos') sets the atmosphere and ongoing action, while preterite ('fui', 'compré', 'empezó a llover') advances the timeline. Follow the worked example step by step; replay or pause any part before continuing.",
     "Building a lively past-tense conversation in Spanish takes more than answering with one verb—it means listening to your partner's detail and asking a tailored follow-up question in past time frames. Notice how Diego picks up on Paula's mention of an artisan fair ('una feria artesanal') by asking specific preterite follow-ups ('¿Compraste algo...? ¿Probaste...?'). And notice how Paula mixes past tenses naturally: imperfect ('hacía sol', 'había música', 'regresábamos') sets the atmosphere and ongoing action, while preterite ('fui', 'compré', 'empezó a llover') advances the timeline. Listen or read along; use a key word, tap, or card when ready.",
-    "Building a lively past-tense conversation in Spanish takes more than answering with one verb—it means listening to your partner's detail and asking a tailored follow-up question in past time frames. Notice how Diego picks up on Paula's mention of an artisan fair ('una feria artesanal') by asking specific preterite follow-ups ('¿Compraste algo...? ¿Probaste...?'). And notice how Paula mixes past tenses naturally: imperfect ('hacía sol', 'había música', 'regresábamos') sets the atmosphere and ongoing action, while preterite ('fui', 'compré', 'empezó a llover') advances the timeline. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards mirroring the lesson board while reading aloud; no response is required yet. Say: Building a lively past-tense conversation in Spanish takes more than answering with one verb—it means listening to your partner's detail and asking a tailored follow-up question in past time frames. Notice how Diego picks up on Paula's mention of an artisan fair ('una feria artesanal') by asking specific preterite follow-ups ('¿Compraste algo...? ¿Probaste...?'). And notice how Paula mixes past tenses naturally: imperfect ('hacía sol', 'había música', 'regresábamos') sets the atmosphere and ongoing action, while preterite ('fui', 'compré', 'empezó a llover') advances the timeline.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-guided", title: "Build a timeline with a partner: guided practice",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation","steps"],
@@ -1226,10 +1065,8 @@ const activities: Activity[] = [
   }, [
     "Read Diego and Paula's weekend dialogue. Based on Paula's final line ('justo cuando regresábamos al coche empezó a llover fuerte'), which follow-up question builds directly on her new detail in the past tense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read Diego and Paula's weekend dialogue. Based on Paula's final line ('justo cuando regresábamos al coche empezó a llover fuerte'), which follow-up question builds directly on her new detail in the past tense? Answer with a single key word, number, tap, or card choice.",
-    "Read Diego and Paula's weekend dialogue. Based on Paula's final line ('justo cuando regresábamos al coche empezó a llover fuerte'), which follow-up question builds directly on her new detail in the past tense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, read Diego and Paula's weekend dialogue. Based on Paula's final line ('justo cuando regresábamos al coche empezó a llover fuerte'), which follow-up question builds directly on her new detail in the past tense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-independent", title: "Build a timeline with a partner: independent check",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation"],
@@ -1240,10 +1077,8 @@ const activities: Activity[] = [
   }, [
     "Your partner tells you in Spanish: 'El domingo pasado visité el museo de ciencias naturales con mi hermano y vimos un esqueleto gigante de ballena.' Which reply shows active listening and asks a connected past-tense follow-up? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner tells you in Spanish: 'El domingo pasado visité el museo de ciencias naturales con mi hermano y vimos un esqueleto gigante de ballena.' Which reply shows active listening and asks a connected past-tense follow-up? Answer with a single key word, number, tap, or card choice.",
-    "Your partner tells you in Spanish: 'El domingo pasado visité el museo de ciencias naturales con mi hermano y vimos un esqueleto gigante de ballena.' Which reply shows active listening and asks a connected past-tense follow-up? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, your partner tells you in Spanish: 'El domingo pasado visité el museo de ciencias naturales con mi hermano y vimos un esqueleto gigante de ballena.' Which reply shows active listening and asks a connected past-tense follow-up? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-match", title: "Build a timeline with a partner: sort and match",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation"],
@@ -1259,10 +1094,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish conversational turn about a past trip to its grammatical and interactive role. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish conversational turn about a past trip to its grammatical and interactive role. Tap, slide, or name each matching pair.",
-    "Match each Spanish conversational turn about a past trip to its grammatical and interactive role. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, match each Spanish conversational turn about a past trip to its grammatical and interactive role. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-check", title: "Build a timeline with a partner: formative check",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation","rubric-cards"],
@@ -1273,10 +1106,8 @@ const activities: Activity[] = [
   }, [
     "A partner asks: '¿Cómo te fue en el torneo de ajedrez el sábado?' You want to explain both the setting (many players were nervous) and the completed outcome (you won two matches). Which Spanish answer handles the preterite/imperfect contrast accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner asks: '¿Cómo te fue en el torneo de ajedrez el sábado?' You want to explain both the setting (many players were nervous) and the completed outcome (you won two matches). Which Spanish answer handles the preterite/imperfect contrast accurately? Answer with a single key word, number, tap, or card choice.",
-    "A partner asks: '¿Cómo te fue en el torneo de ajedrez el sábado?' You want to explain both the setting (many players were nervous) and the completed outcome (you won two matches). Which Spanish answer handles the preterite/imperfect contrast accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, a partner asks: '¿Cómo te fue en el torneo de ajedrez el sábado?' You want to explain both the setting (many players were nervous) and the completed outcome (you won two matches). Which Spanish answer handles the preterite/imperfect contrast accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-reteach", title: "Build a timeline with a partner: another way in",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation","steps"],
@@ -1285,10 +1116,8 @@ const activities: Activity[] = [
   }, [
     "Keep a past-event conversation flowing with the Echo + Next Question routine (usable via voice, AAC, sign, or chat): First, echo one detail your partner just shared ('¡Qué buena feria!', '¡Qué susto con la lluvia!'). Second, ask one preterite question ('¿Qué hiciste después?', '¿Quién fue contigo?', '¿Qué te gustó más?') or one imperfect background question ('¿Había mucha gente?', '¿Cómo estaba el clima?'). Matching your verb to past time frames builds a shared timeline turn by turn. Follow the worked example step by step; replay or pause any part before continuing.",
     "Keep a past-event conversation flowing with the Echo + Next Question routine (usable via voice, AAC, sign, or chat): First, echo one detail your partner just shared ('¡Qué buena feria!', '¡Qué susto con la lluvia!'). Second, ask one preterite question ('¿Qué hiciste después?', '¿Quién fue contigo?', '¿Qué te gustó más?') or one imperfect background question ('¿Había mucha gente?', '¿Cómo estaba el clima?'). Matching your verb to past time frames builds a shared timeline turn by turn. Listen or read along; use a key word, tap, or card when ready.",
-    "Keep a past-event conversation flowing with the Echo + Next Question routine (usable via voice, AAC, sign, or chat): First, echo one detail your partner just shared ('¡Qué buena feria!', '¡Qué susto con la lluvia!'). Second, ask one preterite question ('¿Qué hiciste después?', '¿Quién fue contigo?', '¿Qué te gustó más?') or one imperfect background question ('¿Había mucha gente?', '¿Cómo estaba el clima?'). Matching your verb to past time frames builds a shared timeline turn by turn. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards mirroring the lesson board while reading aloud; no response is required yet. Say: Keep a past-event conversation flowing with the Echo + Next Question routine (usable via voice, AAC, sign, or chat): First, echo one detail your partner just shared ('¡Qué buena feria!', '¡Qué susto con la lluvia!'). Second, ask one preterite question ('¿Qué hiciste después?', '¿Quién fue contigo?', '¿Qué te gustó más?') or one imperfect background question ('¿Había mucha gente?', '¿Cómo estaba el clima?'). Matching your verb to past time frames builds a shared timeline turn by turn.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-transfer", title: "Build a timeline with a partner: catching up after a school break",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1300,10 +1129,8 @@ const activities: Activity[] = [
   }, [
     "After spring break, your Spanish partner messages: 'La semana pasada ayudé a mi tío a pintar el mural de su cafetería en El Paso. Al final nos faltó pintura azul.' Which reply keeps the past-events timeline moving naturally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After spring break, your Spanish partner messages: 'La semana pasada ayudé a mi tío a pintar el mural de su cafetería en El Paso. Al final nos faltó pintura azul.' Which reply keeps the past-events timeline moving naturally? Answer with a single key word, number, tap, or card choice.",
-    "After spring break, your Spanish partner messages: 'La semana pasada ayudé a mi tío a pintar el mural de su cafetería en El Paso. Al final nos faltó pintura azul.' Which reply keeps the past-events timeline moving naturally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, after spring break, your Spanish partner messages: 'La semana pasada ayudé a mi tío a pintar el mural de su cafetería en El Paso. Al final nos faltó pintura azul.' Which reply keeps the past-events timeline moving naturally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-past-events-conversation-show", title: "Build a timeline with a partner: show what you know",
     skillId: S_aivoWorldLanguages9PastEventsConversation, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-past-events-conversation","rubric-cards","help-cards"],
@@ -1315,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Read this short exchange about a weekend hike: MATEO: 'El sábado subimos al mirador del parque nacional. Al principio el sendero estaba despejado, pero a mediodía bajó una neblina espesa.' Which response by Mateo's partner asks a grammatically accurate past-tense follow-up anchored to Mateo's timeline? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short exchange about a weekend hike: MATEO: 'El sábado subimos al mirador del parque nacional. Al principio el sendero estaba despejado, pero a mediodía bajó una neblina espesa.' Which response by Mateo's partner asks a grammatically accurate past-tense follow-up anchored to Mateo's timeline? Answer with a single key word, number, tap, or card choice.",
-    "Read this short exchange about a weekend hike: MATEO: 'El sábado subimos al mirador del parque nacional. Al principio el sendero estaba despejado, pero a mediodía bajó una neblina espesa.' Which response by Mateo's partner asks a grammatically accurate past-tense follow-up anchored to Mateo's timeline? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful partner past-tense interview strips (¿Adónde fuiste?, ¿Qué pasó después?, ¿Cómo estaba...?), preterite/imperfect contrast cards, and AAC/chat dialogue boards on the desk, read this short exchange about a weekend hike: MATEO: 'El sábado subimos al mirador del parque nacional. Al principio el sendero estaba despejado, pero a mediodía bajó una neblina espesa.' Which response by Mateo's partner asks a grammatically accurate past-tense follow-up anchored to Mateo's timeline? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-instruction", title: "Pitch an idea and clarify it for listeners: worked example",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions","steps"],
@@ -1327,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "A clear Spanish pitch persuades an audience in three focused parts—who faces a real need, how your product or event solves it, and why it offers practical value—and then prepares you to clarify logistics when listeners ask questions. Notice how the EcoMochila Solar pitch names the user ('estudiantes que viajan lejos'), gives concrete proof ('una hora de luz natural', 'lona reciclada'), and contrasts cost. During Q&A—whether answered by voice, AAC, sign, typing, or slides—effective Spanish clarifying frames like 'Buena pregunta; para aclarar...', 'En caso de lluvia...', or 'El precio incluiría...' address the exact question instead of repeating the opening slogan word for word. Follow the worked example step by step; replay or pause any part before continuing.",
     "A clear Spanish pitch persuades an audience in three focused parts—who faces a real need, how your product or event solves it, and why it offers practical value—and then prepares you to clarify logistics when listeners ask questions. Notice how the EcoMochila Solar pitch names the user ('estudiantes que viajan lejos'), gives concrete proof ('una hora de luz natural', 'lona reciclada'), and contrasts cost. During Q&A—whether answered by voice, AAC, sign, typing, or slides—effective Spanish clarifying frames like 'Buena pregunta; para aclarar...', 'En caso de lluvia...', or 'El precio incluiría...' address the exact question instead of repeating the opening slogan word for word. Listen or read along; use a key word, tap, or card when ready.",
-    "A clear Spanish pitch persuades an audience in three focused parts—who faces a real need, how your product or event solves it, and why it offers practical value—and then prepares you to clarify logistics when listeners ask questions. Notice how the EcoMochila Solar pitch names the user ('estudiantes que viajan lejos'), gives concrete proof ('una hora de luz natural', 'lona reciclada'), and contrasts cost. During Q&A—whether answered by voice, AAC, sign, typing, or slides—effective Spanish clarifying frames like 'Buena pregunta; para aclarar...', 'En caso de lluvia...', or 'El precio incluiría...' address the exact question instead of repeating the opening slogan word for word. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards mirroring the lesson board while reading aloud; no response is required yet. Say: A clear Spanish pitch persuades an audience in three focused parts—who faces a real need, how your product or event solves it, and why it offers practical value—and then prepares you to clarify logistics when listeners ask questions. Notice how the EcoMochila Solar pitch names the user ('estudiantes que viajan lejos'), gives concrete proof ('una hora de luz natural', 'lona reciclada'), and contrasts cost. During Q&A—whether answered by voice, AAC, sign, typing, or slides—effective Spanish clarifying frames like 'Buena pregunta; para aclarar...', 'En caso de lluvia...', or 'El precio incluiría...' address the exact question instead of repeating the opening slogan word for word.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-guided", title: "Pitch an idea and clarify it for listeners: guided practice",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions","steps"],
@@ -1340,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "After the EcoMochila Solar pitch, an audience member asks: '¿Qué pasa si está nublado varios días seguidos?' Which Spanish response clarifies the product directly rather than dodging the question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After the EcoMochila Solar pitch, an audience member asks: '¿Qué pasa si está nublado varios días seguidos?' Which Spanish response clarifies the product directly rather than dodging the question? Answer with a single key word, number, tap, or card choice.",
-    "After the EcoMochila Solar pitch, an audience member asks: '¿Qué pasa si está nublado varios días seguidos?' Which Spanish response clarifies the product directly rather than dodging the question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, after the EcoMochila Solar pitch, an audience member asks: '¿Qué pasa si está nublado varios días seguidos?' Which Spanish response clarifies the product directly rather than dodging the question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-independent", title: "Pitch an idea and clarify it for listeners: independent check",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions"],
@@ -1354,10 +1175,8 @@ const activities: Activity[] = [
   }, [
     "A second listener asks about the EcoMochila Solar pitch: '¿Cuánto pesa la funda si ya llevamos libros pesados?' Which answer clarifies the detail constructively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A second listener asks about the EcoMochila Solar pitch: '¿Cuánto pesa la funda si ya llevamos libros pesados?' Which answer clarifies the detail constructively? Answer with a single key word, number, tap, or card choice.",
-    "A second listener asks about the EcoMochila Solar pitch: '¿Cuánto pesa la funda si ya llevamos libros pesados?' Which answer clarifies the detail constructively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, a second listener asks about the EcoMochila Solar pitch: '¿Cuánto pesa la funda si ya llevamos libros pesados?' Which answer clarifies the detail constructively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-match", title: "Pitch an idea and clarify it for listeners: sort and match",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions"],
@@ -1373,10 +1192,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish sentence from a student event pitch and Q&A to its communicative function. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish sentence from a student event pitch and Q&A to its communicative function. Tap, slide, or name each matching pair.",
-    "Match each Spanish sentence from a student event pitch and Q&A to its communicative function. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, match each Spanish sentence from a student event pitch and Q&A to its communicative function. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-check", title: "Pitch an idea and clarify it for listeners: formative check",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions","rubric-cards"],
@@ -1387,10 +1204,8 @@ const activities: Activity[] = [
   }, [
     "You pitch a school clothing-swap event ('Intercambio de Ropa Sostenible') in Spanish. A classmate asks: '¿Puedo participar si no tengo ropa en buen estado para traer?' Which clarifying answer keeps the event welcoming and clear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You pitch a school clothing-swap event ('Intercambio de Ropa Sostenible') in Spanish. A classmate asks: '¿Puedo participar si no tengo ropa en buen estado para traer?' Which clarifying answer keeps the event welcoming and clear? Answer with a single key word, number, tap, or card choice.",
-    "You pitch a school clothing-swap event ('Intercambio de Ropa Sostenible') in Spanish. A classmate asks: '¿Puedo participar si no tengo ropa en buen estado para traer?' Which clarifying answer keeps the event welcoming and clear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, you pitch a school clothing-swap event ('Intercambio de Ropa Sostenible') in Spanish. A classmate asks: '¿Puedo participar si no tengo ropa en buen estado para traer?' Which clarifying answer keeps the event welcoming and clear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-reteach", title: "Pitch an idea and clarify it for listeners: another way in",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions","steps"],
@@ -1399,10 +1214,8 @@ const activities: Activity[] = [
   }, [
     "Strong Spanish Q&A after a pitch follows a simple 2-step rhythm: Step 1 — Validate and anchor ('Buena pregunta...', 'Para aclarar ese detalle...'). Step 2 — Give one fresh, concrete fact (a number, a backup plan, a schedule, or an access option) that directly solves what the listener asked. Repeating your opening hook without answering the specific question leaves audiences unsure; adding one clear logistical detail builds immediate trust. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong Spanish Q&A after a pitch follows a simple 2-step rhythm: Step 1 — Validate and anchor ('Buena pregunta...', 'Para aclarar ese detalle...'). Step 2 — Give one fresh, concrete fact (a number, a backup plan, a schedule, or an access option) that directly solves what the listener asked. Repeating your opening hook without answering the specific question leaves audiences unsure; adding one clear logistical detail builds immediate trust. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong Spanish Q&A after a pitch follows a simple 2-step rhythm: Step 1 — Validate and anchor ('Buena pregunta...', 'Para aclarar ese detalle...'). Step 2 — Give one fresh, concrete fact (a number, a backup plan, a schedule, or an access option) that directly solves what the listener asked. Repeating your opening hook without answering the specific question leaves audiences unsure; adding one clear logistical detail builds immediate trust. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards mirroring the lesson board while reading aloud; no response is required yet. Say: Strong Spanish Q&A after a pitch follows a simple 2-step rhythm: Step 1 — Validate and anchor ('Buena pregunta...', 'Para aclarar ese detalle...'). Step 2 — Give one fresh, concrete fact (a number, a backup plan, a schedule, or an access option) that directly solves what the listener asked. Repeating your opening hook without answering the specific question leaves audiences unsure; adding one clear logistical detail builds immediate trust.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-transfer", title: "Pitch an idea and clarify it for listeners: at a community grant showcase",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1414,10 +1227,8 @@ const activities: Activity[] = [
   }, [
     "You pitch a bilingual audiobook corner for your neighborhood library in San Antonio. A community board member asks: '¿Cómo accederán al audio los estudiantes que prefieren subtítulos o dispositivos de comunicación asistiva?' Which Spanish reply answers clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You pitch a bilingual audiobook corner for your neighborhood library in San Antonio. A community board member asks: '¿Cómo accederán al audio los estudiantes que prefieren subtítulos o dispositivos de comunicación asistiva?' Which Spanish reply answers clearly? Answer with a single key word, number, tap, or card choice.",
-    "You pitch a bilingual audiobook corner for your neighborhood library in San Antonio. A community board member asks: '¿Cómo accederán al audio los estudiantes que prefieren subtítulos o dispositivos de comunicación asistiva?' Which Spanish reply answers clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, you pitch a bilingual audiobook corner for your neighborhood library in San Antonio. A community board member asks: '¿Cómo accederán al audio los estudiantes que prefieren subtítulos o dispositivos de comunicación asistiva?' Which Spanish reply answers clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-pitch-with-questions-show", title: "Pitch an idea and clarify it for listeners: show what you know",
     skillId: S_aivoWorldLanguages9PitchWithQuestions, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-pitch-with-questions","rubric-cards","help-cards"],
@@ -1429,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "Your team pitches a Spanish homework-help app ('Puente de Tareas') that pairs 9th graders with 11th-grade peer tutors. An audience member asks two questions: '¿Tiene algún costo?' and '¿Qué pasa si un estudiante prefiere escribir por chat en vez de hablar por video?' Which Spanish response clarifies both questions directly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your team pitches a Spanish homework-help app ('Puente de Tareas') that pairs 9th graders with 11th-grade peer tutors. An audience member asks two questions: '¿Tiene algún costo?' and '¿Qué pasa si un estudiante prefiere escribir por chat en vez de hablar por video?' Which Spanish response clarifies both questions directly? Answer with a single key word, number, tap, or card choice.",
-    "Your team pitches a Spanish homework-help app ('Puente de Tareas') that pairs 9th graders with 11th-grade peer tutors. An audience member asks two questions: '¿Tiene algún costo?' and '¿Qué pasa si un estudiante prefiere escribir por chat en vez de hablar por video?' Which Spanish response clarifies both questions directly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish pitch structure cards (Problema / Solución / Beneficio / Preguntas), polite Q&A frames (Buena pregunta..., Para aclarar...), and AAC/slide cue boards on the desk, your team pitches a Spanish homework-help app ('Puente de Tareas') that pairs 9th graders with 11th-grade peer tutors. An audience member asks two questions: '¿Tiene algún costo?' and '¿Qué pasa si un estudiante prefiere escribir por chat en vez de hablar por video?' Which Spanish response clarifies both questions directly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-instruction", title: "Connect an object to its community use: worked example",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives","steps"],
@@ -1441,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "Intercultural analysis in Grade 9 Spanish uses the 3P framework—Products (tangible or intangible things a community creates or gathers around), Practices (what people do with them), and Perspectives (the values or meanings participants express). Crucially, never invent a universal 'mindset' for an entire nation; ground every perspective in what specific participants say. In the Ortiz family interview from Seville, the shared post-lunch coffee table (Product) anchors the lingering conversation called 'la sobremesa' (Practice), which Carmen Ortiz links to valuing unhurried intergenerational listening (Perspective). Follow the worked example step by step; replay or pause any part before continuing.",
     "Intercultural analysis in Grade 9 Spanish uses the 3P framework—Products (tangible or intangible things a community creates or gathers around), Practices (what people do with them), and Perspectives (the values or meanings participants express). Crucially, never invent a universal 'mindset' for an entire nation; ground every perspective in what specific participants say. In the Ortiz family interview from Seville, the shared post-lunch coffee table (Product) anchors the lingering conversation called 'la sobremesa' (Practice), which Carmen Ortiz links to valuing unhurried intergenerational listening (Perspective). Listen or read along; use a key word, tap, or card when ready.",
-    "Intercultural analysis in Grade 9 Spanish uses the 3P framework—Products (tangible or intangible things a community creates or gathers around), Practices (what people do with them), and Perspectives (the values or meanings participants express). Crucially, never invent a universal 'mindset' for an entire nation; ground every perspective in what specific participants say. In the Ortiz family interview from Seville, the shared post-lunch coffee table (Product) anchors the lingering conversation called 'la sobremesa' (Practice), which Carmen Ortiz links to valuing unhurried intergenerational listening (Perspective). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards mirroring the lesson board while reading aloud; no response is required yet. Say: Intercultural analysis in Grade 9 Spanish uses the 3P framework—Products (tangible or intangible things a community creates or gathers around), Practices (what people do with them), and Perspectives (the values or meanings participants express). Crucially, never invent a universal 'mindset' for an entire nation; ground every perspective in what specific participants say. In the Ortiz family interview from Seville, the shared post-lunch coffee table (Product) anchors the lingering conversation called 'la sobremesa' (Practice), which Carmen Ortiz links to valuing unhurried intergenerational listening (Perspective).",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-guided", title: "Connect an object to its community use: guided practice",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives","steps"],
@@ -1454,10 +1261,8 @@ const activities: Activity[] = [
   }, [
     "Using the Ortiz family interview from Seville, which option correctly maps the Product, Practice, and attributed Perspective as connected elements? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the Ortiz family interview from Seville, which option correctly maps the Product, Practice, and attributed Perspective as connected elements? Answer with a single key word, number, tap, or card choice.",
-    "Using the Ortiz family interview from Seville, which option correctly maps the Product, Practice, and attributed Perspective as connected elements? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, using the Ortiz family interview from Seville, which option correctly maps the Product, Practice, and attributed Perspective as connected elements? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-independent", title: "Connect an object to its community use: independent check",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives"],
@@ -1468,10 +1273,8 @@ const activities: Activity[] = [
   }, [
     "Now examine a second attributed community example from Oaxaca, Mexico: artisans in San Martín Tilcajete carve copal wood figures ('alebrijes' — Product), collaborate across family workshops where some carve and others paint intricate natural-pigment patterns (Practice), and artisan Rosalía Méndez explains that each piece honors family memory and careful stewardship of local copal trees (Perspective). Which Spanish statement links all three P's accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now examine a second attributed community example from Oaxaca, Mexico: artisans in San Martín Tilcajete carve copal wood figures ('alebrijes' — Product), collaborate across family workshops where some carve and others paint intricate natural-pigment patterns (Practice), and artisan Rosalía Méndez explains that each piece honors family memory and careful stewardship of local copal trees (Perspective). Which Spanish statement links all three P's accurately? Answer with a single key word, number, tap, or card choice.",
-    "Now examine a second attributed community example from Oaxaca, Mexico: artisans in San Martín Tilcajete carve copal wood figures ('alebrijes' — Product), collaborate across family workshops where some carve and others paint intricate natural-pigment patterns (Practice), and artisan Rosalía Méndez explains that each piece honors family memory and careful stewardship of local copal trees (Perspective). Which Spanish statement links all three P's accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, now examine a second attributed community example from Oaxaca, Mexico: artisans in San Martín Tilcajete carve copal wood figures ('alebrijes' — Product), collaborate across family workshops where some carve and others paint intricate natural-pigment patterns (Practice), and artisan Rosalía Méndez explains that each piece honors family memory and careful stewardship of local copal trees (Perspective). Which Spanish statement links all three P's accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-match", title: "Connect an object to its community use: sort and match",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives"],
@@ -1487,10 +1290,8 @@ const activities: Activity[] = [
   }, [
     "Classify each cultural detail from an attributed profile of 'la ronda del mate' in Montevideo, Uruguay as a Product, a Practice, or a Perspective. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each cultural detail from an attributed profile of 'la ronda del mate' in Montevideo, Uruguay as a Product, a Practice, or a Perspective. Tap, slide, or name each matching pair.",
-    "Classify each cultural detail from an attributed profile of 'la ronda del mate' in Montevideo, Uruguay as a Product, a Practice, or a Perspective. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, classify each cultural detail from an attributed profile of 'la ronda del mate' in Montevideo, Uruguay as a Product, a Practice, or a Perspective. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-check", title: "Connect an object to its community use: formative check",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives","rubric-cards"],
@@ -1501,10 +1302,8 @@ const activities: Activity[] = [
   }, [
     "A student writes a 3P slide about 'las fallas' in Valencia, Spain, listing 'Product: giant satirical papier-mâché monuments; Practice: neighborhood associations ('casales') build and parade them before burning them on March 19.' Which Perspective statement is properly attributed and culturally respectful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes a 3P slide about 'las fallas' in Valencia, Spain, listing 'Product: giant satirical papier-mâché monuments; Practice: neighborhood associations ('casales') build and parade them before burning them on March 19.' Which Perspective statement is properly attributed and culturally respectful? Answer with a single key word, number, tap, or card choice.",
-    "A student writes a 3P slide about 'las fallas' in Valencia, Spain, listing 'Product: giant satirical papier-mâché monuments; Practice: neighborhood associations ('casales') build and parade them before burning them on March 19.' Which Perspective statement is properly attributed and culturally respectful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, a student writes a 3P slide about 'las fallas' in Valencia, Spain, listing 'Product: giant satirical papier-mâché monuments; Practice: neighborhood associations ('casales') build and parade them before burning them on March 19.' Which Perspective statement is properly attributed and culturally respectful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-reteach", title: "Connect an object to its community use: another way in",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives","steps"],
@@ -1513,10 +1312,8 @@ const activities: Activity[] = [
   }, [
     "Picture the 3P model as a triangle with arrows connecting all three corners: Top corner = Product (What can you hold, see, hear, or eat?). Bottom-left corner = Practice (How do community members make, share, or use it together?). Bottom-right corner = Perspective (Why does a named participant say it matters?). Always phrase the Perspective with an attribution cue—'Según [nombre]...', 'Para los participantes de [lugar]...'—so you honor community voices rather than stereotyping. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture the 3P model as a triangle with arrows connecting all three corners: Top corner = Product (What can you hold, see, hear, or eat?). Bottom-left corner = Practice (How do community members make, share, or use it together?). Bottom-right corner = Perspective (Why does a named participant say it matters?). Always phrase the Perspective with an attribution cue—'Según [nombre]...', 'Para los participantes de [lugar]...'—so you honor community voices rather than stereotyping. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture the 3P model as a triangle with arrows connecting all three corners: Top corner = Product (What can you hold, see, hear, or eat?). Bottom-left corner = Practice (How do community members make, share, or use it together?). Bottom-right corner = Perspective (Why does a named participant say it matters?). Always phrase the Perspective with an attribution cue—'Según [nombre]...', 'Para los participantes de [lugar]...'—so you honor community voices rather than stereotyping. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture the 3P model as a triangle with arrows connecting all three corners: Top corner = Product (What can you hold, see, hear, or eat?). Bottom-left corner = Practice (How do community members make, share, or use it together?). Bottom-right corner = Perspective (Why does a named participant say it matters?). Always phrase the Perspective with an attribution cue—'Según [nombre]...', 'Para los participantes de [lugar]...'—so you honor community voices rather than stereotyping.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-transfer", title: "Connect an object to its community use: curating a heritage museum label",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1528,10 +1325,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a bilingual museum card about 'los cajones peruanos' (wooden percussion boxes developed by Afro-Peruvian communities in coastal Peru). Local percussionist Martín Campos shares that playing the cajón in neighborhood 'peñas' keeps Afro-Peruvian rhythm and resilience alive across generations. Which museum caption connects Product, Practice, and Perspective? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing a bilingual museum card about 'los cajones peruanos' (wooden percussion boxes developed by Afro-Peruvian communities in coastal Peru). Local percussionist Martín Campos shares that playing the cajón in neighborhood 'peñas' keeps Afro-Peruvian rhythm and resilience alive across generations. Which museum caption connects Product, Practice, and Perspective? Answer with a single key word, number, tap, or card choice.",
-    "You are writing a bilingual museum card about 'los cajones peruanos' (wooden percussion boxes developed by Afro-Peruvian communities in coastal Peru). Local percussionist Martín Campos shares that playing the cajón in neighborhood 'peñas' keeps Afro-Peruvian rhythm and resilience alive across generations. Which museum caption connects Product, Practice, and Perspective? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, you are writing a bilingual museum card about 'los cajones peruanos' (wooden percussion boxes developed by Afro-Peruvian communities in coastal Peru). Local percussionist Martín Campos shares that playing the cajón in neighborhood 'peñas' keeps Afro-Peruvian rhythm and resilience alive across generations. Which museum caption connects Product, Practice, and Perspective? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-products-practices-perspectives-show", title: "Connect an object to its community use: show what you know",
     skillId: S_aivoWorldLanguages9ProductsPracticesPerspectives, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-products-practices-perspectives","rubric-cards","help-cards"],
@@ -1543,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "A classmate researches 'las posadas' in a parish community in Puebla, Mexico: Product = paper lanterns ('faroles') and star-shaped piñatas; Practice = neighbors walk house to house singing call-and-response verses before sharing warm 'ponche'; Participant interview (Doña Teresa): 'Abrir la puerta a los vecinos cada diciembre nos recuerda la importancia de la hospitalidad compartida.' Which presentation summary connects all three elements faithfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate researches 'las posadas' in a parish community in Puebla, Mexico: Product = paper lanterns ('faroles') and star-shaped piñatas; Practice = neighbors walk house to house singing call-and-response verses before sharing warm 'ponche'; Participant interview (Doña Teresa): 'Abrir la puerta a los vecinos cada diciembre nos recuerda la importancia de la hospitalidad compartida.' Which presentation summary connects all three elements faithfully? Answer with a single key word, number, tap, or card choice.",
-    "A classmate researches 'las posadas' in a parish community in Puebla, Mexico: Product = paper lanterns ('faroles') and star-shaped piñatas; Practice = neighbors walk house to house singing call-and-response verses before sharing warm 'ponche'; Participant interview (Doña Teresa): 'Abrir la puerta a los vecinos cada diciembre nos recuerda la importancia de la hospitalidad compartida.' Which presentation summary connects all three elements faithfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 3P cultural triangle charts (Producto / Práctica / Perspectiva), attributed Spanish community profiles, and bilingual reflection cards on the desk, a classmate researches 'las posadas' in a parish community in Puebla, Mexico: Product = paper lanterns ('faroles') and star-shaped piñatas; Practice = neighbors walk house to house singing call-and-response verses before sharing warm 'ponche'; Participant interview (Doña Teresa): 'Abrir la puerta a los vecinos cada diciembre nos recuerda la importancia de la hospitalidad compartida.' Which presentation summary connects all three elements faithfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-instruction", title: "Capture key ideas in target-script notes: worked example",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking","steps"],
@@ -1555,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Taking functional notes in Spanish during a live explanation or captioned audio clip does not mean transcribing every word verbatim. Instead, you capture structural anchors—key nouns, infinitive verbs, dates, quantities, and cause-effect arrows—while preserving meaning-changing Spanish letters like 'ñ' and critical accents (such as 'año', 'río', 'sabana'). Standard Spanish shorthand symbols ('ej.' = ejemplo, '->' = produce/lleva a, 'c/' = con, '3 causas:') let you record every core point calmly using pen, keyboard, word tiles, or AAC keywords, and then verify details with captions or replay. Follow the worked example step by step; replay or pause any part before continuing.",
     "Taking functional notes in Spanish during a live explanation or captioned audio clip does not mean transcribing every word verbatim. Instead, you capture structural anchors—key nouns, infinitive verbs, dates, quantities, and cause-effect arrows—while preserving meaning-changing Spanish letters like 'ñ' and critical accents (such as 'año', 'río', 'sabana'). Standard Spanish shorthand symbols ('ej.' = ejemplo, '->' = produce/lleva a, 'c/' = con, '3 causas:') let you record every core point calmly using pen, keyboard, word tiles, or AAC keywords, and then verify details with captions or replay. Listen or read along; use a key word, tap, or card when ready.",
-    "Taking functional notes in Spanish during a live explanation or captioned audio clip does not mean transcribing every word verbatim. Instead, you capture structural anchors—key nouns, infinitive verbs, dates, quantities, and cause-effect arrows—while preserving meaning-changing Spanish letters like 'ñ' and critical accents (such as 'año', 'río', 'sabana'). Standard Spanish shorthand symbols ('ej.' = ejemplo, '->' = produce/lleva a, 'c/' = con, '3 causas:') let you record every core point calmly using pen, keyboard, word tiles, or AAC keywords, and then verify details with captions or replay. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads mirroring the lesson board while reading aloud; no response is required yet. Say: Taking functional notes in Spanish during a live explanation or captioned audio clip does not mean transcribing every word verbatim. Instead, you capture structural anchors—key nouns, infinitive verbs, dates, quantities, and cause-effect arrows—while preserving meaning-changing Spanish letters like 'ñ' and critical accents (such as 'año', 'río', 'sabana'). Standard Spanish shorthand symbols ('ej.' = ejemplo, '->' = produce/lleva a, 'c/' = con, '3 causas:') let you record every core point calmly using pen, keyboard, word tiles, or AAC keywords, and then verify details with captions or replay.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-guided", title: "Capture key ideas in target-script notes: guided practice",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking","steps"],
@@ -1568,10 +1359,8 @@ const activities: Activity[] = [
   }, [
     "While listening to Profesora Ríos's talk on Bogotá wetlands (with pause/captions available), which set of Spanish keyword notes captures the main structure without trying to transcribe full sentences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While listening to Profesora Ríos's talk on Bogotá wetlands (with pause/captions available), which set of Spanish keyword notes captures the main structure without trying to transcribe full sentences? Answer with a single key word, number, tap, or card choice.",
-    "While listening to Profesora Ríos's talk on Bogotá wetlands (with pause/captions available), which set of Spanish keyword notes captures the main structure without trying to transcribe full sentences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, while listening to Profesora Ríos's talk on Bogotá wetlands (with pause/captions available), which set of Spanish keyword notes captures the main structure without trying to transcribe full sentences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-independent", title: "Capture key ideas in target-script notes: independent check",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking"],
@@ -1582,10 +1371,8 @@ const activities: Activity[] = [
   }, [
     "You notice a classmate copying every article and preposition word for word while listening to a Spanish science talk, causing them to miss the second half of the explanation. Which note-taking adjustment helps them capture the complete talk cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You notice a classmate copying every article and preposition word for word while listening to a Spanish science talk, causing them to miss the second half of the explanation. Which note-taking adjustment helps them capture the complete talk cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You notice a classmate copying every article and preposition word for word while listening to a Spanish science talk, causing them to miss the second half of the explanation. Which note-taking adjustment helps them capture the complete talk cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, you notice a classmate copying every article and preposition word for word while listening to a Spanish science talk, causing them to miss the second half of the explanation. Which note-taking adjustment helps them capture the complete talk cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-match", title: "Capture key ideas in target-script notes: sort and match",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking"],
@@ -1601,10 +1388,8 @@ const activities: Activity[] = [
   }, [
     "Match each full Spanish lecture phrase to its clearest compact keyword note. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each full Spanish lecture phrase to its clearest compact keyword note. Tap, slide, or name each matching pair.",
-    "Match each full Spanish lecture phrase to its clearest compact keyword note. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, match each full Spanish lecture phrase to its clearest compact keyword note. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-check", title: "Capture key ideas in target-script notes: formative check",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking","rubric-cards"],
@@ -1615,10 +1400,8 @@ const activities: Activity[] = [
   }, [
     "Read this short biology clip from Salamanca, Spain: 'Las abejas silvestres polinizan aproximadamente el 75 % de los cultivos frutales locales; para protegerlas, los agricultores dejan franjas de flores autóctonas sin pesticidas.' Which Spanish note captures every essential fact accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short biology clip from Salamanca, Spain: 'Las abejas silvestres polinizan aproximadamente el 75 % de los cultivos frutales locales; para protegerlas, los agricultores dejan franjas de flores autóctonas sin pesticidas.' Which Spanish note captures every essential fact accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this short biology clip from Salamanca, Spain: 'Las abejas silvestres polinizan aproximadamente el 75 % de los cultivos frutales locales; para protegerlas, los agricultores dejan franjas de flores autóctonas sin pesticidas.' Which Spanish note captures every essential fact accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, read this short biology clip from Salamanca, Spain: 'Las abejas silvestres polinizan aproximadamente el 75 % de los cultivos frutales locales; para protegerlas, los agricultores dejan franjas de flores autóctonas sin pesticidas.' Which Spanish note captures every essential fact accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-reteach", title: "Capture key ideas in target-script notes: another way in",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking","steps"],
@@ -1627,10 +1410,8 @@ const activities: Activity[] = [
   }, [
     "Use the 3-Anchor Spanish Note Grid whenever you listen to an explanation or read along with captions: Column 1 = Topic + Date/Number ('Humedales, 1950 / 2015 / 15 ha'); Column 2 = Key Nouns + Verbs without filler words ('desvío arroyos', 'siembra juncos'); Column 3 = Connections using arrows ('->' for result, '+' for combined factors, 's/' for 'sin'). Leaving out filler words like 'hoy examinaremos' gives your hand or keyboard space to capture every accurate Spanish term cleanly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 3-Anchor Spanish Note Grid whenever you listen to an explanation or read along with captions: Column 1 = Topic + Date/Number ('Humedales, 1950 / 2015 / 15 ha'); Column 2 = Key Nouns + Verbs without filler words ('desvío arroyos', 'siembra juncos'); Column 3 = Connections using arrows ('->' for result, '+' for combined factors, 's/' for 'sin'). Leaving out filler words like 'hoy examinaremos' gives your hand or keyboard space to capture every accurate Spanish term cleanly. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 3-Anchor Spanish Note Grid whenever you listen to an explanation or read along with captions: Column 1 = Topic + Date/Number ('Humedales, 1950 / 2015 / 15 ha'); Column 2 = Key Nouns + Verbs without filler words ('desvío arroyos', 'siembra juncos'); Column 3 = Connections using arrows ('->' for result, '+' for combined factors, 's/' for 'sin'). Leaving out filler words like 'hoy examinaremos' gives your hand or keyboard space to capture every accurate Spanish term cleanly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 3-Anchor Spanish Note Grid whenever you listen to an explanation or read along with captions: Column 1 = Topic + Date/Number ('Humedales, 1950 / 2015 / 15 ha'); Column 2 = Key Nouns + Verbs without filler words ('desvío arroyos', 'siembra juncos'); Column 3 = Connections using arrows ('->' for result, '+' for combined factors, 's/' for 'sin'). Leaving out filler words like 'hoy examinaremos' gives your hand or keyboard space to capture every accurate Spanish term cleanly.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-transfer", title: "Capture key ideas in target-script notes: during a museum audio guide",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1642,10 +1423,8 @@ const activities: Activity[] = [
   }, [
     "At a mural exhibit in Mexico City, the Spanish audio guide states: 'Entre 1922 y 1928, los muralistas pintaron muros públicos usando la técnica al fresco —pigmentos minerales sobre cal húmeda— para acercar la historia nacional a toda la población.' Which notebook entry preserves all four key points concisely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a mural exhibit in Mexico City, the Spanish audio guide states: 'Entre 1922 y 1928, los muralistas pintaron muros públicos usando la técnica al fresco —pigmentos minerales sobre cal húmeda— para acercar la historia nacional a toda la población.' Which notebook entry preserves all four key points concisely? Answer with a single key word, number, tap, or card choice.",
-    "At a mural exhibit in Mexico City, the Spanish audio guide states: 'Entre 1922 y 1928, los muralistas pintaron muros públicos usando la técnica al fresco —pigmentos minerales sobre cal húmeda— para acercar la historia nacional a toda la población.' Which notebook entry preserves all four key points concisely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, at a mural exhibit in Mexico City, the Spanish audio guide states: 'Entre 1922 y 1928, los muralistas pintaron muros públicos usando la técnica al fresco —pigmentos minerales sobre cal húmeda— para acercar la historia nacional a toda la población.' Which notebook entry preserves all four key points concisely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-realtime-note-taking-show", title: "Capture key ideas in target-script notes: show what you know",
     skillId: S_aivoWorldLanguages9RealtimeNoteTaking, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-realtime-note-taking","rubric-cards","help-cards"],
@@ -1657,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "Listen to or read this Spanish geography briefing from Lima, Peru: 'En la costa desértica de Lima, los atrapanieblas —mallas verticales instaladas en las lomas— recogen entre 200 y 400 litros de agua diarios por panel durante el invierno para regar huertos comunitarios.' Which set of target-script notes is both concise and completely faithful? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Listen to or read this Spanish geography briefing from Lima, Peru: 'En la costa desértica de Lima, los atrapanieblas —mallas verticales instaladas en las lomas— recogen entre 200 y 400 litros de agua diarios por panel durante el invierno para regar huertos comunitarios.' Which set of target-script notes is both concise and completely faithful? Answer with a single key word, number, tap, or card choice.",
-    "Listen to or read this Spanish geography briefing from Lima, Peru: 'En la costa desértica de Lima, los atrapanieblas —mallas verticales instaladas en las lomas— recogen entre 200 y 400 litros de agua diarios por panel durante el invierno para regar huertos comunitarios.' Which set of target-script notes is both concise and completely faithful? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful structured Spanish Cornell-style listening sheets, high-frequency Spanish note abbreviations chart (ej., pág., info., aprox., c/, s/, ->), captions/replay controls, and digital or AAC keyword pads on the desk, listen to or read this Spanish geography briefing from Lima, Peru: 'En la costa desértica de Lima, los atrapanieblas —mallas verticales instaladas en las lomas— recogen entre 200 y 400 litros de agua diarios por panel durante el invierno para regar huertos comunitarios.' Which set of target-script notes is both concise and completely faithful? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-instruction", title: "Work out a fix for a mix-up: worked example",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem","steps"],
@@ -1669,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "Solving an everyday mix-up in Spanish—like a missing binder, a room change, or a miscommunication over meeting times—works through three cooperative turns: (1) State the specific problem calmly with concrete details ('llegué al salón 210', 'no encuentro la carpeta verde'); (2) Check what each person knows ('el profesor movió el ensayo', 'la guardé yo en mi casillero'); and (3) Confirm a clear next step ('¿Nos vemos frente a la biblioteca...?'). Clear Spanish verification questions—'¿Dónde la dejaste?', '¿A qué hora te conviene?', '¿Te parece si...?'—turn confusion into an agreed plan without blame. Follow the worked example step by step; replay or pause any part before continuing.",
     "Solving an everyday mix-up in Spanish—like a missing binder, a room change, or a miscommunication over meeting times—works through three cooperative turns: (1) State the specific problem calmly with concrete details ('llegué al salón 210', 'no encuentro la carpeta verde'); (2) Check what each person knows ('el profesor movió el ensayo', 'la guardé yo en mi casillero'); and (3) Confirm a clear next step ('¿Nos vemos frente a la biblioteca...?'). Clear Spanish verification questions—'¿Dónde la dejaste?', '¿A qué hora te conviene?', '¿Te parece si...?'—turn confusion into an agreed plan without blame. Listen or read along; use a key word, tap, or card when ready.",
-    "Solving an everyday mix-up in Spanish—like a missing binder, a room change, or a miscommunication over meeting times—works through three cooperative turns: (1) State the specific problem calmly with concrete details ('llegué al salón 210', 'no encuentro la carpeta verde'); (2) Check what each person knows ('el profesor movió el ensayo', 'la guardé yo en mi casillero'); and (3) Confirm a clear next step ('¿Nos vemos frente a la biblioteca...?'). Clear Spanish verification questions—'¿Dónde la dejaste?', '¿A qué hora te conviene?', '¿Te parece si...?'—turn confusion into an agreed plan without blame. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames mirroring the lesson board while reading aloud; no response is required yet. Say: Solving an everyday mix-up in Spanish—like a missing binder, a room change, or a miscommunication over meeting times—works through three cooperative turns: (1) State the specific problem calmly with concrete details ('llegué al salón 210', 'no encuentro la carpeta verde'); (2) Check what each person knows ('el profesor movió el ensayo', 'la guardé yo en mi casillero'); and (3) Confirm a clear next step ('¿Nos vemos frente a la biblioteca...?'). Clear Spanish verification questions—'¿Dónde la dejaste?', '¿A qué hora te conviene?', '¿Te parece si...?'—turn confusion into an agreed plan without blame.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-guided", title: "Work out a fix for a mix-up: guided practice",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem","steps"],
@@ -1682,10 +1457,8 @@ const activities: Activity[] = [
   }, [
     "Review Carlos and Elena's messages about the debate rehearsal mix-up. Which two pieces of information from Elena solve both parts of Carlos's problem? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review Carlos and Elena's messages about the debate rehearsal mix-up. Which two pieces of information from Elena solve both parts of Carlos's problem? Answer with a single key word, number, tap, or card choice.",
-    "Review Carlos and Elena's messages about the debate rehearsal mix-up. Which two pieces of information from Elena solve both parts of Carlos's problem? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, review Carlos and Elena's messages about the debate rehearsal mix-up. Which two pieces of information from Elena solve both parts of Carlos's problem? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-independent", title: "Work out a fix for a mix-up: independent check",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem"],
@@ -1696,10 +1469,8 @@ const activities: Activity[] = [
   }, [
     "Imagine you and a partner are preparing a science display in Spanish, and you realize the poster board is missing at school. Which Spanish question starts a constructive fact-check with your partner? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Imagine you and a partner are preparing a science display in Spanish, and you realize the poster board is missing at school. Which Spanish question starts a constructive fact-check with your partner? Answer with a single key word, number, tap, or card choice.",
-    "Imagine you and a partner are preparing a science display in Spanish, and you realize the poster board is missing at school. Which Spanish question starts a constructive fact-check with your partner? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, imagine you and a partner are preparing a science display in Spanish, and you realize the poster board is missing at school. Which Spanish question starts a constructive fact-check with your partner? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-match", title: "Work out a fix for a mix-up: sort and match",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem"],
@@ -1715,10 +1486,8 @@ const activities: Activity[] = [
   }, [
     "Match each Spanish troubleshooting utterance to its stage in resolving an everyday mix-up. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Spanish troubleshooting utterance to its stage in resolving an everyday mix-up. Tap, slide, or name each matching pair.",
-    "Match each Spanish troubleshooting utterance to its stage in resolving an everyday mix-up. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, match each Spanish troubleshooting utterance to its stage in resolving an everyday mix-up. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-check", title: "Work out a fix for a mix-up: formative check",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem","rubric-cards"],
@@ -1729,10 +1498,8 @@ const activities: Activity[] = [
   }, [
     "At a school music rehearsal in San Juan, your partner messages: 'Traje las partituras de guitarra, pero me equivoqué y agarré las del concierto de otoño en vez de las nuevas.' Which Spanish reply moves straight to a practical solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a school music rehearsal in San Juan, your partner messages: 'Traje las partituras de guitarra, pero me equivoqué y agarré las del concierto de otoño en vez de las nuevas.' Which Spanish reply moves straight to a practical solution? Answer with a single key word, number, tap, or card choice.",
-    "At a school music rehearsal in San Juan, your partner messages: 'Traje las partituras de guitarra, pero me equivoqué y agarré las del concierto de otoño en vez de las nuevas.' Which Spanish reply moves straight to a practical solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, at a school music rehearsal in San Juan, your partner messages: 'Traje las partituras de guitarra, pero me equivoqué y agarré las del concierto de otoño en vez de las nuevas.' Which Spanish reply moves straight to a practical solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-reteach", title: "Work out a fix for a mix-up: another way in",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem","steps"],
@@ -1741,10 +1508,8 @@ const activities: Activity[] = [
   }, [
     "When a Spanish mix-up happens—a lost item, double-booked time, or wrong room—follow the 3-Step Fix Loop: (1) Describe what you see ('No encuentro...', 'El horario dice...'); (2) Ask a checking question ('¿Sabes si...?', '¿La guardaste en...?'); (3) Offer and confirm one clear workaround ('¿Qué tal si...?', 'Nos vemos en...'). Practicing those three sentence starters via speech, chat, AAC, or tiles makes everyday problem-solving calm and clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "When a Spanish mix-up happens—a lost item, double-booked time, or wrong room—follow the 3-Step Fix Loop: (1) Describe what you see ('No encuentro...', 'El horario dice...'); (2) Ask a checking question ('¿Sabes si...?', '¿La guardaste en...?'); (3) Offer and confirm one clear workaround ('¿Qué tal si...?', 'Nos vemos en...'). Practicing those three sentence starters via speech, chat, AAC, or tiles makes everyday problem-solving calm and clear. Listen or read along; use a key word, tap, or card when ready.",
-    "When a Spanish mix-up happens—a lost item, double-booked time, or wrong room—follow the 3-Step Fix Loop: (1) Describe what you see ('No encuentro...', 'El horario dice...'); (2) Ask a checking question ('¿Sabes si...?', '¿La guardaste en...?'); (3) Offer and confirm one clear workaround ('¿Qué tal si...?', 'Nos vemos en...'). Practicing those three sentence starters via speech, chat, AAC, or tiles makes everyday problem-solving calm and clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames mirroring the lesson board while reading aloud; no response is required yet. Say: When a Spanish mix-up happens—a lost item, double-booked time, or wrong room—follow the 3-Step Fix Loop: (1) Describe what you see ('No encuentro...', 'El horario dice...'); (2) Ask a checking question ('¿Sabes si...?', '¿La guardaste en...?'); (3) Offer and confirm one clear workaround ('¿Qué tal si...?', 'Nos vemos en...'). Practicing those three sentence starters via speech, chat, AAC, or tiles makes everyday problem-solving calm and clear.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-transfer", title: "Work out a fix for a mix-up: at a community volunteer shift",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:world-languages-g9-transfer","band:9-12"],
@@ -1756,10 +1521,8 @@ const activities: Activity[] = [
   }, [
     "You arrive at a neighborhood food pantry in Tucson for a 9:00 a.m. shift, but your volunteer partner texts: 'A mí me apuntaron para el turno de las 11:00; ¿crees que hubo un error en la lista?' Which Spanish reply verifies the schedule and proposes a workable solution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You arrive at a neighborhood food pantry in Tucson for a 9:00 a.m. shift, but your volunteer partner texts: 'A mí me apuntaron para el turno de las 11:00; ¿crees que hubo un error en la lista?' Which Spanish reply verifies the schedule and proposes a workable solution? Answer with a single key word, number, tap, or card choice.",
-    "You arrive at a neighborhood food pantry in Tucson for a 9:00 a.m. shift, but your volunteer partner texts: 'A mí me apuntaron para el turno de las 11:00; ¿crees que hubo un error en la lista?' Which Spanish reply verifies the schedule and proposes a workable solution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, you arrive at a neighborhood food pantry in Tucson for a 9:00 a.m. shift, but your volunteer partner texts: 'A mí me apuntaron para el turno de las 11:00; ¿crees que hubo un error en la lista?' Which Spanish reply verifies the schedule and proposes a workable solution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
-  remActivity({
+  ], "9-12", "world-languages-g9", unclaimedLevels),
+  remWaveActivity({
     id: "world-languages-g9-aivo-world-languages-9-solve-everyday-problem-show", title: "Work out a fix for a mix-up: show what you know",
     skillId: S_aivoWorldLanguages9SolveEverydayProblem, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-world-languages-9-solve-everyday-problem","rubric-cards","help-cards"],
@@ -1771,9 +1534,7 @@ const activities: Activity[] = [
   }, [
     "Read this everyday mix-up in Madrid: SOFÍA: 'Dejé mi carné de la biblioteca en la mesa de estudio del segundo piso y ya bajé a la entrada, pero mi tren sale en quince minutos.' MATEO (aún en el segundo piso): 'Acabo de verlo junto a la lámpara verde.' Which closing exchange by Sofía resolves the situation clearly and courteously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this everyday mix-up in Madrid: SOFÍA: 'Dejé mi carné de la biblioteca en la mesa de estudio del segundo piso y ya bajé a la entrada, pero mi tren sale en quince minutos.' MATEO (aún en el segundo piso): 'Acabo de verlo junto a la lámpara verde.' Which closing exchange by Sofía resolves the situation clearly and courteously? Answer with a single key word, number, tap, or card choice.",
-    "Read this everyday mix-up in Madrid: SOFÍA: 'Dejé mi carné de la biblioteca en la mesa de estudio del segundo piso y ya bajé a la entrada, pero mi tren sale en quince minutos.' MATEO (aún en el segundo piso): 'Acabo de verlo junto a la lámpara verde.' Which closing exchange by Sofía resolves the situation clearly and courteously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Spanish problem-solving dialogue cards (identifying the issue, verifying facts, proposing a fix), lost-and-found/schedule scenario strips, and AAC communication frames on the desk, read this everyday mix-up in Madrid: SOFÍA: 'Dejé mi carné de la biblioteca en la mesa de estudio del segundo piso y ya bajé a la entrada, pero mi tren sale en quince minutos.' MATEO (aún en el segundo piso): 'Acabo de verlo junto a la lámpara verde.' Which closing exchange by Sofía resolves the situation clearly and courteously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "world-languages-g9"),
+  ], "9-12", "world-languages-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1793,7 +1554,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("World Languages (Spanish) · Grade 9 · Skill Lessons · Fall 2026", "9-12", "bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers; paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips; captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards"),
+  levelAdaptations: remWaveLevelAdaptations("World Languages (Spanish) · Grade 9 · Skill Lessons · Fall 2026", "9-12", "bilingual research-source cards, Spanish citation frames (Según..., De acuerdo con..., El informe de... señala que...), highlighters, and AAC/digital note organizers; paired claim-and-evidence graphic organizers, attributed Spanish community profiles, Spanish hedging frames (en realidad, aunque algunos..., los datos muestran que...), and AAC sentence strips; captioned short-film dialogue scripts, three-column scene-tracker sheets (Before / Turning Point / After), emotion-clue cards, and AAC communication boards", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

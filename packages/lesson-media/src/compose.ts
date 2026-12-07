@@ -5,7 +5,8 @@
  * Every scene compiles from ALREADY-VALIDATED lesson fields — title,
  * objective, already[], byEnd, teach chunks/visuals, the guided step's
  * choices as the worked example, hints[0] as the misconception seed —
- * plus the learner-safe ExplainerProfile. NO NEW FACTS may enter at
+ * plus the learner-safe ExplainerProfile and the served lesson cell's
+ * optional narration level. NO NEW FACTS may enter at
  * composition time: the input type below is the complete list of fields
  * the composer can even see, and every scene records which fields it
  * used in `lessonFactRefs`.
@@ -15,6 +16,7 @@
  * an out-of-policy duration mean NO explainer — never a degraded one.
  * Prepare treats that as "descriptor absent"; the lesson always starts.
  */
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_SCHEMA_VERSION,
@@ -32,6 +34,7 @@ import {
   type ExplainerScene,
   type ExplainerScript,
 } from "./schema.js";
+import { explainerNarrationFor } from "./profile.js";
 import { assertLearnerSafeStrings, ExplainerSafetyError } from "./safety.js";
 
 // ---------------------------------------------------------------------------
@@ -91,6 +94,7 @@ export interface ExplainerTutorSource {
 export interface ComposeExplainerInput {
   lesson: ExplainerLessonSource;
   profile: ExplainerProfile;
+  overviewLevel?: OverviewLevelInput | null;
   tutor: ExplainerTutorSource;
   lessonTemplateId: string;
   lessonVersion: number;
@@ -112,14 +116,8 @@ export class ExplainerComposeError extends Error {
 // Timing model (design §6 + §21)
 // ---------------------------------------------------------------------------
 
-/** Early-reader narration pace: ~380ms/word with a floor of one cue-min. */
-const MS_PER_WORD = 380;
 /** Stillness before each scene ends (design §21 scene-settle). */
 const BASE_SETTLE_MS = 900;
-
-function paceMultiplier(profile: ExplainerProfile): number {
-  return profile.pacing === "slow" ? 1.2 : profile.pacing === "fast" ? 0.85 : 1;
-}
 
 function settleMs(profile: ExplainerProfile): number {
   // Slow pacing and extra-wait-time both lengthen scene-end pauses (+40%).
@@ -127,9 +125,9 @@ function settleMs(profile: ExplainerProfile): number {
   return Math.round(BASE_SETTLE_MS * (boosted ? 1.4 : 1));
 }
 
-function cueDurationFor(text: string, mul: number): number {
+function cueDurationFor(text: string, msPerWord: number): number {
   const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(MIN_CUE_DURATION_MS, Math.round(words * MS_PER_WORD * mul));
+  return Math.max(MIN_CUE_DURATION_MS, Math.round(words * msPerWord));
 }
 
 interface SceneDraft {
@@ -148,10 +146,10 @@ interface SceneDraft {
   narratedStepId?: string;
 }
 
-function finalizeScene(draft: SceneDraft, mul: number, settle: number): ExplainerScene {
+function finalizeScene(draft: SceneDraft, msPerWord: number, settle: number): ExplainerScene {
   let at = 0;
   const cues = draft.texts.map((text) => {
-    const durationMs = cueDurationFor(text, mul);
+    const durationMs = cueDurationFor(text, msPerWord);
     const cue = { atMs: at, durationMs, text };
     at += durationMs;
     return cue;
@@ -203,8 +201,8 @@ function glossaryTerm(entry: string): string {
 // ---------------------------------------------------------------------------
 
 export function composeExplainerScript(input: ComposeExplainerInput): ExplainerScript {
-  const { lesson, profile, tutor } = input;
-  const mul = paceMultiplier(profile);
+  const { lesson, tutor } = input;
+  const { profile, earlyReader, msPerWord } = explainerNarrationFor(input.profile, input.overviewLevel);
   const settle = settleMs(profile);
 
   const teach = lesson.steps.find((s) => s.kind === "teach");
@@ -212,6 +210,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     lesson.steps.find((s) => s.kind === "guided" && (s.choices ?? []).some((c) => c.correct)) ??
     lesson.steps.find((s) => s.kind === "mcq" && (s.choices ?? []).some((c) => c.correct));
   const codeStep = lesson.steps.find((s) => s.kind === "order" && s.runLine && s.visual === undefined);
+  const demonstration = lesson.steps.find((s) => s.kind === "demonstration");
 
   const drafts: SceneDraft[] = [];
 
@@ -364,6 +363,18 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       accessibilityDescription: `Code blocks light up one at a time, in the order they run.`,
       lessonFactRefs: [ref],
     });
+  } else if (demonstration) {
+    // Studio demonstrations are already-served material without an attached task or key.
+    drafts.push({
+      id: "sc-worked",
+      kind: "worked_example",
+      label: "Look at an example",
+      texts: [demonstration.prompt, ...(demonstration.chunks ?? [])],
+      onScreenText: [],
+      motionLevel: "gentle",
+      accessibilityDescription: "The tutor reads an example from the lesson material.",
+      lessonFactRefs: [`steps[${lesson.steps.indexOf(demonstration)}]`],
+    });
   } else {
     throw new ExplainerComposeError(
       "compose_failed",
@@ -452,7 +463,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     : drafts;
 
   // ---- Timeline assembly + duration policy (clamp 75–110s) ----------------
-  let scenes = woven.map((d) => finalizeScene(d, mul, settle));
+  let scenes = woven.map((d) => finalizeScene(d, msPerWord, settle));
   let total = scenes.reduce((a, s) => a + s.durationMs, 0);
 
   if (total > EXPLAINER_MAX_DURATION_MS) {
@@ -463,13 +474,13 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       ...d,
       texts: d.texts.filter((_, i) => !(d.optionalCueIndexes ?? []).includes(i)),
     }));
-    scenes = trimmed.map((d) => finalizeScene(d, mul, settle));
+    scenes = trimmed.map((d) => finalizeScene(d, msPerWord, settle));
     total = scenes.reduce((a, s) => a + s.durationMs, 0);
   }
   if (total > EXPLAINER_MAX_DURATION_MS) {
     // Flex rule 2: tighten settles down to 60% before giving up.
     const tightSettle = Math.round(settle * 0.6);
-    scenes = woven.map((d) => finalizeScene(d, mul, tightSettle));
+    scenes = woven.map((d) => finalizeScene(d, msPerWord, tightSettle));
     total = scenes.reduce((a, s) => a + s.durationMs, 0);
   }
   if (total < EXPLAINER_MIN_DURATION_MS) {
@@ -518,6 +529,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     tutorName: tutor.name,
     tutorEmoji: tutor.emoji,
     locale: profile.locale,
+    ...(earlyReader ? { narrationPace: "early_reader" as const } : {}),
     targetDurationMs: EXPLAINER_TARGET_DURATION_MS,
     totalDurationMs: total,
     scenes,

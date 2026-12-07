@@ -219,6 +219,14 @@ export const GATES = [
   // Documentation hygiene (PR3): canonical docs/README.md index, YAML front-matter,
   // 120-day freshness on current docs, relative links, and archive isolation.
   { key: "audit:doc-hygiene",      findings: ".sweep/findings-check-doc-hygiene.json" },
+  // Special-needs fix CC4: support-profile invariants (functioning level
+  // deciding content, fixed-correct choices, mastery from self-report,
+  // unconsumed accessibility fields, unscreened learner text channels).
+  // MEASURE MODE: sites are recorded under `measurements` and are not
+  // findings; only a failed self-test or a missing contract input is (P0).
+  // CC11 switches the package script to --mode=enforce, where every site is
+  // P1. No allowlist in either mode.
+  { key: "audit:support-profile-invariants", findings: ".sweep/findings-audit-support-profile-invariants.json" },
   // Learner-safety structural guard (red-team defect classes from the learner
   // experience redesign): level-1 functioningLevel fallbacks, retired
   // hiddenSupportItems / support-floor filtering, banned learner vocabulary

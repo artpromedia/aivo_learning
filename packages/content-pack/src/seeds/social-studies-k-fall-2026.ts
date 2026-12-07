@@ -15,7 +15,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const LIGHTING_TIMELINE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 130'><line x1='15' y1='108' x2='305' y2='108' stroke='#666' stroke-width='3'/><polygon points='305,108 292,101 292,115' fill='#666'/><text x='34' y='126' font-size='11' fill='#666'>LONG AGO</text><text x='248' y='126' font-size='11' fill='#666'>TODAY</text><rect x='48' y='58' width='16' height='42' fill='#f6e7c1' stroke='#b89b5e' stroke-width='2'/><line x1='56' y1='58' x2='56' y2='50' stroke='#555' stroke-width='2'/><ellipse cx='56' cy='44' rx='6' ry='9' fill='#f90'/><ellipse cx='56' cy='46' rx='3' ry='5' fill='#fd5'/><rect x='146' y='52' width='30' height='44' rx='4' fill='none' stroke='#7a5230' stroke-width='3'/><rect x='151' y='58' width='20' height='30' fill='#ffe9a8'/><ellipse cx='161' cy='74' rx='5' ry='8' fill='#f90'/><path d='M148 52 q13 -16 26 0' fill='none' stroke='#7a5230' stroke-width='3'/><circle cx='266' cy='62' r='20' fill='#fff3b0' stroke='#c9a227' stroke-width='2'/><rect x='258' y='80' width='16' height='12' fill='#9a9a9a' stroke='#666'/><path d='M259 62 q7 -8 14 0' stroke='#c9a227' stroke-width='2' fill='none'/></svg>`;
 const OLD_SCHOOL_PHOTO_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 130'><rect x='2' y='2' width='166' height='126' fill='#7a5c3a'/><rect x='12' y='12' width='146' height='106' fill='#e9dcbb'/><polygon points='40,62 130,62 85,32' fill='#8a5a33'/><rect x='48' y='62' width='74' height='44' fill='#c09262' stroke='#6b4a26' stroke-width='2'/><rect x='77' y='24' width='16' height='16' fill='#c09262' stroke='#6b4a26' stroke-width='2'/><polygon points='73,24 97,24 85,14' fill='#8a5a33'/><circle cx='85' cy='33' r='3' fill='#555'/><rect x='78' y='80' width='14' height='26' fill='#5c3d1e'/><rect x='56' y='72' width='12' height='12' fill='#f4ecd8' stroke='#6b4a26'/><rect x='102' y='72' width='12' height='12' fill='#f4ecd8' stroke='#6b4a26'/><text x='120' y='114' font-size='10' fill='#6b4a26'>1900</text></svg>`;
@@ -854,7 +854,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const socialStudiesKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const socialStudiesKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave2-lesson-packs.mjs --check`).
  *
  * Covers 44 skill(s) in `ccss-writing-k-8`, `k12w1-writing-k-8`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave2Pack,
   skillDiagramSvg,
@@ -121,8 +120,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-writing-4-w-9b", "Write about information texts with evidence", "Writing · Grade 4 · Skill Lessons · Fall 2026 · Grade 4", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Write about information texts with evidence: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The writing activities call for spelling, composing or evaluating written language. Participation with objects can support later writing but cannot demonstrate these writing constructs."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-instruction", title: "Match the writing tool to the job: worked example",
     skillId: S_aivoWriting4ChooseWritingTool, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool","steps"],
@@ -131,10 +132,8 @@ const activities: Activity[] = [
   }, [
     "Strong fourth-grade writers do not force one tool to do every job; they match the tool to the writing task, comfort needs, and audience. Handwriting works well for quick, short notes, sketches, or labeling physical items like wooden garden stakes where a laptop would be awkward. A keyboard or speech-to-text fits longer multi-paragraph drafts and shared class documents because you can move sentences, revise cleanly, and share work with partners. An AAC device is a full, respected writing and communication tool whenever it gives the clearest, steadiest way to compose messages or participate with a group. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong fourth-grade writers do not force one tool to do every job; they match the tool to the writing task, comfort needs, and audience. Handwriting works well for quick, short notes, sketches, or labeling physical items like wooden garden stakes where a laptop would be awkward. A keyboard or speech-to-text fits longer multi-paragraph drafts and shared class documents because you can move sentences, revise cleanly, and share work with partners. An AAC device is a full, respected writing and communication tool whenever it gives the clearest, steadiest way to compose messages or participate with a group. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong fourth-grade writers do not force one tool to do every job; they match the tool to the writing task, comfort needs, and audience. Handwriting works well for quick, short notes, sketches, or labeling physical items like wooden garden stakes where a laptop would be awkward. A keyboard or speech-to-text fits longer multi-paragraph drafts and shared class documents because you can move sentences, revise cleanly, and share work with partners. An AAC device is a full, respected writing and communication tool whenever it gives the clearest, steadiest way to compose messages or participate with a group. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Strong fourth-grade writers do not force one tool to do every job; they match the tool to the writing task, comfort needs, and audience. Handwriting works well for quick, short notes, sketches, or labeling physical items like wooden garden stakes where a laptop would be awkward. A keyboard or speech-to-text fits longer multi-paragraph drafts and shared class documents because you can move sentences, revise cleanly, and share work with partners. An AAC device is a full, respected writing and communication tool whenever it gives the clearest, steadiest way to compose messages or participate with a group.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-guided", title: "Match the writing tool to the job: guided practice",
     skillId: S_aivoWriting4ChooseWritingTool, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool","steps"],
@@ -144,10 +143,8 @@ const activities: Activity[] = [
   }, [
     "Look at Job 2 in the Room 4B Science Showcase list: drafting and revising a two-page partner report about bean-sprout growth. Which writing tool matches that job best and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Job 2 in the Room 4B Science Showcase list: drafting and revising a two-page partner report about bean-sprout growth. Which writing tool matches that job best and why? Answer with a single key word, number, tap, or card choice.",
-    "Look at Job 2 in the Room 4B Science Showcase list: drafting and revising a two-page partner report about bean-sprout growth. Which writing tool matches that job best and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, look at Job 2 in the Room 4B Science Showcase list: drafting and revising a two-page partner report about bean-sprout growth. Which writing tool matches that job best and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-independent", title: "Match the writing tool to the job: independent check",
     skillId: S_aivoWriting4ChooseWritingTool, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool"],
@@ -158,10 +155,8 @@ const activities: Activity[] = [
   }, [
     "In Job 1 of the showcase list, a student needs to label twelve wooden stakes right next to damp potting soil outdoors. Which tool choice fits this setting best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Job 1 of the showcase list, a student needs to label twelve wooden stakes right next to damp potting soil outdoors. Which tool choice fits this setting best? Answer with a single key word, number, tap, or card choice.",
-    "In Job 1 of the showcase list, a student needs to label twelve wooden stakes right next to damp potting soil outdoors. Which tool choice fits this setting best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, in Job 1 of the showcase list, a student needs to label twelve wooden stakes right next to damp potting soil outdoors. Which tool choice fits this setting best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-match", title: "Match the writing tool to the job: sort and match",
     skillId: S_aivoWriting4ChooseWritingTool, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool"],
@@ -177,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "Match each fourth-grade writing job to the writing tool that fits its purpose and setting best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each fourth-grade writing job to the writing tool that fits its purpose and setting best. Tap, slide, or name each matching pair.",
-    "Match each fourth-grade writing job to the writing tool that fits its purpose and setting best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, match each fourth-grade writing job to the writing tool that fits its purpose and setting best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-check", title: "Match the writing tool to the job: formative check",
     skillId: S_aivoWriting4ChooseWritingTool, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool","rubric-cards"],
@@ -191,10 +184,8 @@ const activities: Activity[] = [
   }, [
     "A student whose hand cramps during long copying tasks needs to write a one-page science reflection. Which reason best justifies choosing a keyboard or AAC input for this job? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student whose hand cramps during long copying tasks needs to write a one-page science reflection. Which reason best justifies choosing a keyboard or AAC input for this job? Answer with a single key word, number, tap, or card choice.",
-    "A student whose hand cramps during long copying tasks needs to write a one-page science reflection. Which reason best justifies choosing a keyboard or AAC input for this job? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, a student whose hand cramps during long copying tasks needs to write a one-page science reflection. Which reason best justifies choosing a keyboard or AAC input for this job? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-reteach", title: "Match the writing tool to the job: another way in",
     skillId: S_aivoWriting4ChooseWritingTool, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool","steps"],
@@ -203,10 +194,8 @@ const activities: Activity[] = [
   }, [
     "Ask three quick tool-match questions before you start any fourth-grade task: How long is it? Where will it live? What feels steadiest for my body today? Short physical labels, diagrams, and quick sticky notes usually favor handwriting. Longer drafts, revisions, and partner projects favor a keyboard, dictation, or AAC text output. Any tool that keeps your ideas clear, comfortable, and readable for your audience is a smart writer's choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Ask three quick tool-match questions before you start any fourth-grade task: How long is it? Where will it live? What feels steadiest for my body today? Short physical labels, diagrams, and quick sticky notes usually favor handwriting. Longer drafts, revisions, and partner projects favor a keyboard, dictation, or AAC text output. Any tool that keeps your ideas clear, comfortable, and readable for your audience is a smart writer's choice. Listen or read along; use a key word, tap, or card when ready.",
-    "Ask three quick tool-match questions before you start any fourth-grade task: How long is it? Where will it live? What feels steadiest for my body today? Short physical labels, diagrams, and quick sticky notes usually favor handwriting. Longer drafts, revisions, and partner projects favor a keyboard, dictation, or AAC text output. Any tool that keeps your ideas clear, comfortable, and readable for your audience is a smart writer's choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Ask three quick tool-match questions before you start any fourth-grade task: How long is it? Where will it live? What feels steadiest for my body today? Short physical labels, diagrams, and quick sticky notes usually favor handwriting. Longer drafts, revisions, and partner projects favor a keyboard, dictation, or AAC text output. Any tool that keeps your ideas clear, comfortable, and readable for your audience is a smart writer's choice.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-transfer", title: "Match the writing tool to the job: community library book drive",
     skillId: S_aivoWriting4ChooseWritingTool, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -218,10 +207,8 @@ const activities: Activity[] = [
   }, [
     "At a weekend library book drive, Maya needs to sort boxes quickly with cardboard signs and later email a thank-you summary to twelve volunteers. Which combined tool plan makes the most sense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "At a weekend library book drive, Maya needs to sort boxes quickly with cardboard signs and later email a thank-you summary to twelve volunteers. Which combined tool plan makes the most sense? Answer with a single key word, number, tap, or card choice.",
-    "At a weekend library book drive, Maya needs to sort boxes quickly with cardboard signs and later email a thank-you summary to twelve volunteers. Which combined tool plan makes the most sense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, at a weekend library book drive, Maya needs to sort boxes quickly with cardboard signs and later email a thank-you summary to twelve volunteers. Which combined tool plan makes the most sense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-choose-writing-tool-show", title: "Match the writing tool to the job: show what you know",
     skillId: S_aivoWriting4ChooseWritingTool, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-choose-writing-tool","rubric-cards","help-cards"],
@@ -233,10 +220,8 @@ const activities: Activity[] = [
   }, [
     "Liam uses an AAC device during class discussions and also types well on a tablet keyboard. His teacher asks the class to write a clear three-sentence caption for a shared digital photo wall. Which choice shows a thoughtful tool decision and reason? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Liam uses an AAC device during class discussions and also types well on a tablet keyboard. His teacher asks the class to write a clear three-sentence caption for a shared digital photo wall. Which choice shows a thoughtful tool decision and reason? Answer with a single key word, number, tap, or card choice.",
-    "Liam uses an AAC device during class discussions and also types well on a tablet keyboard. His teacher asks the class to write a clear three-sentence caption for a shared digital photo wall. Which choice shows a thoughtful tool decision and reason? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist on the desk, liam uses an AAC device during class discussions and also types well on a tablet keyboard. His teacher asks the class to write a clear three-sentence caption for a shared digital photo wall. Which choice shows a thoughtful tool decision and reason? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-instruction", title: "Write sentences in joined cursive: worked example",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences","steps"],
@@ -245,10 +230,8 @@ const activities: Activity[] = [
   }, [
     "Writing full sentences in joined cursive means linking lowercase letters smoothly inside each word while keeping clean white space between separate words. Watch three checkpoints as you copy notes from the board at your own steady pace: sit every base stroke on the bottom line, check whether each cursive capital joins into the next letter (like A, C, and M) or lifts cleanly before the next letter (like B, F, and T), and keep tall loops and short hills even in height. Smooth, steady rhythm matters far more than rushing—legible notes are notes you can actually study later. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing full sentences in joined cursive means linking lowercase letters smoothly inside each word while keeping clean white space between separate words. Watch three checkpoints as you copy notes from the board at your own steady pace: sit every base stroke on the bottom line, check whether each cursive capital joins into the next letter (like A, C, and M) or lifts cleanly before the next letter (like B, F, and T), and keep tall loops and short hills even in height. Smooth, steady rhythm matters far more than rushing—legible notes are notes you can actually study later. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing full sentences in joined cursive means linking lowercase letters smoothly inside each word while keeping clean white space between separate words. Watch three checkpoints as you copy notes from the board at your own steady pace: sit every base stroke on the bottom line, check whether each cursive capital joins into the next letter (like A, C, and M) or lifts cleanly before the next letter (like B, F, and T), and keep tall loops and short hills even in height. Smooth, steady rhythm matters far more than rushing—legible notes are notes you can actually study later. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards mirroring the lesson board while reading aloud; no response is required yet. Say: Writing full sentences in joined cursive means linking lowercase letters smoothly inside each word while keeping clean white space between separate words. Watch three checkpoints as you copy notes from the board at your own steady pace: sit every base stroke on the bottom line, check whether each cursive capital joins into the next letter (like A, C, and M) or lifts cleanly before the next letter (like B, F, and T), and keep tall loops and short hills even in height. Smooth, steady rhythm matters far more than rushing—legible notes are notes you can actually study later.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-guided", title: "Write sentences in joined cursive: guided practice",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences","steps"],
@@ -258,10 +241,8 @@ const activities: Activity[] = [
   }, [
     "Look at the first bullet of the Erie Canal board notes: 'Builders dug the canal across New York...' Which cursive habit keeps the word 'Builders' clean and readable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the first bullet of the Erie Canal board notes: 'Builders dug the canal across New York...' Which cursive habit keeps the word 'Builders' clean and readable? Answer with a single key word, number, tap, or card choice.",
-    "Look at the first bullet of the Erie Canal board notes: 'Builders dug the canal across New York...' Which cursive habit keeps the word 'Builders' clean and readable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, look at the first bullet of the Erie Canal board notes: 'Builders dug the canal across New York...' Which cursive habit keeps the word 'Builders' clean and readable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-independent", title: "Write sentences in joined cursive: independent check",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences"],
@@ -272,10 +253,8 @@ const activities: Activity[] = [
   }, [
     "While copying the second bullet about heavy stone locks in joined cursive, a student notices that 'lifted' and 'wooden' look jammed together into one long word. Which adjustment fixes that legibility issue? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While copying the second bullet about heavy stone locks in joined cursive, a student notices that 'lifted' and 'wooden' look jammed together into one long word. Which adjustment fixes that legibility issue? Answer with a single key word, number, tap, or card choice.",
-    "While copying the second bullet about heavy stone locks in joined cursive, a student notices that 'lifted' and 'wooden' look jammed together into one long word. Which adjustment fixes that legibility issue? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, while copying the second bullet about heavy stone locks in joined cursive, a student notices that 'lifted' and 'wooden' look jammed together into one long word. Which adjustment fixes that legibility issue? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-match", title: "Write sentences in joined cursive: sort and match",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences"],
@@ -291,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Sort each cursive sentence habit into whether it improves legibility or makes board notes harder to read. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each cursive sentence habit into whether it improves legibility or makes board notes harder to read. Tap, slide, or name each matching pair.",
-    "Sort each cursive sentence habit into whether it improves legibility or makes board notes harder to read. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, sort each cursive sentence habit into whether it improves legibility or makes board notes harder to read. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-check", title: "Write sentences in joined cursive: formative check",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences","rubric-cards"],
@@ -305,10 +282,8 @@ const activities: Activity[] = [
   }, [
     "When copying three sentences from the board in joined cursive, which strategy helps a fourth grader finish completely and legibly at a steady personal pace? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When copying three sentences from the board in joined cursive, which strategy helps a fourth grader finish completely and legibly at a steady personal pace? Answer with a single key word, number, tap, or card choice.",
-    "When copying three sentences from the board in joined cursive, which strategy helps a fourth grader finish completely and legibly at a steady personal pace? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, when copying three sentences from the board in joined cursive, which strategy helps a fourth grader finish completely and legibly at a steady personal pace? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-reteach", title: "Write sentences in joined cursive: another way in",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences","steps"],
@@ -317,10 +292,8 @@ const activities: Activity[] = [
   }, [
     "Picture a cursive sentence like a train made of linked cars with clear gaps between separate trains. Inside one word, lowercase letters hook together cleanly at the baseline or midline. Between words, you lift your pencil to leave a clean gap before the next train starts. Before moving to the next board bullet, run a quick three-point eye scan: capitals started right, lowercase letters joined inside words, and clear gaps between words. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a cursive sentence like a train made of linked cars with clear gaps between separate trains. Inside one word, lowercase letters hook together cleanly at the baseline or midline. Between words, you lift your pencil to leave a clean gap before the next train starts. Before moving to the next board bullet, run a quick three-point eye scan: capitals started right, lowercase letters joined inside words, and clear gaps between words. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a cursive sentence like a train made of linked cars with clear gaps between separate trains. Inside one word, lowercase letters hook together cleanly at the baseline or midline. Between words, you lift your pencil to leave a clean gap before the next train starts. Before moving to the next board bullet, run a quick three-point eye scan: capitals started right, lowercase letters joined inside words, and clear gaps between words. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a cursive sentence like a train made of linked cars with clear gaps between separate trains. Inside one word, lowercase letters hook together cleanly at the baseline or midline. Between words, you lift your pencil to leave a clean gap before the next train starts. Before moving to the next board bullet, run a quick three-point eye scan: capitals started right, lowercase letters joined inside words, and clear gaps between words.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-transfer", title: "Write sentences in joined cursive: field trip museum notebook",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -332,10 +305,8 @@ const activities: Activity[] = [
   }, [
     "During a visit to a historic canal museum, you want to copy a short plaque quote into your paper notebook in cursive: 'Boats carried flour, timber, and salt eastward.' Which feature shows the best cursive execution? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a visit to a historic canal museum, you want to copy a short plaque quote into your paper notebook in cursive: 'Boats carried flour, timber, and salt eastward.' Which feature shows the best cursive execution? Answer with a single key word, number, tap, or card choice.",
-    "During a visit to a historic canal museum, you want to copy a short plaque quote into your paper notebook in cursive: 'Boats carried flour, timber, and salt eastward.' Which feature shows the best cursive execution? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, during a visit to a historic canal museum, you want to copy a short plaque quote into your paper notebook in cursive: 'Boats carried flour, timber, and salt eastward.' Which feature shows the best cursive execution? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-joined-cursive-sentences-show", title: "Write sentences in joined cursive: show what you know",
     skillId: S_aivoWriting4JoinedCursiveSentences, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-joined-cursive-sentences","rubric-cards","help-cards"],
@@ -347,10 +318,8 @@ const activities: Activity[] = [
   }, [
     "Compare three ways a fourth grader copied the third Erie Canal note ('Mules walked along the towpath beside the water to pull loaded boats.'). Which description reflects strong joined-cursive sentence work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three ways a fourth grader copied the third Erie Canal note ('Mules walked along the towpath beside the water to pull loaded boats.'). Which description reflects strong joined-cursive sentence work? Answer with a single key word, number, tap, or card choice.",
-    "Compare three ways a fourth grader copied the third Erie Canal note ('Mules walked along the towpath beside the water to pull loaded boats.'). Which description reflects strong joined-cursive sentence work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards on the desk, compare three ways a fourth grader copied the third Erie Canal note ('Mules walked along the towpath beside the water to pull loaded boats.'). Which description reflects strong joined-cursive sentence work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-instruction", title: "Keep typing with your eyes on the text: worked example",
     skillId: S_aivoWriting4SustainedTyping, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-sustained-typing","steps"],
@@ -359,10 +328,8 @@ const activities: Activity[] = [
   }, [
     "Sustained fourth-grade typing is about steady comfort and keeping your eyes on the screen or your source notes—not staring down at the keys. Start by resting your index fingers on the tiny raised bumps on F and J so your hands know where every neighboring letter lives without looking. Place your source notes beside the screen so your eyes glance smoothly between the notes and your growing draft. Work steadily through a longer stretch—taking a brief hand shake or eye rest whenever your body needs one—so your focus stays on composing clear ideas. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sustained fourth-grade typing is about steady comfort and keeping your eyes on the screen or your source notes—not staring down at the keys. Start by resting your index fingers on the tiny raised bumps on F and J so your hands know where every neighboring letter lives without looking. Place your source notes beside the screen so your eyes glance smoothly between the notes and your growing draft. Work steadily through a longer stretch—taking a brief hand shake or eye rest whenever your body needs one—so your focus stays on composing clear ideas. Listen or read along; use a key word, tap, or card when ready.",
-    "Sustained fourth-grade typing is about steady comfort and keeping your eyes on the screen or your source notes—not staring down at the keys. Start by resting your index fingers on the tiny raised bumps on F and J so your hands know where every neighboring letter lives without looking. Place your source notes beside the screen so your eyes glance smoothly between the notes and your growing draft. Work steadily through a longer stretch—taking a brief hand shake or eye rest whenever your body needs one—so your focus stays on composing clear ideas. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip mirroring the lesson board while reading aloud; no response is required yet. Say: Sustained fourth-grade typing is about steady comfort and keeping your eyes on the screen or your source notes—not staring down at the keys. Start by resting your index fingers on the tiny raised bumps on F and J so your hands know where every neighboring letter lives without looking. Place your source notes beside the screen so your eyes glance smoothly between the notes and your growing draft. Work steadily through a longer stretch—taking a brief hand shake or eye rest whenever your body needs one—so your focus stays on composing clear ideas.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-guided", title: "Keep typing with your eyes on the text: guided practice",
     skillId: S_aivoWriting4SustainedTyping, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-sustained-typing","steps"],
@@ -372,10 +339,8 @@ const activities: Activity[] = [
   }, [
     "You are typing Paragraph 1 of the 'Icebound' book review from the source notes beside your laptop. Which physical setup helps you keep your eyes on the text instead of your fingers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are typing Paragraph 1 of the 'Icebound' book review from the source notes beside your laptop. Which physical setup helps you keep your eyes on the text instead of your fingers? Answer with a single key word, number, tap, or card choice.",
-    "You are typing Paragraph 1 of the 'Icebound' book review from the source notes beside your laptop. Which physical setup helps you keep your eyes on the text instead of your fingers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, you are typing Paragraph 1 of the 'Icebound' book review from the source notes beside your laptop. Which physical setup helps you keep your eyes on the text instead of your fingers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-independent", title: "Keep typing with your eyes on the text: independent check",
     skillId: S_aivoWriting4SustainedTyping, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-sustained-typing"],
@@ -386,10 +351,8 @@ const activities: Activity[] = [
   }, [
     "After typing steadily for six minutes on the 'Icebound' review, your shoulders start hunching and you begin hitting extra letters near the edge of the keyboard. What is the smartest sustained-typing habit to use next? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After typing steadily for six minutes on the 'Icebound' review, your shoulders start hunching and you begin hitting extra letters near the edge of the keyboard. What is the smartest sustained-typing habit to use next? Answer with a single key word, number, tap, or card choice.",
-    "After typing steadily for six minutes on the 'Icebound' review, your shoulders start hunching and you begin hitting extra letters near the edge of the keyboard. What is the smartest sustained-typing habit to use next? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, after typing steadily for six minutes on the 'Icebound' review, your shoulders start hunching and you begin hitting extra letters near the edge of the keyboard. What is the smartest sustained-typing habit to use next? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-match", title: "Keep typing with your eyes on the text: sort and match",
     skillId: S_aivoWriting4SustainedTyping, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-sustained-typing"],
@@ -405,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Sort each typing habit into whether it supports eyes-on-text sustained typing or breaks typing flow. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each typing habit into whether it supports eyes-on-text sustained typing or breaks typing flow. Tap, slide, or name each matching pair.",
-    "Sort each typing habit into whether it supports eyes-on-text sustained typing or breaks typing flow. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, sort each typing habit into whether it supports eyes-on-text sustained typing or breaks typing flow. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-check", title: "Keep typing with your eyes on the text: formative check",
     skillId: S_aivoWriting4SustainedTyping, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-sustained-typing","rubric-cards"],
@@ -419,10 +380,8 @@ const activities: Activity[] = [
   }, [
     "Why does watching the screen while you type actually save revision effort on a multi-paragraph fourth-grade draft? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does watching the screen while you type actually save revision effort on a multi-paragraph fourth-grade draft? Answer with a single key word, number, tap, or card choice.",
-    "Why does watching the screen while you type actually save revision effort on a multi-paragraph fourth-grade draft? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, why does watching the screen while you type actually save revision effort on a multi-paragraph fourth-grade draft? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-reteach", title: "Keep typing with your eyes on the text: another way in",
     skillId: S_aivoWriting4SustainedTyping, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-writing-4-sustained-typing","steps"],
@@ -431,10 +390,8 @@ const activities: Activity[] = [
   }, [
     "Think of home row like a pilot's compass: F and J have tiny tactile ridges so your fingers can navigate by touch while your eyes stay on the road ahead—your source text and screen. If your hands drift off course, do not stare at the keyboard for long; tap the ridges on F and J, reset your wrists comfortably, and keep typing in smooth, steady phrases. Taking an access break when hands tire keeps a ten-minute typing stretch sustainable and accurate. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of home row like a pilot's compass: F and J have tiny tactile ridges so your fingers can navigate by touch while your eyes stay on the road ahead—your source text and screen. If your hands drift off course, do not stare at the keyboard for long; tap the ridges on F and J, reset your wrists comfortably, and keep typing in smooth, steady phrases. Taking an access break when hands tire keeps a ten-minute typing stretch sustainable and accurate. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of home row like a pilot's compass: F and J have tiny tactile ridges so your fingers can navigate by touch while your eyes stay on the road ahead—your source text and screen. If your hands drift off course, do not stare at the keyboard for long; tap the ridges on F and J, reset your wrists comfortably, and keep typing in smooth, steady phrases. Taking an access break when hands tire keeps a ten-minute typing stretch sustainable and accurate. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip mirroring the lesson board while reading aloud; no response is required yet. Say: Think of home row like a pilot's compass: F and J have tiny tactile ridges so your fingers can navigate by touch while your eyes stay on the road ahead—your source text and screen. If your hands drift off course, do not stare at the keyboard for long; tap the ridges on F and J, reset your wrists comfortably, and keep typing in smooth, steady phrases. Taking an access break when hands tire keeps a ten-minute typing stretch sustainable and accurate.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-transfer", title: "Keep typing with your eyes on the text: class weather-journal entry",
     skillId: S_aivoWriting4SustainedTyping, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -446,10 +403,8 @@ const activities: Activity[] = [
   }, [
     "During science lab, you need to type a three-paragraph summary from a printed barometric-pressure chart into a class log. Which routine best demonstrates eyes-on-text sustained typing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During science lab, you need to type a three-paragraph summary from a printed barometric-pressure chart into a class log. Which routine best demonstrates eyes-on-text sustained typing? Answer with a single key word, number, tap, or card choice.",
-    "During science lab, you need to type a three-paragraph summary from a printed barometric-pressure chart into a class log. Which routine best demonstrates eyes-on-text sustained typing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, during science lab, you need to type a three-paragraph summary from a printed barometric-pressure chart into a class log. Which routine best demonstrates eyes-on-text sustained typing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-aivo-writing-4-sustained-typing-show", title: "Keep typing with your eyes on the text: show what you know",
     skillId: S_aivoWriting4SustainedTyping, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-writing-4-sustained-typing","rubric-cards","help-cards"],
@@ -461,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Maya is typing her complete three-paragraph review of 'Icebound' over a ten-minute writing block. Which observation shows she has mastered sustained eyes-on-text typing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Maya is typing her complete three-paragraph review of 'Icebound' over a ten-minute writing block. Which observation shows she has mastered sustained eyes-on-text typing? Answer with a single key word, number, tap, or card choice.",
-    "Maya is typing her complete three-paragraph review of 'Icebound' over a ten-minute writing block. Which observation shows she has mastered sustained eyes-on-text typing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip on the desk, maya is typing her complete three-paragraph review of 'Icebound' over a ten-minute writing block. Which observation shows she has mastered sustained eyes-on-text typing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-instruction", title: "Write with grade-four grammar working together: worked example",
     skillId: S_ccssWriting4L1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1","steps"],
@@ -473,10 +426,8 @@ const activities: Activity[] = [
   }, [
     "Grade-four grammar works like gears in a bicycle: progressive tenses, helper modals, relative clauses, and complete sentence boundaries all turn together to keep your writing smooth and clear. When you edit a whole paragraph, check four gears in order. First, make sure every sentence is complete—no fragments like Sentence 4 and no run-ons like Sentence 1. Second, check progressive verbs so the helper matches the subject and time (`volunteers were carrying`, not `was carrying`). Third, confirm relative clauses (`who enjoy botany`) point clearly to the right noun, and fourth, check that modal helpers (`should`, `must`, `may`) match the exact level of necessity or advice. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade-four grammar works like gears in a bicycle: progressive tenses, helper modals, relative clauses, and complete sentence boundaries all turn together to keep your writing smooth and clear. When you edit a whole paragraph, check four gears in order. First, make sure every sentence is complete—no fragments like Sentence 4 and no run-ons like Sentence 1. Second, check progressive verbs so the helper matches the subject and time (`volunteers were carrying`, not `was carrying`). Third, confirm relative clauses (`who enjoy botany`) point clearly to the right noun, and fourth, check that modal helpers (`should`, `must`, `may`) match the exact level of necessity or advice. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade-four grammar works like gears in a bicycle: progressive tenses, helper modals, relative clauses, and complete sentence boundaries all turn together to keep your writing smooth and clear. When you edit a whole paragraph, check four gears in order. First, make sure every sentence is complete—no fragments like Sentence 4 and no run-ons like Sentence 1. Second, check progressive verbs so the helper matches the subject and time (`volunteers were carrying`, not `was carrying`). Third, confirm relative clauses (`who enjoy botany`) point clearly to the right noun, and fourth, check that modal helpers (`should`, `must`, `may`) match the exact level of necessity or advice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips mirroring the lesson board while reading aloud; no response is required yet. Say: Grade-four grammar works like gears in a bicycle: progressive tenses, helper modals, relative clauses, and complete sentence boundaries all turn together to keep your writing smooth and clear. When you edit a whole paragraph, check four gears in order. First, make sure every sentence is complete—no fragments like Sentence 4 and no run-ons like Sentence 1. Second, check progressive verbs so the helper matches the subject and time (`volunteers were carrying`, not `was carrying`). Third, confirm relative clauses (`who enjoy botany`) point clearly to the right noun, and fourth, check that modal helpers (`should`, `must`, `may`) match the exact level of necessity or advice.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-guided", title: "Write with grade-four grammar working together: guided practice",
     skillId: S_ccssWriting4L1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1","steps"],
@@ -486,10 +437,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 1 and Sentence 3 in the 'Rooftop Pollinator Garden' draft. Which pair of grammar fixes corrects BOTH sentences accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 1 and Sentence 3 in the 'Rooftop Pollinator Garden' draft. Which pair of grammar fixes corrects BOTH sentences accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 1 and Sentence 3 in the 'Rooftop Pollinator Garden' draft. Which pair of grammar fixes corrects BOTH sentences accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, look at Sentence 1 and Sentence 3 in the 'Rooftop Pollinator Garden' draft. Which pair of grammar fixes corrects BOTH sentences accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-independent", title: "Write with grade-four grammar working together: independent check",
     skillId: S_ccssWriting4L1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1"],
@@ -500,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at Sentence 4 in the rooftop garden draft: 'Because native bees need nectar in autumn.' Which revision turns that fragment into a complete Grade 4 sentence using a modal helper accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at Sentence 4 in the rooftop garden draft: 'Because native bees need nectar in autumn.' Which revision turns that fragment into a complete Grade 4 sentence using a modal helper accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at Sentence 4 in the rooftop garden draft: 'Because native bees need nectar in autumn.' Which revision turns that fragment into a complete Grade 4 sentence using a modal helper accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, look closely at Sentence 4 in the rooftop garden draft: 'Because native bees need nectar in autumn.' Which revision turns that fragment into a complete Grade 4 sentence using a modal helper accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-match", title: "Write with grade-four grammar working together: sort and match",
     skillId: S_ccssWriting4L1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1"],
@@ -519,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Match each line from the rooftop garden editing table to the exact Grade 4 grammar issue or feature it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each line from the rooftop garden editing table to the exact Grade 4 grammar issue or feature it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each line from the rooftop garden editing table to the exact Grade 4 grammar issue or feature it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, match each line from the rooftop garden editing table to the exact Grade 4 grammar issue or feature it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-check", title: "Write with grade-four grammar working together: formative check",
     skillId: S_ccssWriting4L1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1","rubric-cards"],
@@ -533,10 +478,8 @@ const activities: Activity[] = [
   }, [
     "Which edited version of Sentences 1–3 fixes every grammar error while keeping progressive tense, relative clauses, and complete sentences working together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which edited version of Sentences 1–3 fixes every grammar error while keeping progressive tense, relative clauses, and complete sentences working together? Answer with a single key word, number, tap, or card choice.",
-    "Which edited version of Sentences 1–3 fixes every grammar error while keeping progressive tense, relative clauses, and complete sentences working together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, which edited version of Sentences 1–3 fixes every grammar error while keeping progressive tense, relative clauses, and complete sentences working together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-reteach", title: "Write with grade-four grammar working together: another way in",
     skillId: S_ccssWriting4L1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1","steps"],
@@ -545,10 +488,8 @@ const activities: Activity[] = [
   }, [
     "When you edit a full Grade 4 paragraph, run a four-pass scanner instead of hunting randomly. Pass 1: Read aloud for sentence stops—fix any fragment that leaves you hanging or run-on that crashes two thoughts together. Pass 2: Underline every `-ing` verb and check that its helper (`am/is/are/was/were/will be`) agrees with the subject and time. Pass 3: Check `who/which/that/where` clauses so they point back to the right noun. Pass 4: Test every modal (`can/may/must/should`) to verify it matches the rule or possibility you meant. Follow the worked example step by step; replay or pause any part before continuing.",
     "When you edit a full Grade 4 paragraph, run a four-pass scanner instead of hunting randomly. Pass 1: Read aloud for sentence stops—fix any fragment that leaves you hanging or run-on that crashes two thoughts together. Pass 2: Underline every `-ing` verb and check that its helper (`am/is/are/was/were/will be`) agrees with the subject and time. Pass 3: Check `who/which/that/where` clauses so they point back to the right noun. Pass 4: Test every modal (`can/may/must/should`) to verify it matches the rule or possibility you meant. Listen or read along; use a key word, tap, or card when ready.",
-    "When you edit a full Grade 4 paragraph, run a four-pass scanner instead of hunting randomly. Pass 1: Read aloud for sentence stops—fix any fragment that leaves you hanging or run-on that crashes two thoughts together. Pass 2: Underline every `-ing` verb and check that its helper (`am/is/are/was/were/will be`) agrees with the subject and time. Pass 3: Check `who/which/that/where` clauses so they point back to the right noun. Pass 4: Test every modal (`can/may/must/should`) to verify it matches the rule or possibility you meant. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips mirroring the lesson board while reading aloud; no response is required yet. Say: When you edit a full Grade 4 paragraph, run a four-pass scanner instead of hunting randomly. Pass 1: Read aloud for sentence stops—fix any fragment that leaves you hanging or run-on that crashes two thoughts together. Pass 2: Underline every `-ing` verb and check that its helper (`am/is/are/was/were/will be`) agrees with the subject and time. Pass 3: Check `who/which/that/where` clauses so they point back to the right noun. Pass 4: Test every modal (`can/may/must/should`) to verify it matches the rule or possibility you meant.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-transfer", title: "Write with grade-four grammar working together: school aquarium field report",
     skillId: S_ccssWriting4L1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -560,10 +501,8 @@ const activities: Activity[] = [
   }, [
     "Read this student field-report draft: 'The marine biologist which led our tour was explaining kelp forests we were taking notes. Next week our class can visit the tide pools if the tide stays low.' Which revision repairs all grammar errors cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student field-report draft: 'The marine biologist which led our tour was explaining kelp forests we were taking notes. Next week our class can visit the tide pools if the tide stays low.' Which revision repairs all grammar errors cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Read this student field-report draft: 'The marine biologist which led our tour was explaining kelp forests we were taking notes. Next week our class can visit the tide pools if the tide stays low.' Which revision repairs all grammar errors cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, read this student field-report draft: 'The marine biologist which led our tour was explaining kelp forests we were taking notes. Next week our class can visit the tide pools if the tide stays low.' Which revision repairs all grammar errors cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1-show", title: "Write with grade-four grammar working together: show what you know",
     skillId: S_ccssWriting4L1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1","rubric-cards","help-cards"],
@@ -575,10 +514,8 @@ const activities: Activity[] = [
   }, [
     "Which complete paragraph uses progressive tense, a modal auxiliary, a relative clause, and accurate sentence boundaries all working together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which complete paragraph uses progressive tense, a modal auxiliary, a relative clause, and accurate sentence boundaries all working together? Answer with a single key word, number, tap, or card choice.",
-    "Which complete paragraph uses progressive tense, a modal auxiliary, a relative clause, and accurate sentence boundaries all working together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-rule Grade 4 grammar checklist (Complete Sentences, Progressive Tenses, Modals, Relative Clauses) and color-coded sentence editing strips on the desk, which complete paragraph uses progressive tense, a modal auxiliary, a relative clause, and accurate sentence boundaries all working together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-instruction", title: "Point back with who, which, and where: worked example",
     skillId: S_ccssWriting4L1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1a","steps"],
@@ -587,10 +524,8 @@ const activities: Activity[] = [
   }, [
     "Relative pronouns (`who`, `whose`, `whom`, `which`, `that`) and relative adverbs (`where`, `when`, `why`) let fourth-grade writers combine choppy sentences into smooth, informative ones. Each connector points back to a specific kind of noun: use `who` or `whom` for people, `whose` to show ownership, and `which` or `that` for objects, animals, or ideas. Use relative adverbs when the clause adds a place (`where`), a time (`when`), or a reason (`why`)—for example, 'The rocky point is the windy cliff where thick fog rolls in from the bay.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Relative pronouns (`who`, `whose`, `whom`, `which`, `that`) and relative adverbs (`where`, `when`, `why`) let fourth-grade writers combine choppy sentences into smooth, informative ones. Each connector points back to a specific kind of noun: use `who` or `whom` for people, `whose` to show ownership, and `which` or `that` for objects, animals, or ideas. Use relative adverbs when the clause adds a place (`where`), a time (`when`), or a reason (`why`)—for example, 'The rocky point is the windy cliff where thick fog rolls in from the bay.' Listen or read along; use a key word, tap, or card when ready.",
-    "Relative pronouns (`who`, `whose`, `whom`, `which`, `that`) and relative adverbs (`where`, `when`, `why`) let fourth-grade writers combine choppy sentences into smooth, informative ones. Each connector points back to a specific kind of noun: use `who` or `whom` for people, `whose` to show ownership, and `which` or `that` for objects, animals, or ideas. Use relative adverbs when the clause adds a place (`where`), a time (`when`), or a reason (`why`)—for example, 'The rocky point is the windy cliff where thick fog rolls in from the bay.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips mirroring the lesson board while reading aloud; no response is required yet. Say: Relative pronouns (`who`, `whose`, `whom`, `which`, `that`) and relative adverbs (`where`, `when`, `why`) let fourth-grade writers combine choppy sentences into smooth, informative ones. Each connector points back to a specific kind of noun: use `who` or `whom` for people, `whose` to show ownership, and `which` or `that` for objects, animals, or ideas. Use relative adverbs when the clause adds a place (`where`), a time (`when`), or a reason (`why`)—for example, 'The rocky point is the windy cliff where thick fog rolls in from the bay.'",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-guided", title: "Point back with who, which, and where: guided practice",
     skillId: S_ccssWriting4L1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1a","steps"],
@@ -600,10 +535,8 @@ const activities: Activity[] = [
   }, [
     "Look at the first pair of notes about Clara Vance. Which combined sentence uses the right relative pronoun to connect both ideas smoothly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the first pair of notes about Clara Vance. Which combined sentence uses the right relative pronoun to connect both ideas smoothly? Answer with a single key word, number, tap, or card choice.",
-    "Look at the first pair of notes about Clara Vance. Which combined sentence uses the right relative pronoun to connect both ideas smoothly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, look at the first pair of notes about Clara Vance. Which combined sentence uses the right relative pronoun to connect both ideas smoothly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-independent", title: "Point back with who, which, and where: independent check",
     skillId: S_ccssWriting4L1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1a"],
@@ -614,10 +547,8 @@ const activities: Activity[] = [
   }, [
     "Combine the third note pair about the foghorn so the clause clearly shows that the deep blast belongs to the foghorn. Which sentence is grammatically accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Combine the third note pair about the foghorn so the clause clearly shows that the deep blast belongs to the foghorn. Which sentence is grammatically accurate? Answer with a single key word, number, tap, or card choice.",
-    "Combine the third note pair about the foghorn so the clause clearly shows that the deep blast belongs to the foghorn. Which sentence is grammatically accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, combine the third note pair about the foghorn so the clause clearly shows that the deep blast belongs to the foghorn. Which sentence is grammatically accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-match", title: "Point back with who, which, and where: sort and match",
     skillId: S_ccssWriting4L1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1a"],
@@ -633,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Match each relative connector to the exact job it does when pointing back to a noun. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each relative connector to the exact job it does when pointing back to a noun. Tap, slide, or name each matching pair.",
-    "Match each relative connector to the exact job it does when pointing back to a noun. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, match each relative connector to the exact job it does when pointing back to a noun. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-check", title: "Point back with who, which, and where: formative check",
     skillId: S_ccssWriting4L1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1a","rubric-cards"],
@@ -647,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence chooses correctly between 'which' and 'where' to describe the rocky cliff in the Harbor Lighthouse notes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence chooses correctly between 'which' and 'where' to describe the rocky cliff in the Harbor Lighthouse notes? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence chooses correctly between 'which' and 'where' to describe the rocky cliff in the Harbor Lighthouse notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, which sentence chooses correctly between 'which' and 'where' to describe the rocky cliff in the Harbor Lighthouse notes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-reteach", title: "Point back with who, which, and where: another way in",
     skillId: S_ccssWriting4L1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1a","steps"],
@@ -659,10 +586,8 @@ const activities: Activity[] = [
   }, [
     "Test any relative word by asking what noun sits right in front of it and what job the word plays inside the add-on clause. If you can replace the blank with 'in that place', choose `where` ('the cove where seals rest'). If the blank replaces the subject 'it' or 'that thing', choose `which` or `that` ('the cove that shelters wooden kayaks'). Use `who` for a person doing the action, `whose` whenever something belongs to someone or something, `when` for times, and `why` for reasons. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test any relative word by asking what noun sits right in front of it and what job the word plays inside the add-on clause. If you can replace the blank with 'in that place', choose `where` ('the cove where seals rest'). If the blank replaces the subject 'it' or 'that thing', choose `which` or `that` ('the cove that shelters wooden kayaks'). Use `who` for a person doing the action, `whose` whenever something belongs to someone or something, `when` for times, and `why` for reasons. Listen or read along; use a key word, tap, or card when ready.",
-    "Test any relative word by asking what noun sits right in front of it and what job the word plays inside the add-on clause. If you can replace the blank with 'in that place', choose `where` ('the cove where seals rest'). If the blank replaces the subject 'it' or 'that thing', choose `which` or `that` ('the cove that shelters wooden kayaks'). Use `who` for a person doing the action, `whose` whenever something belongs to someone or something, `when` for times, and `why` for reasons. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips mirroring the lesson board while reading aloud; no response is required yet. Say: Test any relative word by asking what noun sits right in front of it and what job the word plays inside the add-on clause. If you can replace the blank with 'in that place', choose `where` ('the cove where seals rest'). If the blank replaces the subject 'it' or 'that thing', choose `which` or `that` ('the cove that shelters wooden kayaks'). Use `who` for a person doing the action, `whose` whenever something belongs to someone or something, `when` for times, and `why` for reasons.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-transfer", title: "Point back with who, which, and where: state history museum caption",
     skillId: S_ccssWriting4L1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -674,10 +599,8 @@ const activities: Activity[] = [
   }, [
     "You are editing a museum wall caption: '1903 was the year ____ the town built the iron bridge, and this engineer is the designer ____ blueprints still hang in the hall.' Which pair completes the caption accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing a museum wall caption: '1903 was the year ____ the town built the iron bridge, and this engineer is the designer ____ blueprints still hang in the hall.' Which pair completes the caption accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are editing a museum wall caption: '1903 was the year ____ the town built the iron bridge, and this engineer is the designer ____ blueprints still hang in the hall.' Which pair completes the caption accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, you are editing a museum wall caption: '1903 was the year ____ the town built the iron bridge, and this engineer is the designer ____ blueprints still hang in the hall.' Which pair completes the caption accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1a-show", title: "Point back with who, which, and where: show what you know",
     skillId: S_ccssWriting4L1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1a","rubric-cards","help-cards"],
@@ -689,10 +612,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence combines the final lighthouse note pair cleanly using the best relative adverb for time? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence combines the final lighthouse note pair cleanly using the best relative adverb for time? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence combines the final lighthouse note pair cleanly using the best relative adverb for time? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful relative-connector reference chart (who/whose/whom/which/that vs. where/when/why) and sentence-combining strips on the desk, which sentence combines the final lighthouse note pair cleanly using the best relative adverb for time? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-instruction", title: "Show ongoing action with -ing tenses: worked example",
     skillId: S_ccssWriting4L1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1b","steps"],
@@ -701,10 +622,8 @@ const activities: Activity[] = [
   }, [
     "Progressive verb tenses show an action that is actively in progress—happening across a stretch of time—rather than just happening in one snap. Build every progressive tense with a form of `be` plus the `-ing` verb: past progressive (`was testing` / `were testing`) for action underway in the past, present progressive (`am rolling` / `is rolling` / `are rolling`) for action happening right now, and future progressive (`will be presenting`) for ongoing action ahead. Progressive tense shines when one ongoing action is interrupted by a shorter action: 'Maya's team was testing the claw arm when the gym bell rang.' Follow the worked example step by step; replay or pause any part before continuing.",
     "Progressive verb tenses show an action that is actively in progress—happening across a stretch of time—rather than just happening in one snap. Build every progressive tense with a form of `be` plus the `-ing` verb: past progressive (`was testing` / `were testing`) for action underway in the past, present progressive (`am rolling` / `is rolling` / `are rolling`) for action happening right now, and future progressive (`will be presenting`) for ongoing action ahead. Progressive tense shines when one ongoing action is interrupted by a shorter action: 'Maya's team was testing the claw arm when the gym bell rang.' Listen or read along; use a key word, tap, or card when ready.",
-    "Progressive verb tenses show an action that is actively in progress—happening across a stretch of time—rather than just happening in one snap. Build every progressive tense with a form of `be` plus the `-ing` verb: past progressive (`was testing` / `were testing`) for action underway in the past, present progressive (`am rolling` / `is rolling` / `are rolling`) for action happening right now, and future progressive (`will be presenting`) for ongoing action ahead. Progressive tense shines when one ongoing action is interrupted by a shorter action: 'Maya's team was testing the claw arm when the gym bell rang.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) mirroring the lesson board while reading aloud; no response is required yet. Say: Progressive verb tenses show an action that is actively in progress—happening across a stretch of time—rather than just happening in one snap. Build every progressive tense with a form of `be` plus the `-ing` verb: past progressive (`was testing` / `were testing`) for action underway in the past, present progressive (`am rolling` / `is rolling` / `are rolling`) for action happening right now, and future progressive (`will be presenting`) for ongoing action ahead. Progressive tense shines when one ongoing action is interrupted by a shorter action: 'Maya's team was testing the claw arm when the gym bell rang.'",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-guided", title: "Show ongoing action with -ing tenses: guided practice",
     skillId: S_ccssWriting4L1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1b","steps"],
@@ -714,10 +633,8 @@ const activities: Activity[] = [
   }, [
     "Look at the 9:00 a.m. entry in the Robotics Club log. Which revision uses past progressive tense to show the team's testing was already underway when the bell rang? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the 9:00 a.m. entry in the Robotics Club log. Which revision uses past progressive tense to show the team's testing was already underway when the bell rang? Answer with a single key word, number, tap, or card choice.",
-    "Look at the 9:00 a.m. entry in the Robotics Club log. Which revision uses past progressive tense to show the team's testing was already underway when the bell rang? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, look at the 9:00 a.m. entry in the Robotics Club log. Which revision uses past progressive tense to show the team's testing was already underway when the bell rang? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-independent", title: "Show ongoing action with -ing tenses: independent check",
     skillId: S_ccssWriting4L1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1b"],
@@ -728,10 +645,8 @@ const activities: Activity[] = [
   }, [
     "Rewrite the 'Tomorrow morning' entry from the Robotics Club log using the future progressive tense to show an ongoing presentation at the showcase. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Rewrite the 'Tomorrow morning' entry from the Robotics Club log using the future progressive tense to show an ongoing presentation at the showcase. Answer with a single key word, number, tap, or card choice.",
-    "Rewrite the 'Tomorrow morning' entry from the Robotics Club log using the future progressive tense to show an ongoing presentation at the showcase. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, rewrite the 'Tomorrow morning' entry from the Robotics Club log using the future progressive tense to show an ongoing presentation at the showcase. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-match", title: "Show ongoing action with -ing tenses: sort and match",
     skillId: S_ccssWriting4L1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1b"],
@@ -747,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Match each robotics-club sentence to its exact progressive tense. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each robotics-club sentence to its exact progressive tense. Tap, slide, or name each matching pair.",
-    "Match each robotics-club sentence to its exact progressive tense. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, match each robotics-club sentence to its exact progressive tense. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-check", title: "Show ongoing action with -ing tenses: formative check",
     skillId: S_ccssWriting4L1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1b","rubric-cards"],
@@ -761,10 +674,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence correctly pairs a progressive verb with a simple verb to show one ongoing action interrupted by a sudden event? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence correctly pairs a progressive verb with a simple verb to show one ongoing action interrupted by a sudden event? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence correctly pairs a progressive verb with a simple verb to show one ongoing action interrupted by a sudden event? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, which sentence correctly pairs a progressive verb with a simple verb to show one ongoing action interrupted by a sudden event? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-reteach", title: "Show ongoing action with -ing tenses: another way in",
     skillId: S_ccssWriting4L1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1b","steps"],
@@ -773,10 +684,8 @@ const activities: Activity[] = [
   }, [
     "Use the movie-camera test to choose between simple tense and progressive tense. A simple verb (`rang`, `slipped`) is like a single camera snapshot—click, done. A progressive verb (`was testing`, `is rolling`, `will be presenting`) is like a video clip still running. Remember the two-part recipe every single time: helper (`was/were`, `am/is/are`, `will be`) + `-ing` verb. Never drop the helper (`Team testing` is incomplete) and always match singular vs. plural (`the rover is`, `the rovers are`). Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the movie-camera test to choose between simple tense and progressive tense. A simple verb (`rang`, `slipped`) is like a single camera snapshot—click, done. A progressive verb (`was testing`, `is rolling`, `will be presenting`) is like a video clip still running. Remember the two-part recipe every single time: helper (`was/were`, `am/is/are`, `will be`) + `-ing` verb. Never drop the helper (`Team testing` is incomplete) and always match singular vs. plural (`the rover is`, `the rovers are`). Listen or read along; use a key word, tap, or card when ready.",
-    "Use the movie-camera test to choose between simple tense and progressive tense. A simple verb (`rang`, `slipped`) is like a single camera snapshot—click, done. A progressive verb (`was testing`, `is rolling`, `will be presenting`) is like a video clip still running. Remember the two-part recipe every single time: helper (`was/were`, `am/is/are`, `will be`) + `-ing` verb. Never drop the helper (`Team testing` is incomplete) and always match singular vs. plural (`the rover is`, `the rovers are`). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) mirroring the lesson board while reading aloud; no response is required yet. Say: Use the movie-camera test to choose between simple tense and progressive tense. A simple verb (`rang`, `slipped`) is like a single camera snapshot—click, done. A progressive verb (`was testing`, `is rolling`, `will be presenting`) is like a video clip still running. Remember the two-part recipe every single time: helper (`was/were`, `am/is/are`, `will be`) + `-ing` verb. Never drop the helper (`Team testing` is incomplete) and always match singular vs. plural (`the rover is`, `the rovers are`).",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-transfer", title: "Show ongoing action with -ing tenses: school garden weather update",
     skillId: S_ccssWriting4L1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -788,10 +697,8 @@ const activities: Activity[] = [
   }, [
     "You are updating the class garden blog right now while rain falls outside. Which sentence uses the present progressive tense accurately with a plural subject? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are updating the class garden blog right now while rain falls outside. Which sentence uses the present progressive tense accurately with a plural subject? Answer with a single key word, number, tap, or card choice.",
-    "You are updating the class garden blog right now while rain falls outside. Which sentence uses the present progressive tense accurately with a plural subject? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, you are updating the class garden blog right now while rain falls outside. Which sentence uses the present progressive tense accurately with a plural subject? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1b-show", title: "Show ongoing action with -ing tenses: show what you know",
     skillId: S_ccssWriting4L1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1b","rubric-cards","help-cards"],
@@ -803,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Read the sentence pair: 'At 3:15 yesterday, I ____ my violin piece when the power went out. By 4:00 tomorrow, our quartet ____ on the auditorium stage.' Which pair of progressive verb forms completes both sentences accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the sentence pair: 'At 3:15 yesterday, I ____ my violin piece when the power went out. By 4:00 tomorrow, our quartet ____ on the auditorium stage.' Which pair of progressive verb forms completes both sentences accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read the sentence pair: 'At 3:15 yesterday, I ____ my violin piece when the power went out. By 4:00 tomorrow, our quartet ____ on the auditorium stage.' Which pair of progressive verb forms completes both sentences accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column progressive-tense timeline chart (Past, Present, Future) and verb-building cards (`was/were`, `am/is/are`, `will be` + `-ing`) on the desk, read the sentence pair: 'At 3:15 yesterday, I ____ my violin piece when the power went out. By 4:00 tomorrow, our quartet ____ on the auditorium stage.' Which pair of progressive verb forms completes both sentences accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-instruction", title: "Signal possibility and necessity with helpers: worked example",
     skillId: S_ccssWriting4L1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1c","steps"],
@@ -815,10 +720,8 @@ const activities: Activity[] = [
   }, [
     "Modal auxiliaries (`can`, `may`, `might`, `should`, `must`) are small helper verbs that sit in front of a main verb and completely shift a sentence's condition or strength. Use `must` for a strict rule or necessity, `should` for smart advice, `may` for formal permission (or mild possibility), `might` for uncertain possibility, and `can` for ability. Notice how swapping just one modal changes the message: 'You must bring a flashlight' makes it mandatory, whereas 'You may bring a flashlight' leaves the choice up to you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Modal auxiliaries (`can`, `may`, `might`, `should`, `must`) are small helper verbs that sit in front of a main verb and completely shift a sentence's condition or strength. Use `must` for a strict rule or necessity, `should` for smart advice, `may` for formal permission (or mild possibility), `might` for uncertain possibility, and `can` for ability. Notice how swapping just one modal changes the message: 'You must bring a flashlight' makes it mandatory, whereas 'You may bring a flashlight' leaves the choice up to you. Listen or read along; use a key word, tap, or card when ready.",
-    "Modal auxiliaries (`can`, `may`, `might`, `should`, `must`) are small helper verbs that sit in front of a main verb and completely shift a sentence's condition or strength. Use `must` for a strict rule or necessity, `should` for smart advice, `may` for formal permission (or mild possibility), `might` for uncertain possibility, and `can` for ability. Notice how swapping just one modal changes the message: 'You must bring a flashlight' makes it mandatory, whereas 'You may bring a flashlight' leaves the choice up to you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Modal auxiliaries (`can`, `may`, `might`, `should`, `must`) are small helper verbs that sit in front of a main verb and completely shift a sentence's condition or strength. Use `must` for a strict rule or necessity, `should` for smart advice, `may` for formal permission (or mild possibility), `might` for uncertain possibility, and `can` for ability. Notice how swapping just one modal changes the message: 'You must bring a flashlight' makes it mandatory, whereas 'You may bring a flashlight' leaves the choice up to you.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-guided", title: "Signal possibility and necessity with helpers: guided practice",
     skillId: S_ccssWriting4L1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1c","steps"],
@@ -828,10 +731,8 @@ const activities: Activity[] = [
   }, [
     "Look at the first bullet of the Pine Ridge Trail Notice: 'Hikers ____ stay on the marked cedar boardwalk to protect rare bog orchids.' Because stepping off damages protected plants, which modal best signals a strict rule? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the first bullet of the Pine Ridge Trail Notice: 'Hikers ____ stay on the marked cedar boardwalk to protect rare bog orchids.' Because stepping off damages protected plants, which modal best signals a strict rule? Answer with a single key word, number, tap, or card choice.",
-    "Look at the first bullet of the Pine Ridge Trail Notice: 'Hikers ____ stay on the marked cedar boardwalk to protect rare bog orchids.' Because stepping off damages protected plants, which modal best signals a strict rule? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, look at the first bullet of the Pine Ridge Trail Notice: 'Hikers ____ stay on the marked cedar boardwalk to protect rare bog orchids.' Because stepping off damages protected plants, which modal best signals a strict rule? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-independent", title: "Signal possibility and necessity with helpers: independent check",
     skillId: S_ccssWriting4L1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1c"],
@@ -842,10 +743,8 @@ const activities: Activity[] = [
   }, [
     "Look at the second bullet of the Trail Notice: 'Visitors ____ borrow binoculars from the front desk after signing the clipboard.' Which modal best expresses formal permission here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the second bullet of the Trail Notice: 'Visitors ____ borrow binoculars from the front desk after signing the clipboard.' Which modal best expresses formal permission here? Answer with a single key word, number, tap, or card choice.",
-    "Look at the second bullet of the Trail Notice: 'Visitors ____ borrow binoculars from the front desk after signing the clipboard.' Which modal best expresses formal permission here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, look at the second bullet of the Trail Notice: 'Visitors ____ borrow binoculars from the front desk after signing the clipboard.' Which modal best expresses formal permission here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-match", title: "Signal possibility and necessity with helpers: sort and match",
     skillId: S_ccssWriting4L1c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1c"],
@@ -861,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "Match each modal sentence from the nature center handbook to the exact condition it signals. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each modal sentence from the nature center handbook to the exact condition it signals. Tap, slide, or name each matching pair.",
-    "Match each modal sentence from the nature center handbook to the exact condition it signals. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, match each modal sentence from the nature center handbook to the exact condition it signals. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-check", title: "Signal possibility and necessity with helpers: formative check",
     skillId: S_ccssWriting4L1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1c","rubric-cards"],
@@ -875,10 +772,8 @@ const activities: Activity[] = [
   }, [
     "A student rewrites 'Fourth graders must pack extra water on steep summer hikes' as 'Fourth graders might pack extra water on steep summer hikes.' How did changing the modal alter the meaning? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student rewrites 'Fourth graders must pack extra water on steep summer hikes' as 'Fourth graders might pack extra water on steep summer hikes.' How did changing the modal alter the meaning? Answer with a single key word, number, tap, or card choice.",
-    "A student rewrites 'Fourth graders must pack extra water on steep summer hikes' as 'Fourth graders might pack extra water on steep summer hikes.' How did changing the modal alter the meaning? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, a student rewrites 'Fourth graders must pack extra water on steep summer hikes' as 'Fourth graders might pack extra water on steep summer hikes.' How did changing the modal alter the meaning? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-reteach", title: "Signal possibility and necessity with helpers: another way in",
     skillId: S_ccssWriting4L1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1c","steps"],
@@ -887,10 +782,8 @@ const activities: Activity[] = [
   }, [
     "Picture modals on a four-rung ladder of strength. At the top rung sits `must` (required—no skipping!). One rung down sits `should` (strong recommendation). Next sits `may` (allowed with permission) and `can` (able to do it). At the bottom sits `might` (maybe yes, maybe no). Whenever you write rules, directions, or predictions, check which rung of the ladder matches what you really mean before choosing your helper verb. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture modals on a four-rung ladder of strength. At the top rung sits `must` (required—no skipping!). One rung down sits `should` (strong recommendation). Next sits `may` (allowed with permission) and `can` (able to do it). At the bottom sits `might` (maybe yes, maybe no). Whenever you write rules, directions, or predictions, check which rung of the ladder matches what you really mean before choosing your helper verb. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture modals on a four-rung ladder of strength. At the top rung sits `must` (required—no skipping!). One rung down sits `should` (strong recommendation). Next sits `may` (allowed with permission) and `can` (able to do it). At the bottom sits `might` (maybe yes, maybe no). Whenever you write rules, directions, or predictions, check which rung of the ladder matches what you really mean before choosing your helper verb. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips mirroring the lesson board while reading aloud; no response is required yet. Say: Picture modals on a four-rung ladder of strength. At the top rung sits `must` (required—no skipping!). One rung down sits `should` (strong recommendation). Next sits `may` (allowed with permission) and `can` (able to do it). At the bottom sits `might` (maybe yes, maybe no). Whenever you write rules, directions, or predictions, check which rung of the ladder matches what you really mean before choosing your helper verb.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-transfer", title: "Signal possibility and necessity with helpers: classroom science-lab poster",
     skillId: S_ccssWriting4L1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -902,10 +795,8 @@ const activities: Activity[] = [
   }, [
     "You are writing a poster for a vinegar-and-baking-soda lab. Goggles are mandatory, and testing warm water afterward is optional for curious groups. Which pair of sentences uses modals accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing a poster for a vinegar-and-baking-soda lab. Goggles are mandatory, and testing warm water afterward is optional for curious groups. Which pair of sentences uses modals accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are writing a poster for a vinegar-and-baking-soda lab. Goggles are mandatory, and testing warm water afterward is optional for curious groups. Which pair of sentences uses modals accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, you are writing a poster for a vinegar-and-baking-soda lab. Goggles are mandatory, and testing warm water afterward is optional for curious groups. Which pair of sentences uses modals accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1c-show", title: "Signal possibility and necessity with helpers: show what you know",
     skillId: S_ccssWriting4L1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1c","rubric-cards","help-cards"],
@@ -917,10 +808,8 @@ const activities: Activity[] = [
   }, [
     "In the Pine Ridge Trail Notice, which sentence correctly pairs a modal helper with its main verb to show uncertain weather possibility? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In the Pine Ridge Trail Notice, which sentence correctly pairs a modal helper with its main verb to show uncertain weather possibility? Answer with a single key word, number, tap, or card choice.",
-    "In the Pine Ridge Trail Notice, which sentence correctly pairs a modal helper with its main verb to show uncertain weather possibility? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful modal-strength ladder cards (Possibility: might/may → Ability: can → Advice: should → Necessity: must) and scenario sentence strips on the desk, in the Pine Ridge Trail Notice, which sentence correctly pairs a modal helper with its main verb to show uncertain weather possibility? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-instruction", title: "Put describing words in their natural order: worked example",
     skillId: S_ccssWriting4L1d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1d","steps"],
@@ -929,10 +818,8 @@ const activities: Activity[] = [
   }, [
     "When English writers stack two or three adjectives before a single noun, readers expect a natural conventional order—that is why 'a small antique wooden box' sounds smooth while 'a wooden antique small box' sounds scrambled. Keep this handy order in mind: number, then opinion (cozy, shiny), then size (small, heavy), age (antique, new), shape (round, square), color or pattern (red, striped), origin, and finally material (wooden, wool, brass) sitting right next to the noun. Notice that material words stay closest to the noun because they tell what the object is actually made of. Follow the worked example step by step; replay or pause any part before continuing.",
     "When English writers stack two or three adjectives before a single noun, readers expect a natural conventional order—that is why 'a small antique wooden box' sounds smooth while 'a wooden antique small box' sounds scrambled. Keep this handy order in mind: number, then opinion (cozy, shiny), then size (small, heavy), age (antique, new), shape (round, square), color or pattern (red, striped), origin, and finally material (wooden, wool, brass) sitting right next to the noun. Notice that material words stay closest to the noun because they tell what the object is actually made of. Listen or read along; use a key word, tap, or card when ready.",
-    "When English writers stack two or three adjectives before a single noun, readers expect a natural conventional order—that is why 'a small antique wooden box' sounds smooth while 'a wooden antique small box' sounds scrambled. Keep this handy order in mind: number, then opinion (cozy, shiny), then size (small, heavy), age (antique, new), shape (round, square), color or pattern (red, striped), origin, and finally material (wooden, wool, brass) sitting right next to the noun. Notice that material words stay closest to the noun because they tell what the object is actually made of. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles mirroring the lesson board while reading aloud; no response is required yet. Say: When English writers stack two or three adjectives before a single noun, readers expect a natural conventional order—that is why 'a small antique wooden box' sounds smooth while 'a wooden antique small box' sounds scrambled. Keep this handy order in mind: number, then opinion (cozy, shiny), then size (small, heavy), age (antique, new), shape (round, square), color or pattern (red, striped), origin, and finally material (wooden, wool, brass) sitting right next to the noun. Notice that material words stay closest to the noun because they tell what the object is actually made of.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-guided", title: "Put describing words in their natural order: guided practice",
     skillId: S_ccssWriting4L1d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1d","steps"],
@@ -942,10 +829,8 @@ const activities: Activity[] = [
   }, [
     "Look at Object Label 1 in the Town History Trunk list: (wooden / antique / small) compass box. Which arrangement places the adjectives in conventional English order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Object Label 1 in the Town History Trunk list: (wooden / antique / small) compass box. Which arrangement places the adjectives in conventional English order? Answer with a single key word, number, tap, or card choice.",
-    "Look at Object Label 1 in the Town History Trunk list: (wooden / antique / small) compass box. Which arrangement places the adjectives in conventional English order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, look at Object Label 1 in the Town History Trunk list: (wooden / antique / small) compass box. Which arrangement places the adjectives in conventional English order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-independent", title: "Put describing words in their natural order: independent check",
     skillId: S_ccssWriting4L1d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1d"],
@@ -956,10 +841,8 @@ const activities: Activity[] = [
   }, [
     "Arrange the adjectives for Object Label 3 — (silver / round / shiny) pocket mirror — into their natural English order inside a sentence. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Arrange the adjectives for Object Label 3 — (silver / round / shiny) pocket mirror — into their natural English order inside a sentence. Answer with a single key word, number, tap, or card choice.",
-    "Arrange the adjectives for Object Label 3 — (silver / round / shiny) pocket mirror — into their natural English order inside a sentence. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, arrange the adjectives for Object Label 3 — (silver / round / shiny) pocket mirror — into their natural English order inside a sentence. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-match", title: "Put describing words in their natural order: sort and match",
     skillId: S_ccssWriting4L1d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1d"],
@@ -975,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Match each stacked adjective phrase to whether it follows conventional English order or needs reordering. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each stacked adjective phrase to whether it follows conventional English order or needs reordering. Tap, slide, or name each matching pair.",
-    "Match each stacked adjective phrase to whether it follows conventional English order or needs reordering. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, match each stacked adjective phrase to whether it follows conventional English order or needs reordering. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-check", title: "Put describing words in their natural order: formative check",
     skillId: S_ccssWriting4L1d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1d","rubric-cards"],
@@ -989,10 +870,8 @@ const activities: Activity[] = [
   }, [
     "Which phrase puts opinion, size, color, and material in the conventional English order before the noun 'pitcher'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which phrase puts opinion, size, color, and material in the conventional English order before the noun 'pitcher'? Answer with a single key word, number, tap, or card choice.",
-    "Which phrase puts opinion, size, color, and material in the conventional English order before the noun 'pitcher'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, which phrase puts opinion, size, color, and material in the conventional English order before the noun 'pitcher'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-reteach", title: "Put describing words in their natural order: another way in",
     skillId: S_ccssWriting4L1d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1d","steps"],
@@ -1001,10 +880,8 @@ const activities: Activity[] = [
   }, [
     "If stacking adjectives feels tricky, use the 'Glue the Material to the Noun' trick. First, snap the material word (`wooden`, `wool`, `brass`, `clay`) straight onto the noun—they stay stuck together (`brass lanterns`). Next, place color or shape just ahead of material (`round silver mirror`). Finally, put your opinion or size up front (`a shiny round silver mirror`). Reading the finished phrase aloud lets your ear confirm the smooth rhythm. Follow the worked example step by step; replay or pause any part before continuing.",
     "If stacking adjectives feels tricky, use the 'Glue the Material to the Noun' trick. First, snap the material word (`wooden`, `wool`, `brass`, `clay`) straight onto the noun—they stay stuck together (`brass lanterns`). Next, place color or shape just ahead of material (`round silver mirror`). Finally, put your opinion or size up front (`a shiny round silver mirror`). Reading the finished phrase aloud lets your ear confirm the smooth rhythm. Listen or read along; use a key word, tap, or card when ready.",
-    "If stacking adjectives feels tricky, use the 'Glue the Material to the Noun' trick. First, snap the material word (`wooden`, `wool`, `brass`, `clay`) straight onto the noun—they stay stuck together (`brass lanterns`). Next, place color or shape just ahead of material (`round silver mirror`). Finally, put your opinion or size up front (`a shiny round silver mirror`). Reading the finished phrase aloud lets your ear confirm the smooth rhythm. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles mirroring the lesson board while reading aloud; no response is required yet. Say: If stacking adjectives feels tricky, use the 'Glue the Material to the Noun' trick. First, snap the material word (`wooden`, `wool`, `brass`, `clay`) straight onto the noun—they stay stuck together (`brass lanterns`). Next, place color or shape just ahead of material (`round silver mirror`). Finally, put your opinion or size up front (`a shiny round silver mirror`). Reading the finished phrase aloud lets your ear confirm the smooth rhythm.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-transfer", title: "Put describing words in their natural order: school lost-and-found bulletin",
     skillId: S_ccssWriting4L1d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1016,10 +893,8 @@ const activities: Activity[] = [
   }, [
     "You are posting a clear lost-and-found notice for a water bottle found near the soccer bench. Which description uses conventional adjective order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are posting a clear lost-and-found notice for a water bottle found near the soccer bench. Which description uses conventional adjective order? Answer with a single key word, number, tap, or card choice.",
-    "You are posting a clear lost-and-found notice for a water bottle found near the soccer bench. Which description uses conventional adjective order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, you are posting a clear lost-and-found notice for a water bottle found near the soccer bench. Which description uses conventional adjective order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1d-show", title: "Put describing words in their natural order: show what you know",
     skillId: S_ccssWriting4L1d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1d","rubric-cards","help-cards"],
@@ -1031,10 +906,8 @@ const activities: Activity[] = [
   }, [
     "Look at Object Label 4 — (two / heavy / brass) ship lanterns — and Object Label 2 — (striped / wool / cozy) winter blanket. Which sentence orders BOTH noun phrases conventionally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Object Label 4 — (two / heavy / brass) ship lanterns — and Object Label 2 — (striped / wool / cozy) winter blanket. Which sentence orders BOTH noun phrases conventionally? Answer with a single key word, number, tap, or card choice.",
-    "Look at Object Label 4 — (two / heavy / brass) ship lanterns — and Object Label 2 — (striped / wool / cozy) winter blanket. Which sentence orders BOTH noun phrases conventionally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful adjective-order organizer mat (Number → Opinion → Size → Age → Shape → Color → Origin → Material) and noun-phrase word tiles on the desk, look at Object Label 4 — (two / heavy / brass) ship lanterns — and Object Label 2 — (striped / wool / cozy) winter blanket. Which sentence orders BOTH noun phrases conventionally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-instruction", title: "Build phrases that start with a preposition: worked example",
     skillId: S_ccssWriting4L1e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1e","steps"],
@@ -1043,10 +916,8 @@ const activities: Activity[] = [
   }, [
     "A prepositional phrase begins with a preposition (`under`, `from`, `during`, `along`, `with`, `beside`) and ends with a noun or pronoun called its object (`from the vaulted ceiling`, `during the demonstration`). Adding prepositional phrases turns bare, flat Grade 4 sentences into vivid scenes that tell your reader exactly where, when, or how something happened. Watch out for one key grammar check: a prepositional phrase adds rich detail, but it can never stand alone as a full sentence without a subject and main verb. Follow the worked example step by step; replay or pause any part before continuing.",
     "A prepositional phrase begins with a preposition (`under`, `from`, `during`, `along`, `with`, `beside`) and ends with a noun or pronoun called its object (`from the vaulted ceiling`, `during the demonstration`). Adding prepositional phrases turns bare, flat Grade 4 sentences into vivid scenes that tell your reader exactly where, when, or how something happened. Watch out for one key grammar check: a prepositional phrase adds rich detail, but it can never stand alone as a full sentence without a subject and main verb. Listen or read along; use a key word, tap, or card when ready.",
-    "A prepositional phrase begins with a preposition (`under`, `from`, `during`, `along`, `with`, `beside`) and ends with a noun or pronoun called its object (`from the vaulted ceiling`, `during the demonstration`). Adding prepositional phrases turns bare, flat Grade 4 sentences into vivid scenes that tell your reader exactly where, when, or how something happened. Watch out for one key grammar check: a prepositional phrase adds rich detail, but it can never stand alone as a full sentence without a subject and main verb. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: A prepositional phrase begins with a preposition (`under`, `from`, `during`, `along`, `with`, `beside`) and ends with a noun or pronoun called its object (`from the vaulted ceiling`, `during the demonstration`). Adding prepositional phrases turns bare, flat Grade 4 sentences into vivid scenes that tell your reader exactly where, when, or how something happened. Watch out for one key grammar check: a prepositional phrase adds rich detail, but it can never stand alone as a full sentence without a subject and main verb.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-guided", title: "Build phrases that start with a preposition: guided practice",
     skillId: S_ccssWriting4L1e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1e","steps"],
@@ -1056,10 +927,8 @@ const activities: Activity[] = [
   }, [
     "Look at Bare Draft Sentence 1 ('Cool water dripped.') in the Echo Limestone Cavern notes. Which prepositional phrase best tells WHERE the water dripped from? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Bare Draft Sentence 1 ('Cool water dripped.') in the Echo Limestone Cavern notes. Which prepositional phrase best tells WHERE the water dripped from? Answer with a single key word, number, tap, or card choice.",
-    "Look at Bare Draft Sentence 1 ('Cool water dripped.') in the Echo Limestone Cavern notes. Which prepositional phrase best tells WHERE the water dripped from? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, look at Bare Draft Sentence 1 ('Cool water dripped.') in the Echo Limestone Cavern notes. Which prepositional phrase best tells WHERE the water dripped from? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-independent", title: "Build phrases that start with a preposition: independent check",
     skillId: S_ccssWriting4L1e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1e"],
@@ -1070,10 +939,8 @@ const activities: Activity[] = [
   }, [
     "Read this expanded cavern sentence: 'During the quiet lantern test, pale stalactites glittered above the narrow bridge.' How many prepositional phrases appear in that sentence, and what do they tell the reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this expanded cavern sentence: 'During the quiet lantern test, pale stalactites glittered above the narrow bridge.' How many prepositional phrases appear in that sentence, and what do they tell the reader? Answer with a single key word, number, tap, or card choice.",
-    "Read this expanded cavern sentence: 'During the quiet lantern test, pale stalactites glittered above the narrow bridge.' How many prepositional phrases appear in that sentence, and what do they tell the reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, read this expanded cavern sentence: 'During the quiet lantern test, pale stalactites glittered above the narrow bridge.' How many prepositional phrases appear in that sentence, and what do they tell the reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-match", title: "Build phrases that start with a preposition: sort and match",
     skillId: S_ccssWriting4L1e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1e"],
@@ -1089,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Match each prepositional phrase from the cavern trip to the question it answers for the reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each prepositional phrase from the cavern trip to the question it answers for the reader. Tap, slide, or name each matching pair.",
-    "Match each prepositional phrase from the cavern trip to the question it answers for the reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, match each prepositional phrase from the cavern trip to the question it answers for the reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-check", title: "Build phrases that start with a preposition: formative check",
     skillId: S_ccssWriting4L1e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1e","rubric-cards"],
@@ -1103,10 +968,8 @@ const activities: Activity[] = [
   }, [
     "Which option correctly expands Bare Draft Sentence 4 ('We walked carefully.') by adding two prepositional phrases that tell where and how? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which option correctly expands Bare Draft Sentence 4 ('We walked carefully.') by adding two prepositional phrases that tell where and how? Answer with a single key word, number, tap, or card choice.",
-    "Which option correctly expands Bare Draft Sentence 4 ('We walked carefully.') by adding two prepositional phrases that tell where and how? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, which option correctly expands Bare Draft Sentence 4 ('We walked carefully.') by adding two prepositional phrases that tell where and how? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-reteach", title: "Build phrases that start with a preposition: another way in",
     skillId: S_ccssWriting4L1e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1e","steps"],
@@ -1115,10 +978,8 @@ const activities: Activity[] = [
   }, [
     "Think of a prepositional phrase as a two-part bridge: the preposition opens the gate (`under`, `during`, `with`, `across`) and the noun phrase closes the gate (`the old bridge`, `the morning assembly`, `fresh chalk`). Test any phrase by asking, 'Does it start with a relation word and end with a person, place, or thing?' Then slide it into a bare sentence—at the start or the end—to anchor your scene in time, space, or method. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a prepositional phrase as a two-part bridge: the preposition opens the gate (`under`, `during`, `with`, `across`) and the noun phrase closes the gate (`the old bridge`, `the morning assembly`, `fresh chalk`). Test any phrase by asking, 'Does it start with a relation word and end with a person, place, or thing?' Then slide it into a bare sentence—at the start or the end—to anchor your scene in time, space, or method. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a prepositional phrase as a two-part bridge: the preposition opens the gate (`under`, `during`, `with`, `across`) and the noun phrase closes the gate (`the old bridge`, `the morning assembly`, `fresh chalk`). Test any phrase by asking, 'Does it start with a relation word and end with a person, place, or thing?' Then slide it into a bare sentence—at the start or the end—to anchor your scene in time, space, or method. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a prepositional phrase as a two-part bridge: the preposition opens the gate (`under`, `during`, `with`, `across`) and the noun phrase closes the gate (`the old bridge`, `the morning assembly`, `fresh chalk`). Test any phrase by asking, 'Does it start with a relation word and end with a person, place, or thing?' Then slide it into a bare sentence—at the start or the end—to anchor your scene in time, space, or method.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-transfer", title: "Build phrases that start with a preposition: community park bird-watching log",
     skillId: S_ccssWriting4L1e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1130,10 +991,8 @@ const activities: Activity[] = [
   }, [
     "You want to expand the bare log note 'A red-tailed hawk glided.' so readers know both WHERE and WHEN it happened. Which revision uses two accurate prepositional phrases? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to expand the bare log note 'A red-tailed hawk glided.' so readers know both WHERE and WHEN it happened. Which revision uses two accurate prepositional phrases? Answer with a single key word, number, tap, or card choice.",
-    "You want to expand the bare log note 'A red-tailed hawk glided.' so readers know both WHERE and WHEN it happened. Which revision uses two accurate prepositional phrases? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, you want to expand the bare log note 'A red-tailed hawk glided.' so readers know both WHERE and WHEN it happened. Which revision uses two accurate prepositional phrases? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1e-show", title: "Build phrases that start with a preposition: show what you know",
     skillId: S_ccssWriting4L1e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1e","rubric-cards","help-cards"],
@@ -1145,10 +1004,8 @@ const activities: Activity[] = [
   }, [
     "Identify the prepositional phrase and its exact job in this sentence: 'Our guide paused near the underground stream to point out blind cave fish.' Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Identify the prepositional phrase and its exact job in this sentence: 'Our guide paused near the underground stream to point out blind cave fish.' Answer with a single key word, number, tap, or card choice.",
-    "Identify the prepositional phrase and its exact job in this sentence: 'Our guide paused near the underground stream to point out blind cave fish.' Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful preposition word-bank bookmarks (`under`, `beneath`, `during`, `across`, `with`, `beside`), bare-sentence cards, and expansion highlighters on the desk, identify the prepositional phrase and its exact job in this sentence: 'Our guide paused near the underground stream to point out blind cave fish.' Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-instruction", title: "Hunt down fragments and run-ons: worked example",
     skillId: S_ccssWriting4L1f, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1f","steps"],
@@ -1157,10 +1014,8 @@ const activities: Activity[] = [
   }, [
     "Every complete sentence needs three essentials: a subject (who or what), a predicate (the main action or state), and a complete thought that stands cleanly on its own. A fragment is missing at least one piece—like Line A (no subject) or Line C (starts with 'After' and leaves you waiting for what happened next). A run-on smashes two complete sentences together with no punctuation (Line E) or only a lonely comma (Line B). Repair fragments by adding the missing subject, verb, or main clause, and repair run-ons by splitting with a period or joining with a comma plus a conjunction like `and`, `but`, or `so`. Follow the worked example step by step; replay or pause any part before continuing.",
     "Every complete sentence needs three essentials: a subject (who or what), a predicate (the main action or state), and a complete thought that stands cleanly on its own. A fragment is missing at least one piece—like Line A (no subject) or Line C (starts with 'After' and leaves you waiting for what happened next). A run-on smashes two complete sentences together with no punctuation (Line E) or only a lonely comma (Line B). Repair fragments by adding the missing subject, verb, or main clause, and repair run-ons by splitting with a period or joining with a comma plus a conjunction like `and`, `but`, or `so`. Listen or read along; use a key word, tap, or card when ready.",
-    "Every complete sentence needs three essentials: a subject (who or what), a predicate (the main action or state), and a complete thought that stands cleanly on its own. A fragment is missing at least one piece—like Line A (no subject) or Line C (starts with 'After' and leaves you waiting for what happened next). A run-on smashes two complete sentences together with no punctuation (Line E) or only a lonely comma (Line B). Repair fragments by adding the missing subject, verb, or main clause, and repair run-ons by splitting with a period or joining with a comma plus a conjunction like `and`, `but`, or `so`. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards mirroring the lesson board while reading aloud; no response is required yet. Say: Every complete sentence needs three essentials: a subject (who or what), a predicate (the main action or state), and a complete thought that stands cleanly on its own. A fragment is missing at least one piece—like Line A (no subject) or Line C (starts with 'After' and leaves you waiting for what happened next). A run-on smashes two complete sentences together with no punctuation (Line E) or only a lonely comma (Line B). Repair fragments by adding the missing subject, verb, or main clause, and repair run-ons by splitting with a period or joining with a comma plus a conjunction like `and`, `but`, or `so`.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-guided", title: "Hunt down fragments and run-ons: guided practice",
     skillId: S_ccssWriting4L1f, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1f","steps"],
@@ -1170,10 +1025,8 @@ const activities: Activity[] = [
   }, [
     "Look closely at Line C in the Skate-Park Design draft: 'After the parks committee reviewed forty student sketches.' Why is Line C a fragment, and how should a writer repair it? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look closely at Line C in the Skate-Park Design draft: 'After the parks committee reviewed forty student sketches.' Why is Line C a fragment, and how should a writer repair it? Answer with a single key word, number, tap, or card choice.",
-    "Look closely at Line C in the Skate-Park Design draft: 'After the parks committee reviewed forty student sketches.' Why is Line C a fragment, and how should a writer repair it? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, look closely at Line C in the Skate-Park Design draft: 'After the parks committee reviewed forty student sketches.' Why is Line C a fragment, and how should a writer repair it? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-independent", title: "Hunt down fragments and run-ons: independent check",
     skillId: S_ccssWriting4L1f, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1f"],
@@ -1184,10 +1037,8 @@ const activities: Activity[] = [
   }, [
     "Examine Line E in the draft: 'Helmet rules keep skaters safe everyone checks knee pads before entering.' Which revision fixes this run-on accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine Line E in the draft: 'Helmet rules keep skaters safe everyone checks knee pads before entering.' Which revision fixes this run-on accurately? Answer with a single key word, number, tap, or card choice.",
-    "Examine Line E in the draft: 'Helmet rules keep skaters safe everyone checks knee pads before entering.' Which revision fixes this run-on accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, examine Line E in the draft: 'Helmet rules keep skaters safe everyone checks knee pads before entering.' Which revision fixes this run-on accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-match", title: "Hunt down fragments and run-ons: sort and match",
     skillId: S_ccssWriting4L1f, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1f"],
@@ -1203,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Sort each draft line from the skate-park essay into Complete Sentence, Fragment, or Run-On. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each draft line from the skate-park essay into Complete Sentence, Fragment, or Run-On. Tap, slide, or name each matching pair.",
-    "Sort each draft line from the skate-park essay into Complete Sentence, Fragment, or Run-On. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, sort each draft line from the skate-park essay into Complete Sentence, Fragment, or Run-On. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-check", title: "Hunt down fragments and run-ons: formative check",
     skillId: S_ccssWriting4L1f, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1f","rubric-cards"],
@@ -1217,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "Line B ('Beginners need a low practice rail, experienced riders prefer a curved bowl.') uses only a comma between two full thoughts. Which edit repairs this comma-splice run-on correctly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Line B ('Beginners need a low practice rail, experienced riders prefer a curved bowl.') uses only a comma between two full thoughts. Which edit repairs this comma-splice run-on correctly? Answer with a single key word, number, tap, or card choice.",
-    "Line B ('Beginners need a low practice rail, experienced riders prefer a curved bowl.') uses only a comma between two full thoughts. Which edit repairs this comma-splice run-on correctly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, line B ('Beginners need a low practice rail, experienced riders prefer a curved bowl.') uses only a comma between two full thoughts. Which edit repairs this comma-splice run-on correctly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-reteach", title: "Hunt down fragments and run-ons: another way in",
     skillId: S_ccssWriting4L1f, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1f","steps"],
@@ -1229,10 +1076,8 @@ const activities: Activity[] = [
   }, [
     "Run the Two-Door Sentence Check on every line you draft. Door 1 checks for fragments: ask 'Who did what, and does it feel finished if I walk out of the room?' If someone has to ask 'Wait—what happened next?', attach a main clause. Door 2 checks for run-ons: count how many full subject-verb ideas live inside one period. If two full sentences share one line, never glue them with nothing or with just a comma—either insert a period and capital letter, or join them with a comma plus a connector like `and`, `but`, or `so`. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the Two-Door Sentence Check on every line you draft. Door 1 checks for fragments: ask 'Who did what, and does it feel finished if I walk out of the room?' If someone has to ask 'Wait—what happened next?', attach a main clause. Door 2 checks for run-ons: count how many full subject-verb ideas live inside one period. If two full sentences share one line, never glue them with nothing or with just a comma—either insert a period and capital letter, or join them with a comma plus a connector like `and`, `but`, or `so`. Listen or read along; use a key word, tap, or card when ready.",
-    "Run the Two-Door Sentence Check on every line you draft. Door 1 checks for fragments: ask 'Who did what, and does it feel finished if I walk out of the room?' If someone has to ask 'Wait—what happened next?', attach a main clause. Door 2 checks for run-ons: count how many full subject-verb ideas live inside one period. If two full sentences share one line, never glue them with nothing or with just a comma—either insert a period and capital letter, or join them with a comma plus a connector like `and`, `but`, or `so`. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run the Two-Door Sentence Check on every line you draft. Door 1 checks for fragments: ask 'Who did what, and does it feel finished if I walk out of the room?' If someone has to ask 'Wait—what happened next?', attach a main clause. Door 2 checks for run-ons: count how many full subject-verb ideas live inside one period. If two full sentences share one line, never glue them with nothing or with just a comma—either insert a period and capital letter, or join them with a comma plus a connector like `and`, `but`, or `so`.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-transfer", title: "Hunt down fragments and run-ons: school book-swap flyer",
     skillId: S_ccssWriting4L1f, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1244,10 +1089,8 @@ const activities: Activity[] = [
   }, [
     "A classmate drafted a flyer line: 'Bring three clean chapter books to the gym on Friday our class will hand out swap tickets at the door.' Which correction fixes the run-on cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate drafted a flyer line: 'Bring three clean chapter books to the gym on Friday our class will hand out swap tickets at the door.' Which correction fixes the run-on cleanly? Answer with a single key word, number, tap, or card choice.",
-    "A classmate drafted a flyer line: 'Bring three clean chapter books to the gym on Friday our class will hand out swap tickets at the door.' Which correction fixes the run-on cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, a classmate drafted a flyer line: 'Bring three clean chapter books to the gym on Friday our class will hand out swap tickets at the door.' Which correction fixes the run-on cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1f-show", title: "Hunt down fragments and run-ons: show what you know",
     skillId: S_ccssWriting4L1f, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1f","rubric-cards","help-cards"],
@@ -1259,10 +1102,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of edits repairs BOTH Line A (missing subject) and Line C (hanging 'After' clause) into complete, well-formed Grade 4 sentences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of edits repairs BOTH Line A (missing subject) and Line C (hanging 'After' clause) into complete, well-formed Grade 4 sentences? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of edits repairs BOTH Line A (missing subject) and Line C (hanging 'After' clause) into complete, well-formed Grade 4 sentences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-bin sorting mats (Complete Sentence, Fragment, Run-On), red/green editing strips, and FANBOYS conjunction cards on the desk, which pair of edits repairs BOTH Line A (missing subject) and Line C (hanging 'After' clause) into complete, well-formed Grade 4 sentences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-instruction", title: "Keep look-alike words straight: worked example",
     skillId: S_ccssWriting4L1g, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1g","steps"],
@@ -1271,10 +1112,8 @@ const activities: Activity[] = [
   }, [
     "Commonly confused homophones sound identical aloud, so your ear alone cannot spell them—you must test each word's meaning inside the sentence. For `to/too/two`, remember `two` is the number 2, `too` means 'also' or 'more than enough' (think of the extra `o`!), and `to` shows direction or precedes a verb. For `there/their/they're`, test an expansion: if 'they are' fits, write `they're`; if it shows ownership ('belonging to them'), write `their`; if it names a place ('here' hides inside `there`!), write `there`. The same apostrophe rule separates `it's` ('it is') from possessive `its`. Follow the worked example step by step; replay or pause any part before continuing.",
     "Commonly confused homophones sound identical aloud, so your ear alone cannot spell them—you must test each word's meaning inside the sentence. For `to/too/two`, remember `two` is the number 2, `too` means 'also' or 'more than enough' (think of the extra `o`!), and `to` shows direction or precedes a verb. For `there/their/they're`, test an expansion: if 'they are' fits, write `they're`; if it shows ownership ('belonging to them'), write `their`; if it names a place ('here' hides inside `there`!), write `there`. The same apostrophe rule separates `it's` ('it is') from possessive `its`. Listen or read along; use a key word, tap, or card when ready.",
-    "Commonly confused homophones sound identical aloud, so your ear alone cannot spell them—you must test each word's meaning inside the sentence. For `to/too/two`, remember `two` is the number 2, `too` means 'also' or 'more than enough' (think of the extra `o`!), and `to` shows direction or precedes a verb. For `there/their/they're`, test an expansion: if 'they are' fits, write `they're`; if it shows ownership ('belonging to them'), write `their`; if it names a place ('here' hides inside `there`!), write `there`. The same apostrophe rule separates `it's` ('it is') from possessive `its`. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips mirroring the lesson board while reading aloud; no response is required yet. Say: Commonly confused homophones sound identical aloud, so your ear alone cannot spell them—you must test each word's meaning inside the sentence. For `to/too/two`, remember `two` is the number 2, `too` means 'also' or 'more than enough' (think of the extra `o`!), and `to` shows direction or precedes a verb. For `there/their/they're`, test an expansion: if 'they are' fits, write `they're`; if it shows ownership ('belonging to them'), write `their`; if it names a place ('here' hides inside `there`!), write `there`. The same apostrophe rule separates `it's` ('it is') from possessive `its`.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-guided", title: "Keep look-alike words straight: guided practice",
     skillId: S_ccssWriting4L1g, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1g","steps"],
@@ -1284,10 +1123,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 2 of the Clay Kiln Showcase draft: 'Students placed ____ glazed mugs on the cooling rack near the window.' Which word fits because the mugs belong to the students? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 2 of the Clay Kiln Showcase draft: 'Students placed ____ glazed mugs on the cooling rack near the window.' Which word fits because the mugs belong to the students? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 2 of the Clay Kiln Showcase draft: 'Students placed ____ glazed mugs on the cooling rack near the window.' Which word fits because the mugs belong to the students? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, look at Sentence 2 of the Clay Kiln Showcase draft: 'Students placed ____ glazed mugs on the cooling rack near the window.' Which word fits because the mugs belong to the students? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-independent", title: "Keep look-alike words straight: independent check",
     skillId: S_ccssWriting4L1g, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1g"],
@@ -1298,10 +1135,8 @@ const activities: Activity[] = [
   }, [
     "Complete Sentence 4 of the Clay Kiln Showcase draft: 'Families walked ____ the art studio, and the hallway was ____ crowded for everyone to enter at once.' Which pair fills both blanks accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Complete Sentence 4 of the Clay Kiln Showcase draft: 'Families walked ____ the art studio, and the hallway was ____ crowded for everyone to enter at once.' Which pair fills both blanks accurately? Answer with a single key word, number, tap, or card choice.",
-    "Complete Sentence 4 of the Clay Kiln Showcase draft: 'Families walked ____ the art studio, and the hallway was ____ crowded for everyone to enter at once.' Which pair fills both blanks accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, complete Sentence 4 of the Clay Kiln Showcase draft: 'Families walked ____ the art studio, and the hallway was ____ crowded for everyone to enter at once.' Which pair fills both blanks accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-match", title: "Keep look-alike words straight: sort and match",
     skillId: S_ccssWriting4L1g, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1g"],
@@ -1317,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Match each commonly confused word to the quick meaning test that confirms it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each commonly confused word to the quick meaning test that confirms it. Tap, slide, or name each matching pair.",
-    "Match each commonly confused word to the quick meaning test that confirms it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, match each commonly confused word to the quick meaning test that confirms it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-check", title: "Keep look-alike words straight: formative check",
     skillId: S_ccssWriting4L1g, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1g","rubric-cards"],
@@ -1331,10 +1164,8 @@ const activities: Activity[] = [
   }, [
     "In Sentence 3 ('Please carry that heavy tray carefully because ____ still warm from the kiln.'), which spelling belongs in the blank and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Sentence 3 ('Please carry that heavy tray carefully because ____ still warm from the kiln.'), which spelling belongs in the blank and why? Answer with a single key word, number, tap, or card choice.",
-    "In Sentence 3 ('Please carry that heavy tray carefully because ____ still warm from the kiln.'), which spelling belongs in the blank and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, in Sentence 3 ('Please carry that heavy tray carefully because ____ still warm from the kiln.'), which spelling belongs in the blank and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-reteach", title: "Keep look-alike words straight: another way in",
     skillId: S_ccssWriting4L1g, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-1g","steps"],
@@ -1343,10 +1174,8 @@ const activities: Activity[] = [
   }, [
     "Spell-check software will not red-underline a real word used in the wrong spot, so build a habit of doing a 'Look-Alike Swap Test' during proofreading. Every time you spot `they're`, `it's`, or `you're`, say the two full words aloud ('they are', 'it is', 'you are'); if that sounds silly, drop the apostrophe! Look inside `there` and `where` to see the word `here` pointing to a place, and notice the extra `o` in `too` whenever something means 'also' or 'extra'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Spell-check software will not red-underline a real word used in the wrong spot, so build a habit of doing a 'Look-Alike Swap Test' during proofreading. Every time you spot `they're`, `it's`, or `you're`, say the two full words aloud ('they are', 'it is', 'you are'); if that sounds silly, drop the apostrophe! Look inside `there` and `where` to see the word `here` pointing to a place, and notice the extra `o` in `too` whenever something means 'also' or 'extra'. Listen or read along; use a key word, tap, or card when ready.",
-    "Spell-check software will not red-underline a real word used in the wrong spot, so build a habit of doing a 'Look-Alike Swap Test' during proofreading. Every time you spot `they're`, `it's`, or `you're`, say the two full words aloud ('they are', 'it is', 'you are'); if that sounds silly, drop the apostrophe! Look inside `there` and `where` to see the word `here` pointing to a place, and notice the extra `o` in `too` whenever something means 'also' or 'extra'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips mirroring the lesson board while reading aloud; no response is required yet. Say: Spell-check software will not red-underline a real word used in the wrong spot, so build a habit of doing a 'Look-Alike Swap Test' during proofreading. Every time you spot `they're`, `it's`, or `you're`, say the two full words aloud ('they are', 'it is', 'you are'); if that sounds silly, drop the apostrophe! Look inside `there` and `where` to see the word `here` pointing to a place, and notice the extra `o` in `too` whenever something means 'also' or 'extra'.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-transfer", title: "Keep look-alike words straight: classroom supply-closet sign",
     skillId: S_ccssWriting4L1g, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1358,10 +1187,8 @@ const activities: Activity[] = [
   }, [
     "A student wrote a sign for the art closet: 'Put you're scissors back over their so we know where to find them.' Which revision fixes EVERY look-alike error in that sign? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wrote a sign for the art closet: 'Put you're scissors back over their so we know where to find them.' Which revision fixes EVERY look-alike error in that sign? Answer with a single key word, number, tap, or card choice.",
-    "A student wrote a sign for the art closet: 'Put you're scissors back over their so we know where to find them.' Which revision fixes EVERY look-alike error in that sign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, a student wrote a sign for the art closet: 'Put you're scissors back over their so we know where to find them.' Which revision fixes EVERY look-alike error in that sign? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-1g-show", title: "Keep look-alike words straight: show what you know",
     skillId: S_ccssWriting4L1g, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-1g","rubric-cards","help-cards"],
@@ -1373,10 +1200,8 @@ const activities: Activity[] = [
   }, [
     "Proofread this sentence from a student's pottery reflection: 'We sculpted too pinch pots, and now there drying over on the shelf beside the kiln.' Which choice repairs BOTH misused homophones accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Proofread this sentence from a student's pottery reflection: 'We sculpted too pinch pots, and now there drying over on the shelf beside the kiln.' Which choice repairs BOTH misused homophones accurately? Answer with a single key word, number, tap, or card choice.",
-    "Proofread this sentence from a student's pottery reflection: 'We sculpted too pinch pots, and now there drying over on the shelf beside the kiln.' Which choice repairs BOTH misused homophones accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone meaning-anchor cards (`to/too/two`, `there/their/they're`, `its/it's`, `your/you're`) and proofreading magnifying strips on the desk, proofread this sentence from a student's pottery reflection: 'We sculpted too pinch pots, and now there drying over on the shelf beside the kiln.' Which choice repairs BOTH misused homophones accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-instruction", title: "Edit for grade-four mechanics end to end: worked example",
     skillId: S_ccssWriting4L2, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2","steps"],
@@ -1385,10 +1210,8 @@ const activities: Activity[] = [
   }, [
     "Editing Grade 4 mechanics end to end works best when you check all four convention lanes systematically across the same passage. Lane 1 checks capitalization: sentence openers, days of the week (`Saturday`), proper names (`Oakridge Elementary`, `Coach Rivera`). Lane 2 checks direct quotations: add a comma after the speaker tag (`Coach Rivera announced, \"Every...\"`) and keep end punctuation inside the closing quotation mark. Lane 3 checks compound sentences: insert a comma before `but` when it joins two full clauses (`...carefully, but her opponent...`). Lane 4 checks tricky Grade 4 spellings (`strategy`, not `stratagy`) using a dictionary whenever a word looks off. Follow the worked example step by step; replay or pause any part before continuing.",
     "Editing Grade 4 mechanics end to end works best when you check all four convention lanes systematically across the same passage. Lane 1 checks capitalization: sentence openers, days of the week (`Saturday`), proper names (`Oakridge Elementary`, `Coach Rivera`). Lane 2 checks direct quotations: add a comma after the speaker tag (`Coach Rivera announced, \"Every...\"`) and keep end punctuation inside the closing quotation mark. Lane 3 checks compound sentences: insert a comma before `but` when it joins two full clauses (`...carefully, but her opponent...`). Lane 4 checks tricky Grade 4 spellings (`strategy`, not `stratagy`) using a dictionary whenever a word looks off. Listen or read along; use a key word, tap, or card when ready.",
-    "Editing Grade 4 mechanics end to end works best when you check all four convention lanes systematically across the same passage. Lane 1 checks capitalization: sentence openers, days of the week (`Saturday`), proper names (`Oakridge Elementary`, `Coach Rivera`). Lane 2 checks direct quotations: add a comma after the speaker tag (`Coach Rivera announced, \"Every...\"`) and keep end punctuation inside the closing quotation mark. Lane 3 checks compound sentences: insert a comma before `but` when it joins two full clauses (`...carefully, but her opponent...`). Lane 4 checks tricky Grade 4 spellings (`strategy`, not `stratagy`) using a dictionary whenever a word looks off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary mirroring the lesson board while reading aloud; no response is required yet. Say: Editing Grade 4 mechanics end to end works best when you check all four convention lanes systematically across the same passage. Lane 1 checks capitalization: sentence openers, days of the week (`Saturday`), proper names (`Oakridge Elementary`, `Coach Rivera`). Lane 2 checks direct quotations: add a comma after the speaker tag (`Coach Rivera announced, \"Every...\"`) and keep end punctuation inside the closing quotation mark. Lane 3 checks compound sentences: insert a comma before `but` when it joins two full clauses (`...carefully, but her opponent...`). Lane 4 checks tricky Grade 4 spellings (`strategy`, not `stratagy`) using a dictionary whenever a word looks off.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-guided", title: "Edit for grade-four mechanics end to end: guided practice",
     skillId: S_ccssWriting4L2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2","steps"],
@@ -1398,10 +1221,8 @@ const activities: Activity[] = [
   }, [
     "Look at the second sentence of the Civic Chess Tournament draft: 'coach rivera announced \"Every player will play four calm rounds today.\"' Which editing plan corrects EVERY capitalization and quotation error in that line? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the second sentence of the Civic Chess Tournament draft: 'coach rivera announced \"Every player will play four calm rounds today.\"' Which editing plan corrects EVERY capitalization and quotation error in that line? Answer with a single key word, number, tap, or card choice.",
-    "Look at the second sentence of the Civic Chess Tournament draft: 'coach rivera announced \"Every player will play four calm rounds today.\"' Which editing plan corrects EVERY capitalization and quotation error in that line? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, look at the second sentence of the Civic Chess Tournament draft: 'coach rivera announced \"Every player will play four calm rounds today.\"' Which editing plan corrects EVERY capitalization and quotation error in that line? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-independent", title: "Edit for grade-four mechanics end to end: independent check",
     skillId: S_ccssWriting4L2, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2"],
@@ -1412,10 +1233,8 @@ const activities: Activity[] = [
   }, [
     "Examine the third and fourth sentences of the Civic Chess Tournament draft. Which editing decision fixes BOTH remaining mechanics errors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine the third and fourth sentences of the Civic Chess Tournament draft. Which editing decision fixes BOTH remaining mechanics errors? Answer with a single key word, number, tap, or card choice.",
-    "Examine the third and fourth sentences of the Civic Chess Tournament draft. Which editing decision fixes BOTH remaining mechanics errors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, examine the third and fourth sentences of the Civic Chess Tournament draft. Which editing decision fixes BOTH remaining mechanics errors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-match", title: "Edit for grade-four mechanics end to end: sort and match",
     skillId: S_ccssWriting4L2, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2"],
@@ -1431,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "Match each editing fix in the Civic Chess Tournament draft to the exact mechanics convention it applies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each editing fix in the Civic Chess Tournament draft to the exact mechanics convention it applies. Tap, slide, or name each matching pair.",
-    "Match each editing fix in the Civic Chess Tournament draft to the exact mechanics convention it applies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, match each editing fix in the Civic Chess Tournament draft to the exact mechanics convention it applies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-check", title: "Edit for grade-four mechanics end to end: formative check",
     skillId: S_ccssWriting4L2, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2","rubric-cards"],
@@ -1445,10 +1262,8 @@ const activities: Activity[] = [
   }, [
     "Which capitalization plan fixes EVERY mistake in 'last saturday, twelve students from oakridge elementary played in the regional tournament.' without over-capitalizing common nouns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which capitalization plan fixes EVERY mistake in 'last saturday, twelve students from oakridge elementary played in the regional tournament.' without over-capitalizing common nouns? Answer with a single key word, number, tap, or card choice.",
-    "Which capitalization plan fixes EVERY mistake in 'last saturday, twelve students from oakridge elementary played in the regional tournament.' without over-capitalizing common nouns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, which capitalization plan fixes EVERY mistake in 'last saturday, twelve students from oakridge elementary played in the regional tournament.' without over-capitalizing common nouns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-reteach", title: "Edit for grade-four mechanics end to end: another way in",
     skillId: S_ccssWriting4L2, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2","steps"],
@@ -1457,10 +1272,8 @@ const activities: Activity[] = [
   }, [
     "Trying to catch every typo in one quick skim is how errors slip past fourth-grade editors. Instead, run the 'C-Q-C-S Sweep' over your finished draft: C for Capitals (sentence starts, specific names, days, titles), Q for Quotes (commas + matching quotation marks around exact speech or text), C for Compound Commas (comma before `and/but/or/so` joining two complete clauses), and S for Spelling (circle any word that looks uncertain and verify it in a dictionary). Follow the worked example step by step; replay or pause any part before continuing.",
     "Trying to catch every typo in one quick skim is how errors slip past fourth-grade editors. Instead, run the 'C-Q-C-S Sweep' over your finished draft: C for Capitals (sentence starts, specific names, days, titles), Q for Quotes (commas + matching quotation marks around exact speech or text), C for Compound Commas (comma before `and/but/or/so` joining two complete clauses), and S for Spelling (circle any word that looks uncertain and verify it in a dictionary). Listen or read along; use a key word, tap, or card when ready.",
-    "Trying to catch every typo in one quick skim is how errors slip past fourth-grade editors. Instead, run the 'C-Q-C-S Sweep' over your finished draft: C for Capitals (sentence starts, specific names, days, titles), Q for Quotes (commas + matching quotation marks around exact speech or text), C for Compound Commas (comma before `and/but/or/so` joining two complete clauses), and S for Spelling (circle any word that looks uncertain and verify it in a dictionary). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary mirroring the lesson board while reading aloud; no response is required yet. Say: Trying to catch every typo in one quick skim is how errors slip past fourth-grade editors. Instead, run the 'C-Q-C-S Sweep' over your finished draft: C for Capitals (sentence starts, specific names, days, titles), Q for Quotes (commas + matching quotation marks around exact speech or text), C for Compound Commas (comma before `and/but/or/so` joining two complete clauses), and S for Spelling (circle any word that looks uncertain and verify it in a dictionary).",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-transfer", title: "Edit for grade-four mechanics end to end: school orchestra concert review",
     skillId: S_ccssWriting4L2, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1472,10 +1285,8 @@ const activities: Activity[] = [
   }, [
     "Edit this draft review line in one careful pass: 'on tuesday night, mr. cho smiled and said \"Our violins sounded bright\" so the crowd applauded loudly.' Which version fixes all mechanics issues cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Edit this draft review line in one careful pass: 'on tuesday night, mr. cho smiled and said \"Our violins sounded bright\" so the crowd applauded loudly.' Which version fixes all mechanics issues cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Edit this draft review line in one careful pass: 'on tuesday night, mr. cho smiled and said \"Our violins sounded bright\" so the crowd applauded loudly.' Which version fixes all mechanics issues cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, edit this draft review line in one careful pass: 'on tuesday night, mr. cho smiled and said \"Our violins sounded bright\" so the crowd applauded loudly.' Which version fixes all mechanics issues cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2-show", title: "Edit for grade-four mechanics end to end: show what you know",
     skillId: S_ccssWriting4L2, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2","rubric-cards","help-cards"],
@@ -1487,10 +1298,8 @@ const activities: Activity[] = [
   }, [
     "Read this student paragraph from a science club newsletter: 'in april, our robotics team visited lakeview library. ms. patel explained \"Solar panels turn sunlight into electricity.\" The panel stayed cool during testing but the motor still spun the tiny fan blade smoothly. Everyone recorded the measurment in a notebook.' Which list identifies EVERY planted mechanics error accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this student paragraph from a science club newsletter: 'in april, our robotics team visited lakeview library. ms. patel explained \"Solar panels turn sunlight into electricity.\" The panel stayed cool during testing but the motor still spun the tiny fan blade smoothly. Everyone recorded the measurment in a notebook.' Which list identifies EVERY planted mechanics error accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this student paragraph from a science club newsletter: 'in april, our robotics team visited lakeview library. ms. patel explained \"Solar panels turn sunlight into electricity.\" The panel stayed cool during testing but the motor still spun the tiny fan blade smoothly. Everyone recorded the measurment in a notebook.' Which list identifies EVERY planted mechanics error accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful four-pass Grade 4 mechanics checklist (Capitals, Quotes, Compound Commas, Spelling), colored editing pens, and a classroom dictionary on the desk, read this student paragraph from a science club newsletter: 'in april, our robotics team visited lakeview library. ms. patel explained \"Solar panels turn sunlight into electricity.\" The panel stayed cool during testing but the motor still spun the tiny fan blade smoothly. Everyone recorded the measurment in a notebook.' Which list identifies EVERY planted mechanics error accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-instruction", title: "Apply every capital rule you know: worked example",
     skillId: S_ccssWriting4L2a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2a","steps"],
@@ -1499,10 +1308,8 @@ const activities: Activity[] = [
   }, [
     "Grade 4 capitalization pulls together every rule you have learned so proper names stand out while everyday common nouns stay lowercase. Always capitalize sentence openings, the pronoun `I`, specific people and nationalities/languages (`Spanish`), days/months/holidays (`October`, `Thanksgiving`), exact geographic places (`Albuquerque`, `New Mexico`, `Rio Grande`, `Carlsbad Caverns National Park`), and major words in book or article titles (`Desert Skies of the Southwest`). Leave general categories (`families`, `local bookstores`, `spring`, `caverns` used alone) lowercase so capitals signal real specificity. Follow the worked example step by step; replay or pause any part before continuing.",
     "Grade 4 capitalization pulls together every rule you have learned so proper names stand out while everyday common nouns stay lowercase. Always capitalize sentence openings, the pronoun `I`, specific people and nationalities/languages (`Spanish`), days/months/holidays (`October`, `Thanksgiving`), exact geographic places (`Albuquerque`, `New Mexico`, `Rio Grande`, `Carlsbad Caverns National Park`), and major words in book or article titles (`Desert Skies of the Southwest`). Leave general categories (`families`, `local bookstores`, `spring`, `caverns` used alone) lowercase so capitals signal real specificity. Listen or read along; use a key word, tap, or card when ready.",
-    "Grade 4 capitalization pulls together every rule you have learned so proper names stand out while everyday common nouns stay lowercase. Always capitalize sentence openings, the pronoun `I`, specific people and nationalities/languages (`Spanish`), days/months/holidays (`October`, `Thanksgiving`), exact geographic places (`Albuquerque`, `New Mexico`, `Rio Grande`, `Carlsbad Caverns National Park`), and major words in book or article titles (`Desert Skies of the Southwest`). Leave general categories (`families`, `local bookstores`, `spring`, `caverns` used alone) lowercase so capitals signal real specificity. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape mirroring the lesson board while reading aloud; no response is required yet. Say: Grade 4 capitalization pulls together every rule you have learned so proper names stand out while everyday common nouns stay lowercase. Always capitalize sentence openings, the pronoun `I`, specific people and nationalities/languages (`Spanish`), days/months/holidays (`October`, `Thanksgiving`), exact geographic places (`Albuquerque`, `New Mexico`, `Rio Grande`, `Carlsbad Caverns National Park`), and major words in book or article titles (`Desert Skies of the Southwest`). Leave general categories (`families`, `local bookstores`, `spring`, `caverns` used alone) lowercase so capitals signal real specificity.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-guided", title: "Apply every capital rule you know: guided practice",
     skillId: S_ccssWriting4L2a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2a","steps"],
@@ -1512,10 +1319,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 1 in the Southwest Adventure draft: 'every october, families travel to albuquerque, new mexico, for the international balloon fiesta.' Which capitalization plan follows every Grade 4 rule without capitalizing common nouns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 1 in the Southwest Adventure draft: 'every october, families travel to albuquerque, new mexico, for the international balloon fiesta.' Which capitalization plan follows every Grade 4 rule without capitalizing common nouns? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 1 in the Southwest Adventure draft: 'every october, families travel to albuquerque, new mexico, for the international balloon fiesta.' Which capitalization plan follows every Grade 4 rule without capitalizing common nouns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, look at Sentence 1 in the Southwest Adventure draft: 'every october, families travel to albuquerque, new mexico, for the international balloon fiesta.' Which capitalization plan follows every Grade 4 rule without capitalizing common nouns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-independent", title: "Apply every capital rule you know: independent check",
     skillId: S_ccssWriting4L2a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2a"],
@@ -1526,10 +1331,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 4 in the brochure draft: 'our class read an article titled \"how hot-air balloons catch the morning breeze\" before spring break.' Which capitalization plan edits the sentence and article title accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 4 in the brochure draft: 'our class read an article titled \"how hot-air balloons catch the morning breeze\" before spring break.' Which capitalization plan edits the sentence and article title accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 4 in the brochure draft: 'our class read an article titled \"how hot-air balloons catch the morning breeze\" before spring break.' Which capitalization plan edits the sentence and article title accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, look at Sentence 4 in the brochure draft: 'our class read an article titled \"how hot-air balloons catch the morning breeze\" before spring break.' Which capitalization plan edits the sentence and article title accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-match", title: "Apply every capital rule you know: sort and match",
     skillId: S_ccssWriting4L2a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2a"],
@@ -1545,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Match each phrase from the travel brochure to the capitalization rule that governs it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each phrase from the travel brochure to the capitalization rule that governs it. Tap, slide, or name each matching pair.",
-    "Match each phrase from the travel brochure to the capitalization rule that governs it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, match each phrase from the travel brochure to the capitalization rule that governs it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-check", title: "Apply every capital rule you know: formative check",
     skillId: S_ccssWriting4L2a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2a","rubric-cards"],
@@ -1559,10 +1360,8 @@ const activities: Activity[] = [
   }, [
     "In Sentence 2 ('visitors can also hike near the rio grande or explore carlsbad caverns national park.'), why does 'park' get a capital letter while 'bookstores' in Sentence 3 stays lowercase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Sentence 2 ('visitors can also hike near the rio grande or explore carlsbad caverns national park.'), why does 'park' get a capital letter while 'bookstores' in Sentence 3 stays lowercase? Answer with a single key word, number, tap, or card choice.",
-    "In Sentence 2 ('visitors can also hike near the rio grande or explore carlsbad caverns national park.'), why does 'park' get a capital letter while 'bookstores' in Sentence 3 stays lowercase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, in Sentence 2 ('visitors can also hike near the rio grande or explore carlsbad caverns national park.'), why does 'park' get a capital letter while 'bookstores' in Sentence 3 stays lowercase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-reteach", title: "Apply every capital rule you know: another way in",
     skillId: S_ccssWriting4L2a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2a","steps"],
@@ -1571,10 +1370,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Name-Tag Test' whenever you wonder whether a noun needs a capital letter. Does the word act like an official name tag belonging to one specific person, place, event, holiday, language, or title? If yes—like `Rio Grande`, `Spanish`, or `Desert Skies of the Southwest`—capitalize it! If it names any ordinary member of a group—like `a winding river`, `a national park`, `winter`, or `my favorite bookstore`—leave it lowercase. In titles, capitalize the first word, last word, and all important words, keeping short articles and prepositions like `of`, `the`, and `in` lowercase inside the middle. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Name-Tag Test' whenever you wonder whether a noun needs a capital letter. Does the word act like an official name tag belonging to one specific person, place, event, holiday, language, or title? If yes—like `Rio Grande`, `Spanish`, or `Desert Skies of the Southwest`—capitalize it! If it names any ordinary member of a group—like `a winding river`, `a national park`, `winter`, or `my favorite bookstore`—leave it lowercase. In titles, capitalize the first word, last word, and all important words, keeping short articles and prepositions like `of`, `the`, and `in` lowercase inside the middle. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Name-Tag Test' whenever you wonder whether a noun needs a capital letter. Does the word act like an official name tag belonging to one specific person, place, event, holiday, language, or title? If yes—like `Rio Grande`, `Spanish`, or `Desert Skies of the Southwest`—capitalize it! If it names any ordinary member of a group—like `a winding river`, `a national park`, `winter`, or `my favorite bookstore`—leave it lowercase. In titles, capitalize the first word, last word, and all important words, keeping short articles and prepositions like `of`, `the`, and `in` lowercase inside the middle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Name-Tag Test' whenever you wonder whether a noun needs a capital letter. Does the word act like an official name tag belonging to one specific person, place, event, holiday, language, or title? If yes—like `Rio Grande`, `Spanish`, or `Desert Skies of the Southwest`—capitalize it! If it names any ordinary member of a group—like `a winding river`, `a national park`, `winter`, or `my favorite bookstore`—leave it lowercase. In titles, capitalize the first word, last word, and all important words, keeping short articles and prepositions like `of`, `the`, and `in` lowercase inside the middle.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-transfer", title: "Apply every capital rule you know: family heritage cookbook page",
     skillId: S_ccssWriting4L2a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1586,10 +1383,8 @@ const activities: Activity[] = [
   }, [
     "You are editing a recipe introduction for a class cookbook: 'in november, grandma elena teaches us how to bake sweet rolls from her book flavors of oaxaca.' Which capitalization plan applies every rule accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing a recipe introduction for a class cookbook: 'in november, grandma elena teaches us how to bake sweet rolls from her book flavors of oaxaca.' Which capitalization plan applies every rule accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are editing a recipe introduction for a class cookbook: 'in november, grandma elena teaches us how to bake sweet rolls from her book flavors of oaxaca.' Which capitalization plan applies every rule accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, you are editing a recipe introduction for a class cookbook: 'in november, grandma elena teaches us how to bake sweet rolls from her book flavors of oaxaca.' Which capitalization plan applies every rule accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2a-show", title: "Apply every capital rule you know: show what you know",
     skillId: S_ccssWriting4L2a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2a","rubric-cards","help-cards"],
@@ -1601,10 +1396,8 @@ const activities: Activity[] = [
   }, [
     "Compare three editing plans for this sentence: 'on memorial day, visitors from canada and japan hiked along the appalachian trail in virginia.' Which plan applies EVERY Grade 4 capitalization rule accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three editing plans for this sentence: 'on memorial day, visitors from canada and japan hiked along the appalachian trail in virginia.' Which plan applies EVERY Grade 4 capitalization rule accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare three editing plans for this sentence: 'on memorial day, visitors from canada and japan hiked along the appalachian trail in virginia.' Which plan applies EVERY Grade 4 capitalization rule accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capitalization rule cards (Sentence Openers, Proper Nouns, Geography, Holidays/Months, Titles) and green highlighting tape on the desk, compare three editing plans for this sentence: 'on memorial day, visitors from canada and japan hiked along the appalachian trail in virginia.' Which plan applies EVERY Grade 4 capitalization rule accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-instruction", title: "Quote speech and sources exactly: worked example",
     skillId: S_ccssWriting4L2b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2b","steps"],
@@ -1613,10 +1406,8 @@ const activities: Activity[] = [
   }, [
     "Fourth graders use commas and quotation marks for two important jobs: marking direct speech (exact words someone spoke) and marking direct quotations copied word for word from a text source. Put quotation marks right around the exact borrowed or spoken words, use a comma to separate the tag (`Ranger Lopez explained,` or `According to page 14,`) from the quote, and tuck periods and commas inside the closing quotation mark. When you retell the same idea in your own words (a paraphrase, like 'Ranger Lopez told our class that...'), leave quotation marks OFF so readers know those words are yours. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fourth graders use commas and quotation marks for two important jobs: marking direct speech (exact words someone spoke) and marking direct quotations copied word for word from a text source. Put quotation marks right around the exact borrowed or spoken words, use a comma to separate the tag (`Ranger Lopez explained,` or `According to page 14,`) from the quote, and tuck periods and commas inside the closing quotation mark. When you retell the same idea in your own words (a paraphrase, like 'Ranger Lopez told our class that...'), leave quotation marks OFF so readers know those words are yours. Listen or read along; use a key word, tap, or card when ready.",
-    "Fourth graders use commas and quotation marks for two important jobs: marking direct speech (exact words someone spoke) and marking direct quotations copied word for word from a text source. Put quotation marks right around the exact borrowed or spoken words, use a comma to separate the tag (`Ranger Lopez explained,` or `According to page 14,`) from the quote, and tuck periods and commas inside the closing quotation mark. When you retell the same idea in your own words (a paraphrase, like 'Ranger Lopez told our class that...'), leave quotation marks OFF so readers know those words are yours. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Fourth graders use commas and quotation marks for two important jobs: marking direct speech (exact words someone spoke) and marking direct quotations copied word for word from a text source. Put quotation marks right around the exact borrowed or spoken words, use a comma to separate the tag (`Ranger Lopez explained,` or `According to page 14,`) from the quote, and tuck periods and commas inside the closing quotation mark. When you retell the same idea in your own words (a paraphrase, like 'Ranger Lopez told our class that...'), leave quotation marks OFF so readers know those words are yours.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-guided", title: "Quote speech and sources exactly: guided practice",
     skillId: S_ccssWriting4L2b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2b","steps"],
@@ -1626,10 +1417,8 @@ const activities: Activity[] = [
   }, [
     "Look at Ranger Lopez's exact spoken words in the notes. Which sentence punctuates this direct speech correctly with both a comma and quotation marks? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Ranger Lopez's exact spoken words in the notes. Which sentence punctuates this direct speech correctly with both a comma and quotation marks? Answer with a single key word, number, tap, or card choice.",
-    "Look at Ranger Lopez's exact spoken words in the notes. Which sentence punctuates this direct speech correctly with both a comma and quotation marks? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, look at Ranger Lopez's exact spoken words in the notes. Which sentence punctuates this direct speech correctly with both a comma and quotation marks? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-independent", title: "Quote speech and sources exactly: independent check",
     skillId: S_ccssWriting4L2b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2b"],
@@ -1640,10 +1429,8 @@ const activities: Activity[] = [
   }, [
     "Now look at the exact sentence from 'Forest Ecology Today' (p. 14). Which sentence correctly integrates and punctuates that text quotation in a Grade 4 report? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now look at the exact sentence from 'Forest Ecology Today' (p. 14). Which sentence correctly integrates and punctuates that text quotation in a Grade 4 report? Answer with a single key word, number, tap, or card choice.",
-    "Now look at the exact sentence from 'Forest Ecology Today' (p. 14). Which sentence correctly integrates and punctuates that text quotation in a Grade 4 report? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, now look at the exact sentence from 'Forest Ecology Today' (p. 14). Which sentence correctly integrates and punctuates that text quotation in a Grade 4 report? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-match", title: "Quote speech and sources exactly: sort and match",
     skillId: S_ccssWriting4L2b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2b"],
@@ -1659,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "Sort each student sentence into whether it needs quotation marks (exact speech or text quote) or should have NO quotation marks (paraphrase). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each student sentence into whether it needs quotation marks (exact speech or text quote) or should have NO quotation marks (paraphrase). Tap, slide, or name each matching pair.",
-    "Sort each student sentence into whether it needs quotation marks (exact speech or text quote) or should have NO quotation marks (paraphrase). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, sort each student sentence into whether it needs quotation marks (exact speech or text quote) or should have NO quotation marks (paraphrase). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-check", title: "Quote speech and sources exactly: formative check",
     skillId: S_ccssWriting4L2b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2b","rubric-cards"],
@@ -1673,10 +1458,8 @@ const activities: Activity[] = [
   }, [
     "When the speaker tag comes AFTER the spoken sentence, where does the comma go? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When the speaker tag comes AFTER the spoken sentence, where does the comma go? Answer with a single key word, number, tap, or card choice.",
-    "When the speaker tag comes AFTER the spoken sentence, where does the comma go? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, when the speaker tag comes AFTER the spoken sentence, where does the comma go? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-reteach", title: "Quote speech and sources exactly: another way in",
     skillId: S_ccssWriting4L2b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2b","steps"],
@@ -1685,10 +1468,8 @@ const activities: Activity[] = [
   }, [
     "Imagine quotation marks as two tiny speech bubbles hugging ONLY the exact words spoken aloud or copied verbatim from a book. Check three quick spots: (1) If you see the signal word `that` (`The author explains that...`), you are usually paraphrasing—keep the bubbles off! (2) If the words are exact, separate the introduction tag with a comma (`The author writes, \"...\"`). (3) Never let a period or comma sit stranded outside the closing quotation mark—tuck it safely inside! Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine quotation marks as two tiny speech bubbles hugging ONLY the exact words spoken aloud or copied verbatim from a book. Check three quick spots: (1) If you see the signal word `that` (`The author explains that...`), you are usually paraphrasing—keep the bubbles off! (2) If the words are exact, separate the introduction tag with a comma (`The author writes, \"...\"`). (3) Never let a period or comma sit stranded outside the closing quotation mark—tuck it safely inside! Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine quotation marks as two tiny speech bubbles hugging ONLY the exact words spoken aloud or copied verbatim from a book. Check three quick spots: (1) If you see the signal word `that` (`The author explains that...`), you are usually paraphrasing—keep the bubbles off! (2) If the words are exact, separate the introduction tag with a comma (`The author writes, \"...\"`). (3) Never let a period or comma sit stranded outside the closing quotation mark—tuck it safely inside! Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine quotation marks as two tiny speech bubbles hugging ONLY the exact words spoken aloud or copied verbatim from a book. Check three quick spots: (1) If you see the signal word `that` (`The author explains that...`), you are usually paraphrasing—keep the bubbles off! (2) If the words are exact, separate the introduction tag with a comma (`The author writes, \"...\"`). (3) Never let a period or comma sit stranded outside the closing quotation mark—tuck it safely inside!",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-transfer", title: "Quote speech and sources exactly: book-club literary response",
     skillId: S_ccssWriting4L2b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1700,10 +1481,8 @@ const activities: Activity[] = [
   }, [
     "You are quoting a line from a novel where a character says a complete sentence before the dialogue tag. Which punctuation matches standard Grade 4 convention? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are quoting a line from a novel where a character says a complete sentence before the dialogue tag. Which punctuation matches standard Grade 4 convention? Answer with a single key word, number, tap, or card choice.",
-    "You are quoting a line from a novel where a character says a complete sentence before the dialogue tag. Which punctuation matches standard Grade 4 convention? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, you are quoting a line from a novel where a character says a complete sentence before the dialogue tag. Which punctuation matches standard Grade 4 convention? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2b-show", title: "Quote speech and sources exactly: show what you know",
     skillId: S_ccssWriting4L2b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2b","rubric-cards","help-cards"],
@@ -1715,10 +1494,8 @@ const activities: Activity[] = [
   }, [
     "Read these three lines from a student's wildfire report. Which option correctly distinguishes a properly punctuated text quotation from an unquoted paraphrase? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read these three lines from a student's wildfire report. Which option correctly distinguishes a properly punctuated text quotation from an unquoted paraphrase? Answer with a single key word, number, tap, or card choice.",
-    "Read these three lines from a student's wildfire report. Which option correctly distinguishes a properly punctuated text quotation from an unquoted paraphrase? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful quotation-mark and comma placement cards (Dialogue Tag First, Dialogue Tag Last, Text Quotation, vs. Paraphrase) and colored punctuation tiles on the desk, read these three lines from a student's wildfire report. Which option correctly distinguishes a properly punctuated text quotation from an unquoted paraphrase? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-instruction", title: "Put the comma before your joiner: worked example",
     skillId: S_ccssWriting4L2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2c","steps"],
@@ -1727,10 +1504,8 @@ const activities: Activity[] = [
   }, [
     "When a coordinating conjunction (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`) connects TWO complete sentences—each with its own subject and verb—put a comma right BEFORE the conjunction. That comma tells your reader a second complete thought is about to start: 'Clouds drifted over the playground, yet the thermometer inside the box kept rising.' Do NOT place a comma when the conjunction simply joins two actions sharing ONE subject (a compound predicate), as in Sentence 1: 'We lined the pizza box with shiny foil and propped the lid toward the sun.' Follow the worked example step by step; replay or pause any part before continuing.",
     "When a coordinating conjunction (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`) connects TWO complete sentences—each with its own subject and verb—put a comma right BEFORE the conjunction. That comma tells your reader a second complete thought is about to start: 'Clouds drifted over the playground, yet the thermometer inside the box kept rising.' Do NOT place a comma when the conjunction simply joins two actions sharing ONE subject (a compound predicate), as in Sentence 1: 'We lined the pizza box with shiny foil and propped the lid toward the sun.' Listen or read along; use a key word, tap, or card when ready.",
-    "When a coordinating conjunction (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`) connects TWO complete sentences—each with its own subject and verb—put a comma right BEFORE the conjunction. That comma tells your reader a second complete thought is about to start: 'Clouds drifted over the playground, yet the thermometer inside the box kept rising.' Do NOT place a comma when the conjunction simply joins two actions sharing ONE subject (a compound predicate), as in Sentence 1: 'We lined the pizza box with shiny foil and propped the lid toward the sun.' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips mirroring the lesson board while reading aloud; no response is required yet. Say: When a coordinating conjunction (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`) connects TWO complete sentences—each with its own subject and verb—put a comma right BEFORE the conjunction. That comma tells your reader a second complete thought is about to start: 'Clouds drifted over the playground, yet the thermometer inside the box kept rising.' Do NOT place a comma when the conjunction simply joins two actions sharing ONE subject (a compound predicate), as in Sentence 1: 'We lined the pizza box with shiny foil and propped the lid toward the sun.'",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-guided", title: "Put the comma before your joiner: guided practice",
     skillId: S_ccssWriting4L2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2c","steps"],
@@ -1740,10 +1515,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 3 of the Solar-Oven Lab Log: 'Our first marshmallow softened quickly so our group sketched the melting edges.' Does it need a comma before 'so', and why? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 3 of the Solar-Oven Lab Log: 'Our first marshmallow softened quickly so our group sketched the melting edges.' Does it need a comma before 'so', and why? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 3 of the Solar-Oven Lab Log: 'Our first marshmallow softened quickly so our group sketched the melting edges.' Does it need a comma before 'so', and why? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, look at Sentence 3 of the Solar-Oven Lab Log: 'Our first marshmallow softened quickly so our group sketched the melting edges.' Does it need a comma before 'so', and why? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-independent", title: "Put the comma before your joiner: independent check",
     skillId: S_ccssWriting4L2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2c"],
@@ -1754,10 +1527,8 @@ const activities: Activity[] = [
   }, [
     "Compare Sentence 1 and Sentence 2 in the Solar-Oven Lab Log. Which option punctuates BOTH sentences accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Sentence 1 and Sentence 2 in the Solar-Oven Lab Log. Which option punctuates BOTH sentences accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare Sentence 1 and Sentence 2 in the Solar-Oven Lab Log. Which option punctuates BOTH sentences accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, compare Sentence 1 and Sentence 2 in the Solar-Oven Lab Log. Which option punctuates BOTH sentences accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-match", title: "Put the comma before your joiner: sort and match",
     skillId: S_ccssWriting4L2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2c"],
@@ -1773,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "Sort each lab-log sentence into whether it needs a comma before the conjunction (compound sentence) or needs NO comma (one subject with a compound verb). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each lab-log sentence into whether it needs a comma before the conjunction (compound sentence) or needs NO comma (one subject with a compound verb). Tap, slide, or name each matching pair.",
-    "Sort each lab-log sentence into whether it needs a comma before the conjunction (compound sentence) or needs NO comma (one subject with a compound verb). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, sort each lab-log sentence into whether it needs a comma before the conjunction (compound sentence) or needs NO comma (one subject with a compound verb). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-check", title: "Put the comma before your joiner: formative check",
     skillId: S_ccssWriting4L2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2c","rubric-cards"],
@@ -1787,10 +1556,8 @@ const activities: Activity[] = [
   }, [
     "Why should Sentence 4 ('Maya tilted the aluminum flap and checked the temperature every ten minutes.') stay free of a comma before 'and'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why should Sentence 4 ('Maya tilted the aluminum flap and checked the temperature every ten minutes.') stay free of a comma before 'and'? Answer with a single key word, number, tap, or card choice.",
-    "Why should Sentence 4 ('Maya tilted the aluminum flap and checked the temperature every ten minutes.') stay free of a comma before 'and'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, why should Sentence 4 ('Maya tilted the aluminum flap and checked the temperature every ten minutes.') stay free of a comma before 'and'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-reteach", title: "Put the comma before your joiner: another way in",
     skillId: S_ccssWriting4L2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2c","steps"],
@@ -1799,10 +1566,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Two-Subject Finger Test' every time you spot `and`, `but`, `or`, `so`, or `yet`. Cover the joining word with one finger and check the right side. Does the right side have its OWN subject and verb so it could walk away as a full sentence? If YES ('the thermometer inside the box kept rising'), drop a comma directly BEFORE the joiner. If NO ('checked the temperature'), keep the comma in your pocket—one subject carrying two verbs does not get split by a comma. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Two-Subject Finger Test' every time you spot `and`, `but`, `or`, `so`, or `yet`. Cover the joining word with one finger and check the right side. Does the right side have its OWN subject and verb so it could walk away as a full sentence? If YES ('the thermometer inside the box kept rising'), drop a comma directly BEFORE the joiner. If NO ('checked the temperature'), keep the comma in your pocket—one subject carrying two verbs does not get split by a comma. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Two-Subject Finger Test' every time you spot `and`, `but`, `or`, `so`, or `yet`. Cover the joining word with one finger and check the right side. Does the right side have its OWN subject and verb so it could walk away as a full sentence? If YES ('the thermometer inside the box kept rising'), drop a comma directly BEFORE the joiner. If NO ('checked the temperature'), keep the comma in your pocket—one subject carrying two verbs does not get split by a comma. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Two-Subject Finger Test' every time you spot `and`, `but`, `or`, `so`, or `yet`. Cover the joining word with one finger and check the right side. Does the right side have its OWN subject and verb so it could walk away as a full sentence? If YES ('the thermometer inside the box kept rising'), drop a comma directly BEFORE the joiner. If NO ('checked the temperature'), keep the comma in your pocket—one subject carrying two verbs does not get split by a comma.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-transfer", title: "Put the comma before your joiner: school garden harvest update",
     skillId: S_ccssWriting4L2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1814,10 +1579,8 @@ const activities: Activity[] = [
   }, [
     "You are editing two lines for the school garden newsletter. Which choice correctly adds a compound-sentence comma while avoiding an unnecessary comma in a compound verb? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing two lines for the school garden newsletter. Which choice correctly adds a compound-sentence comma while avoiding an unnecessary comma in a compound verb? Answer with a single key word, number, tap, or card choice.",
-    "You are editing two lines for the school garden newsletter. Which choice correctly adds a compound-sentence comma while avoiding an unnecessary comma in a compound verb? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, you are editing two lines for the school garden newsletter. Which choice correctly adds a compound-sentence comma while avoiding an unnecessary comma in a compound verb? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2c-show", title: "Put the comma before your joiner: show what you know",
     skillId: S_ccssWriting4L2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2c","rubric-cards","help-cards"],
@@ -1829,10 +1592,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses a comma before a coordinating conjunction correctly to join two independent clauses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence uses a comma before a coordinating conjunction correctly to join two independent clauses? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence uses a comma before a coordinating conjunction correctly to join two independent clauses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful FANBOYS conjunction cards (`for`, `and`, `nor`, `but`, `or`, `yet`, `so`), two-clause bridge mats, and comma chips on the desk, which sentence uses a comma before a coordinating conjunction correctly to join two independent clauses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-instruction", title: "Spell grade-level words, checking when unsure: worked example",
     skillId: S_ccssWriting4L2d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2d","steps"],
@@ -1841,10 +1602,8 @@ const activities: Activity[] = [
   }, [
     "Strong fourth-grade spellers combine reliable word patterns with quick reference checks whenever a word looks unfamiliar. Patterns solve hundreds of words: drop silent `e` before `-ing` (`amaze → amazing`), double a final single consonant after a short vowel (`plan → planned`), and lean on related roots (`part` hides inside `separate`, just as `library` keeps its first `r`). Still, English has plenty of tricky spellings—so whenever a word feels uncertain or spell-check misses a real-word mix-up like `planed` instead of `planned`, verify it in a print dictionary (using guide words) or digital reference. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong fourth-grade spellers combine reliable word patterns with quick reference checks whenever a word looks unfamiliar. Patterns solve hundreds of words: drop silent `e` before `-ing` (`amaze → amazing`), double a final single consonant after a short vowel (`plan → planned`), and lean on related roots (`part` hides inside `separate`, just as `library` keeps its first `r`). Still, English has plenty of tricky spellings—so whenever a word feels uncertain or spell-check misses a real-word mix-up like `planed` instead of `planned`, verify it in a print dictionary (using guide words) or digital reference. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong fourth-grade spellers combine reliable word patterns with quick reference checks whenever a word looks unfamiliar. Patterns solve hundreds of words: drop silent `e` before `-ing` (`amaze → amazing`), double a final single consonant after a short vowel (`plan → planned`), and lean on related roots (`part` hides inside `separate`, just as `library` keeps its first `r`). Still, English has plenty of tricky spellings—so whenever a word feels uncertain or spell-check misses a real-word mix-up like `planed` instead of `planned`, verify it in a print dictionary (using guide words) or digital reference. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log mirroring the lesson board while reading aloud; no response is required yet. Say: Strong fourth-grade spellers combine reliable word patterns with quick reference checks whenever a word looks unfamiliar. Patterns solve hundreds of words: drop silent `e` before `-ing` (`amaze → amazing`), double a final single consonant after a short vowel (`plan → planned`), and lean on related roots (`part` hides inside `separate`, just as `library` keeps its first `r`). Still, English has plenty of tricky spellings—so whenever a word feels uncertain or spell-check misses a real-word mix-up like `planed` instead of `planned`, verify it in a print dictionary (using guide words) or digital reference.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-guided", title: "Spell grade-level words, checking when unsure: guided practice",
     skillId: S_ccssWriting4L2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2d","steps"],
@@ -1854,10 +1613,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 4 of the Monarch Migration draft: 'Our fourth-grade team planed to plant three seperate garden beds tomorrow.' Why did computer spell-check flag 'seperate' but ignore 'planed'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 4 of the Monarch Migration draft: 'Our fourth-grade team planed to plant three seperate garden beds tomorrow.' Why did computer spell-check flag 'seperate' but ignore 'planed'? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 4 of the Monarch Migration draft: 'Our fourth-grade team planed to plant three seperate garden beds tomorrow.' Why did computer spell-check flag 'seperate' but ignore 'planed'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, look at Sentence 4 of the Monarch Migration draft: 'Our fourth-grade team planed to plant three seperate garden beds tomorrow.' Why did computer spell-check flag 'seperate' but ignore 'planed'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-independent", title: "Spell grade-level words, checking when unsure: independent check",
     skillId: S_ccssWriting4L2d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2d"],
@@ -1868,10 +1625,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentences 1–3 of the Monarch Migration draft. Which set shows the accurate Grade 4 spellings for ALL THREE circled words ('amazng', 'libary', 'necesary')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentences 1–3 of the Monarch Migration draft. Which set shows the accurate Grade 4 spellings for ALL THREE circled words ('amazng', 'libary', 'necesary')? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentences 1–3 of the Monarch Migration draft. Which set shows the accurate Grade 4 spellings for ALL THREE circled words ('amazng', 'libary', 'necesary')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, look at Sentences 1–3 of the Monarch Migration draft. Which set shows the accurate Grade 4 spellings for ALL THREE circled words ('amazng', 'libary', 'necesary')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-match", title: "Spell grade-level words, checking when unsure: sort and match",
     skillId: S_ccssWriting4L2d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2d"],
@@ -1887,10 +1642,8 @@ const activities: Activity[] = [
   }, [
     "Match each Grade 4 spelling edit to the spelling rule or check strategy that solves it. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Grade 4 spelling edit to the spelling rule or check strategy that solves it. Tap, slide, or name each matching pair.",
-    "Match each Grade 4 spelling edit to the spelling rule or check strategy that solves it. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, match each Grade 4 spelling edit to the spelling rule or check strategy that solves it. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-check", title: "Spell grade-level words, checking when unsure: formative check",
     skillId: S_ccssWriting4L2d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2d","rubric-cards"],
@@ -1901,10 +1654,8 @@ const activities: Activity[] = [
   }, [
     "You want to verify the spelling of 'environment' in a print dictionary. Between which pair of alphabetical guide words will 'environment' appear? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You want to verify the spelling of 'environment' in a print dictionary. Between which pair of alphabetical guide words will 'environment' appear? Answer with a single key word, number, tap, or card choice.",
-    "You want to verify the spelling of 'environment' in a print dictionary. Between which pair of alphabetical guide words will 'environment' appear? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, you want to verify the spelling of 'environment' in a print dictionary. Between which pair of alphabetical guide words will 'environment' appear? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-reteach", title: "Spell grade-level words, checking when unsure: another way in",
     skillId: S_ccssWriting4L2d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-2d","steps"],
@@ -1913,10 +1664,8 @@ const activities: Activity[] = [
   }, [
     "Never guess and shrug when a word looks slightly crooked on the page—circle it and run the 'Pattern First, Reference Fast' routine. First, check your suffix rules: did you double after a short vowel (`hopping`, `planned`), drop silent `e` (`hoping`, `amazing`), or change `y` to `i` (`carried`, `studied`)? Second, check the dictionary whenever silent letters or tricky vowels appear (`separate`, `necessary`, `environment`, `library`). Remember that digital spell-check catches nonsense spellings, but only YOUR careful reading catches real-word typos like `planed` for `planned` or `form` for `from`. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never guess and shrug when a word looks slightly crooked on the page—circle it and run the 'Pattern First, Reference Fast' routine. First, check your suffix rules: did you double after a short vowel (`hopping`, `planned`), drop silent `e` (`hoping`, `amazing`), or change `y` to `i` (`carried`, `studied`)? Second, check the dictionary whenever silent letters or tricky vowels appear (`separate`, `necessary`, `environment`, `library`). Remember that digital spell-check catches nonsense spellings, but only YOUR careful reading catches real-word typos like `planed` for `planned` or `form` for `from`. Listen or read along; use a key word, tap, or card when ready.",
-    "Never guess and shrug when a word looks slightly crooked on the page—circle it and run the 'Pattern First, Reference Fast' routine. First, check your suffix rules: did you double after a short vowel (`hopping`, `planned`), drop silent `e` (`hoping`, `amazing`), or change `y` to `i` (`carried`, `studied`)? Second, check the dictionary whenever silent letters or tricky vowels appear (`separate`, `necessary`, `environment`, `library`). Remember that digital spell-check catches nonsense spellings, but only YOUR careful reading catches real-word typos like `planed` for `planned` or `form` for `from`. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log mirroring the lesson board while reading aloud; no response is required yet. Say: Never guess and shrug when a word looks slightly crooked on the page—circle it and run the 'Pattern First, Reference Fast' routine. First, check your suffix rules: did you double after a short vowel (`hopping`, `planned`), drop silent `e` (`hoping`, `amazing`), or change `y` to `i` (`carried`, `studied`)? Second, check the dictionary whenever silent letters or tricky vowels appear (`separate`, `necessary`, `environment`, `library`). Remember that digital spell-check catches nonsense spellings, but only YOUR careful reading catches real-word typos like `planed` for `planned` or `form` for `from`.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-transfer", title: "Spell grade-level words, checking when unsure: field-trip thank-you letter",
     skillId: S_ccssWriting4L2d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -1928,10 +1677,8 @@ const activities: Activity[] = [
   }, [
     "While proofreading a thank-you letter to a park ranger, you spot this line: 'Thank you for explainning how beavers protect the wetlnd enviroment.' Which revised line corrects every spelling accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While proofreading a thank-you letter to a park ranger, you spot this line: 'Thank you for explainning how beavers protect the wetlnd enviroment.' Which revised line corrects every spelling accurately? Answer with a single key word, number, tap, or card choice.",
-    "While proofreading a thank-you letter to a park ranger, you spot this line: 'Thank you for explainning how beavers protect the wetlnd enviroment.' Which revised line corrects every spelling accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, while proofreading a thank-you letter to a park ranger, you spot this line: 'Thank you for explainning how beavers protect the wetlnd enviroment.' Which revised line corrects every spelling accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-2d-show", title: "Spell grade-level words, checking when unsure: show what you know",
     skillId: S_ccssWriting4L2d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-2d","rubric-cards","help-cards"],
@@ -1943,10 +1690,8 @@ const activities: Activity[] = [
   }, [
     "Read this unedited student sentence: 'Tomorrow we will seperately label every spesimen we studyed in the school libary.' Which option corrects all four spelling mistakes accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this unedited student sentence: 'Tomorrow we will seperately label every spesimen we studyed in the school libary.' Which option corrects all four spelling mistakes accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read this unedited student sentence: 'Tomorrow we will seperately label every spesimen we studyed in the school libary.' Which option corrects all four spelling mistakes accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Grade 4 spelling-pattern reference cards (Drop-e, Double-Consonant, y-to-i, Word Roots), print dictionary with guide words, and a personal spelling log on the desk, read this unedited student sentence: 'Tomorrow we will seperately label every spesimen we studyed in the school libary.' Which option corrects all four spelling mistakes accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-instruction", title: "Tune word, mark, and register to your purpose: worked example",
     skillId: S_ccssWriting4L3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3","steps"],
@@ -1955,10 +1700,8 @@ const activities: Activity[] = [
   }, [
     "Skilled fourth-grade writers tune three language dials together to match their task, purpose, and audience: precise words, purposeful punctuation, and fitting register. In Version A, casual greetings ('Hey guys!!'), vague nouns ('broken stuff', 'junk'), and double punctuation ('?!') fit a quick group chat with friends, not a formal proposal to a principal. When writing to Principal Okafor, dial all three settings at once: replace vague words with exact ones ('torn backpacks, loose bicycle chains'), trade frantic marks for calm periods, and shift into respectful formal English. Follow the worked example step by step; replay or pause any part before continuing.",
     "Skilled fourth-grade writers tune three language dials together to match their task, purpose, and audience: precise words, purposeful punctuation, and fitting register. In Version A, casual greetings ('Hey guys!!'), vague nouns ('broken stuff', 'junk'), and double punctuation ('?!') fit a quick group chat with friends, not a formal proposal to a principal. When writing to Principal Okafor, dial all three settings at once: replace vague words with exact ones ('torn backpacks, loose bicycle chains'), trade frantic marks for calm periods, and shift into respectful formal English. Listen or read along; use a key word, tap, or card when ready.",
-    "Skilled fourth-grade writers tune three language dials together to match their task, purpose, and audience: precise words, purposeful punctuation, and fitting register. In Version A, casual greetings ('Hey guys!!'), vague nouns ('broken stuff', 'junk'), and double punctuation ('?!') fit a quick group chat with friends, not a formal proposal to a principal. When writing to Principal Okafor, dial all three settings at once: replace vague words with exact ones ('torn backpacks, loose bicycle chains'), trade frantic marks for calm periods, and shift into respectful formal English. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts mirroring the lesson board while reading aloud; no response is required yet. Say: Skilled fourth-grade writers tune three language dials together to match their task, purpose, and audience: precise words, purposeful punctuation, and fitting register. In Version A, casual greetings ('Hey guys!!'), vague nouns ('broken stuff', 'junk'), and double punctuation ('?!') fit a quick group chat with friends, not a formal proposal to a principal. When writing to Principal Okafor, dial all three settings at once: replace vague words with exact ones ('torn backpacks, loose bicycle chains'), trade frantic marks for calm periods, and shift into respectful formal English.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-guided", title: "Tune word, mark, and register to your purpose: guided practice",
     skillId: S_ccssWriting4L3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3","steps"],
@@ -1968,10 +1711,8 @@ const activities: Activity[] = [
   }, [
     "Look at Version A and the Audience Goal (a formal proposal to Principal Okafor). Which opening sentence adjusts word choice, punctuation, AND formality together to fit the goal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Version A and the Audience Goal (a formal proposal to Principal Okafor). Which opening sentence adjusts word choice, punctuation, AND formality together to fit the goal? Answer with a single key word, number, tap, or card choice.",
-    "Look at Version A and the Audience Goal (a formal proposal to Principal Okafor). Which opening sentence adjusts word choice, punctuation, AND formality together to fit the goal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, look at Version A and the Audience Goal (a formal proposal to Principal Okafor). Which opening sentence adjusts word choice, punctuation, AND formality together to fit the goal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-independent", title: "Tune word, mark, and register to your purpose: independent check",
     skillId: S_ccssWriting4L3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3"],
@@ -1982,10 +1723,8 @@ const activities: Activity[] = [
   }, [
     "A student revised a proposal line to read: 'Volunteers will mend torn backpack straps, tighten loose bicycle brakes, and glue wooden puzzle boxes.' Which specific improvement did this revision make compared to 'fix broken stuff'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student revised a proposal line to read: 'Volunteers will mend torn backpack straps, tighten loose bicycle brakes, and glue wooden puzzle boxes.' Which specific improvement did this revision make compared to 'fix broken stuff'? Answer with a single key word, number, tap, or card choice.",
-    "A student revised a proposal line to read: 'Volunteers will mend torn backpack straps, tighten loose bicycle brakes, and glue wooden puzzle boxes.' Which specific improvement did this revision make compared to 'fix broken stuff'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, a student revised a proposal line to read: 'Volunteers will mend torn backpack straps, tighten loose bicycle brakes, and glue wooden puzzle boxes.' Which specific improvement did this revision make compared to 'fix broken stuff'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-match", title: "Tune word, mark, and register to your purpose: sort and match",
     skillId: S_ccssWriting4L3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3"],
@@ -2001,10 +1740,8 @@ const activities: Activity[] = [
   }, [
     "Match each revision decision in the Repair Café proposal to the language dial it tunes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each revision decision in the Repair Café proposal to the language dial it tunes. Tap, slide, or name each matching pair.",
-    "Match each revision decision in the Repair Café proposal to the language dial it tunes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, match each revision decision in the Repair Café proposal to the language dial it tunes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-check", title: "Tune word, mark, and register to your purpose: formative check",
     skillId: S_ccssWriting4L3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3","rubric-cards"],
@@ -2015,10 +1752,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the Repair Café is approved and you now need a lively hallway poster inviting fourth graders to attend. How should your three language dials shift from the principal's letter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the Repair Café is approved and you now need a lively hallway poster inviting fourth graders to attend. How should your three language dials shift from the principal's letter? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the Repair Café is approved and you now need a lively hallway poster inviting fourth graders to attend. How should your three language dials shift from the principal's letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, suppose the Repair Café is approved and you now need a lively hallway poster inviting fourth graders to attend. How should your three language dials shift from the principal's letter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-reteach", title: "Tune word, mark, and register to your purpose: another way in",
     skillId: S_ccssWriting4L3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3","steps"],
@@ -2027,10 +1762,8 @@ const activities: Activity[] = [
   }, [
     "Before sending or publishing any piece, check your Writer's Mixing Board—three sliders working together. Slider 1 (Words): Did I choose exact words so nobody wonders what 'thing' or 'stuff' means? Slider 2 (Punctuation): Does every period, dash, question mark, or exclamation point create the exact feeling my piece needs? Slider 3 (Register): Does my voice sound right for who is reading it—formal for an administrator or public report, friendly and conversational for classmates? Moving all three sliders in harmony makes your writing unmistakable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before sending or publishing any piece, check your Writer's Mixing Board—three sliders working together. Slider 1 (Words): Did I choose exact words so nobody wonders what 'thing' or 'stuff' means? Slider 2 (Punctuation): Does every period, dash, question mark, or exclamation point create the exact feeling my piece needs? Slider 3 (Register): Does my voice sound right for who is reading it—formal for an administrator or public report, friendly and conversational for classmates? Moving all three sliders in harmony makes your writing unmistakable. Listen or read along; use a key word, tap, or card when ready.",
-    "Before sending or publishing any piece, check your Writer's Mixing Board—three sliders working together. Slider 1 (Words): Did I choose exact words so nobody wonders what 'thing' or 'stuff' means? Slider 2 (Punctuation): Does every period, dash, question mark, or exclamation point create the exact feeling my piece needs? Slider 3 (Register): Does my voice sound right for who is reading it—formal for an administrator or public report, friendly and conversational for classmates? Moving all three sliders in harmony makes your writing unmistakable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts mirroring the lesson board while reading aloud; no response is required yet. Say: Before sending or publishing any piece, check your Writer's Mixing Board—three sliders working together. Slider 1 (Words): Did I choose exact words so nobody wonders what 'thing' or 'stuff' means? Slider 2 (Punctuation): Does every period, dash, question mark, or exclamation point create the exact feeling my piece needs? Slider 3 (Register): Does my voice sound right for who is reading it—formal for an administrator or public report, friendly and conversational for classmates? Moving all three sliders in harmony makes your writing unmistakable.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-transfer", title: "Tune word, mark, and register to your purpose: neighborhood park newsletter",
     skillId: S_ccssWriting4L3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2042,10 +1775,8 @@ const activities: Activity[] = [
   }, [
     "You are turning casual scout-meeting notes ('Yo, the creek bridge has a super wobbly plank!! Somebody's gonna trip!') into an informative safety notice for the town park director. Which revision tunes words, punctuation, and register together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are turning casual scout-meeting notes ('Yo, the creek bridge has a super wobbly plank!! Somebody's gonna trip!') into an informative safety notice for the town park director. Which revision tunes words, punctuation, and register together? Answer with a single key word, number, tap, or card choice.",
-    "You are turning casual scout-meeting notes ('Yo, the creek bridge has a super wobbly plank!! Somebody's gonna trip!') into an informative safety notice for the town park director. Which revision tunes words, punctuation, and register together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, you are turning casual scout-meeting notes ('Yo, the creek bridge has a super wobbly plank!! Somebody's gonna trip!') into an informative safety notice for the town park director. Which revision tunes words, punctuation, and register together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3-show", title: "Tune word, mark, and register to your purpose: show what you know",
     skillId: S_ccssWriting4L3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3","rubric-cards","help-cards"],
@@ -2057,10 +1788,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student revisions of 'Our club did a really good job making old stuff work again!!' intended for a formal newsletter read by parents and local sponsors. Which revision aligns precise vocabulary, punctuation effect, and formal register? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student revisions of 'Our club did a really good job making old stuff work again!!' intended for a formal newsletter read by parents and local sponsors. Which revision aligns precise vocabulary, punctuation effect, and formal register? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student revisions of 'Our club did a really good job making old stuff work again!!' intended for a formal newsletter read by parents and local sponsors. Which revision aligns precise vocabulary, punctuation effect, and formal register? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-dial writer's board (Word Precision, Punctuation Effect, Register/Audience) and paired revision drafts on the desk, compare three student revisions of 'Our club did a really good job making old stuff work again!!' intended for a formal newsletter read by parents and local sponsors. Which revision aligns precise vocabulary, punctuation effect, and formal register? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-instruction", title: "Say exactly what you mean: worked example",
     skillId: S_ccssWriting4L3a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3a","steps"],
@@ -2069,10 +1798,8 @@ const activities: Activity[] = [
   }, [
     "Precise words let your reader picture the exact scene in your mind instead of a blurry outline. Watch out for tired, empty words like `thing`, `stuff`, `nice`, `big`, and `went`—they tell almost nothing. Swap vague nouns for exact ones (`string thing` → `wooden spool`, `lots of stuff` → `extra tail ribbons and spare spars`), and choose exact verbs along a shade-of-meaning scale: did the crowd `stroll` lazily, `stride` purposefully, or `sprint` across the hill? One sharp verb does the job of three fuzzy words. Follow the worked example step by step; replay or pause any part before continuing.",
     "Precise words let your reader picture the exact scene in your mind instead of a blurry outline. Watch out for tired, empty words like `thing`, `stuff`, `nice`, `big`, and `went`—they tell almost nothing. Swap vague nouns for exact ones (`string thing` → `wooden spool`, `lots of stuff` → `extra tail ribbons and spare spars`), and choose exact verbs along a shade-of-meaning scale: did the crowd `stroll` lazily, `stride` purposefully, or `sprint` across the hill? One sharp verb does the job of three fuzzy words. Listen or read along; use a key word, tap, or card when ready.",
-    "Precise words let your reader picture the exact scene in your mind instead of a blurry outline. Watch out for tired, empty words like `thing`, `stuff`, `nice`, `big`, and `went`—they tell almost nothing. Swap vague nouns for exact ones (`string thing` → `wooden spool`, `lots of stuff` → `extra tail ribbons and spare spars`), and choose exact verbs along a shade-of-meaning scale: did the crowd `stroll` lazily, `stride` purposefully, or `sprint` across the hill? One sharp verb does the job of three fuzzy words. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Precise words let your reader picture the exact scene in your mind instead of a blurry outline. Watch out for tired, empty words like `thing`, `stuff`, `nice`, `big`, and `went`—they tell almost nothing. Swap vague nouns for exact ones (`string thing` → `wooden spool`, `lots of stuff` → `extra tail ribbons and spare spars`), and choose exact verbs along a shade-of-meaning scale: did the crowd `stroll` lazily, `stride` purposefully, or `sprint` across the hill? One sharp verb does the job of three fuzzy words.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-guided", title: "Say exactly what you mean: guided practice",
     skillId: S_ccssWriting4L3a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3a","steps"],
@@ -2082,10 +1809,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 3 of the Kite Festival draft: 'Her brother held the string thing tight so it would not get away.' Which revision replaces the vague words with the most precise Grade 4 language? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 3 of the Kite Festival draft: 'Her brother held the string thing tight so it would not get away.' Which revision replaces the vague words with the most precise Grade 4 language? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 3 of the Kite Festival draft: 'Her brother held the string thing tight so it would not get away.' Which revision replaces the vague words with the most precise Grade 4 language? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, look at Sentence 3 of the Kite Festival draft: 'Her brother held the string thing tight so it would not get away.' Which revision replaces the vague words with the most precise Grade 4 language? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-independent", title: "Say exactly what you mean: independent check",
     skillId: S_ccssWriting4L3a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3a"],
@@ -2096,10 +1821,8 @@ const activities: Activity[] = [
   }, [
     "In Sentence 4 ('A small dragon kite went quickly back and forth near the oak trees.'), which verb swap expresses sharp, sudden side-to-side motion most precisely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Sentence 4 ('A small dragon kite went quickly back and forth near the oak trees.'), which verb swap expresses sharp, sudden side-to-side motion most precisely? Answer with a single key word, number, tap, or card choice.",
-    "In Sentence 4 ('A small dragon kite went quickly back and forth near the oak trees.'), which verb swap expresses sharp, sudden side-to-side motion most precisely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, in Sentence 4 ('A small dragon kite went quickly back and forth near the oak trees.'), which verb swap expresses sharp, sudden side-to-side motion most precisely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-match", title: "Say exactly what you mean: sort and match",
     skillId: S_ccssWriting4L3a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3a"],
@@ -2115,10 +1838,8 @@ const activities: Activity[] = [
   }, [
     "Match each near-synonym verb to the exact shade of movement it conveys to a reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each near-synonym verb to the exact shade of movement it conveys to a reader. Tap, slide, or name each matching pair.",
-    "Match each near-synonym verb to the exact shade of movement it conveys to a reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, match each near-synonym verb to the exact shade of movement it conveys to a reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-check", title: "Say exactly what you mean: formative check",
     skillId: S_ccssWriting4L3a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3a","rubric-cards"],
@@ -2129,10 +1850,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 2 ('When a nice wind came, Elena's kite moved high into the sky.'). Which revision conveys the exact strength of the wind and upward motion most vividly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 2 ('When a nice wind came, Elena's kite moved high into the sky.'). Which revision conveys the exact strength of the wind and upward motion most vividly? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 2 ('When a nice wind came, Elena's kite moved high into the sky.'). Which revision conveys the exact strength of the wind and upward motion most vividly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, look at Sentence 2 ('When a nice wind came, Elena's kite moved high into the sky.'). Which revision conveys the exact strength of the wind and upward motion most vividly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-reteach", title: "Say exactly what you mean: another way in",
     skillId: S_ccssWriting4L3a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3a","steps"],
@@ -2141,10 +1860,8 @@ const activities: Activity[] = [
   }, [
     "Play the 'Camera-Lens Test' on your rough draft. Read one sentence and ask: if a movie camera filmed ONLY the words I wrote, would the director know what to show? If you wrote 'People went across the hill with stuff,' the camera sees a fog! Zoom the lens in: replace `people` with `kite flyers`, `went` with `strode` or `jogged`, and `stuff` with `nylon sails and spare poles`. Testing near-synonyms like `whispered` vs. `muttered` vs. `announced` helps you pick the exact word that matches your meaning. Follow the worked example step by step; replay or pause any part before continuing.",
     "Play the 'Camera-Lens Test' on your rough draft. Read one sentence and ask: if a movie camera filmed ONLY the words I wrote, would the director know what to show? If you wrote 'People went across the hill with stuff,' the camera sees a fog! Zoom the lens in: replace `people` with `kite flyers`, `went` with `strode` or `jogged`, and `stuff` with `nylon sails and spare poles`. Testing near-synonyms like `whispered` vs. `muttered` vs. `announced` helps you pick the exact word that matches your meaning. Listen or read along; use a key word, tap, or card when ready.",
-    "Play the 'Camera-Lens Test' on your rough draft. Read one sentence and ask: if a movie camera filmed ONLY the words I wrote, would the director know what to show? If you wrote 'People went across the hill with stuff,' the camera sees a fog! Zoom the lens in: replace `people` with `kite flyers`, `went` with `strode` or `jogged`, and `stuff` with `nylon sails and spare poles`. Testing near-synonyms like `whispered` vs. `muttered` vs. `announced` helps you pick the exact word that matches your meaning. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Play the 'Camera-Lens Test' on your rough draft. Read one sentence and ask: if a movie camera filmed ONLY the words I wrote, would the director know what to show? If you wrote 'People went across the hill with stuff,' the camera sees a fog! Zoom the lens in: replace `people` with `kite flyers`, `went` with `strode` or `jogged`, and `stuff` with `nylon sails and spare poles`. Testing near-synonyms like `whispered` vs. `muttered` vs. `announced` helps you pick the exact word that matches your meaning.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-transfer", title: "Say exactly what you mean: school science-museum brochure",
     skillId: S_ccssWriting4L3a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2156,10 +1873,8 @@ const activities: Activity[] = [
   }, [
     "A draft museum caption reads: 'The big dinosaur skeleton has sharp things in its mouth for eating food.' Which revision uses precise words to convey the exact scientific idea? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A draft museum caption reads: 'The big dinosaur skeleton has sharp things in its mouth for eating food.' Which revision uses precise words to convey the exact scientific idea? Answer with a single key word, number, tap, or card choice.",
-    "A draft museum caption reads: 'The big dinosaur skeleton has sharp things in its mouth for eating food.' Which revision uses precise words to convey the exact scientific idea? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, a draft museum caption reads: 'The big dinosaur skeleton has sharp things in its mouth for eating food.' Which revision uses precise words to convey the exact scientific idea? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3a-show", title: "Say exactly what you mean: show what you know",
     skillId: S_ccssWriting4L3a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3a","rubric-cards","help-cards"],
@@ -2171,10 +1886,8 @@ const activities: Activity[] = [
   }, [
     "Read this draft sentence from a sports report: 'After the rainstorm, the muddy soccer players went across the field toward the benches.' If the players are exhausted and dragging heavy cleats through thick mud, which near-synonym verb conveys that exact idea best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this draft sentence from a sports report: 'After the rainstorm, the muddy soccer players went across the field toward the benches.' If the players are exhausted and dragging heavy cleats through thick mud, which near-synonym verb conveys that exact idea best? Answer with a single key word, number, tap, or card choice.",
-    "Read this draft sentence from a sports report: 'After the rainstorm, the muddy soccer players went across the field toward the benches.' If the players are exhausted and dragging heavy cleats through thick mud, which near-synonym verb conveys that exact idea best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shades-of-meaning verb gradient cards (e.g., `stroll / stride / march / sprint`), vague-word alert flags (`thing`, `stuff`, `nice`, `went`), and draft highlighters on the desk, read this draft sentence from a sports report: 'After the rainstorm, the muddy soccer players went across the field toward the benches.' If the players are exhausted and dragging heavy cleats through thick mud, which near-synonym verb conveys that exact idea best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-instruction", title: "Pick punctuation for its effect: worked example",
     skillId: S_ccssWriting4L3b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3b","steps"],
@@ -2183,10 +1896,8 @@ const activities: Activity[] = [
   }, [
     "Punctuation marks do much more than obey grammar rules—they act like musical directions that control how a line sounds and lands in the reader's ear. Ending Base Line 1 with a period (`The curtain rope moved on its own.`) feels eerie and matter-of-fact, whereas an exclamation point (`The curtain rope moved on its own!`) creates sudden alarm, and a question mark (`The curtain rope moved on its own?`) signals disbelief. An em-dash (`—`) creates a sharp dramatic pause right before a big reveal (`...stood only one object—the missing brass trophy!`), while overusing exclamation points on every line wears out their punch. Follow the worked example step by step; replay or pause any part before continuing.",
     "Punctuation marks do much more than obey grammar rules—they act like musical directions that control how a line sounds and lands in the reader's ear. Ending Base Line 1 with a period (`The curtain rope moved on its own.`) feels eerie and matter-of-fact, whereas an exclamation point (`The curtain rope moved on its own!`) creates sudden alarm, and a question mark (`The curtain rope moved on its own?`) signals disbelief. An em-dash (`—`) creates a sharp dramatic pause right before a big reveal (`...stood only one object—the missing brass trophy!`), while overusing exclamation points on every line wears out their punch. Listen or read along; use a key word, tap, or card when ready.",
-    "Punctuation marks do much more than obey grammar rules—they act like musical directions that control how a line sounds and lands in the reader's ear. Ending Base Line 1 with a period (`The curtain rope moved on its own.`) feels eerie and matter-of-fact, whereas an exclamation point (`The curtain rope moved on its own!`) creates sudden alarm, and a question mark (`The curtain rope moved on its own?`) signals disbelief. An em-dash (`—`) creates a sharp dramatic pause right before a big reveal (`...stood only one object—the missing brass trophy!`), while overusing exclamation points on every line wears out their punch. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips mirroring the lesson board while reading aloud; no response is required yet. Say: Punctuation marks do much more than obey grammar rules—they act like musical directions that control how a line sounds and lands in the reader's ear. Ending Base Line 1 with a period (`The curtain rope moved on its own.`) feels eerie and matter-of-fact, whereas an exclamation point (`The curtain rope moved on its own!`) creates sudden alarm, and a question mark (`The curtain rope moved on its own?`) signals disbelief. An em-dash (`—`) creates a sharp dramatic pause right before a big reveal (`...stood only one object—the missing brass trophy!`), while overusing exclamation points on every line wears out their punch.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-guided", title: "Pick punctuation for its effect: guided practice",
     skillId: S_ccssWriting4L3b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3b","steps"],
@@ -2196,10 +1907,8 @@ const activities: Activity[] = [
   }, [
     "Look at Base Line 2 in the Backstage Mystery scene: 'Behind the painted cardboard castle stood only one object the missing brass trophy'. Which punctuation choice creates a dramatic pause right before the surprise reveal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Base Line 2 in the Backstage Mystery scene: 'Behind the painted cardboard castle stood only one object the missing brass trophy'. Which punctuation choice creates a dramatic pause right before the surprise reveal? Answer with a single key word, number, tap, or card choice.",
-    "Look at Base Line 2 in the Backstage Mystery scene: 'Behind the painted cardboard castle stood only one object the missing brass trophy'. Which punctuation choice creates a dramatic pause right before the surprise reveal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, look at Base Line 2 in the Backstage Mystery scene: 'Behind the painted cardboard castle stood only one object the missing brass trophy'. Which punctuation choice creates a dramatic pause right before the surprise reveal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-independent", title: "Pick punctuation for its effect: independent check",
     skillId: S_ccssWriting4L3b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3b"],
@@ -2210,10 +1919,8 @@ const activities: Activity[] = [
   }, [
     "Compare these two versions of Base Line 1: (A) 'The curtain rope moved on its own.' vs. (B) 'The curtain rope moved on its own!' How does switching from a period to an exclamation point change the effect on the reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare these two versions of Base Line 1: (A) 'The curtain rope moved on its own.' vs. (B) 'The curtain rope moved on its own!' How does switching from a period to an exclamation point change the effect on the reader? Answer with a single key word, number, tap, or card choice.",
-    "Compare these two versions of Base Line 1: (A) 'The curtain rope moved on its own.' vs. (B) 'The curtain rope moved on its own!' How does switching from a period to an exclamation point change the effect on the reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, compare these two versions of Base Line 1: (A) 'The curtain rope moved on its own.' vs. (B) 'The curtain rope moved on its own!' How does switching from a period to an exclamation point change the effect on the reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-match", title: "Pick punctuation for its effect: sort and match",
     skillId: S_ccssWriting4L3b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3b"],
@@ -2229,10 +1936,8 @@ const activities: Activity[] = [
   }, [
     "Match each punctuated backstage line to the exact tone or effect its punctuation creates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each punctuated backstage line to the exact tone or effect its punctuation creates. Tap, slide, or name each matching pair.",
-    "Match each punctuated backstage line to the exact tone or effect its punctuation creates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, match each punctuated backstage line to the exact tone or effect its punctuation creates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-check", title: "Pick punctuation for its effect: formative check",
     skillId: S_ccssWriting4L3b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3b","rubric-cards"],
@@ -2243,10 +1948,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader puts an exclamation point at the end of all nine sentences in a two-paragraph mystery scene. Why does revising most of them to periods strengthen the story's punctuation effect? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader puts an exclamation point at the end of all nine sentences in a two-paragraph mystery scene. Why does revising most of them to periods strengthen the story's punctuation effect? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader puts an exclamation point at the end of all nine sentences in a two-paragraph mystery scene. Why does revising most of them to periods strengthen the story's punctuation effect? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, a fourth grader puts an exclamation point at the end of all nine sentences in a two-paragraph mystery scene. Why does revising most of them to periods strengthen the story's punctuation effect? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-reteach", title: "Pick punctuation for its effect: another way in",
     skillId: S_ccssWriting4L3b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3b","steps"],
@@ -2255,10 +1958,8 @@ const activities: Activity[] = [
   }, [
     "Read your sentence aloud like a voice actor and listen to how your voice moves at the punctuation mark. A period drops your voice firmly for calm facts. An exclamation point lifts volume and energy for urgent moments—save it for the real spikes so it keeps its power! A question mark lifts the end of the line for curiosity or disbelief. An em-dash (`—`) freezes the camera for half a beat so the words after it hit with extra spotlight. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read your sentence aloud like a voice actor and listen to how your voice moves at the punctuation mark. A period drops your voice firmly for calm facts. An exclamation point lifts volume and energy for urgent moments—save it for the real spikes so it keeps its power! A question mark lifts the end of the line for curiosity or disbelief. An em-dash (`—`) freezes the camera for half a beat so the words after it hit with extra spotlight. Listen or read along; use a key word, tap, or card when ready.",
-    "Read your sentence aloud like a voice actor and listen to how your voice moves at the punctuation mark. A period drops your voice firmly for calm facts. An exclamation point lifts volume and energy for urgent moments—save it for the real spikes so it keeps its power! A question mark lifts the end of the line for curiosity or disbelief. An em-dash (`—`) freezes the camera for half a beat so the words after it hit with extra spotlight. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips mirroring the lesson board while reading aloud; no response is required yet. Say: Read your sentence aloud like a voice actor and listen to how your voice moves at the punctuation mark. A period drops your voice firmly for calm facts. An exclamation point lifts volume and energy for urgent moments—save it for the real spikes so it keeps its power! A question mark lifts the end of the line for curiosity or disbelief. An em-dash (`—`) freezes the camera for half a beat so the words after it hit with extra spotlight.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-transfer", title: "Pick punctuation for its effect: school newspaper science column",
     skillId: S_ccssWriting4L3b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2270,10 +1971,8 @@ const activities: Activity[] = [
   }, [
     "You are finishing a column about a fourth-grade egg-drop contest and want a dramatic pause before announcing that the lightest parachute survived a three-story drop. Which line creates that effect best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are finishing a column about a fourth-grade egg-drop contest and want a dramatic pause before announcing that the lightest parachute survived a three-story drop. Which line creates that effect best? Answer with a single key word, number, tap, or card choice.",
-    "You are finishing a column about a fourth-grade egg-drop contest and want a dramatic pause before announcing that the lightest parachute survived a three-story drop. Which line creates that effect best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, you are finishing a column about a fourth-grade egg-drop contest and want a dramatic pause before announcing that the lightest parachute survived a three-story drop. Which line creates that effect best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3b-show", title: "Pick punctuation for its effect: show what you know",
     skillId: S_ccssWriting4L3b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3b","rubric-cards","help-cards"],
@@ -2285,10 +1984,8 @@ const activities: Activity[] = [
   }, [
     "Look at Base Line 3 ('Wait a minute, who unlocked the prop closet'). Which version uses punctuation purposefully to show a sharp pause of sudden realization followed by an urgent question? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Base Line 3 ('Wait a minute, who unlocked the prop closet'). Which version uses punctuation purposefully to show a sharp pause of sudden realization followed by an urgent question? Answer with a single key word, number, tap, or card choice.",
-    "Look at Base Line 3 ('Wait a minute, who unlocked the prop closet'). Which version uses punctuation purposefully to show a sharp pause of sudden realization followed by an urgent question? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful punctuation-effect tone cards (Period = Steady Fact, Exclamation Point = Urgency/Excitement, Question Mark = Curiosity/Doubt, Em-Dash = Dramatic Pause or Sudden Twist) and auditorium script strips on the desk, look at Base Line 3 ('Wait a minute, who unlocked the prop closet'). Which version uses punctuation purposefully to show a sharp pause of sudden realization followed by an urgent question? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-instruction", title: "Know when the moment calls for formal English: worked example",
     skillId: S_ccssWriting4L3c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3c","steps"],
@@ -2297,10 +1994,8 @@ const activities: Activity[] = [
   }, [
     "Neither formal English nor informal everyday talk is 'better' in every moment—strong fourth-grade communicators know which register fits the situation. Formal English uses complete sentences, precise vocabulary, and polite phrasing (`Excuse me, may we...`, `Our data indicates...`) and belongs in class presentations, letters to principals or civic leaders, and published reports. Informal talk allows contractions, casual greetings, and relaxed phrasing (`Hey, what if we try...?`) and fits small-group brainstorming, lunch-table conversation, or notes to close friends. Follow the worked example step by step; replay or pause any part before continuing.",
     "Neither formal English nor informal everyday talk is 'better' in every moment—strong fourth-grade communicators know which register fits the situation. Formal English uses complete sentences, precise vocabulary, and polite phrasing (`Excuse me, may we...`, `Our data indicates...`) and belongs in class presentations, letters to principals or civic leaders, and published reports. Informal talk allows contractions, casual greetings, and relaxed phrasing (`Hey, what if we try...?`) and fits small-group brainstorming, lunch-table conversation, or notes to close friends. Listen or read along; use a key word, tap, or card when ready.",
-    "Neither formal English nor informal everyday talk is 'better' in every moment—strong fourth-grade communicators know which register fits the situation. Formal English uses complete sentences, precise vocabulary, and polite phrasing (`Excuse me, may we...`, `Our data indicates...`) and belongs in class presentations, letters to principals or civic leaders, and published reports. Informal talk allows contractions, casual greetings, and relaxed phrasing (`Hey, what if we try...?`) and fits small-group brainstorming, lunch-table conversation, or notes to close friends. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Neither formal English nor informal everyday talk is 'better' in every moment—strong fourth-grade communicators know which register fits the situation. Formal English uses complete sentences, precise vocabulary, and polite phrasing (`Excuse me, may we...`, `Our data indicates...`) and belongs in class presentations, letters to principals or civic leaders, and published reports. Informal talk allows contractions, casual greetings, and relaxed phrasing (`Hey, what if we try...?`) and fits small-group brainstorming, lunch-table conversation, or notes to close friends.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-guided", title: "Know when the moment calls for formal English: guided practice",
     skillId: S_ccssWriting4L3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3c","steps"],
@@ -2310,10 +2005,8 @@ const activities: Activity[] = [
   }, [
     "Compare Moment 1 and Moment 2 in the stimulus. Which statement correctly matches each moment to its expected English register? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare Moment 1 and Moment 2 in the stimulus. Which statement correctly matches each moment to its expected English register? Answer with a single key word, number, tap, or card choice.",
-    "Compare Moment 1 and Moment 2 in the stimulus. Which statement correctly matches each moment to its expected English register? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, compare Moment 1 and Moment 2 in the stimulus. Which statement correctly matches each moment to its expected English register? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-independent", title: "Know when the moment calls for formal English: independent check",
     skillId: S_ccssWriting4L3c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3c"],
@@ -2324,10 +2017,8 @@ const activities: Activity[] = [
   }, [
     "A student is about to present a state-history diorama to parents and the school librarian. Which opening line uses formal English suited to that presentation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is about to present a state-history diorama to parents and the school librarian. Which opening line uses formal English suited to that presentation? Answer with a single key word, number, tap, or card choice.",
-    "A student is about to present a state-history diorama to parents and the school librarian. Which opening line uses formal English suited to that presentation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, a student is about to present a state-history diorama to parents and the school librarian. Which opening line uses formal English suited to that presentation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-match", title: "Know when the moment calls for formal English: sort and match",
     skillId: S_ccssWriting4L3c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3c"],
@@ -2343,10 +2034,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Grade 4 communication situation into whether Formal English is expected or Informal Talk fits well. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Grade 4 communication situation into whether Formal English is expected or Informal Talk fits well. Tap, slide, or name each matching pair.",
-    "Sort each Grade 4 communication situation into whether Formal English is expected or Informal Talk fits well. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, sort each Grade 4 communication situation into whether Formal English is expected or Informal Talk fits well. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-check", title: "Know when the moment calls for formal English: formative check",
     skillId: S_ccssWriting4L3c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3c","rubric-cards"],
@@ -2357,10 +2046,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Draft Request in the stimulus. Which rewrite turns 'Wanna come see our butterfly poster after lunch?' into a polite formal invitation for the school principal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Draft Request in the stimulus. Which rewrite turns 'Wanna come see our butterfly poster after lunch?' into a polite formal invitation for the school principal? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Draft Request in the stimulus. Which rewrite turns 'Wanna come see our butterfly poster after lunch?' into a polite formal invitation for the school principal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, look at the Draft Request in the stimulus. Which rewrite turns 'Wanna come see our butterfly poster after lunch?' into a polite formal invitation for the school principal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-reteach", title: "Know when the moment calls for formal English: another way in",
     skillId: S_ccssWriting4L3c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-l-3c","steps"],
@@ -2369,10 +2056,8 @@ const activities: Activity[] = [
   }, [
     "Think of language register like choosing clothes for the occasion: sweatpants fit a backyard game, while neat concert clothes fit an auditorium performance. Ask two quick questions before you speak or write: (1) Am I addressing a wider audience, an adult leader, or a formal publication? If yes, switch to Formal English—complete sentences, exact words, respectful greetings, no slang. (2) Am I brainstorming aloud with close teammates in a small group? Then relaxed, friendly informal English keeps ideas flowing comfortably. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of language register like choosing clothes for the occasion: sweatpants fit a backyard game, while neat concert clothes fit an auditorium performance. Ask two quick questions before you speak or write: (1) Am I addressing a wider audience, an adult leader, or a formal publication? If yes, switch to Formal English—complete sentences, exact words, respectful greetings, no slang. (2) Am I brainstorming aloud with close teammates in a small group? Then relaxed, friendly informal English keeps ideas flowing comfortably. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of language register like choosing clothes for the occasion: sweatpants fit a backyard game, while neat concert clothes fit an auditorium performance. Ask two quick questions before you speak or write: (1) Am I addressing a wider audience, an adult leader, or a formal publication? If yes, switch to Formal English—complete sentences, exact words, respectful greetings, no slang. (2) Am I brainstorming aloud with close teammates in a small group? Then relaxed, friendly informal English keeps ideas flowing comfortably. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of language register like choosing clothes for the occasion: sweatpants fit a backyard game, while neat concert clothes fit an auditorium performance. Ask two quick questions before you speak or write: (1) Am I addressing a wider audience, an adult leader, or a formal publication? If yes, switch to Formal English—complete sentences, exact words, respectful greetings, no slang. (2) Am I brainstorming aloud with close teammates in a small group? Then relaxed, friendly informal English keeps ideas flowing comfortably.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-transfer", title: "Know when the moment calls for formal English: local museum curator email",
     skillId: S_ccssWriting4L3c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2384,10 +2069,8 @@ const activities: Activity[] = [
   }, [
     "Your class wants to ask a museum curator whether visitors may photograph fossil displays during next week's trip. Which email question fits the formal register expected here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your class wants to ask a museum curator whether visitors may photograph fossil displays during next week's trip. Which email question fits the formal register expected here? Answer with a single key word, number, tap, or card choice.",
-    "Your class wants to ask a museum curator whether visitors may photograph fossil displays during next week's trip. Which email question fits the formal register expected here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, your class wants to ask a museum curator whether visitors may photograph fossil displays during next week's trip. Which email question fits the formal register expected here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-l-3c-show", title: "Know when the moment calls for formal English: show what you know",
     skillId: S_ccssWriting4L3c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-l-3c","rubric-cards","help-cards"],
@@ -2399,10 +2082,8 @@ const activities: Activity[] = [
   }, [
     "Match a formal and an informal version of the SAME request—asking for five extra minutes to finish a math puzzle—to their exact situations. Which pairing is completely accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Match a formal and an informal version of the SAME request—asking for five extra minutes to finish a math puzzle—to their exact situations. Which pairing is completely accurate? Answer with a single key word, number, tap, or card choice.",
-    "Match a formal and an informal version of the SAME request—asking for five extra minutes to finish a math puzzle—to their exact situations. Which pairing is completely accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful register sorting mats (Formal English vs. Informal Everyday Talk) and paired audience scenario cards on the desk, match a formal and an informal version of the SAME request—asking for five extra minutes to finish a math puzzle—to their exact situations. Which pairing is completely accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-instruction", title: "Argue a position with reasons and information: worked example",
     skillId: S_ccssWriting4W1, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1","steps"],
@@ -2411,10 +2092,8 @@ const activities: Activity[] = [
   }, [
     "A complete Grade 4 opinion piece holds one clear point of view from the first paragraph to the last while backing it up with organized reasons and factual information. Notice how the 'Washable Steel Lunch Trays' essay fits every part together: Paragraph 1 introduces the topic and states the stance; Paragraphs 2 and 3 each group one distinct reason (landfill waste, then long-term cost) anchored in real numbers (`420 trays`, `twelve bags`, `$3,800`, `fourteen months`) and linked with rich transitions (`In addition`, `Furthermore`, `For instance`); Paragraph 4 closes by reinforcing the exact stance argued throughout. Follow the worked example step by step; replay or pause any part before continuing.",
     "A complete Grade 4 opinion piece holds one clear point of view from the first paragraph to the last while backing it up with organized reasons and factual information. Notice how the 'Washable Steel Lunch Trays' essay fits every part together: Paragraph 1 introduces the topic and states the stance; Paragraphs 2 and 3 each group one distinct reason (landfill waste, then long-term cost) anchored in real numbers (`420 trays`, `twelve bags`, `$3,800`, `fourteen months`) and linked with rich transitions (`In addition`, `Furthermore`, `For instance`); Paragraph 4 closes by reinforcing the exact stance argued throughout. Listen or read along; use a key word, tap, or card when ready.",
-    "A complete Grade 4 opinion piece holds one clear point of view from the first paragraph to the last while backing it up with organized reasons and factual information. Notice how the 'Washable Steel Lunch Trays' essay fits every part together: Paragraph 1 introduces the topic and states the stance; Paragraphs 2 and 3 each group one distinct reason (landfill waste, then long-term cost) anchored in real numbers (`420 trays`, `twelve bags`, `$3,800`, `fourteen months`) and linked with rich transitions (`In addition`, `Furthermore`, `For instance`); Paragraph 4 closes by reinforcing the exact stance argued throughout. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts mirroring the lesson board while reading aloud; no response is required yet. Say: A complete Grade 4 opinion piece holds one clear point of view from the first paragraph to the last while backing it up with organized reasons and factual information. Notice how the 'Washable Steel Lunch Trays' essay fits every part together: Paragraph 1 introduces the topic and states the stance; Paragraphs 2 and 3 each group one distinct reason (landfill waste, then long-term cost) anchored in real numbers (`420 trays`, `twelve bags`, `$3,800`, `fourteen months`) and linked with rich transitions (`In addition`, `Furthermore`, `For instance`); Paragraph 4 closes by reinforcing the exact stance argued throughout.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-guided", title: "Argue a position with reasons and information: guided practice",
     skillId: S_ccssWriting4W1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1","steps"],
@@ -2424,10 +2103,8 @@ const activities: Activity[] = [
   }, [
     "Read the full 'Washable Steel Lunch Trays' opinion essay in the stimulus. What makes Paragraphs 2 and 3 an effective Grade 4 opinion structure? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read the full 'Washable Steel Lunch Trays' opinion essay in the stimulus. What makes Paragraphs 2 and 3 an effective Grade 4 opinion structure? Answer with a single key word, number, tap, or card choice.",
-    "Read the full 'Washable Steel Lunch Trays' opinion essay in the stimulus. What makes Paragraphs 2 and 3 an effective Grade 4 opinion structure? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, read the full 'Washable Steel Lunch Trays' opinion essay in the stimulus. What makes Paragraphs 2 and 3 an effective Grade 4 opinion structure? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-independent", title: "Argue a position with reasons and information: independent check",
     skillId: S_ccssWriting4W1, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1"],
@@ -2438,10 +2115,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student wants to add a brand-new sentence inside Paragraph 3 of the essay: 'Also, I like pepperoni pizza on Fridays better than bean burritos.' Why should an editor cut that sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student wants to add a brand-new sentence inside Paragraph 3 of the essay: 'Also, I like pepperoni pizza on Fridays better than bean burritos.' Why should an editor cut that sentence? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student wants to add a brand-new sentence inside Paragraph 3 of the essay: 'Also, I like pepperoni pizza on Fridays better than bean burritos.' Why should an editor cut that sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, suppose a student wants to add a brand-new sentence inside Paragraph 3 of the essay: 'Also, I like pepperoni pizza on Fridays better than bean burritos.' Why should an editor cut that sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-match", title: "Argue a position with reasons and information: sort and match",
     skillId: S_ccssWriting4W1, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1"],
@@ -2457,10 +2132,8 @@ const activities: Activity[] = [
   }, [
     "Match each excerpt from the 'Washable Steel Lunch Trays' essay to its exact structural role in an opinion piece. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each excerpt from the 'Washable Steel Lunch Trays' essay to its exact structural role in an opinion piece. Tap, slide, or name each matching pair.",
-    "Match each excerpt from the 'Washable Steel Lunch Trays' essay to its exact structural role in an opinion piece. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, match each excerpt from the 'Washable Steel Lunch Trays' essay to its exact structural role in an opinion piece. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-check", title: "Argue a position with reasons and information: formative check",
     skillId: S_ccssWriting4W1, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1","rubric-cards"],
@@ -2471,10 +2144,8 @@ const activities: Activity[] = [
   }, [
     "Which student draft demonstrates a consistent point of view supported by grouped reasons and factual information from introduction through conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which student draft demonstrates a consistent point of view supported by grouped reasons and factual information from introduction through conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Which student draft demonstrates a consistent point of view supported by grouped reasons and factual information from introduction through conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, which student draft demonstrates a consistent point of view supported by grouped reasons and factual information from introduction through conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-reteach", title: "Argue a position with reasons and information: another way in",
     skillId: S_ccssWriting4W1, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1","steps"],
@@ -2483,10 +2154,8 @@ const activities: Activity[] = [
   }, [
     "Think of a Grade 4 opinion essay like a sturdy four-legged table. The tabletop is your clear opinion stated in the introduction. The legs are your grouped body paragraphs—one distinct reason per paragraph—each bolted down with real facts, measurements, or specific examples rather than empty feelings. Rich linking phrases (`In addition`, `For instance`, `Consequently`) act as cross-braces holding the pieces smoothly together, and the conclusion locks the table in place by reminding readers why your stance matters without changing sides. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a Grade 4 opinion essay like a sturdy four-legged table. The tabletop is your clear opinion stated in the introduction. The legs are your grouped body paragraphs—one distinct reason per paragraph—each bolted down with real facts, measurements, or specific examples rather than empty feelings. Rich linking phrases (`In addition`, `For instance`, `Consequently`) act as cross-braces holding the pieces smoothly together, and the conclusion locks the table in place by reminding readers why your stance matters without changing sides. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a Grade 4 opinion essay like a sturdy four-legged table. The tabletop is your clear opinion stated in the introduction. The legs are your grouped body paragraphs—one distinct reason per paragraph—each bolted down with real facts, measurements, or specific examples rather than empty feelings. Rich linking phrases (`In addition`, `For instance`, `Consequently`) act as cross-braces holding the pieces smoothly together, and the conclusion locks the table in place by reminding readers why your stance matters without changing sides. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a Grade 4 opinion essay like a sturdy four-legged table. The tabletop is your clear opinion stated in the introduction. The legs are your grouped body paragraphs—one distinct reason per paragraph—each bolted down with real facts, measurements, or specific examples rather than empty feelings. Rich linking phrases (`In addition`, `For instance`, `Consequently`) act as cross-braces holding the pieces smoothly together, and the conclusion locks the table in place by reminding readers why your stance matters without changing sides.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-transfer", title: "Argue a position with reasons and information: student council proposal",
     skillId: S_ccssWriting4W1, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2498,10 +2167,8 @@ const activities: Activity[] = [
   }, [
     "You are checking a classmate's opinion essay arguing that the school library should lend out chess sets during indoor recess. The essay has a strong stance, two facts about chess improving focus, and a clear conclusion—but both reasons are jumbled inside one messy sentence and one paragraph suddenly argues for longer summer vacation. Which revision plan fixes the essay most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are checking a classmate's opinion essay arguing that the school library should lend out chess sets during indoor recess. The essay has a strong stance, two facts about chess improving focus, and a clear conclusion—but both reasons are jumbled inside one messy sentence and one paragraph suddenly argues for longer summer vacation. Which revision plan fixes the essay most effectively? Answer with a single key word, number, tap, or card choice.",
-    "You are checking a classmate's opinion essay arguing that the school library should lend out chess sets during indoor recess. The essay has a strong stance, two facts about chess improving focus, and a clear conclusion—but both reasons are jumbled inside one messy sentence and one paragraph suddenly argues for longer summer vacation. Which revision plan fixes the essay most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, you are checking a classmate's opinion essay arguing that the school library should lend out chess sets during indoor recess. The essay has a strong stance, two facts about chess improving focus, and a clear conclusion—but both reasons are jumbled inside one messy sentence and one paragraph suddenly argues for longer summer vacation. Which revision plan fixes the essay most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1-show", title: "Argue a position with reasons and information: show what you know",
     skillId: S_ccssWriting4W1, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1","rubric-cards","help-cards"],
@@ -2513,10 +2180,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate this candidate body paragraph meant to support the opinion 'Fourth graders should care for a small class herb garden': 'First, tending classroom herbs strengthens science learning. For instance, students measure daily sprout height in millimeters and track how sunlight changes leaf color. In addition, recording watering schedules builds shared responsibility across table groups.' Why does this paragraph meet Grade 4 opinion standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate this candidate body paragraph meant to support the opinion 'Fourth graders should care for a small class herb garden': 'First, tending classroom herbs strengthens science learning. For instance, students measure daily sprout height in millimeters and track how sunlight changes leaf color. In addition, recording watering schedules builds shared responsibility across table groups.' Why does this paragraph meet Grade 4 opinion standards? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate this candidate body paragraph meant to support the opinion 'Fourth graders should care for a small class herb garden': 'First, tending classroom herbs strengthens science learning. For instance, students measure daily sprout height in millimeters and track how sunlight changes leaf color. In addition, recording watering schedules builds shared responsibility across table groups.' Why does this paragraph meet Grade 4 opinion standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-essay architecture map (Introduction + Stance, Grouped Reason Paragraphs + Facts, Linking Phrases, Aligned Conclusion) and student essay drafts on the desk, evaluate this candidate body paragraph meant to support the opinion 'Fourth graders should care for a small class herb garden': 'First, tending classroom herbs strengthens science learning. For instance, students measure daily sprout height in millimeters and track how sunlight changes leaf color. In addition, recording watering schedules builds shared responsibility across table groups.' Why does this paragraph meet Grade 4 opinion standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-instruction", title: "Keep a steady writing practice: worked example",
     skillId: S_ccssWriting4W10, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-10","steps"],
@@ -2525,10 +2190,8 @@ const activities: Activity[] = [
   }, [
     "Real fourth-grade writers build stamina by practicing BOTH long-stretch projects and focused single-sitting pieces across subjects—always working steadily at their own sustainable pace. An extended project (like the Emily Roebling biography) earns its depth across multiple days: you pause between drafting and revising so fresh eyes catch gaps in research or organization. A single-sitting piece (like a science drainage log or reader response) teaches you to focus immediately on the exact prompt, pick two or three sharp details, and finish a clear, complete response cleanly in one session. Follow the worked example step by step; replay or pause any part before continuing.",
     "Real fourth-grade writers build stamina by practicing BOTH long-stretch projects and focused single-sitting pieces across subjects—always working steadily at their own sustainable pace. An extended project (like the Emily Roebling biography) earns its depth across multiple days: you pause between drafting and revising so fresh eyes catch gaps in research or organization. A single-sitting piece (like a science drainage log or reader response) teaches you to focus immediately on the exact prompt, pick two or three sharp details, and finish a clear, complete response cleanly in one session. Listen or read along; use a key word, tap, or card when ready.",
-    "Real fourth-grade writers build stamina by practicing BOTH long-stretch projects and focused single-sitting pieces across subjects—always working steadily at their own sustainable pace. An extended project (like the Emily Roebling biography) earns its depth across multiple days: you pause between drafting and revising so fresh eyes catch gaps in research or organization. A single-sitting piece (like a science drainage log or reader response) teaches you to focus immediately on the exact prompt, pick two or three sharp details, and finish a clear, complete response cleanly in one session. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards mirroring the lesson board while reading aloud; no response is required yet. Say: Real fourth-grade writers build stamina by practicing BOTH long-stretch projects and focused single-sitting pieces across subjects—always working steadily at their own sustainable pace. An extended project (like the Emily Roebling biography) earns its depth across multiple days: you pause between drafting and revising so fresh eyes catch gaps in research or organization. A single-sitting piece (like a science drainage log or reader response) teaches you to focus immediately on the exact prompt, pick two or three sharp details, and finish a clear, complete response cleanly in one session.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-guided", title: "Keep a steady writing practice: guided practice",
     skillId: S_ccssWriting4W10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-10","steps"],
@@ -2538,10 +2201,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Fourth-Grade Weekly Writing Calendar. Why does the Emily Warren Roebling biography span multiple days while Short Sitting A (science drainage observations) happens in a single sitting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Fourth-Grade Weekly Writing Calendar. Why does the Emily Warren Roebling biography span multiple days while Short Sitting A (science drainage observations) happens in a single sitting? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Fourth-Grade Weekly Writing Calendar. Why does the Emily Warren Roebling biography span multiple days while Short Sitting A (science drainage observations) happens in a single sitting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, look at the Fourth-Grade Weekly Writing Calendar. Why does the Emily Warren Roebling biography span multiple days while Short Sitting A (science drainage observations) happens in a single sitting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-independent", title: "Keep a steady writing practice: independent check",
     skillId: S_ccssWriting4W10, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-10"],
@@ -2552,10 +2213,8 @@ const activities: Activity[] = [
   }, [
     "You have one focused twenty-minute sitting for Short Sitting B (a single-paragraph reading response about character trust). Which routine uses that single sitting most effectively at a steady pace? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have one focused twenty-minute sitting for Short Sitting B (a single-paragraph reading response about character trust). Which routine uses that single sitting most effectively at a steady pace? Answer with a single key word, number, tap, or card choice.",
-    "You have one focused twenty-minute sitting for Short Sitting B (a single-paragraph reading response about character trust). Which routine uses that single sitting most effectively at a steady pace? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, you have one focused twenty-minute sitting for Short Sitting B (a single-paragraph reading response about character trust). Which routine uses that single sitting most effectively at a steady pace? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-match", title: "Keep a steady writing practice: sort and match",
     skillId: S_ccssWriting4W10, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-10"],
@@ -2571,10 +2230,8 @@ const activities: Activity[] = [
   }, [
     "Sort each Grade 4 writing task into whether it calls for an Extended Multi-Day Routine (research, reflection, revision) or a Focused Single-Sitting Routine. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each Grade 4 writing task into whether it calls for an Extended Multi-Day Routine (research, reflection, revision) or a Focused Single-Sitting Routine. Tap, slide, or name each matching pair.",
-    "Sort each Grade 4 writing task into whether it calls for an Extended Multi-Day Routine (research, reflection, revision) or a Focused Single-Sitting Routine. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, sort each Grade 4 writing task into whether it calls for an Extended Multi-Day Routine (research, reflection, revision) or a Focused Single-Sitting Routine. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-check", title: "Keep a steady writing practice: formative check",
     skillId: S_ccssWriting4W10, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-10","rubric-cards"],
@@ -2585,10 +2242,8 @@ const activities: Activity[] = [
   }, [
     "Midway through Day 5 of the two-week Emily Roebling biography, a student finishes a rough draft and feels tempted to turn it in immediately without using Days 6–8. What big advantage of extended writing time would the student miss? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through Day 5 of the two-week Emily Roebling biography, a student finishes a rough draft and feels tempted to turn it in immediately without using Days 6–8. What big advantage of extended writing time would the student miss? Answer with a single key word, number, tap, or card choice.",
-    "Midway through Day 5 of the two-week Emily Roebling biography, a student finishes a rough draft and feels tempted to turn it in immediately without using Days 6–8. What big advantage of extended writing time would the student miss? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, midway through Day 5 of the two-week Emily Roebling biography, a student finishes a rough draft and feels tempted to turn it in immediately without using Days 6–8. What big advantage of extended writing time would the student miss? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-reteach", title: "Keep a steady writing practice: another way in",
     skillId: S_ccssWriting4W10, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-10","steps"],
@@ -2597,10 +2252,8 @@ const activities: Activity[] = [
   }, [
     "Think of writing routines like two kinds of hikes: a multi-day trail trek and a crisp afternoon loop. On a multi-day trek (research reports, polished narratives, formal opinion essays), you set daily checkpoints—Research, Plan, Draft, Pause & Reflect, Revise, Edit—so you never have to carry everything at once. On an afternoon loop (science summaries, math explanations, reading reflections), you pack light: focus straight on the prompt, organize a tight claim plus details, write steadily at your own comfortable pace, and run a quick readability check before turning it in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of writing routines like two kinds of hikes: a multi-day trail trek and a crisp afternoon loop. On a multi-day trek (research reports, polished narratives, formal opinion essays), you set daily checkpoints—Research, Plan, Draft, Pause & Reflect, Revise, Edit—so you never have to carry everything at once. On an afternoon loop (science summaries, math explanations, reading reflections), you pack light: focus straight on the prompt, organize a tight claim plus details, write steadily at your own comfortable pace, and run a quick readability check before turning it in. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of writing routines like two kinds of hikes: a multi-day trail trek and a crisp afternoon loop. On a multi-day trek (research reports, polished narratives, formal opinion essays), you set daily checkpoints—Research, Plan, Draft, Pause & Reflect, Revise, Edit—so you never have to carry everything at once. On an afternoon loop (science summaries, math explanations, reading reflections), you pack light: focus straight on the prompt, organize a tight claim plus details, write steadily at your own comfortable pace, and run a quick readability check before turning it in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of writing routines like two kinds of hikes: a multi-day trail trek and a crisp afternoon loop. On a multi-day trek (research reports, polished narratives, formal opinion essays), you set daily checkpoints—Research, Plan, Draft, Pause & Reflect, Revise, Edit—so you never have to carry everything at once. On an afternoon loop (science summaries, math explanations, reading reflections), you pack light: focus straight on the prompt, organize a tight claim plus details, write steadily at your own comfortable pace, and run a quick readability check before turning it in.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-transfer", title: "Keep a steady writing practice: social-studies exhibition prep",
     skillId: S_ccssWriting4W10, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2612,10 +2265,8 @@ const activities: Activity[] = [
   }, [
     "Next month your class is preparing a four-paragraph local-history exhibit brochure (due in two weeks) AND also writing a ten-minute exit ticket summarizing today's map lesson. Which writing-practice plan handles both tasks sensibly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Next month your class is preparing a four-paragraph local-history exhibit brochure (due in two weeks) AND also writing a ten-minute exit ticket summarizing today's map lesson. Which writing-practice plan handles both tasks sensibly? Answer with a single key word, number, tap, or card choice.",
-    "Next month your class is preparing a four-paragraph local-history exhibit brochure (due in two weeks) AND also writing a ten-minute exit ticket summarizing today's map lesson. Which writing-practice plan handles both tasks sensibly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, next month your class is preparing a four-paragraph local-history exhibit brochure (due in two weeks) AND also writing a ten-minute exit ticket summarizing today's map lesson. Which writing-practice plan handles both tasks sensibly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-10-show", title: "Keep a steady writing practice: show what you know",
     skillId: S_ccssWriting4W10, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-10","rubric-cards","help-cards"],
@@ -2627,10 +2278,8 @@ const activities: Activity[] = [
   }, [
     "Which fourth-grade portfolio description best demonstrates steady routine writing across varied time frames, tasks, purposes, and audiences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which fourth-grade portfolio description best demonstrates steady routine writing across varied time frames, tasks, purposes, and audiences? Answer with a single key word, number, tap, or card choice.",
-    "Which fourth-grade portfolio description best demonstrates steady routine writing across varied time frames, tasks, purposes, and audiences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-track writing-schedule planner (Extended Multi-Day Project vs. Single-Sitting Writing) and reflection log cards on the desk, which fourth-grade portfolio description best demonstrates steady routine writing across varied time frames, tasks, purposes, and audiences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-instruction", title: "Open with a stance and a grouped plan: worked example",
     skillId: S_ccssWriting4W1a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1a","steps"],
@@ -2639,10 +2288,8 @@ const activities: Activity[] = [
   }, [
     "A strong Grade 4 opinion introduction does two jobs right away: it introduces the topic clearly so any reader understands what is being debated, and it states an unmistakable opinion (your stance). Right alongside the opening, strong writers plan an organizational structure that groups related ideas together—never dumping random reasons in any order. Looking at the Courtyard Reading brainstorm cards, Cards 1, 3, and 4 all belong in a 'Focus & Calm Learning' group, while Cards 2 and 5 belong in an 'Easy Setup With Existing Space' group. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong Grade 4 opinion introduction does two jobs right away: it introduces the topic clearly so any reader understands what is being debated, and it states an unmistakable opinion (your stance). Right alongside the opening, strong writers plan an organizational structure that groups related ideas together—never dumping random reasons in any order. Looking at the Courtyard Reading brainstorm cards, Cards 1, 3, and 4 all belong in a 'Focus & Calm Learning' group, while Cards 2 and 5 belong in an 'Easy Setup With Existing Space' group. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong Grade 4 opinion introduction does two jobs right away: it introduces the topic clearly so any reader understands what is being debated, and it states an unmistakable opinion (your stance). Right alongside the opening, strong writers plan an organizational structure that groups related ideas together—never dumping random reasons in any order. Looking at the Courtyard Reading brainstorm cards, Cards 1, 3, and 4 all belong in a 'Focus & Calm Learning' group, while Cards 2 and 5 belong in an 'Easy Setup With Existing Space' group. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: A strong Grade 4 opinion introduction does two jobs right away: it introduces the topic clearly so any reader understands what is being debated, and it states an unmistakable opinion (your stance). Right alongside the opening, strong writers plan an organizational structure that groups related ideas together—never dumping random reasons in any order. Looking at the Courtyard Reading brainstorm cards, Cards 1, 3, and 4 all belong in a 'Focus & Calm Learning' group, while Cards 2 and 5 belong in an 'Easy Setup With Existing Space' group.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-guided", title: "Open with a stance and a grouped plan: guided practice",
     skillId: S_ccssWriting4W1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1a","steps"],
@@ -2652,10 +2299,8 @@ const activities: Activity[] = [
   }, [
     "Which opening introduces the courtyard-reading topic clearly AND states a clear fourth-grade opinion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which opening introduces the courtyard-reading topic clearly AND states a clear fourth-grade opinion? Answer with a single key word, number, tap, or card choice.",
-    "Which opening introduces the courtyard-reading topic clearly AND states a clear fourth-grade opinion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, which opening introduces the courtyard-reading topic clearly AND states a clear fourth-grade opinion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-independent", title: "Open with a stance and a grouped plan: independent check",
     skillId: S_ccssWriting4W1a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1a"],
@@ -2666,10 +2311,8 @@ const activities: Activity[] = [
   }, [
     "Look at Brainstorming Cards 1 through 5 in the stimulus. Which organizational plan groups related ideas most logically for two body paragraphs? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Brainstorming Cards 1 through 5 in the stimulus. Which organizational plan groups related ideas most logically for two body paragraphs? Answer with a single key word, number, tap, or card choice.",
-    "Look at Brainstorming Cards 1 through 5 in the stimulus. Which organizational plan groups related ideas most logically for two body paragraphs? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, look at Brainstorming Cards 1 through 5 in the stimulus. Which organizational plan groups related ideas most logically for two body paragraphs? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-match", title: "Open with a stance and a grouped plan: sort and match",
     skillId: S_ccssWriting4W1a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1a"],
@@ -2685,10 +2328,8 @@ const activities: Activity[] = [
   }, [
     "Sort each courtyard-reading brainstorm note into the paragraph group where it belongs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each courtyard-reading brainstorm note into the paragraph group where it belongs. Tap, slide, or name each matching pair.",
-    "Sort each courtyard-reading brainstorm note into the paragraph group where it belongs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, sort each courtyard-reading brainstorm note into the paragraph group where it belongs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-check", title: "Open with a stance and a grouped plan: formative check",
     skillId: S_ccssWriting4W1a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1a","rubric-cards"],
@@ -2699,10 +2340,8 @@ const activities: Activity[] = [
   }, [
     "Why is 'Schools should consider outdoor reading, or maybe indoor reading is fine too, depending on whatever people like' a weak opinion statement for Grade 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is 'Schools should consider outdoor reading, or maybe indoor reading is fine too, depending on whatever people like' a weak opinion statement for Grade 4? Answer with a single key word, number, tap, or card choice.",
-    "Why is 'Schools should consider outdoor reading, or maybe indoor reading is fine too, depending on whatever people like' a weak opinion statement for Grade 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, why is 'Schools should consider outdoor reading, or maybe indoor reading is fine too, depending on whatever people like' a weak opinion statement for Grade 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-reteach", title: "Open with a stance and a grouped plan: another way in",
     skillId: S_ccssWriting4W1a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1a","steps"],
@@ -2711,10 +2350,8 @@ const activities: Activity[] = [
   }, [
     "Before you write paragraph one, sort your brainstorm notes into labeled folders—just like organizing desk supplies! Every note about WHY the idea helps students goes in Folder 1; every note about HOW EASY OR PRACTICAL it is goes in Folder 2. Then build your introduction with a simple 1-2-3 formula: (1) Name the topic clearly in context, (2) State your exact position (`Our school should...`), and (3) Preview the organized groups you will unpack next. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before you write paragraph one, sort your brainstorm notes into labeled folders—just like organizing desk supplies! Every note about WHY the idea helps students goes in Folder 1; every note about HOW EASY OR PRACTICAL it is goes in Folder 2. Then build your introduction with a simple 1-2-3 formula: (1) Name the topic clearly in context, (2) State your exact position (`Our school should...`), and (3) Preview the organized groups you will unpack next. Listen or read along; use a key word, tap, or card when ready.",
-    "Before you write paragraph one, sort your brainstorm notes into labeled folders—just like organizing desk supplies! Every note about WHY the idea helps students goes in Folder 1; every note about HOW EASY OR PRACTICAL it is goes in Folder 2. Then build your introduction with a simple 1-2-3 formula: (1) Name the topic clearly in context, (2) State your exact position (`Our school should...`), and (3) Preview the organized groups you will unpack next. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Before you write paragraph one, sort your brainstorm notes into labeled folders—just like organizing desk supplies! Every note about WHY the idea helps students goes in Folder 1; every note about HOW EASY OR PRACTICAL it is goes in Folder 2. Then build your introduction with a simple 1-2-3 formula: (1) Name the topic clearly in context, (2) State your exact position (`Our school should...`), and (3) Preview the organized groups you will unpack next.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-transfer", title: "Open with a stance and a grouped plan: neighborhood park suggestion box",
     skillId: S_ccssWriting4W1a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2726,10 +2363,8 @@ const activities: Activity[] = [
   }, [
     "You are planning an opinion letter arguing that your neighborhood park should add a Little Free Library box. You have four notes: (a) encourages summer reading, (b) lets families trade outgrown books for free, (c) Scout volunteers offered to build the wooden box, (d) the park entrance already has a sturdy post. Which opening + grouped structure best fits your purpose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are planning an opinion letter arguing that your neighborhood park should add a Little Free Library box. You have four notes: (a) encourages summer reading, (b) lets families trade outgrown books for free, (c) Scout volunteers offered to build the wooden box, (d) the park entrance already has a sturdy post. Which opening + grouped structure best fits your purpose? Answer with a single key word, number, tap, or card choice.",
-    "You are planning an opinion letter arguing that your neighborhood park should add a Little Free Library box. You have four notes: (a) encourages summer reading, (b) lets families trade outgrown books for free, (c) Scout volunteers offered to build the wooden box, (d) the park entrance already has a sturdy post. Which opening + grouped structure best fits your purpose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, you are planning an opinion letter arguing that your neighborhood park should add a Little Free Library box. You have four notes: (a) encourages summer reading, (b) lets families trade outgrown books for free, (c) Scout volunteers offered to build the wooden box, (d) the park entrance already has a sturdy post. Which opening + grouped structure best fits your purpose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1a-show", title: "Open with a stance and a grouped plan: show what you know",
     skillId: S_ccssWriting4W1a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1a","rubric-cards","help-cards"],
@@ -2741,10 +2376,8 @@ const activities: Activity[] = [
   }, [
     "Compare three opening paragraphs for an opinion piece on whether fourth graders should learn basic bike repair in PE or enrichment club. Which opening introduces the topic clearly, states a clear stance, and sets up a grouped plan? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three opening paragraphs for an opinion piece on whether fourth graders should learn basic bike repair in PE or enrichment club. Which opening introduces the topic clearly, states a clear stance, and sets up a grouped plan? Answer with a single key word, number, tap, or card choice.",
-    "Compare three opening paragraphs for an opinion piece on whether fourth graders should learn basic bike repair in PE or enrichment club. Which opening introduces the topic clearly, states a clear stance, and sets up a grouped plan? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-planner graphic organizer (Hook/Topic → Clear Stance → Idea Group 1 / Idea Group 2) and color-coded note sorting cards on the desk, compare three opening paragraphs for an opinion piece on whether fourth graders should learn basic bike repair in PE or enrichment club. Which opening introduces the topic clearly, states a clear stance, and sets up a grouped plan? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-instruction", title: "Anchor each reason in facts: worked example",
     skillId: S_ccssWriting4W1b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1b","steps"],
@@ -2753,10 +2386,8 @@ const activities: Activity[] = [
   }, [
     "In Grade 4 opinion writing, a reason alone is only half the bridge—you must anchor every reason in facts, measurements, or concrete details rather than another bare claim. Compare Candidate A and Candidate B under Reason 1: Candidate A ('Rain and sun are totally terrible') is just an emotional assertion with zero proof, whereas Candidate B cites a verifiable school survey (`28 of 34 bike riders reported rusted chains or soaked seats`). Concrete facts make skeptical readers take your opinion seriously. Follow the worked example step by step; replay or pause any part before continuing.",
     "In Grade 4 opinion writing, a reason alone is only half the bridge—you must anchor every reason in facts, measurements, or concrete details rather than another bare claim. Compare Candidate A and Candidate B under Reason 1: Candidate A ('Rain and sun are totally terrible') is just an emotional assertion with zero proof, whereas Candidate B cites a verifiable school survey (`28 of 34 bike riders reported rusted chains or soaked seats`). Concrete facts make skeptical readers take your opinion seriously. Listen or read along; use a key word, tap, or card when ready.",
-    "In Grade 4 opinion writing, a reason alone is only half the bridge—you must anchor every reason in facts, measurements, or concrete details rather than another bare claim. Compare Candidate A and Candidate B under Reason 1: Candidate A ('Rain and sun are totally terrible') is just an emotional assertion with zero proof, whereas Candidate B cites a verifiable school survey (`28 of 34 bike riders reported rusted chains or soaked seats`). Concrete facts make skeptical readers take your opinion seriously. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes mirroring the lesson board while reading aloud; no response is required yet. Say: In Grade 4 opinion writing, a reason alone is only half the bridge—you must anchor every reason in facts, measurements, or concrete details rather than another bare claim. Compare Candidate A and Candidate B under Reason 1: Candidate A ('Rain and sun are totally terrible') is just an emotional assertion with zero proof, whereas Candidate B cites a verifiable school survey (`28 of 34 bike riders reported rusted chains or soaked seats`). Concrete facts make skeptical readers take your opinion seriously.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-guided", title: "Anchor each reason in facts: guided practice",
     skillId: S_ccssWriting4W1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1b","steps"],
@@ -2766,10 +2397,8 @@ const activities: Activity[] = [
   }, [
     "Look at Reason 1 in the Shaded Bike Racks draft. Why does Candidate B back up Reason 1 far better than Candidate A? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Reason 1 in the Shaded Bike Racks draft. Why does Candidate B back up Reason 1 far better than Candidate A? Answer with a single key word, number, tap, or card choice.",
-    "Look at Reason 1 in the Shaded Bike Racks draft. Why does Candidate B back up Reason 1 far better than Candidate A? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, look at Reason 1 in the Shaded Bike Racks draft. Why does Candidate B back up Reason 1 far better than Candidate A? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-independent", title: "Anchor each reason in facts: independent check",
     skillId: S_ccssWriting4W1b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1b"],
@@ -2780,10 +2409,8 @@ const activities: Activity[] = [
   }, [
     "Look at Candidate C under Reason 2 ('After nearby Birchwood School added a metal canopy, daily bike ridership rose from 19 students to 41 within one semester.'). What kind of support does Candidate C provide? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Candidate C under Reason 2 ('After nearby Birchwood School added a metal canopy, daily bike ridership rose from 19 students to 41 within one semester.'). What kind of support does Candidate C provide? Answer with a single key word, number, tap, or card choice.",
-    "Look at Candidate C under Reason 2 ('After nearby Birchwood School added a metal canopy, daily bike ridership rose from 19 students to 41 within one semester.'). What kind of support does Candidate C provide? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, look at Candidate C under Reason 2 ('After nearby Birchwood School added a metal canopy, daily bike ridership rose from 19 students to 41 within one semester.'). What kind of support does Candidate C provide? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-match", title: "Anchor each reason in facts: sort and match",
     skillId: S_ccssWriting4W1b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1b"],
@@ -2799,10 +2426,8 @@ const activities: Activity[] = [
   }, [
     "Sort each candidate support sentence into whether it is a Fact/Concrete Detail backing a reason or a Bare Assertion needing real proof. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each candidate support sentence into whether it is a Fact/Concrete Detail backing a reason or a Bare Assertion needing real proof. Tap, slide, or name each matching pair.",
-    "Sort each candidate support sentence into whether it is a Fact/Concrete Detail backing a reason or a Bare Assertion needing real proof. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, sort each candidate support sentence into whether it is a Fact/Concrete Detail backing a reason or a Bare Assertion needing real proof. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-check", title: "Anchor each reason in facts: formative check",
     skillId: S_ccssWriting4W1b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1b","rubric-cards"],
@@ -2813,10 +2438,8 @@ const activities: Activity[] = [
   }, [
     "A classmate wrote: 'Reason: Adding a bike-rack roof lowers car traffic at dismissal. Support: Less traffic is really awesome because cars are annoying.' Which revision anchors that reason in factual detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate wrote: 'Reason: Adding a bike-rack roof lowers car traffic at dismissal. Support: Less traffic is really awesome because cars are annoying.' Which revision anchors that reason in factual detail? Answer with a single key word, number, tap, or card choice.",
-    "A classmate wrote: 'Reason: Adding a bike-rack roof lowers car traffic at dismissal. Support: Less traffic is really awesome because cars are annoying.' Which revision anchors that reason in factual detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, a classmate wrote: 'Reason: Adding a bike-rack roof lowers car traffic at dismissal. Support: Less traffic is really awesome because cars are annoying.' Which revision anchors that reason in factual detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-reteach", title: "Anchor each reason in facts: another way in",
     skillId: S_ccssWriting4W1b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1b","steps"],
@@ -2825,10 +2448,8 @@ const activities: Activity[] = [
   }, [
     "Run the 'Prove It!' Test after every reason sentence in your opinion draft. Pretend a friendly skeptic taps your shoulder and asks, 'How do you know? Show me a fact, number, observation, or real example!' If your next sentence just repeats your opinion louder ('Because it's awesome and everybody knows it!'), you wrote a bare assertion. Replace it with something measurable or observable—a survey count, a specific example, a cost figure, or a documented observation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the 'Prove It!' Test after every reason sentence in your opinion draft. Pretend a friendly skeptic taps your shoulder and asks, 'How do you know? Show me a fact, number, observation, or real example!' If your next sentence just repeats your opinion louder ('Because it's awesome and everybody knows it!'), you wrote a bare assertion. Replace it with something measurable or observable—a survey count, a specific example, a cost figure, or a documented observation. Listen or read along; use a key word, tap, or card when ready.",
-    "Run the 'Prove It!' Test after every reason sentence in your opinion draft. Pretend a friendly skeptic taps your shoulder and asks, 'How do you know? Show me a fact, number, observation, or real example!' If your next sentence just repeats your opinion louder ('Because it's awesome and everybody knows it!'), you wrote a bare assertion. Replace it with something measurable or observable—a survey count, a specific example, a cost figure, or a documented observation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes mirroring the lesson board while reading aloud; no response is required yet. Say: Run the 'Prove It!' Test after every reason sentence in your opinion draft. Pretend a friendly skeptic taps your shoulder and asks, 'How do you know? Show me a fact, number, observation, or real example!' If your next sentence just repeats your opinion louder ('Because it's awesome and everybody knows it!'), you wrote a bare assertion. Replace it with something measurable or observable—a survey count, a specific example, a cost figure, or a documented observation.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-transfer", title: "Anchor each reason in facts: city library budget hearing",
     skillId: S_ccssWriting4W1b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2840,10 +2461,8 @@ const activities: Activity[] = [
   }, [
     "You are writing to support adding large-print graphic novels to the children's room. Your reason is: 'Large-print books help more fourth graders read comfortably.' Which detail anchors that reason in factual information? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are writing to support adding large-print graphic novels to the children's room. Your reason is: 'Large-print books help more fourth graders read comfortably.' Which detail anchors that reason in factual information? Answer with a single key word, number, tap, or card choice.",
-    "You are writing to support adding large-print graphic novels to the children's room. Your reason is: 'Large-print books help more fourth graders read comfortably.' Which detail anchors that reason in factual information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, you are writing to support adding large-print graphic novels to the children's room. Your reason is: 'Large-print books help more fourth graders read comfortably.' Which detail anchors that reason in factual information? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1b-show", title: "Anchor each reason in facts: show what you know",
     skillId: S_ccssWriting4W1b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1b","rubric-cards","help-cards"],
@@ -2855,10 +2474,8 @@ const activities: Activity[] = [
   }, [
     "Read this opinion reason: 'Our school garden should install a rain barrel beside the tool shed to save tap water.' Which sentence best anchors this reason in concrete factual information? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this opinion reason: 'Our school garden should install a rain barrel beside the tool shed to save tap water.' Which sentence best anchors this reason in concrete factual information? Answer with a single key word, number, tap, or card choice.",
-    "Read this opinion reason: 'Our school garden should install a rain barrel beside the tool shed to save tap water.' Which sentence best anchors this reason in concrete factual information? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Fact-vs-Bare-Claim sorting strips, evidence highlighter markers (Yellow = Reason, Blue = Fact/Detail), and Maplewood bike-rack audit notes on the desk, read this opinion reason: 'Our school garden should install a rain barrel beside the tool shed to save tap water.' Which sentence best anchors this reason in concrete factual information? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-instruction", title: "Bridge ideas with richer connectors: worked example",
     skillId: S_ccssWriting4W1c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1c","steps"],
@@ -2867,10 +2484,8 @@ const activities: Activity[] = [
   }, [
     "In third grade, simple links like `because` and `also` get ideas connected—but repeating `because` four times in one paragraph makes a Grade 4 argument sound choppy and robotic. Fourth graders choose phrase-level connectors matched to the exact logical job between ideas: use `for instance` or `for example` to introduce a concrete example, `in addition` or `furthermore` to stack another supporting point, `in order to` to explain a goal or purpose, and `as a result` or `consequently` to show an outcome. Follow the worked example step by step; replay or pause any part before continuing.",
     "In third grade, simple links like `because` and `also` get ideas connected—but repeating `because` four times in one paragraph makes a Grade 4 argument sound choppy and robotic. Fourth graders choose phrase-level connectors matched to the exact logical job between ideas: use `for instance` or `for example` to introduce a concrete example, `in addition` or `furthermore` to stack another supporting point, `in order to` to explain a goal or purpose, and `as a result` or `consequently` to show an outcome. Listen or read along; use a key word, tap, or card when ready.",
-    "In third grade, simple links like `because` and `also` get ideas connected—but repeating `because` four times in one paragraph makes a Grade 4 argument sound choppy and robotic. Fourth graders choose phrase-level connectors matched to the exact logical job between ideas: use `for instance` or `for example` to introduce a concrete example, `in addition` or `furthermore` to stack another supporting point, `in order to` to explain a goal or purpose, and `as a result` or `consequently` to show an outcome. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: In third grade, simple links like `because` and `also` get ideas connected—but repeating `because` four times in one paragraph makes a Grade 4 argument sound choppy and robotic. Fourth graders choose phrase-level connectors matched to the exact logical job between ideas: use `for instance` or `for example` to introduce a concrete example, `in addition` or `furthermore` to stack another supporting point, `in order to` to explain a goal or purpose, and `as a result` or `consequently` to show an outcome.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-guided", title: "Bridge ideas with richer connectors: guided practice",
     skillId: S_ccssWriting4W1c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1c","steps"],
@@ -2880,10 +2495,8 @@ const activities: Activity[] = [
   }, [
     "Look at the repetitive 'Classroom Composting Bin' draft. Which connector best opens the third sentence ('____, students can turn banana peels and apple cores into rich fertilizer for our garden.') when giving a concrete example of food-scrap reuse? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the repetitive 'Classroom Composting Bin' draft. Which connector best opens the third sentence ('____, students can turn banana peels and apple cores into rich fertilizer for our garden.') when giving a concrete example of food-scrap reuse? Answer with a single key word, number, tap, or card choice.",
-    "Look at the repetitive 'Classroom Composting Bin' draft. Which connector best opens the third sentence ('____, students can turn banana peels and apple cores into rich fertilizer for our garden.') when giving a concrete example of food-scrap reuse? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, look at the repetitive 'Classroom Composting Bin' draft. Which connector best opens the third sentence ('____, students can turn banana peels and apple cores into rich fertilizer for our garden.') when giving a concrete example of food-scrap reuse? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-independent", title: "Bridge ideas with richer connectors: independent check",
     skillId: S_ccssWriting4W1c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1c"],
@@ -2894,10 +2507,8 @@ const activities: Activity[] = [
   }, [
     "Choose the phrase-level connector that accurately shows PURPOSE in this sentence: '____ keep fruit flies out of the hallway, our class will use a bin with a charcoal filter lid.' Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Choose the phrase-level connector that accurately shows PURPOSE in this sentence: '____ keep fruit flies out of the hallway, our class will use a bin with a charcoal filter lid.' Answer with a single key word, number, tap, or card choice.",
-    "Choose the phrase-level connector that accurately shows PURPOSE in this sentence: '____ keep fruit flies out of the hallway, our class will use a bin with a charcoal filter lid.' Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, choose the phrase-level connector that accurately shows PURPOSE in this sentence: '____ keep fruit flies out of the hallway, our class will use a bin with a charcoal filter lid.' Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-match", title: "Bridge ideas with richer connectors: sort and match",
     skillId: S_ccssWriting4W1c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1c"],
@@ -2913,10 +2524,8 @@ const activities: Activity[] = [
   }, [
     "Match each Grade 4 opinion connector to the exact logical relationship it signals. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each Grade 4 opinion connector to the exact logical relationship it signals. Tap, slide, or name each matching pair.",
-    "Match each Grade 4 opinion connector to the exact logical relationship it signals. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, match each Grade 4 opinion connector to the exact logical relationship it signals. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-check", title: "Bridge ideas with richer connectors: formative check",
     skillId: S_ccssWriting4W1c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1c","rubric-cards"],
@@ -2927,10 +2536,8 @@ const activities: Activity[] = [
   }, [
     "Which revised excerpt upgrades the repetitive 'because' links in the Classroom Composting draft while keeping the logic accurate? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revised excerpt upgrades the repetitive 'because' links in the Classroom Composting draft while keeping the logic accurate? Answer with a single key word, number, tap, or card choice.",
-    "Which revised excerpt upgrades the repetitive 'because' links in the Classroom Composting draft while keeping the logic accurate? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, which revised excerpt upgrades the repetitive 'because' links in the Classroom Composting draft while keeping the logic accurate? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-reteach", title: "Bridge ideas with richer connectors: another way in",
     skillId: S_ccssWriting4W1c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1c","steps"],
@@ -2939,10 +2546,8 @@ const activities: Activity[] = [
   }, [
     "Do not pick fancy transition words at random—each connector is a road sign telling your reader which way the logic turns! Pause between two sentences and ask what job Sentence 2 does for Sentence 1. Giving a real case? Post `For instance,`. Piling on another reason? Post `In addition,` or `Furthermore,`. Explaining why we take a step? Post `In order to`. Showing what happens next? Post `As a result,`. Vary your signs so you never repeat `because` or `also` back to back. Follow the worked example step by step; replay or pause any part before continuing.",
     "Do not pick fancy transition words at random—each connector is a road sign telling your reader which way the logic turns! Pause between two sentences and ask what job Sentence 2 does for Sentence 1. Giving a real case? Post `For instance,`. Piling on another reason? Post `In addition,` or `Furthermore,`. Explaining why we take a step? Post `In order to`. Showing what happens next? Post `As a result,`. Vary your signs so you never repeat `because` or `also` back to back. Listen or read along; use a key word, tap, or card when ready.",
-    "Do not pick fancy transition words at random—each connector is a road sign telling your reader which way the logic turns! Pause between two sentences and ask what job Sentence 2 does for Sentence 1. Giving a real case? Post `For instance,`. Piling on another reason? Post `In addition,` or `Furthermore,`. Explaining why we take a step? Post `In order to`. Showing what happens next? Post `As a result,`. Vary your signs so you never repeat `because` or `also` back to back. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters mirroring the lesson board while reading aloud; no response is required yet. Say: Do not pick fancy transition words at random—each connector is a road sign telling your reader which way the logic turns! Pause between two sentences and ask what job Sentence 2 does for Sentence 1. Giving a real case? Post `For instance,`. Piling on another reason? Post `In addition,` or `Furthermore,`. Explaining why we take a step? Post `In order to`. Showing what happens next? Post `As a result,`. Vary your signs so you never repeat `because` or `also` back to back.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-transfer", title: "Bridge ideas with richer connectors: school newsletter editorial",
     skillId: S_ccssWriting4W1c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -2954,10 +2559,8 @@ const activities: Activity[] = [
   }, [
     "Read two sentences from an editorial favoring a quiet puzzle corner in the cafeteria: 'A puzzle table helps noisy lunches feel calmer. ____, students who feel overwhelmed by loud chatter have a welcoming spot to recharge.' Which connector shows an outcome accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read two sentences from an editorial favoring a quiet puzzle corner in the cafeteria: 'A puzzle table helps noisy lunches feel calmer. ____, students who feel overwhelmed by loud chatter have a welcoming spot to recharge.' Which connector shows an outcome accurately? Answer with a single key word, number, tap, or card choice.",
-    "Read two sentences from an editorial favoring a quiet puzzle corner in the cafeteria: 'A puzzle table helps noisy lunches feel calmer. ____, students who feel overwhelmed by loud chatter have a welcoming spot to recharge.' Which connector shows an outcome accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, read two sentences from an editorial favoring a quiet puzzle corner in the cafeteria: 'A puzzle table helps noisy lunches feel calmer. ____, students who feel overwhelmed by loud chatter have a welcoming spot to recharge.' Which connector shows an outcome accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1c-show", title: "Bridge ideas with richer connectors: show what you know",
     skillId: S_ccssWriting4W1c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1c","rubric-cards","help-cards"],
@@ -2969,10 +2572,8 @@ const activities: Activity[] = [
   }, [
     "A student wrote: 'Our library should add audiobooks. Also, listeners hear fluent phrasing. Also, readers can follow along in print copies. Also, students can enjoy longer novels.' Which revision upgrades the repetitive links accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wrote: 'Our library should add audiobooks. Also, listeners hear fluent phrasing. Also, readers can follow along in print copies. Also, students can enjoy longer novels.' Which revision upgrades the repetitive links accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student wrote: 'Our library should add audiobooks. Also, listeners hear fluent phrasing. Also, readers can follow along in print copies. Also, students can enjoy longer novels.' Which revision upgrades the repetitive links accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful connector function cards (Example: `for instance`, Addition: `in addition`, Purpose: `in order to`, Cause/Result: `consequently`, `because`) and draft revision highlighters on the desk, a student wrote: 'Our library should add audiobooks. Also, listeners hear fluent phrasing. Also, readers can follow along in print copies. Also, students can enjoy longer novels.' Which revision upgrades the repetitive links accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-instruction", title: "Conclude in step with your opinion: worked example",
     skillId: S_ccssWriting4W1d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1d","steps"],
@@ -2981,10 +2582,8 @@ const activities: Activity[] = [
   }, [
     "Your conclusion is the final handshake of your opinion piece: it must stay squarely in step with the opinion you argued from the start. A strong Grade 4 conclusion restates your stance in fresh words, pulls together the big takeaway from your reasons, and leaves the reader with a clear closing thought or call to action—just like Ending X. Avoid two classic conclusion traps: drifting onto a brand-new off-topic complaint (Ending Y) or contradicting your own stance at the finish line (Ending Z). Follow the worked example step by step; replay or pause any part before continuing.",
     "Your conclusion is the final handshake of your opinion piece: it must stay squarely in step with the opinion you argued from the start. A strong Grade 4 conclusion restates your stance in fresh words, pulls together the big takeaway from your reasons, and leaves the reader with a clear closing thought or call to action—just like Ending X. Avoid two classic conclusion traps: drifting onto a brand-new off-topic complaint (Ending Y) or contradicting your own stance at the finish line (Ending Z). Listen or read along; use a key word, tap, or card when ready.",
-    "Your conclusion is the final handshake of your opinion piece: it must stay squarely in step with the opinion you argued from the start. A strong Grade 4 conclusion restates your stance in fresh words, pulls together the big takeaway from your reasons, and leaves the reader with a clear closing thought or call to action—just like Ending X. Avoid two classic conclusion traps: drifting onto a brand-new off-topic complaint (Ending Y) or contradicting your own stance at the finish line (Ending Z). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards mirroring the lesson board while reading aloud; no response is required yet. Say: Your conclusion is the final handshake of your opinion piece: it must stay squarely in step with the opinion you argued from the start. A strong Grade 4 conclusion restates your stance in fresh words, pulls together the big takeaway from your reasons, and leaves the reader with a clear closing thought or call to action—just like Ending X. Avoid two classic conclusion traps: drifting onto a brand-new off-topic complaint (Ending Y) or contradicting your own stance at the finish line (Ending Z).",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-guided", title: "Conclude in step with your opinion: guided practice",
     skillId: S_ccssWriting4W1d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1d","steps"],
@@ -2994,10 +2593,8 @@ const activities: Activity[] = [
   }, [
     "Look at Candidate Endings X, Y, and Z in the Sunday Library Hours stimulus. Which ending stays aligned with the essay's opinion and reasons? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Candidate Endings X, Y, and Z in the Sunday Library Hours stimulus. Which ending stays aligned with the essay's opinion and reasons? Answer with a single key word, number, tap, or card choice.",
-    "Look at Candidate Endings X, Y, and Z in the Sunday Library Hours stimulus. Which ending stays aligned with the essay's opinion and reasons? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, look at Candidate Endings X, Y, and Z in the Sunday Library Hours stimulus. Which ending stays aligned with the essay's opinion and reasons? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-independent", title: "Conclude in step with your opinion: independent check",
     skillId: S_ccssWriting4W1d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1d"],
@@ -3008,10 +2605,8 @@ const activities: Activity[] = [
   }, [
     "Why does Ending Y ('Also, the park across the street needs smoother basketball courts and taller maple trees.') weaken the Sunday Library Hours opinion essay? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Ending Y ('Also, the park across the street needs smoother basketball courts and taller maple trees.') weaken the Sunday Library Hours opinion essay? Answer with a single key word, number, tap, or card choice.",
-    "Why does Ending Y ('Also, the park across the street needs smoother basketball courts and taller maple trees.') weaken the Sunday Library Hours opinion essay? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, why does Ending Y ('Also, the park across the street needs smoother basketball courts and taller maple trees.') weaken the Sunday Library Hours opinion essay? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-match", title: "Conclude in step with your opinion: sort and match",
     skillId: S_ccssWriting4W1d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1d"],
@@ -3027,10 +2622,8 @@ const activities: Activity[] = [
   }, [
     "Match each candidate conclusion for the Sunday Library Hours essay to the exact evaluation it deserves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each candidate conclusion for the Sunday Library Hours essay to the exact evaluation it deserves. Tap, slide, or name each matching pair.",
-    "Match each candidate conclusion for the Sunday Library Hours essay to the exact evaluation it deserves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, match each candidate conclusion for the Sunday Library Hours essay to the exact evaluation it deserves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-check", title: "Conclude in step with your opinion: formative check",
     skillId: S_ccssWriting4W1d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1d","rubric-cards"],
@@ -3041,10 +2634,8 @@ const activities: Activity[] = [
   }, [
     "A student ended an opinion essay arguing for later recess with the flat sentence: 'That is my essay, bye.' How should the student revise that ending for Grade 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student ended an opinion essay arguing for later recess with the flat sentence: 'That is my essay, bye.' How should the student revise that ending for Grade 4? Answer with a single key word, number, tap, or card choice.",
-    "A student ended an opinion essay arguing for later recess with the flat sentence: 'That is my essay, bye.' How should the student revise that ending for Grade 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, a student ended an opinion essay arguing for later recess with the flat sentence: 'That is my essay, bye.' How should the student revise that ending for Grade 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-reteach", title: "Conclude in step with your opinion: another way in",
     skillId: S_ccssWriting4W1d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-1d","steps"],
@@ -3053,10 +2644,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Bookend Check' whenever you draft an opinion conclusion. Place your introduction's stance next to your final paragraph like two matching bookends on a shelf. Ask three quick questions: (1) Do both bookends support the exact SAME side? (2) Did I avoid dropping a brand-new unrelated wish in the final lines? (3) Did I echo my big takeaway in fresh words rather than copying sentence one word-for-word or writing 'The end'? Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Bookend Check' whenever you draft an opinion conclusion. Place your introduction's stance next to your final paragraph like two matching bookends on a shelf. Ask three quick questions: (1) Do both bookends support the exact SAME side? (2) Did I avoid dropping a brand-new unrelated wish in the final lines? (3) Did I echo my big takeaway in fresh words rather than copying sentence one word-for-word or writing 'The end'? Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Bookend Check' whenever you draft an opinion conclusion. Place your introduction's stance next to your final paragraph like two matching bookends on a shelf. Ask three quick questions: (1) Do both bookends support the exact SAME side? (2) Did I avoid dropping a brand-new unrelated wish in the final lines? (3) Did I echo my big takeaway in fresh words rather than copying sentence one word-for-word or writing 'The end'? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Bookend Check' whenever you draft an opinion conclusion. Place your introduction's stance next to your final paragraph like two matching bookends on a shelf. Ask three quick questions: (1) Do both bookends support the exact SAME side? (2) Did I avoid dropping a brand-new unrelated wish in the final lines? (3) Did I echo my big takeaway in fresh words rather than copying sentence one word-for-word or writing 'The end'?",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-transfer", title: "Conclude in step with your opinion: school principal suggestion letter",
     skillId: S_ccssWriting4W1d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3068,10 +2657,8 @@ const activities: Activity[] = [
   }, [
     "You wrote an opinion letter arguing that fourth graders should rotate classroom library helper jobs each month so every student builds responsibility and learns shelf organization. Which closing sentence aligns best with your letter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You wrote an opinion letter arguing that fourth graders should rotate classroom library helper jobs each month so every student builds responsibility and learns shelf organization. Which closing sentence aligns best with your letter? Answer with a single key word, number, tap, or card choice.",
-    "You wrote an opinion letter arguing that fourth graders should rotate classroom library helper jobs each month so every student builds responsibility and learns shelf organization. Which closing sentence aligns best with your letter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, you wrote an opinion letter arguing that fourth graders should rotate classroom library helper jobs each month so every student builds responsibility and learns shelf organization. Which closing sentence aligns best with your letter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-1d-show", title: "Conclude in step with your opinion: show what you know",
     skillId: S_ccssWriting4W1d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-1d","rubric-cards","help-cards"],
@@ -3083,10 +2670,8 @@ const activities: Activity[] = [
   }, [
     "Read this drifting conclusion from an opinion essay arguing that the town should add crosswalk beacons near Oak Street School: 'In summary, bright flashing beacons will protect young walkers—plus our town pool really needs a taller diving board this summer.' Which revision brings the conclusion cleanly back in step with the opinion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this drifting conclusion from an opinion essay arguing that the town should add crosswalk beacons near Oak Street School: 'In summary, bright flashing beacons will protect young walkers—plus our town pool really needs a taller diving board this summer.' Which revision brings the conclusion cleanly back in step with the opinion? Answer with a single key word, number, tap, or card choice.",
-    "Read this drifting conclusion from an opinion essay arguing that the town should add crosswalk beacons near Oak Street School: 'In summary, bright flashing beacons will protect young walkers—plus our town pool really needs a taller diving board this summer.' Which revision brings the conclusion cleanly back in step with the opinion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opinion-alignment check strips (Opening Stance vs. Closing Statement) and conclusion revision cards on the desk, read this drifting conclusion from an opinion essay arguing that the town should add crosswalk beacons near Oak Street School: 'In summary, bright flashing beacons will protect young walkers—plus our town pool really needs a taller diving board this summer.' Which revision brings the conclusion cleanly back in step with the opinion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-instruction", title: "Structure information with sections and visuals: worked example",
     skillId: S_ccssWriting4W2a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2a","steps"],
@@ -3095,10 +2680,8 @@ const activities: Activity[] = [
   }, [
     "Strong Grade 4 informative writing does not dump facts into one giant wall of text—it introduces the topic clearly, sorts related facts into logical paragraphs and sections, and uses headings, diagrams, or captions whenever visuals help readers grasp how something works. In the Honeybee Hive notes, grouping the fanning-wings and water-evaporation facts under a heading like 'Built-In Air Conditioning' and the guard-bee and propolis facts under 'Defending the Colony' makes the whole report immediately clear, especially beside a labeled hive-airflow diagram. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong Grade 4 informative writing does not dump facts into one giant wall of text—it introduces the topic clearly, sorts related facts into logical paragraphs and sections, and uses headings, diagrams, or captions whenever visuals help readers grasp how something works. In the Honeybee Hive notes, grouping the fanning-wings and water-evaporation facts under a heading like 'Built-In Air Conditioning' and the guard-bee and propolis facts under 'Defending the Colony' makes the whole report immediately clear, especially beside a labeled hive-airflow diagram. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong Grade 4 informative writing does not dump facts into one giant wall of text—it introduces the topic clearly, sorts related facts into logical paragraphs and sections, and uses headings, diagrams, or captions whenever visuals help readers grasp how something works. In the Honeybee Hive notes, grouping the fanning-wings and water-evaporation facts under a heading like 'Built-In Air Conditioning' and the guard-bee and propolis facts under 'Defending the Colony' makes the whole report immediately clear, especially beside a labeled hive-airflow diagram. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Strong Grade 4 informative writing does not dump facts into one giant wall of text—it introduces the topic clearly, sorts related facts into logical paragraphs and sections, and uses headings, diagrams, or captions whenever visuals help readers grasp how something works. In the Honeybee Hive notes, grouping the fanning-wings and water-evaporation facts under a heading like 'Built-In Air Conditioning' and the guard-bee and propolis facts under 'Defending the Colony' makes the whole report immediately clear, especially beside a labeled hive-airflow diagram.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-guided", title: "Structure information with sections and visuals: guided practice",
     skillId: S_ccssWriting4W2a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2a","steps"],
@@ -3108,10 +2691,8 @@ const activities: Activity[] = [
   }, [
     "Look at the five unorganized Honeybee Hive facts. Which pair of section headings groups the related facts most logically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the five unorganized Honeybee Hive facts. Which pair of section headings groups the related facts most logically? Answer with a single key word, number, tap, or card choice.",
-    "Look at the five unorganized Honeybee Hive facts. Which pair of section headings groups the related facts most logically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, look at the five unorganized Honeybee Hive facts. Which pair of section headings groups the related facts most logically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-independent", title: "Structure information with sections and visuals: independent check",
     skillId: S_ccssWriting4W2a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2a"],
@@ -3122,10 +2703,8 @@ const activities: Activity[] = [
   }, [
     "Which visual addition would BEST aid reader comprehension inside the section 'Cooling the Hive on Hot Days'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which visual addition would BEST aid reader comprehension inside the section 'Cooling the Hive on Hot Days'? Answer with a single key word, number, tap, or card choice.",
-    "Which visual addition would BEST aid reader comprehension inside the section 'Cooling the Hive on Hot Days'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, which visual addition would BEST aid reader comprehension inside the section 'Cooling the Hive on Hot Days'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-match", title: "Structure information with sections and visuals: sort and match",
     skillId: S_ccssWriting4W2a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2a"],
@@ -3141,10 +2720,8 @@ const activities: Activity[] = [
   }, [
     "Match each informative fact or text feature to the exact section of the Honeybee Hive report where it belongs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each informative fact or text feature to the exact section of the Honeybee Hive report where it belongs. Tap, slide, or name each matching pair.",
-    "Match each informative fact or text feature to the exact section of the Honeybee Hive report where it belongs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, match each informative fact or text feature to the exact section of the Honeybee Hive report where it belongs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-check", title: "Structure information with sections and visuals: formative check",
     skillId: S_ccssWriting4W2a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2a","rubric-cards"],
@@ -3155,10 +2732,8 @@ const activities: Activity[] = [
   }, [
     "Which topic introduction opens the Honeybee Hive report most clearly for fourth-grade readers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which topic introduction opens the Honeybee Hive report most clearly for fourth-grade readers? Answer with a single key word, number, tap, or card choice.",
-    "Which topic introduction opens the Honeybee Hive report most clearly for fourth-grade readers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, which topic introduction opens the Honeybee Hive report most clearly for fourth-grade readers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-reteach", title: "Structure information with sections and visuals: another way in",
     skillId: S_ccssWriting4W2a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2a","steps"],
@@ -3167,10 +2742,8 @@ const activities: Activity[] = [
   }, [
     "Picture an informative report like a well-designed museum exhibit. At the doorway sits the Introduction telling visitors what the whole exhibit explains. Each room is a Section with a clear Heading sign overhead so readers know what topic lives inside that room. Finally, ask: 'Would a labeled diagram, chart, or captioned photo help a reader picture this faster than words alone?' Only add visuals that teach real information directly linked to that section. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture an informative report like a well-designed museum exhibit. At the doorway sits the Introduction telling visitors what the whole exhibit explains. Each room is a Section with a clear Heading sign overhead so readers know what topic lives inside that room. Finally, ask: 'Would a labeled diagram, chart, or captioned photo help a reader picture this faster than words alone?' Only add visuals that teach real information directly linked to that section. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture an informative report like a well-designed museum exhibit. At the doorway sits the Introduction telling visitors what the whole exhibit explains. Each room is a Section with a clear Heading sign overhead so readers know what topic lives inside that room. Finally, ask: 'Would a labeled diagram, chart, or captioned photo help a reader picture this faster than words alone?' Only add visuals that teach real information directly linked to that section. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture an informative report like a well-designed museum exhibit. At the doorway sits the Introduction telling visitors what the whole exhibit explains. Each room is a Section with a clear Heading sign overhead so readers know what topic lives inside that room. Finally, ask: 'Would a labeled diagram, chart, or captioned photo help a reader picture this faster than words alone?' Only add visuals that teach real information directly linked to that section.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-transfer", title: "Structure information with sections and visuals: science-fair informational tri-fold",
     skillId: S_ccssWriting4W2a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3182,10 +2755,8 @@ const activities: Activity[] = [
   }, [
     "You are organizing an informative board about how suspension bridges stay standing. You have facts about steel cables, concrete towers, and wind stability. Which structure and visual plan helps visitors understand the science best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are organizing an informative board about how suspension bridges stay standing. You have facts about steel cables, concrete towers, and wind stability. Which structure and visual plan helps visitors understand the science best? Answer with a single key word, number, tap, or card choice.",
-    "You are organizing an informative board about how suspension bridges stay standing. You have facts about steel cables, concrete towers, and wind stability. Which structure and visual plan helps visitors understand the science best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, you are organizing an informative board about how suspension bridges stay standing. You have facts about steel cables, concrete towers, and wind stability. Which structure and visual plan helps visitors understand the science best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2a-show", title: "Structure information with sections and visuals: show what you know",
     skillId: S_ccssWriting4W2a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2a","rubric-cards","help-cards"],
@@ -3197,10 +2768,8 @@ const activities: Activity[] = [
   }, [
     "A student is drafting an informative report about monarch butterfly migration with two sections: 'The Autumn Journey South' and 'Winter Shelters in Mountain Forests'. Which added visual and placement follows Grade 4 informative standards best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student is drafting an informative report about monarch butterfly migration with two sections: 'The Autumn Journey South' and 'Winter Shelters in Mountain Forests'. Which added visual and placement follows Grade 4 informative standards best? Answer with a single key word, number, tap, or card choice.",
-    "A student is drafting an informative report about monarch butterfly migration with two sections: 'The Autumn Journey South' and 'Winter Shelters in Mountain Forests'. Which added visual and placement follows Grade 4 informative standards best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-outline strips (Introduction, Section Headings, Grouped Facts, Visual/Caption Box) and bee-hive fact sorting cards on the desk, a student is drafting an informative report about monarch butterfly migration with two sections: 'The Autumn Journey South' and 'Winter Shelters in Mountain Forests'. Which added visual and placement follows Grade 4 informative standards best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-instruction", title: "Develop your topic from every angle: worked example",
     skillId: S_ccssWriting4W2b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2b","steps"],
@@ -3209,10 +2778,8 @@ const activities: Activity[] = [
   }, [
     "Strong fourth-grade informative paragraphs grow a topic from multiple angles instead of repeating one kind of sentence over and over. Look at the five support tools in the Sea Otter notes: facts give verifiable numbers (`25 percent of body weight`), definitions unlock key terms (`keystone species`), concrete details help readers visualize real behavior (`balances a flat stone on its chest`), quotations bring in an expert's exact voice (`Dr. Lena Cho notes...`), and examples point to a real place or event (`Monterey Bay`). Matching each type of support to the right paragraph makes your explanation rich and authoritative. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong fourth-grade informative paragraphs grow a topic from multiple angles instead of repeating one kind of sentence over and over. Look at the five support tools in the Sea Otter notes: facts give verifiable numbers (`25 percent of body weight`), definitions unlock key terms (`keystone species`), concrete details help readers visualize real behavior (`balances a flat stone on its chest`), quotations bring in an expert's exact voice (`Dr. Lena Cho notes...`), and examples point to a real place or event (`Monterey Bay`). Matching each type of support to the right paragraph makes your explanation rich and authoritative. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong fourth-grade informative paragraphs grow a topic from multiple angles instead of repeating one kind of sentence over and over. Look at the five support tools in the Sea Otter notes: facts give verifiable numbers (`25 percent of body weight`), definitions unlock key terms (`keystone species`), concrete details help readers visualize real behavior (`balances a flat stone on its chest`), quotations bring in an expert's exact voice (`Dr. Lena Cho notes...`), and examples point to a real place or event (`Monterey Bay`). Matching each type of support to the right paragraph makes your explanation rich and authoritative. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips mirroring the lesson board while reading aloud; no response is required yet. Say: Strong fourth-grade informative paragraphs grow a topic from multiple angles instead of repeating one kind of sentence over and over. Look at the five support tools in the Sea Otter notes: facts give verifiable numbers (`25 percent of body weight`), definitions unlock key terms (`keystone species`), concrete details help readers visualize real behavior (`balances a flat stone on its chest`), quotations bring in an expert's exact voice (`Dr. Lena Cho notes...`), and examples point to a real place or event (`Monterey Bay`). Matching each type of support to the right paragraph makes your explanation rich and authoritative.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-guided", title: "Develop your topic from every angle: guided practice",
     skillId: S_ccssWriting4W2b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2b","steps"],
@@ -3222,10 +2789,8 @@ const activities: Activity[] = [
   }, [
     "Look at the five Sea Otter research notes. A student is writing a paragraph explaining WHY scientists call sea otters a 'keystone species'. Which combination of three distinct support types develops that paragraph strongest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the five Sea Otter research notes. A student is writing a paragraph explaining WHY scientists call sea otters a 'keystone species'. Which combination of three distinct support types develops that paragraph strongest? Answer with a single key word, number, tap, or card choice.",
-    "Look at the five Sea Otter research notes. A student is writing a paragraph explaining WHY scientists call sea otters a 'keystone species'. Which combination of three distinct support types develops that paragraph strongest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, look at the five Sea Otter research notes. A student is writing a paragraph explaining WHY scientists call sea otters a 'keystone species'. Which combination of three distinct support types develops that paragraph strongest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-independent", title: "Develop your topic from every angle: independent check",
     skillId: S_ccssWriting4W2b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2b"],
@@ -3236,10 +2801,8 @@ const activities: Activity[] = [
   }, [
     "Which research note from the stimulus belongs in a separate section titled 'Clever Underwater Tool Use' rather than a section titled 'Protecting Kelp Forest Balance'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which research note from the stimulus belongs in a separate section titled 'Clever Underwater Tool Use' rather than a section titled 'Protecting Kelp Forest Balance'? Answer with a single key word, number, tap, or card choice.",
-    "Which research note from the stimulus belongs in a separate section titled 'Clever Underwater Tool Use' rather than a section titled 'Protecting Kelp Forest Balance'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, which research note from the stimulus belongs in a separate section titled 'Clever Underwater Tool Use' rather than a section titled 'Protecting Kelp Forest Balance'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-match", title: "Develop your topic from every angle: sort and match",
     skillId: S_ccssWriting4W2b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2b"],
@@ -3255,10 +2818,8 @@ const activities: Activity[] = [
   }, [
     "Match each sea-otter research note to the exact kind of informative development tool it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each sea-otter research note to the exact kind of informative development tool it represents. Tap, slide, or name each matching pair.",
-    "Match each sea-otter research note to the exact kind of informative development tool it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, match each sea-otter research note to the exact kind of informative development tool it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-check", title: "Develop your topic from every angle: formative check",
     skillId: S_ccssWriting4W2b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2b","rubric-cards"],
@@ -3269,10 +2830,8 @@ const activities: Activity[] = [
   }, [
     "Read this thin draft paragraph: 'Sea otters stay warm in cold Pacific water. The ocean is chilly. Their fur helps them stay warm.' Which revision develops the topic using at least two new types of concrete support (fact + concrete detail)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this thin draft paragraph: 'Sea otters stay warm in cold Pacific water. The ocean is chilly. Their fur helps them stay warm.' Which revision develops the topic using at least two new types of concrete support (fact + concrete detail)? Answer with a single key word, number, tap, or card choice.",
-    "Read this thin draft paragraph: 'Sea otters stay warm in cold Pacific water. The ocean is chilly. Their fur helps them stay warm.' Which revision develops the topic using at least two new types of concrete support (fact + concrete detail)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, read this thin draft paragraph: 'Sea otters stay warm in cold Pacific water. The ocean is chilly. Their fur helps them stay warm.' Which revision develops the topic using at least two new types of concrete support (fact + concrete detail)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-reteach", title: "Develop your topic from every angle: another way in",
     skillId: S_ccssWriting4W2b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2b","steps"],
@@ -3281,10 +2840,8 @@ const activities: Activity[] = [
   }, [
     "Think of building an informative paragraph like packing a balanced lunchbox—you do not pack five identical crackers! Aim to mix at least three kinds of informative support across your piece: (1) a clear Fact or number, (2) a Definition for any unfamiliar subject word, (3) a Concrete Detail showing what it looks or feels like, (4) a short Expert Quotation, or (5) a Real Example. Then double-check that every piece of support actually belongs under that paragraph's heading. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of building an informative paragraph like packing a balanced lunchbox—you do not pack five identical crackers! Aim to mix at least three kinds of informative support across your piece: (1) a clear Fact or number, (2) a Definition for any unfamiliar subject word, (3) a Concrete Detail showing what it looks or feels like, (4) a short Expert Quotation, or (5) a Real Example. Then double-check that every piece of support actually belongs under that paragraph's heading. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of building an informative paragraph like packing a balanced lunchbox—you do not pack five identical crackers! Aim to mix at least three kinds of informative support across your piece: (1) a clear Fact or number, (2) a Definition for any unfamiliar subject word, (3) a Concrete Detail showing what it looks or feels like, (4) a short Expert Quotation, or (5) a Real Example. Then double-check that every piece of support actually belongs under that paragraph's heading. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of building an informative paragraph like packing a balanced lunchbox—you do not pack five identical crackers! Aim to mix at least three kinds of informative support across your piece: (1) a clear Fact or number, (2) a Definition for any unfamiliar subject word, (3) a Concrete Detail showing what it looks or feels like, (4) a short Expert Quotation, or (5) a Real Example. Then double-check that every piece of support actually belongs under that paragraph's heading.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-transfer", title: "Develop your topic from every angle: class geology field guide",
     skillId: S_ccssWriting4W2b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3296,10 +2853,8 @@ const activities: Activity[] = [
   }, [
     "You are expanding a field-guide paragraph on igneous rocks that currently says only: 'Igneous rocks form from cooled melted rock.' Which added bundle develops the paragraph using a definition, a concrete detail, and a real example? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are expanding a field-guide paragraph on igneous rocks that currently says only: 'Igneous rocks form from cooled melted rock.' Which added bundle develops the paragraph using a definition, a concrete detail, and a real example? Answer with a single key word, number, tap, or card choice.",
-    "You are expanding a field-guide paragraph on igneous rocks that currently says only: 'Igneous rocks form from cooled melted rock.' Which added bundle develops the paragraph using a definition, a concrete detail, and a real example? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, you are expanding a field-guide paragraph on igneous rocks that currently says only: 'Igneous rocks form from cooled melted rock.' Which added bundle develops the paragraph using a definition, a concrete detail, and a real example? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2b-show", title: "Develop your topic from every angle: show what you know",
     skillId: S_ccssWriting4W2b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2b","rubric-cards","help-cards"],
@@ -3311,10 +2866,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate this paragraph from a fourth grader's informative essay on prairie dogs: 'Prairie dogs build branching underground burrows called towns. A burrow system is a network of tunnels with separate chambers for sleeping, nursing pups, and listening for predators. According to park naturalist Samuel Reyes, \"One alert bark from a sentry prairie dog sends an entire colony underground within moments.\" For example, visitors at Badlands National Park often watch sentries pop up from dirt mounds to scan the grass for hawks.' Which types of informative support appear together in this paragraph? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate this paragraph from a fourth grader's informative essay on prairie dogs: 'Prairie dogs build branching underground burrows called towns. A burrow system is a network of tunnels with separate chambers for sleeping, nursing pups, and listening for predators. According to park naturalist Samuel Reyes, \"One alert bark from a sentry prairie dog sends an entire colony underground within moments.\" For example, visitors at Badlands National Park often watch sentries pop up from dirt mounds to scan the grass for hawks.' Which types of informative support appear together in this paragraph? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate this paragraph from a fourth grader's informative essay on prairie dogs: 'Prairie dogs build branching underground burrows called towns. A burrow system is a network of tunnels with separate chambers for sleeping, nursing pups, and listening for predators. According to park naturalist Samuel Reyes, \"One alert bark from a sentry prairie dog sends an entire colony underground within moments.\" For example, visitors at Badlands National Park often watch sentries pop up from dirt mounds to scan the grass for hawks.' Which types of informative support appear together in this paragraph? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-type evidence deck (Fact, Definition, Concrete Detail, Quotation, Example) and sea-otter research note strips on the desk, evaluate this paragraph from a fourth grader's informative essay on prairie dogs: 'Prairie dogs build branching underground burrows called towns. A burrow system is a network of tunnels with separate chambers for sleeping, nursing pups, and listening for predators. According to park naturalist Samuel Reyes, \"One alert bark from a sentry prairie dog sends an entire colony underground within moments.\" For example, visitors at Badlands National Park often watch sentries pop up from dirt mounds to scan the grass for hawks.' Which types of informative support appear together in this paragraph? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-instruction", title: "Link facts so the thread shows: worked example",
     skillId: S_ccssWriting4W2c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2c","steps"],
@@ -3323,10 +2876,8 @@ const activities: Activity[] = [
   }, [
     "Even when every fact in an informative paragraph is accurate, jumping from sentence to sentence with zero linking words makes readers work too hard to see the thread. Linking words and phrases (`another`, `also`, `for example`, `because`, `in contrast`) act like handoffs between facts inside the same category. Notice how inserting `Because` connects the weight of ice to downhill movement, `In contrast` highlights how rivers carve V-shapes differently from U-shaped glaciers, and `For example` signals that Yosemite Valley illustrates the previous claim. Follow the worked example step by step; replay or pause any part before continuing.",
     "Even when every fact in an informative paragraph is accurate, jumping from sentence to sentence with zero linking words makes readers work too hard to see the thread. Linking words and phrases (`another`, `also`, `for example`, `because`, `in contrast`) act like handoffs between facts inside the same category. Notice how inserting `Because` connects the weight of ice to downhill movement, `In contrast` highlights how rivers carve V-shapes differently from U-shaped glaciers, and `For example` signals that Yosemite Valley illustrates the previous claim. Listen or read along; use a key word, tap, or card when ready.",
-    "Even when every fact in an informative paragraph is accurate, jumping from sentence to sentence with zero linking words makes readers work too hard to see the thread. Linking words and phrases (`another`, `also`, `for example`, `because`, `in contrast`) act like handoffs between facts inside the same category. Notice how inserting `Because` connects the weight of ice to downhill movement, `In contrast` highlights how rivers carve V-shapes differently from U-shaped glaciers, and `For example` signals that Yosemite Valley illustrates the previous claim. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards mirroring the lesson board while reading aloud; no response is required yet. Say: Even when every fact in an informative paragraph is accurate, jumping from sentence to sentence with zero linking words makes readers work too hard to see the thread. Linking words and phrases (`another`, `also`, `for example`, `because`, `in contrast`) act like handoffs between facts inside the same category. Notice how inserting `Because` connects the weight of ice to downhill movement, `In contrast` highlights how rivers carve V-shapes differently from U-shaped glaciers, and `For example` signals that Yosemite Valley illustrates the previous claim.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-guided", title: "Link facts so the thread shows: guided practice",
     skillId: S_ccssWriting4W2c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2c","steps"],
@@ -3336,10 +2887,8 @@ const activities: Activity[] = [
   }, [
     "Look at these two consecutive facts in the Glacier draft: 'It carves wide U-shaped valleys over thousands of years. ____, narrow mountain rivers usually slice V-shaped canyons.' Which linking phrase signals the difference between glaciers and rivers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at these two consecutive facts in the Glacier draft: 'It carves wide U-shaped valleys over thousands of years. ____, narrow mountain rivers usually slice V-shaped canyons.' Which linking phrase signals the difference between glaciers and rivers? Answer with a single key word, number, tap, or card choice.",
-    "Look at these two consecutive facts in the Glacier draft: 'It carves wide U-shaped valleys over thousands of years. ____, narrow mountain rivers usually slice V-shaped canyons.' Which linking phrase signals the difference between glaciers and rivers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, look at these two consecutive facts in the Glacier draft: 'It carves wide U-shaped valleys over thousands of years. ____, narrow mountain rivers usually slice V-shaped canyons.' Which linking phrase signals the difference between glaciers and rivers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-independent", title: "Link facts so the thread shows: independent check",
     skillId: S_ccssWriting4W2c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2c"],
@@ -3350,10 +2899,8 @@ const activities: Activity[] = [
   }, [
     "Now link the final two ideas in the Glacier draft: 'Moving glaciers polish steep granite walls as they slide downhill. ____, Yosemite Valley in California displays smooth curved cliffs carved by ancient ice.' Which connector fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now link the final two ideas in the Glacier draft: 'Moving glaciers polish steep granite walls as they slide downhill. ____, Yosemite Valley in California displays smooth curved cliffs carved by ancient ice.' Which connector fits best? Answer with a single key word, number, tap, or card choice.",
-    "Now link the final two ideas in the Glacier draft: 'Moving glaciers polish steep granite walls as they slide downhill. ____, Yosemite Valley in California displays smooth curved cliffs carved by ancient ice.' Which connector fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, now link the final two ideas in the Glacier draft: 'Moving glaciers polish steep granite walls as they slide downhill. ____, Yosemite Valley in California displays smooth curved cliffs carved by ancient ice.' Which connector fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-match", title: "Link facts so the thread shows: sort and match",
     skillId: S_ccssWriting4W2c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2c"],
@@ -3369,10 +2916,8 @@ const activities: Activity[] = [
   }, [
     "Match each informative linking word or phrase to the exact relationship it signals between facts. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each informative linking word or phrase to the exact relationship it signals between facts. Tap, slide, or name each matching pair.",
-    "Match each informative linking word or phrase to the exact relationship it signals between facts. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, match each informative linking word or phrase to the exact relationship it signals between facts. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-check", title: "Link facts so the thread shows: formative check",
     skillId: S_ccssWriting4W2c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2c","rubric-cards"],
@@ -3383,10 +2928,8 @@ const activities: Activity[] = [
   }, [
     "Which revised pair of sentences links a cause and effect accurately using the glacier notes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revised pair of sentences links a cause and effect accurately using the glacier notes? Answer with a single key word, number, tap, or card choice.",
-    "Which revised pair of sentences links a cause and effect accurately using the glacier notes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, which revised pair of sentences links a cause and effect accurately using the glacier notes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-reteach", title: "Link facts so the thread shows: another way in",
     skillId: S_ccssWriting4W2c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2c","steps"],
@@ -3395,10 +2938,8 @@ const activities: Activity[] = [
   }, [
     "Read two neighboring facts aloud and ask, 'How is Fact 2 related to Fact 1?' Think of four quick bridges: (1) Stacking a similar detail? Use `also` or `another`. (2) Giving a real case of what you just said? Use `for example`. (3) Explaining WHY Fact 1 happens? Use `because` or `as a result`. (4) Showing how two things differ? Use `in contrast` or `however`. Picking the bridge that fits the real relationship keeps your explanation crystal clear. Follow the worked example step by step; replay or pause any part before continuing.",
     "Read two neighboring facts aloud and ask, 'How is Fact 2 related to Fact 1?' Think of four quick bridges: (1) Stacking a similar detail? Use `also` or `another`. (2) Giving a real case of what you just said? Use `for example`. (3) Explaining WHY Fact 1 happens? Use `because` or `as a result`. (4) Showing how two things differ? Use `in contrast` or `however`. Picking the bridge that fits the real relationship keeps your explanation crystal clear. Listen or read along; use a key word, tap, or card when ready.",
-    "Read two neighboring facts aloud and ask, 'How is Fact 2 related to Fact 1?' Think of four quick bridges: (1) Stacking a similar detail? Use `also` or `another`. (2) Giving a real case of what you just said? Use `for example`. (3) Explaining WHY Fact 1 happens? Use `because` or `as a result`. (4) Showing how two things differ? Use `in contrast` or `however`. Picking the bridge that fits the real relationship keeps your explanation crystal clear. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards mirroring the lesson board while reading aloud; no response is required yet. Say: Read two neighboring facts aloud and ask, 'How is Fact 2 related to Fact 1?' Think of four quick bridges: (1) Stacking a similar detail? Use `also` or `another`. (2) Giving a real case of what you just said? Use `for example`. (3) Explaining WHY Fact 1 happens? Use `because` or `as a result`. (4) Showing how two things differ? Use `in contrast` or `however`. Picking the bridge that fits the real relationship keeps your explanation crystal clear.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-transfer", title: "Link facts so the thread shows: class weather-patterns booklet",
     skillId: S_ccssWriting4W2c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3410,10 +2951,8 @@ const activities: Activity[] = [
   }, [
     "You are editing an informational paragraph about cloud types: 'Cumulus clouds look puffy like cotton balls and usually signal fair weather. ____, flat gray stratus clouds stretch across the sky like a blanket and often bring light drizzle. ____ clue of approaching storms is a towering dark cumulonimbus cloud.' Which pair of connectors completes both blanks accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are editing an informational paragraph about cloud types: 'Cumulus clouds look puffy like cotton balls and usually signal fair weather. ____, flat gray stratus clouds stretch across the sky like a blanket and often bring light drizzle. ____ clue of approaching storms is a towering dark cumulonimbus cloud.' Which pair of connectors completes both blanks accurately? Answer with a single key word, number, tap, or card choice.",
-    "You are editing an informational paragraph about cloud types: 'Cumulus clouds look puffy like cotton balls and usually signal fair weather. ____, flat gray stratus clouds stretch across the sky like a blanket and often bring light drizzle. ____ clue of approaching storms is a towering dark cumulonimbus cloud.' Which pair of connectors completes both blanks accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, you are editing an informational paragraph about cloud types: 'Cumulus clouds look puffy like cotton balls and usually signal fair weather. ____, flat gray stratus clouds stretch across the sky like a blanket and often bring light drizzle. ____ clue of approaching storms is a towering dark cumulonimbus cloud.' Which pair of connectors completes both blanks accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2c-show", title: "Link facts so the thread shows: show what you know",
     skillId: S_ccssWriting4W2c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2c","rubric-cards","help-cards"],
@@ -3425,10 +2964,8 @@ const activities: Activity[] = [
   }, [
     "Read this unlinked paragraph about desert cacti: 'Saguaro cacti store rainwater inside pleated green stems. The ribs expand like an accordion after a rainstorm. Shallow roots spread wide just under the soil to soak up light showers. Waxy outer skin slows water evaporation.' Which revised version weaves the facts together with accurate, varied informative connectors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this unlinked paragraph about desert cacti: 'Saguaro cacti store rainwater inside pleated green stems. The ribs expand like an accordion after a rainstorm. Shallow roots spread wide just under the soil to soak up light showers. Waxy outer skin slows water evaporation.' Which revised version weaves the facts together with accurate, varied informative connectors? Answer with a single key word, number, tap, or card choice.",
-    "Read this unlinked paragraph about desert cacti: 'Saguaro cacti store rainwater inside pleated green stems. The ribs expand like an accordion after a rainstorm. Shallow roots spread wide just under the soil to soak up light showers. Waxy outer skin slows water evaporation.' Which revised version weaves the facts together with accurate, varied informative connectors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful informative-linking bridge strips (Addition: `another`, `also`; Example: `for example`; Cause: `because`, `therefore`; Contrast: `in contrast`) and glacier fact cards on the desk, read this unlinked paragraph about desert cacti: 'Saguaro cacti store rainwater inside pleated green stems. The ribs expand like an accordion after a rainstorm. Shallow roots spread wide just under the soil to soak up light showers. Waxy outer skin slows water evaporation.' Which revised version weaves the facts together with accurate, varied informative connectors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-instruction", title: "Teach with the subject's own words: worked example",
     skillId: S_ccssWriting4W2d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2d","steps"],
@@ -3437,10 +2974,8 @@ const activities: Activity[] = [
   }, [
     "Informative authors teach readers with the subject's own exact vocabulary—not fuzzy everyday stand-ins. Look at the loose draft about hydroelectric dams: instead of 'a big pool of water', engineers call that stored water a `reservoir`; instead of 'a giant spinning wheel', say `turbine`; instead of 'a special machine that makes electricity', say `generator`; and instead of 'wires that let electricity pass easily' and 'rubber covers', use `conductors` and `insulators`. Pair a brand-new domain word with a quick built-in clue so every fourth grader learns the real term effortlessly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Informative authors teach readers with the subject's own exact vocabulary—not fuzzy everyday stand-ins. Look at the loose draft about hydroelectric dams: instead of 'a big pool of water', engineers call that stored water a `reservoir`; instead of 'a giant spinning wheel', say `turbine`; instead of 'a special machine that makes electricity', say `generator`; and instead of 'wires that let electricity pass easily' and 'rubber covers', use `conductors` and `insulators`. Pair a brand-new domain word with a quick built-in clue so every fourth grader learns the real term effortlessly. Listen or read along; use a key word, tap, or card when ready.",
-    "Informative authors teach readers with the subject's own exact vocabulary—not fuzzy everyday stand-ins. Look at the loose draft about hydroelectric dams: instead of 'a big pool of water', engineers call that stored water a `reservoir`; instead of 'a giant spinning wheel', say `turbine`; instead of 'a special machine that makes electricity', say `generator`; and instead of 'wires that let electricity pass easily' and 'rubber covers', use `conductors` and `insulators`. Pair a brand-new domain word with a quick built-in clue so every fourth grader learns the real term effortlessly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip mirroring the lesson board while reading aloud; no response is required yet. Say: Informative authors teach readers with the subject's own exact vocabulary—not fuzzy everyday stand-ins. Look at the loose draft about hydroelectric dams: instead of 'a big pool of water', engineers call that stored water a `reservoir`; instead of 'a giant spinning wheel', say `turbine`; instead of 'a special machine that makes electricity', say `generator`; and instead of 'wires that let electricity pass easily' and 'rubber covers', use `conductors` and `insulators`. Pair a brand-new domain word with a quick built-in clue so every fourth grader learns the real term effortlessly.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-guided", title: "Teach with the subject's own words: guided practice",
     skillId: S_ccssWriting4W2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2d","steps"],
@@ -3450,10 +2985,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 1 and Sentence 2 in the Hydroelectric Dam draft. Which pair of domain-specific terms accurately replaces 'a big pool of water' and 'a giant spinning wheel'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 1 and Sentence 2 in the Hydroelectric Dam draft. Which pair of domain-specific terms accurately replaces 'a big pool of water' and 'a giant spinning wheel'? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 1 and Sentence 2 in the Hydroelectric Dam draft. Which pair of domain-specific terms accurately replaces 'a big pool of water' and 'a giant spinning wheel'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, look at Sentence 1 and Sentence 2 in the Hydroelectric Dam draft. Which pair of domain-specific terms accurately replaces 'a big pool of water' and 'a giant spinning wheel'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-independent", title: "Teach with the subject's own words: independent check",
     skillId: S_ccssWriting4W2d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2d"],
@@ -3464,10 +2997,8 @@ const activities: Activity[] = [
   }, [
     "In Sentence 4 ('Metal wires that let electricity pass easily carry the power to homes, while rubber covers block shocks.'), which revision replaces the loose descriptions with accurate fourth-grade science vocabulary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In Sentence 4 ('Metal wires that let electricity pass easily carry the power to homes, while rubber covers block shocks.'), which revision replaces the loose descriptions with accurate fourth-grade science vocabulary? Answer with a single key word, number, tap, or card choice.",
-    "In Sentence 4 ('Metal wires that let electricity pass easily carry the power to homes, while rubber covers block shocks.'), which revision replaces the loose descriptions with accurate fourth-grade science vocabulary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, in Sentence 4 ('Metal wires that let electricity pass easily carry the power to homes, while rubber covers block shocks.'), which revision replaces the loose descriptions with accurate fourth-grade science vocabulary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-match", title: "Teach with the subject's own words: sort and match",
     skillId: S_ccssWriting4W2d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2d"],
@@ -3483,10 +3014,8 @@ const activities: Activity[] = [
   }, [
     "Match each loose everyday phrase to the precise Grade 4 domain-specific term that replaces it accurately. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each loose everyday phrase to the precise Grade 4 domain-specific term that replaces it accurately. Tap, slide, or name each matching pair.",
-    "Match each loose everyday phrase to the precise Grade 4 domain-specific term that replaces it accurately. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, match each loose everyday phrase to the precise Grade 4 domain-specific term that replaces it accurately. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-check", title: "Teach with the subject's own words: formative check",
     skillId: S_ccssWriting4W2d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2d","rubric-cards"],
@@ -3497,10 +3026,8 @@ const activities: Activity[] = [
   }, [
     "Which revised version of Sentence 3 ('That wheel turns a special machine that makes electricity.') uses accurate subject vocabulary AND explains how the process works cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revised version of Sentence 3 ('That wheel turns a special machine that makes electricity.') uses accurate subject vocabulary AND explains how the process works cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Which revised version of Sentence 3 ('That wheel turns a special machine that makes electricity.') uses accurate subject vocabulary AND explains how the process works cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, which revised version of Sentence 3 ('That wheel turns a special machine that makes electricity.') uses accurate subject vocabulary AND explains how the process works cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-reteach", title: "Teach with the subject's own words: another way in",
     skillId: S_ccssWriting4W2d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-2d","steps"],
@@ -3509,10 +3036,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you finish a first informative draft, do a 'Scientist/Historian Word Upgrade'. Circle any everyday filler like `big pool`, `spinning thing`, `dirt washing away`, or `special machine`. Open your class glossary or source notes and ask: 'What exact word do real scientists, engineers, or historians call this?' Swap in that precise domain term—like `reservoir`, `turbine`, `erosion`, or `conductor`—and make sure the sentence uses the term accurately rather than dropping in a fancy word that means something else. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you finish a first informative draft, do a 'Scientist/Historian Word Upgrade'. Circle any everyday filler like `big pool`, `spinning thing`, `dirt washing away`, or `special machine`. Open your class glossary or source notes and ask: 'What exact word do real scientists, engineers, or historians call this?' Swap in that precise domain term—like `reservoir`, `turbine`, `erosion`, or `conductor`—and make sure the sentence uses the term accurately rather than dropping in a fancy word that means something else. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you finish a first informative draft, do a 'Scientist/Historian Word Upgrade'. Circle any everyday filler like `big pool`, `spinning thing`, `dirt washing away`, or `special machine`. Open your class glossary or source notes and ask: 'What exact word do real scientists, engineers, or historians call this?' Swap in that precise domain term—like `reservoir`, `turbine`, `erosion`, or `conductor`—and make sure the sentence uses the term accurately rather than dropping in a fancy word that means something else. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you finish a first informative draft, do a 'Scientist/Historian Word Upgrade'. Circle any everyday filler like `big pool`, `spinning thing`, `dirt washing away`, or `special machine`. Open your class glossary or source notes and ask: 'What exact word do real scientists, engineers, or historians call this?' Swap in that precise domain term—like `reservoir`, `turbine`, `erosion`, or `conductor`—and make sure the sentence uses the term accurately rather than dropping in a fancy word that means something else.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-transfer", title: "Teach with the subject's own words: watershed diorama placard",
     skillId: S_ccssWriting4W2d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3524,10 +3049,8 @@ const activities: Activity[] = [
   }, [
     "You are revising a diorama label that currently says: 'Rain falls on the hills and washes tiny dirt pieces into the creek, which makes the mud pile up at the mouth of the river.' Which revision upgrades the explanation with precise Earth-science vocabulary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are revising a diorama label that currently says: 'Rain falls on the hills and washes tiny dirt pieces into the creek, which makes the mud pile up at the mouth of the river.' Which revision upgrades the explanation with precise Earth-science vocabulary? Answer with a single key word, number, tap, or card choice.",
-    "You are revising a diorama label that currently says: 'Rain falls on the hills and washes tiny dirt pieces into the creek, which makes the mud pile up at the mouth of the river.' Which revision upgrades the explanation with precise Earth-science vocabulary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, you are revising a diorama label that currently says: 'Rain falls on the hills and washes tiny dirt pieces into the creek, which makes the mud pile up at the mouth of the river.' Which revision upgrades the explanation with precise Earth-science vocabulary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-2d-show", title: "Teach with the subject's own words: show what you know",
     skillId: S_ccssWriting4W2d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-2d","rubric-cards","help-cards"],
@@ -3539,10 +3062,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student explanations of the water cycle's cloud-forming step. Which explanation uses precise Grade 4 subject-area vocabulary accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student explanations of the water cycle's cloud-forming step. Which explanation uses precise Grade 4 subject-area vocabulary accurately? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student explanations of the water cycle's cloud-forming step. Which explanation uses precise Grade 4 subject-area vocabulary accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful domain-vocabulary swap cards (Everyday Phrase → Subject-Area Term) and a hydroelectric-dam labeled glossary strip on the desk, compare three student explanations of the water cycle's cloud-forming step. Which explanation uses precise Grade 4 subject-area vocabulary accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-instruction", title: "Tell a developed story with technique: worked example",
     skillId: S_ccssWriting4W3, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3","steps"],
@@ -3551,10 +3072,8 @@ const activities: Activity[] = [
   }, [
     "A developed Grade 4 narrative brings five craft techniques together into one seamless story. Read 'The Lantern on Cedar Pier' to see all five working as a team: Sentence 1 orients the reader to setting, characters, and mission; Sentence 2 adds sharp sensory details (`creaking planks`, `icy mist`); Sentence 3 uses dialogue and physical reaction (`squinting as rain stung his cheeks`); Sentence 4 guides time with a smooth transition (`Moments later`) and concrete action; and Sentence 5 lands an ending that grows naturally from what the narrator actually accomplished. Follow the worked example step by step; replay or pause any part before continuing.",
     "A developed Grade 4 narrative brings five craft techniques together into one seamless story. Read 'The Lantern on Cedar Pier' to see all five working as a team: Sentence 1 orients the reader to setting, characters, and mission; Sentence 2 adds sharp sensory details (`creaking planks`, `icy mist`); Sentence 3 uses dialogue and physical reaction (`squinting as rain stung his cheeks`); Sentence 4 guides time with a smooth transition (`Moments later`) and concrete action; and Sentence 5 lands an ending that grows naturally from what the narrator actually accomplished. Listen or read along; use a key word, tap, or card when ready.",
-    "A developed Grade 4 narrative brings five craft techniques together into one seamless story. Read 'The Lantern on Cedar Pier' to see all five working as a team: Sentence 1 orients the reader to setting, characters, and mission; Sentence 2 adds sharp sensory details (`creaking planks`, `icy mist`); Sentence 3 uses dialogue and physical reaction (`squinting as rain stung his cheeks`); Sentence 4 guides time with a smooth transition (`Moments later`) and concrete action; and Sentence 5 lands an ending that grows naturally from what the narrator actually accomplished. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips mirroring the lesson board while reading aloud; no response is required yet. Say: A developed Grade 4 narrative brings five craft techniques together into one seamless story. Read 'The Lantern on Cedar Pier' to see all five working as a team: Sentence 1 orients the reader to setting, characters, and mission; Sentence 2 adds sharp sensory details (`creaking planks`, `icy mist`); Sentence 3 uses dialogue and physical reaction (`squinting as rain stung his cheeks`); Sentence 4 guides time with a smooth transition (`Moments later`) and concrete action; and Sentence 5 lands an ending that grows naturally from what the narrator actually accomplished.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-guided", title: "Tell a developed story with technique: guided practice",
     skillId: S_ccssWriting4W3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3","steps"],
@@ -3564,10 +3083,8 @@ const activities: Activity[] = [
   }, [
     "Look across all five sentences of 'The Lantern on Cedar Pier'. Which statement accurately explains how the narrative techniques work together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look across all five sentences of 'The Lantern on Cedar Pier'. Which statement accurately explains how the narrative techniques work together? Answer with a single key word, number, tap, or card choice.",
-    "Look across all five sentences of 'The Lantern on Cedar Pier'. Which statement accurately explains how the narrative techniques work together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, look across all five sentences of 'The Lantern on Cedar Pier'. Which statement accurately explains how the narrative techniques work together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-independent", title: "Tell a developed story with technique: independent check",
     skillId: S_ccssWriting4W3, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3"],
@@ -3578,10 +3095,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a student replaces Sentences 2–4 of 'The Lantern on Cedar Pier' with: 'It was windy. Then we tied the boat. It was hard.' Which narrative elements would the story lose immediately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a student replaces Sentences 2–4 of 'The Lantern on Cedar Pier' with: 'It was windy. Then we tied the boat. It was hard.' Which narrative elements would the story lose immediately? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a student replaces Sentences 2–4 of 'The Lantern on Cedar Pier' with: 'It was windy. Then we tied the boat. It was hard.' Which narrative elements would the story lose immediately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, suppose a student replaces Sentences 2–4 of 'The Lantern on Cedar Pier' with: 'It was windy. Then we tied the boat. It was hard.' Which narrative elements would the story lose immediately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-match", title: "Tell a developed story with technique: sort and match",
     skillId: S_ccssWriting4W3, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3"],
@@ -3597,10 +3112,8 @@ const activities: Activity[] = [
   }, [
     "Match each line from 'The Lantern on Cedar Pier' to the exact narrative craft element it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each line from 'The Lantern on Cedar Pier' to the exact narrative craft element it demonstrates. Tap, slide, or name each matching pair.",
-    "Match each line from 'The Lantern on Cedar Pier' to the exact narrative craft element it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, match each line from 'The Lantern on Cedar Pier' to the exact narrative craft element it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-check", title: "Tell a developed story with technique: formative check",
     skillId: S_ccssWriting4W3, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3","rubric-cards"],
@@ -3611,10 +3124,8 @@ const activities: Activity[] = [
   }, [
     "Which short narrative excerpt keeps orientation, dialogue, sensory detail, transition variety, and a fitting conclusion working coherently together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short narrative excerpt keeps orientation, dialogue, sensory detail, transition variety, and a fitting conclusion working coherently together? Answer with a single key word, number, tap, or card choice.",
-    "Which short narrative excerpt keeps orientation, dialogue, sensory detail, transition variety, and a fitting conclusion working coherently together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, which short narrative excerpt keeps orientation, dialogue, sensory detail, transition variety, and a fitting conclusion working coherently together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-reteach", title: "Tell a developed story with technique: another way in",
     skillId: S_ccssWriting4W3, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3","steps"],
@@ -3623,10 +3134,8 @@ const activities: Activity[] = [
   }, [
     "Think of a Grade 4 story as a complete movie scene rather than a shopping list of events. Before the camera rolls, orient viewers so they know WHO is there, WHERE they are, and WHAT matters right now. During the main scene, slow down at the key turning point—let characters speak, react with body language, and notice sights, sounds, and textures while guiding time smoothly with varied transitions. Finally, roll the credits with an ending earned by what just happened, showing what changed or what the character realized. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a Grade 4 story as a complete movie scene rather than a shopping list of events. Before the camera rolls, orient viewers so they know WHO is there, WHERE they are, and WHAT matters right now. During the main scene, slow down at the key turning point—let characters speak, react with body language, and notice sights, sounds, and textures while guiding time smoothly with varied transitions. Finally, roll the credits with an ending earned by what just happened, showing what changed or what the character realized. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a Grade 4 story as a complete movie scene rather than a shopping list of events. Before the camera rolls, orient viewers so they know WHO is there, WHERE they are, and WHAT matters right now. During the main scene, slow down at the key turning point—let characters speak, react with body language, and notice sights, sounds, and textures while guiding time smoothly with varied transitions. Finally, roll the credits with an ending earned by what just happened, showing what changed or what the character realized. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a Grade 4 story as a complete movie scene rather than a shopping list of events. Before the camera rolls, orient viewers so they know WHO is there, WHERE they are, and WHAT matters right now. During the main scene, slow down at the key turning point—let characters speak, react with body language, and notice sights, sounds, and textures while guiding time smoothly with varied transitions. Finally, roll the credits with an ending earned by what just happened, showing what changed or what the character realized.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-transfer", title: "Tell a developed story with technique: class literary magazine submission",
     skillId: S_ccssWriting4W3, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3638,10 +3147,8 @@ const activities: Activity[] = [
   }, [
     "You are peer-reviewing a classmate's story about rescuing a lost terrier during a neighborhood parade. The story has a clear opening and exciting sensory details of marching drums, but it skips straight from spotting the dog to 'Everyone cheered, the end' without showing how the narrator caught the dog or reacted. What is the strongest revision advice? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are peer-reviewing a classmate's story about rescuing a lost terrier during a neighborhood parade. The story has a clear opening and exciting sensory details of marching drums, but it skips straight from spotting the dog to 'Everyone cheered, the end' without showing how the narrator caught the dog or reacted. What is the strongest revision advice? Answer with a single key word, number, tap, or card choice.",
-    "You are peer-reviewing a classmate's story about rescuing a lost terrier during a neighborhood parade. The story has a clear opening and exciting sensory details of marching drums, but it skips straight from spotting the dog to 'Everyone cheered, the end' without showing how the narrator caught the dog or reacted. What is the strongest revision advice? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, you are peer-reviewing a classmate's story about rescuing a lost terrier during a neighborhood parade. The story has a clear opening and exciting sensory details of marching drums, but it skips straight from spotting the dog to 'Everyone cheered, the end' without showing how the narrator caught the dog or reacted. What is the strongest revision advice? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3-show", title: "Tell a developed story with technique: show what you know",
     skillId: S_ccssWriting4W3, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3","rubric-cards","help-cards"],
@@ -3653,10 +3160,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student openings-to-endings sketches for a narrative about baking a surprise birthday pie that almost burns. Which sketch demonstrates cohesive Grade 4 narrative technique? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student openings-to-endings sketches for a narrative about baking a surprise birthday pie that almost burns. Which sketch demonstrates cohesive Grade 4 narrative technique? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student openings-to-endings sketches for a narrative about baking a surprise birthday pie that almost burns. Which sketch demonstrates cohesive Grade 4 narrative technique? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-part narrative craft checklist (Orientation, Dialogue & Reaction, Varied Transitions, Sensory Details, Logical Ending) and story-revision strips on the desk, compare three student openings-to-endings sketches for a narrative about baking a surprise birthday pie that almost burns. Which sketch demonstrates cohesive Grade 4 narrative technique? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-instruction", title: "Orient your reader before the action: worked example",
     skillId: S_ccssWriting4W3a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3a","steps"],
@@ -3665,10 +3170,8 @@ const activities: Activity[] = [
   }, [
     "A strong narrative opening orients the reader BEFORE the action races ahead—it smoothly introduces the narrator or main characters, grounds the setting, and establishes the situation so the next events unfold naturally. Never drop readers into confusion ('He couldn't find it so we ran over there') where nobody knows who 'he' is or what 'it' is! In Maya's story, naming the busy train station, Abuelo Tomás, and the missing pocket watch right away lets every clue hunt afterward click into natural sequence. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong narrative opening orients the reader BEFORE the action races ahead—it smoothly introduces the narrator or main characters, grounds the setting, and establishes the situation so the next events unfold naturally. Never drop readers into confusion ('He couldn't find it so we ran over there') where nobody knows who 'he' is or what 'it' is! In Maya's story, naming the busy train station, Abuelo Tomás, and the missing pocket watch right away lets every clue hunt afterward click into natural sequence. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong narrative opening orients the reader BEFORE the action races ahead—it smoothly introduces the narrator or main characters, grounds the setting, and establishes the situation so the next events unfold naturally. Never drop readers into confusion ('He couldn't find it so we ran over there') where nobody knows who 'he' is or what 'it' is! In Maya's story, naming the busy train station, Abuelo Tomás, and the missing pocket watch right away lets every clue hunt afterward click into natural sequence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles mirroring the lesson board while reading aloud; no response is required yet. Say: A strong narrative opening orients the reader BEFORE the action races ahead—it smoothly introduces the narrator or main characters, grounds the setting, and establishes the situation so the next events unfold naturally. Never drop readers into confusion ('He couldn't find it so we ran over there') where nobody knows who 'he' is or what 'it' is! In Maya's story, naming the busy train station, Abuelo Tomás, and the missing pocket watch right away lets every clue hunt afterward click into natural sequence.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-guided", title: "Orient your reader before the action: guided practice",
     skillId: S_ccssWriting4W3a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3a","steps"],
@@ -3678,10 +3181,8 @@ const activities: Activity[] = [
   }, [
     "Using the 'Missing Brass Pocket Watch' planning cards, which opening paragraph orients the reader most clearly before the search begins? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 'Missing Brass Pocket Watch' planning cards, which opening paragraph orients the reader most clearly before the search begins? Answer with a single key word, number, tap, or card choice.",
-    "Using the 'Missing Brass Pocket Watch' planning cards, which opening paragraph orients the reader most clearly before the search begins? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, using the 'Missing Brass Pocket Watch' planning cards, which opening paragraph orients the reader most clearly before the search begins? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-independent", title: "Orient your reader before the action: independent check",
     skillId: S_ccssWriting4W3a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3a"],
@@ -3692,10 +3193,8 @@ const activities: Activity[] = [
   }, [
     "Look at these four drafted events for Maya's story—they are currently scrambled out of natural order: (W) Maya spots the brass chain glinting beside the luggage cart. (X) Abuelo discovers his watch is missing at the platform gate. (Y) Maya and Abuelo walk back to check the wooden waiting bench first. (Z) With the bench empty, they ask the ticket clerk whether anyone turned in a watch. Which sequence unfolds naturally from the opening? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at these four drafted events for Maya's story—they are currently scrambled out of natural order: (W) Maya spots the brass chain glinting beside the luggage cart. (X) Abuelo discovers his watch is missing at the platform gate. (Y) Maya and Abuelo walk back to check the wooden waiting bench first. (Z) With the bench empty, they ask the ticket clerk whether anyone turned in a watch. Which sequence unfolds naturally from the opening? Answer with a single key word, number, tap, or card choice.",
-    "Look at these four drafted events for Maya's story—they are currently scrambled out of natural order: (W) Maya spots the brass chain glinting beside the luggage cart. (X) Abuelo discovers his watch is missing at the platform gate. (Y) Maya and Abuelo walk back to check the wooden waiting bench first. (Z) With the bench empty, they ask the ticket clerk whether anyone turned in a watch. Which sequence unfolds naturally from the opening? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, look at these four drafted events for Maya's story—they are currently scrambled out of natural order: (W) Maya spots the brass chain glinting beside the luggage cart. (X) Abuelo discovers his watch is missing at the platform gate. (Y) Maya and Abuelo walk back to check the wooden waiting bench first. (Z) With the bench empty, they ask the ticket clerk whether anyone turned in a watch. Which sequence unfolds naturally from the opening? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-match", title: "Orient your reader before the action: sort and match",
     skillId: S_ccssWriting4W3a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3a"],
@@ -3711,10 +3210,8 @@ const activities: Activity[] = [
   }, [
     "Match each detail from Maya's opening paragraph to the exact orienting job it performs for the reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each detail from Maya's opening paragraph to the exact orienting job it performs for the reader. Tap, slide, or name each matching pair.",
-    "Match each detail from Maya's opening paragraph to the exact orienting job it performs for the reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, match each detail from Maya's opening paragraph to the exact orienting job it performs for the reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-check", title: "Orient your reader before the action: formative check",
     skillId: S_ccssWriting4W3a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3a","rubric-cards"],
@@ -3725,10 +3222,8 @@ const activities: Activity[] = [
   }, [
     "Why does the opening 'We looked under the seats and then asked the lady, and I forgot to say we were at a train station looking for a watch' confuse a fourth-grade reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the opening 'We looked under the seats and then asked the lady, and I forgot to say we were at a train station looking for a watch' confuse a fourth-grade reader? Answer with a single key word, number, tap, or card choice.",
-    "Why does the opening 'We looked under the seats and then asked the lady, and I forgot to say we were at a train station looking for a watch' confuse a fourth-grade reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, why does the opening 'We looked under the seats and then asked the lady, and I forgot to say we were at a train station looking for a watch' confuse a fourth-grade reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-reteach", title: "Orient your reader before the action: another way in",
     skillId: S_ccssWriting4W3a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3a","steps"],
@@ -3737,10 +3232,8 @@ const activities: Activity[] = [
   }, [
     "Before your characters take a single big step in paragraph two, check your 'Three-Point Launchpad' in paragraph one: (1) WHO is telling the story or standing in the scene? (2) WHERE and WHEN are they? (3) WHAT situation sets the story in motion? Once that launchpad is steady, line up your events like stepping stones—each step should make clear sense because of the step right before it. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before your characters take a single big step in paragraph two, check your 'Three-Point Launchpad' in paragraph one: (1) WHO is telling the story or standing in the scene? (2) WHERE and WHEN are they? (3) WHAT situation sets the story in motion? Once that launchpad is steady, line up your events like stepping stones—each step should make clear sense because of the step right before it. Listen or read along; use a key word, tap, or card when ready.",
-    "Before your characters take a single big step in paragraph two, check your 'Three-Point Launchpad' in paragraph one: (1) WHO is telling the story or standing in the scene? (2) WHERE and WHEN are they? (3) WHAT situation sets the story in motion? Once that launchpad is steady, line up your events like stepping stones—each step should make clear sense because of the step right before it. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles mirroring the lesson board while reading aloud; no response is required yet. Say: Before your characters take a single big step in paragraph two, check your 'Three-Point Launchpad' in paragraph one: (1) WHO is telling the story or standing in the scene? (2) WHERE and WHEN are they? (3) WHAT situation sets the story in motion? Once that launchpad is steady, line up your events like stepping stones—each step should make clear sense because of the step right before it.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-transfer", title: "Orient your reader before the action: campfire story workshop",
     skillId: S_ccssWriting4W3a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3752,10 +3245,8 @@ const activities: Activity[] = [
   }, [
     "You are starting a story about two cousins who realize they packed two left hiking boots right before an early-morning canyon trail walk. Which opening best orients the reader cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are starting a story about two cousins who realize they packed two left hiking boots right before an early-morning canyon trail walk. Which opening best orients the reader cleanly? Answer with a single key word, number, tap, or card choice.",
-    "You are starting a story about two cousins who realize they packed two left hiking boots right before an early-morning canyon trail walk. Which opening best orients the reader cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, you are starting a story about two cousins who realize they packed two left hiking boots right before an early-morning canyon trail walk. Which opening best orients the reader cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3a-show", title: "Orient your reader before the action: show what you know",
     skillId: S_ccssWriting4W3a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3a","rubric-cards","help-cards"],
@@ -3767,10 +3258,8 @@ const activities: Activity[] = [
   }, [
     "A student wrote a confusing draft start: 'She dropped the jars and everything rolled down the hall before anyone could grab them.' Which revised opening orients the reader to character, setting, and situation so the hallway spill unfolds naturally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wrote a confusing draft start: 'She dropped the jars and everything rolled down the hall before anyone could grab them.' Which revised opening orients the reader to character, setting, and situation so the hallway spill unfolds naturally? Answer with a single key word, number, tap, or card choice.",
-    "A student wrote a confusing draft start: 'She dropped the jars and everything rolled down the hall before anyone could grab them.' Which revised opening orients the reader to character, setting, and situation so the hallway spill unfolds naturally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-opening storyboard cards (Narrator/Characters, Setting, Situation/Goal, Natural Event Sequence) and sequence-order tiles on the desk, a student wrote a confusing draft start: 'She dropped the jars and everything rolled down the hall before anyone could grab them.' Which revised opening orients the reader to character, setting, and situation so the hallway spill unfolds naturally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-instruction", title: "Deepen events with talk and detail: worked example",
     skillId: S_ccssWriting4W3b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3b","steps"],
@@ -3779,10 +3268,8 @@ const activities: Activity[] = [
   }, [
     "A bare report tells readers WHAT happened in two dry lines—'Sam was scared and I got frustrated'—which rushes right past the best part of the story. Fourth-grade narrators deepen key moments using dialogue (what characters say aloud), physical description (what their faces and hands do), and inner reaction (what flashes through their thoughts). Showing Sam's knuckles whitening around the plastic scoop while he calls out, '\"Keep paddling—I'll bail faster!\"' lets readers actually experience the teammates' grit right beside them. Follow the worked example step by step; replay or pause any part before continuing.",
     "A bare report tells readers WHAT happened in two dry lines—'Sam was scared and I got frustrated'—which rushes right past the best part of the story. Fourth-grade narrators deepen key moments using dialogue (what characters say aloud), physical description (what their faces and hands do), and inner reaction (what flashes through their thoughts). Showing Sam's knuckles whitening around the plastic scoop while he calls out, '\"Keep paddling—I'll bail faster!\"' lets readers actually experience the teammates' grit right beside them. Listen or read along; use a key word, tap, or card when ready.",
-    "A bare report tells readers WHAT happened in two dry lines—'Sam was scared and I got frustrated'—which rushes right past the best part of the story. Fourth-grade narrators deepen key moments using dialogue (what characters say aloud), physical description (what their faces and hands do), and inner reaction (what flashes through their thoughts). Showing Sam's knuckles whitening around the plastic scoop while he calls out, '\"Keep paddling—I'll bail faster!\"' lets readers actually experience the teammates' grit right beside them. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards mirroring the lesson board while reading aloud; no response is required yet. Say: A bare report tells readers WHAT happened in two dry lines—'Sam was scared and I got frustrated'—which rushes right past the best part of the story. Fourth-grade narrators deepen key moments using dialogue (what characters say aloud), physical description (what their faces and hands do), and inner reaction (what flashes through their thoughts). Showing Sam's knuckles whitening around the plastic scoop while he calls out, '\"Keep paddling—I'll bail faster!\"' lets readers actually experience the teammates' grit right beside them.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-guided", title: "Deepen events with talk and detail: guided practice",
     skillId: S_ccssWriting4W3b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3b","steps"],
@@ -3792,10 +3279,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Bare Story Report about Mirror Pond. Which revision deepens the leak moment using BOTH dialogue and character response instead of just summarizing 'Sam was scared'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Bare Story Report about Mirror Pond. Which revision deepens the leak moment using BOTH dialogue and character response instead of just summarizing 'Sam was scared'? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Bare Story Report about Mirror Pond. Which revision deepens the leak moment using BOTH dialogue and character response instead of just summarizing 'Sam was scared'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, look at the Bare Story Report about Mirror Pond. Which revision deepens the leak moment using BOTH dialogue and character response instead of just summarizing 'Sam was scared'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-independent", title: "Deepen events with talk and detail: independent check",
     skillId: S_ccssWriting4W3b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3b"],
@@ -3806,10 +3291,8 @@ const activities: Activity[] = [
   }, [
     "Read this expanded line from the regatta: 'When the soggy cardboard wall bowed inward, I bit my lip and wondered if we would sink ten feet from the buoys—then Sam grinned through the spray and shouted, \"Two more strokes, Captain!\"' What two narrative techniques work together in that sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this expanded line from the regatta: 'When the soggy cardboard wall bowed inward, I bit my lip and wondered if we would sink ten feet from the buoys—then Sam grinned through the spray and shouted, \"Two more strokes, Captain!\"' What two narrative techniques work together in that sentence? Answer with a single key word, number, tap, or card choice.",
-    "Read this expanded line from the regatta: 'When the soggy cardboard wall bowed inward, I bit my lip and wondered if we would sink ten feet from the buoys—then Sam grinned through the spray and shouted, \"Two more strokes, Captain!\"' What two narrative techniques work together in that sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, read this expanded line from the regatta: 'When the soggy cardboard wall bowed inward, I bit my lip and wondered if we would sink ten feet from the buoys—then Sam grinned through the spray and shouted, \"Two more strokes, Captain!\"' What two narrative techniques work together in that sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-match", title: "Deepen events with talk and detail: sort and match",
     skillId: S_ccssWriting4W3b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3b"],
@@ -3825,10 +3308,8 @@ const activities: Activity[] = [
   }, [
     "Match each narrative sentence about the cardboard-boat regatta to the exact technique it uses to develop the event. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each narrative sentence about the cardboard-boat regatta to the exact technique it uses to develop the event. Tap, slide, or name each matching pair.",
-    "Match each narrative sentence about the cardboard-boat regatta to the exact technique it uses to develop the event. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, match each narrative sentence about the cardboard-boat regatta to the exact technique it uses to develop the event. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-check", title: "Deepen events with talk and detail: formative check",
     skillId: S_ccssWriting4W3b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3b","rubric-cards"],
@@ -3839,10 +3320,8 @@ const activities: Activity[] = [
   }, [
     "A student wrote a bare summary for a different scene: 'When our cardboard boat finally tapped the finish buoy, we were super happy.' Which revision shows the teammates' response through words and actions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wrote a bare summary for a different scene: 'When our cardboard boat finally tapped the finish buoy, we were super happy.' Which revision shows the teammates' response through words and actions? Answer with a single key word, number, tap, or card choice.",
-    "A student wrote a bare summary for a different scene: 'When our cardboard boat finally tapped the finish buoy, we were super happy.' Which revision shows the teammates' response through words and actions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, a student wrote a bare summary for a different scene: 'When our cardboard boat finally tapped the finish buoy, we were super happy.' Which revision shows the teammates' response through words and actions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-reteach", title: "Deepen events with talk and detail: another way in",
     skillId: S_ccssWriting4W3b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3b","steps"],
@@ -3851,10 +3330,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you catch a bare 'feeling label' in your draft—like `was scared`, `got mad`, or `felt proud`—circle it and run the 'Talk, Body, Thought' stretch! Ask three questions: (1) What exact words would this character blurt out or whisper right now? (2) What would a camera see their hands, shoulders, or face doing? (3) What thought flashes inside their head? Weaving just two of those details turns a flat report into a vivid scene. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you catch a bare 'feeling label' in your draft—like `was scared`, `got mad`, or `felt proud`—circle it and run the 'Talk, Body, Thought' stretch! Ask three questions: (1) What exact words would this character blurt out or whisper right now? (2) What would a camera see their hands, shoulders, or face doing? (3) What thought flashes inside their head? Weaving just two of those details turns a flat report into a vivid scene. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you catch a bare 'feeling label' in your draft—like `was scared`, `got mad`, or `felt proud`—circle it and run the 'Talk, Body, Thought' stretch! Ask three questions: (1) What exact words would this character blurt out or whisper right now? (2) What would a camera see their hands, shoulders, or face doing? (3) What thought flashes inside their head? Weaving just two of those details turns a flat report into a vivid scene. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you catch a bare 'feeling label' in your draft—like `was scared`, `got mad`, or `felt proud`—circle it and run the 'Talk, Body, Thought' stretch! Ask three questions: (1) What exact words would this character blurt out or whisper right now? (2) What would a camera see their hands, shoulders, or face doing? (3) What thought flashes inside their head? Weaving just two of those details turns a flat report into a vivid scene.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-transfer", title: "Deepen events with talk and detail: realistic-fiction workshop",
     skillId: S_ccssWriting4W3b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3866,10 +3343,8 @@ const activities: Activity[] = [
   }, [
     "A partner's story currently reads: 'Nadia forgot her lines during the school play and felt embarrassed.' Which revision best deepens that moment using dialogue, action, and inner reaction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A partner's story currently reads: 'Nadia forgot her lines during the school play and felt embarrassed.' Which revision best deepens that moment using dialogue, action, and inner reaction? Answer with a single key word, number, tap, or card choice.",
-    "A partner's story currently reads: 'Nadia forgot her lines during the school play and felt embarrassed.' Which revision best deepens that moment using dialogue, action, and inner reaction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, a partner's story currently reads: 'Nadia forgot her lines during the school play and felt embarrassed.' Which revision best deepens that moment using dialogue, action, and inner reaction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3b-show", title: "Deepen events with talk and detail: show what you know",
     skillId: S_ccssWriting4W3b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3b","rubric-cards","help-cards"],
@@ -3881,10 +3356,8 @@ const activities: Activity[] = [
   }, [
     "Read this bare line: 'When the stray kitten crept out from under the porch, Maya was relieved.' Which developed version shows Maya's response through both dialogue and concrete description? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this bare line: 'When the stray kitten crept out from under the porch, Maya was relieved.' Which developed version shows Maya's response through both dialogue and concrete description? Answer with a single key word, number, tap, or card choice.",
-    "Read this bare line: 'When the stray kitten crept out from under the porch, Maya was relieved.' Which developed version shows Maya's response through both dialogue and concrete description? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Show-Don't-Just-Tell revision strips (Bare Report → Dialogue + Action + Inner Reaction) and regatta story cards on the desk, read this bare line: 'When the stray kitten crept out from under the porch, Maya was relieved.' Which developed version shows Maya's response through both dialogue and concrete description? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-instruction", title: "Move through time with varied transitions: worked example",
     skillId: S_ccssWriting4W3c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3c","steps"],
@@ -3893,10 +3366,8 @@ const activities: Activity[] = [
   }, [
     "When every sentence in a story starts with `Then`, the timeline flattens into a mechanical list—the reader cannot tell whether two actions happened seconds apart, at the exact same time, or an hour later! Fourth-grade narrators manage pacing with varied transitional words and phrases: open clearly (`Before breakfast`), show waiting spans (`An hour later`, `Once the dough doubled in size`), show overlapping actions (`While the oven preheated`), and mark crisp turns (`Moments later`, `At last`). Follow the worked example step by step; replay or pause any part before continuing.",
     "When every sentence in a story starts with `Then`, the timeline flattens into a mechanical list—the reader cannot tell whether two actions happened seconds apart, at the exact same time, or an hour later! Fourth-grade narrators manage pacing with varied transitional words and phrases: open clearly (`Before breakfast`), show waiting spans (`An hour later`, `Once the dough doubled in size`), show overlapping actions (`While the oven preheated`), and mark crisp turns (`Moments later`, `At last`). Listen or read along; use a key word, tap, or card when ready.",
-    "When every sentence in a story starts with `Then`, the timeline flattens into a mechanical list—the reader cannot tell whether two actions happened seconds apart, at the exact same time, or an hour later! Fourth-grade narrators manage pacing with varied transitional words and phrases: open clearly (`Before breakfast`), show waiting spans (`An hour later`, `Once the dough doubled in size`), show overlapping actions (`While the oven preheated`), and mark crisp turns (`Moments later`, `At last`). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips mirroring the lesson board while reading aloud; no response is required yet. Say: When every sentence in a story starts with `Then`, the timeline flattens into a mechanical list—the reader cannot tell whether two actions happened seconds apart, at the exact same time, or an hour later! Fourth-grade narrators manage pacing with varied transitional words and phrases: open clearly (`Before breakfast`), show waiting spans (`An hour later`, `Once the dough doubled in size`), show overlapping actions (`While the oven preheated`), and mark crisp turns (`Moments later`, `At last`).",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-guided", title: "Move through time with varied transitions: guided practice",
     skillId: S_ccssWriting4W3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3c","steps"],
@@ -3906,10 +3377,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 3 and Sentence 4 in the Reunion Sourdough Pretzels draft: the dough has to rise for an hour before you can twist it into knots. Which transitional phrase replaces 'Then' at the start of Sentence 4 to signal that passage of time accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 3 and Sentence 4 in the Reunion Sourdough Pretzels draft: the dough has to rise for an hour before you can twist it into knots. Which transitional phrase replaces 'Then' at the start of Sentence 4 to signal that passage of time accurately? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 3 and Sentence 4 in the Reunion Sourdough Pretzels draft: the dough has to rise for an hour before you can twist it into knots. Which transitional phrase replaces 'Then' at the start of Sentence 4 to signal that passage of time accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, look at Sentence 3 and Sentence 4 in the Reunion Sourdough Pretzels draft: the dough has to rise for an hour before you can twist it into knots. Which transitional phrase replaces 'Then' at the start of Sentence 4 to signal that passage of time accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-independent", title: "Move through time with varied transitions: independent check",
     skillId: S_ccssWriting4W3c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3c"],
@@ -3920,10 +3389,8 @@ const activities: Activity[] = [
   }, [
     "Suppose you want to show two actions happening at the SAME time—the oven heating up while you twist the dough ropes. Which transition manages that simultaneous moment best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose you want to show two actions happening at the SAME time—the oven heating up while you twist the dough ropes. Which transition manages that simultaneous moment best? Answer with a single key word, number, tap, or card choice.",
-    "Suppose you want to show two actions happening at the SAME time—the oven heating up while you twist the dough ropes. Which transition manages that simultaneous moment best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, suppose you want to show two actions happening at the SAME time—the oven heating up while you twist the dough ropes. Which transition manages that simultaneous moment best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-match", title: "Move through time with varied transitions: sort and match",
     skillId: S_ccssWriting4W3c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3c"],
@@ -3939,10 +3406,8 @@ const activities: Activity[] = [
   }, [
     "Match each narrative transition phrase to the exact time shift it signals for the reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each narrative transition phrase to the exact time shift it signals for the reader. Tap, slide, or name each matching pair.",
-    "Match each narrative transition phrase to the exact time shift it signals for the reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, match each narrative transition phrase to the exact time shift it signals for the reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-check", title: "Move through time with varied transitions: formative check",
     skillId: S_ccssWriting4W3c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3c","rubric-cards"],
@@ -3953,10 +3418,8 @@ const activities: Activity[] = [
   }, [
     "Which revised excerpt repairs the repetitive 'Then... Then...' chain in the pretzel draft while keeping the baking sequence clear and natural? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revised excerpt repairs the repetitive 'Then... Then...' chain in the pretzel draft while keeping the baking sequence clear and natural? Answer with a single key word, number, tap, or card choice.",
-    "Which revised excerpt repairs the repetitive 'Then... Then...' chain in the pretzel draft while keeping the baking sequence clear and natural? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, which revised excerpt repairs the repetitive 'Then... Then...' chain in the pretzel draft while keeping the baking sequence clear and natural? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-reteach", title: "Move through time with varied transitions: another way in",
     skillId: S_ccssWriting4W3c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3c","steps"],
@@ -3965,10 +3428,8 @@ const activities: Activity[] = [
   }, [
     "Scan the first three words of every sentence in your narrative draft and highlight every `Then`, `Next`, and `And then`. If you see more than two in one paragraph, swap them using the 'Clock-Check Trick': ask how much time just passed! One second? Try `Instantly,` or `Moments later,`. Happening together? Try `Meanwhile,` or `As the timer buzzed,`. A big jump? Try `By late afternoon,` or `After two patient hours,`. Each fresh transition works like a smooth film edit. Follow the worked example step by step; replay or pause any part before continuing.",
     "Scan the first three words of every sentence in your narrative draft and highlight every `Then`, `Next`, and `And then`. If you see more than two in one paragraph, swap them using the 'Clock-Check Trick': ask how much time just passed! One second? Try `Instantly,` or `Moments later,`. Happening together? Try `Meanwhile,` or `As the timer buzzed,`. A big jump? Try `By late afternoon,` or `After two patient hours,`. Each fresh transition works like a smooth film edit. Listen or read along; use a key word, tap, or card when ready.",
-    "Scan the first three words of every sentence in your narrative draft and highlight every `Then`, `Next`, and `And then`. If you see more than two in one paragraph, swap them using the 'Clock-Check Trick': ask how much time just passed! One second? Try `Instantly,` or `Moments later,`. Happening together? Try `Meanwhile,` or `As the timer buzzed,`. A big jump? Try `By late afternoon,` or `After two patient hours,`. Each fresh transition works like a smooth film edit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips mirroring the lesson board while reading aloud; no response is required yet. Say: Scan the first three words of every sentence in your narrative draft and highlight every `Then`, `Next`, and `And then`. If you see more than two in one paragraph, swap them using the 'Clock-Check Trick': ask how much time just passed! One second? Try `Instantly,` or `Moments later,`. Happening together? Try `Meanwhile,` or `As the timer buzzed,`. A big jump? Try `By late afternoon,` or `After two patient hours,`. Each fresh transition works like a smooth film edit.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-transfer", title: "Move through time with varied transitions: personal narrative camping journal",
     skillId: S_ccssWriting4W3c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -3980,10 +3441,8 @@ const activities: Activity[] = [
   }, [
     "Edit this repetitive camping draft: 'Then we pitched our blue tent before dusk. Then dark thunderclouds rolled across the ridge. Then we zipped our sleeping bags inside while rain pattered on the nylon roof.' Which revision replaces the repeated 'Then' openers cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Edit this repetitive camping draft: 'Then we pitched our blue tent before dusk. Then dark thunderclouds rolled across the ridge. Then we zipped our sleeping bags inside while rain pattered on the nylon roof.' Which revision replaces the repeated 'Then' openers cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Edit this repetitive camping draft: 'Then we pitched our blue tent before dusk. Then dark thunderclouds rolled across the ridge. Then we zipped our sleeping bags inside while rain pattered on the nylon roof.' Which revision replaces the repeated 'Then' openers cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, edit this repetitive camping draft: 'Then we pitched our blue tent before dusk. Then dark thunderclouds rolled across the ridge. Then we zipped our sleeping bags inside while rain pattered on the nylon roof.' Which revision replaces the repeated 'Then' openers cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3c-show", title: "Move through time with varied transitions: show what you know",
     skillId: S_ccssWriting4W3c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3c","rubric-cards","help-cards"],
@@ -3995,10 +3454,8 @@ const activities: Activity[] = [
   }, [
     "Read this short scene about training a puppy: 'At first, Clover only chased the red tennis ball across the clover patch. ____, she learned to drop it beside my sneakers for a kibble treat. ____, she trotted straight back whenever I whistled.' Which pair of transitions manages the multi-week progression naturally? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short scene about training a puppy: 'At first, Clover only chased the red tennis ball across the clover patch. ____, she learned to drop it beside my sneakers for a kibble treat. ____, she trotted straight back whenever I whistled.' Which pair of transitions manages the multi-week progression naturally? Answer with a single key word, number, tap, or card choice.",
-    "Read this short scene about training a puppy: 'At first, Clover only chased the red tennis ball across the clover patch. ____, she learned to drop it beside my sneakers for a kibble treat. ____, she trotted straight back whenever I whistled.' Which pair of transitions manages the multi-week progression naturally? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful time-transition deck (Opening Time, Quick Shifts, Simultaneous Action, Longer Passage of Time) and pretzel-baking draft strips on the desk, read this short scene about training a puppy: 'At first, Clover only chased the red tennis ball across the clover patch. ____, she learned to drop it beside my sneakers for a kibble treat. ____, she trotted straight back whenever I whistled.' Which pair of transitions manages the multi-week progression naturally? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-instruction", title: "Make the reader see, hear, and feel it: worked example",
     skillId: S_ccssWriting4W3d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3d","steps"],
@@ -4007,10 +3464,8 @@ const activities: Activity[] = [
   }, [
     "Sensory details and concrete words invite readers right inside your scene—letting them see, hear, touch, smell, and taste what your narrator experiences instead of just reading vague labels like `really cold`, `nice lights`, or `good hot cocoa`. Replace blurry adjectives with exact, physical impressions: instead of 'making noises', let readers hear `steel blades scraping crisp arcs across the frozen surface`; instead of 'good hot cocoa', let them smell `toasted marshmallows and rich cocoa steam warming chilled palms`. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sensory details and concrete words invite readers right inside your scene—letting them see, hear, touch, smell, and taste what your narrator experiences instead of just reading vague labels like `really cold`, `nice lights`, or `good hot cocoa`. Replace blurry adjectives with exact, physical impressions: instead of 'making noises', let readers hear `steel blades scraping crisp arcs across the frozen surface`; instead of 'good hot cocoa', let them smell `toasted marshmallows and rich cocoa steam warming chilled palms`. Listen or read along; use a key word, tap, or card when ready.",
-    "Sensory details and concrete words invite readers right inside your scene—letting them see, hear, touch, smell, and taste what your narrator experiences instead of just reading vague labels like `really cold`, `nice lights`, or `good hot cocoa`. Replace blurry adjectives with exact, physical impressions: instead of 'making noises', let readers hear `steel blades scraping crisp arcs across the frozen surface`; instead of 'good hot cocoa', let them smell `toasted marshmallows and rich cocoa steam warming chilled palms`. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards mirroring the lesson board while reading aloud; no response is required yet. Say: Sensory details and concrete words invite readers right inside your scene—letting them see, hear, touch, smell, and taste what your narrator experiences instead of just reading vague labels like `really cold`, `nice lights`, or `good hot cocoa`. Replace blurry adjectives with exact, physical impressions: instead of 'making noises', let readers hear `steel blades scraping crisp arcs across the frozen surface`; instead of 'good hot cocoa', let them smell `toasted marshmallows and rich cocoa steam warming chilled palms`.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-guided", title: "Make the reader see, hear, and feel it: guided practice",
     skillId: S_ccssWriting4W3d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3d","steps"],
@@ -4020,10 +3475,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 2 of the Willow Pond Rink draft: 'There were nice lights and people skating around making noises.' Which revision replaces the vague words with concrete sight and sound details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 2 of the Willow Pond Rink draft: 'There were nice lights and people skating around making noises.' Which revision replaces the vague words with concrete sight and sound details? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 2 of the Willow Pond Rink draft: 'There were nice lights and people skating around making noises.' Which revision replaces the vague words with concrete sight and sound details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, look at Sentence 2 of the Willow Pond Rink draft: 'There were nice lights and people skating around making noises.' Which revision replaces the vague words with concrete sight and sound details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-independent", title: "Make the reader see, hear, and feel it: independent check",
     skillId: S_ccssWriting4W3d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3d"],
@@ -4034,10 +3487,8 @@ const activities: Activity[] = [
   }, [
     "Upgrade Sentence 3 ('After skating, I drank some good hot cocoa by the wooden bench.') so it appeals vividly to touch, smell, and taste. Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Upgrade Sentence 3 ('After skating, I drank some good hot cocoa by the wooden bench.') so it appeals vividly to touch, smell, and taste. Answer with a single key word, number, tap, or card choice.",
-    "Upgrade Sentence 3 ('After skating, I drank some good hot cocoa by the wooden bench.') so it appeals vividly to touch, smell, and taste. Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, upgrade Sentence 3 ('After skating, I drank some good hot cocoa by the wooden bench.') so it appeals vividly to touch, smell, and taste. Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-match", title: "Make the reader see, hear, and feel it: sort and match",
     skillId: S_ccssWriting4W3d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3d"],
@@ -4053,10 +3504,8 @@ const activities: Activity[] = [
   }, [
     "Match each concrete narrative detail from the ice rink to the primary sense it activates for the reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each concrete narrative detail from the ice rink to the primary sense it activates for the reader. Tap, slide, or name each matching pair.",
-    "Match each concrete narrative detail from the ice rink to the primary sense it activates for the reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, match each concrete narrative detail from the ice rink to the primary sense it activates for the reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-check", title: "Make the reader see, hear, and feel it: formative check",
     skillId: S_ccssWriting4W3d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3d","rubric-cards"],
@@ -4067,10 +3516,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 1 ('It was really cold outside when I stepped onto the ice rink.'). Which sentence conveys the freezing evening through concrete, observable detail without even needing the vague phrase 'really cold'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 1 ('It was really cold outside when I stepped onto the ice rink.'). Which sentence conveys the freezing evening through concrete, observable detail without even needing the vague phrase 'really cold'? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 1 ('It was really cold outside when I stepped onto the ice rink.'). Which sentence conveys the freezing evening through concrete, observable detail without even needing the vague phrase 'really cold'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, look at Sentence 1 ('It was really cold outside when I stepped onto the ice rink.'). Which sentence conveys the freezing evening through concrete, observable detail without even needing the vague phrase 'really cold'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-reteach", title: "Make the reader see, hear, and feel it: another way in",
     skillId: S_ccssWriting4W3d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3d","steps"],
@@ -4079,10 +3526,8 @@ const activities: Activity[] = [
   }, [
     "Run the 'Five-Sense Snapshot' on your favorite scene in a narrative draft. Close your eyes and picture standing right inside that moment: What ONE exact color or shape catches your eye? What ONE sharp sound hums in the background? What texture touches your hands or shoes? Does a scent or taste hang in the air? Trade vague words (`bad`, `good`, `nice`, `noises`) for those exact nouns and sensory verbs—even two fresh sensory details bring a whole paragraph alive. Follow the worked example step by step; replay or pause any part before continuing.",
     "Run the 'Five-Sense Snapshot' on your favorite scene in a narrative draft. Close your eyes and picture standing right inside that moment: What ONE exact color or shape catches your eye? What ONE sharp sound hums in the background? What texture touches your hands or shoes? Does a scent or taste hang in the air? Trade vague words (`bad`, `good`, `nice`, `noises`) for those exact nouns and sensory verbs—even two fresh sensory details bring a whole paragraph alive. Listen or read along; use a key word, tap, or card when ready.",
-    "Run the 'Five-Sense Snapshot' on your favorite scene in a narrative draft. Close your eyes and picture standing right inside that moment: What ONE exact color or shape catches your eye? What ONE sharp sound hums in the background? What texture touches your hands or shoes? Does a scent or taste hang in the air? Trade vague words (`bad`, `good`, `nice`, `noises`) for those exact nouns and sensory verbs—even two fresh sensory details bring a whole paragraph alive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards mirroring the lesson board while reading aloud; no response is required yet. Say: Run the 'Five-Sense Snapshot' on your favorite scene in a narrative draft. Close your eyes and picture standing right inside that moment: What ONE exact color or shape catches your eye? What ONE sharp sound hums in the background? What texture touches your hands or shoes? Does a scent or taste hang in the air? Trade vague words (`bad`, `good`, `nice`, `noises`) for those exact nouns and sensory verbs—even two fresh sensory details bring a whole paragraph alive.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-transfer", title: "Make the reader see, hear, and feel it: farmers-market personal narrative",
     skillId: S_ccssWriting4W3d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4094,10 +3539,8 @@ const activities: Activity[] = [
   }, [
     "A student wrote a vague opening about visiting a Saturday farmers market: 'The market was busy and the fruit smelled nice and looked good.' Which revision paints the scene with concrete multi-sensory details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wrote a vague opening about visiting a Saturday farmers market: 'The market was busy and the fruit smelled nice and looked good.' Which revision paints the scene with concrete multi-sensory details? Answer with a single key word, number, tap, or card choice.",
-    "A student wrote a vague opening about visiting a Saturday farmers market: 'The market was busy and the fruit smelled nice and looked good.' Which revision paints the scene with concrete multi-sensory details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, a student wrote a vague opening about visiting a Saturday farmers market: 'The market was busy and the fruit smelled nice and looked good.' Which revision paints the scene with concrete multi-sensory details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3d-show", title: "Make the reader see, hear, and feel it: show what you know",
     skillId: S_ccssWriting4W3d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3d","rubric-cards","help-cards"],
@@ -4109,10 +3552,8 @@ const activities: Activity[] = [
   }, [
     "Look at Sentence 4 of the Willow Pond draft: 'My toes felt bad when I took off my skates.' Which upgrade conveys that exact sensation using concrete words and sensory detail? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Sentence 4 of the Willow Pond draft: 'My toes felt bad when I took off my skates.' Which upgrade conveys that exact sensation using concrete words and sensory detail? Answer with a single key word, number, tap, or card choice.",
-    "Look at Sentence 4 of the Willow Pond draft: 'My toes felt bad when I took off my skates.' Which upgrade conveys that exact sensation using concrete words and sensory detail? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful five-senses detail wheel (Sight, Sound, Touch, Smell, Taste), vague-to-vivid upgrade strips, and twilight ice-rink photo cards on the desk, look at Sentence 4 of the Willow Pond draft: 'My toes felt bad when I took off my skates.' Which upgrade conveys that exact sensation using concrete words and sensory detail? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-instruction", title: "End where your events lead: worked example",
     skillId: S_ccssWriting4W3e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3e","steps"],
@@ -4121,10 +3562,8 @@ const activities: Activity[] = [
   }, [
     "A satisfying Grade 4 narrative ending does not drop out of thin air—it grows straight out of the events, choices, and lessons the narrator already lived through. In Clara's recital story, an earned conclusion shows the direct payoff of her brave choice to trust her practice and play from memory—like bowing to warm applause and realizing her hours of steady rehearsal live inside her, not just on paper. Avoid abrupt cutoffs ('Then we went home, the end'), silly cop-outs ('Then I woke up'), or random brand-new twists that ignore everything that came before. Follow the worked example step by step; replay or pause any part before continuing.",
     "A satisfying Grade 4 narrative ending does not drop out of thin air—it grows straight out of the events, choices, and lessons the narrator already lived through. In Clara's recital story, an earned conclusion shows the direct payoff of her brave choice to trust her practice and play from memory—like bowing to warm applause and realizing her hours of steady rehearsal live inside her, not just on paper. Avoid abrupt cutoffs ('Then we went home, the end'), silly cop-outs ('Then I woke up'), or random brand-new twists that ignore everything that came before. Listen or read along; use a key word, tap, or card when ready.",
-    "A satisfying Grade 4 narrative ending does not drop out of thin air—it grows straight out of the events, choices, and lessons the narrator already lived through. In Clara's recital story, an earned conclusion shows the direct payoff of her brave choice to trust her practice and play from memory—like bowing to warm applause and realizing her hours of steady rehearsal live inside her, not just on paper. Avoid abrupt cutoffs ('Then we went home, the end'), silly cop-outs ('Then I woke up'), or random brand-new twists that ignore everything that came before. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips mirroring the lesson board while reading aloud; no response is required yet. Say: A satisfying Grade 4 narrative ending does not drop out of thin air—it grows straight out of the events, choices, and lessons the narrator already lived through. In Clara's recital story, an earned conclusion shows the direct payoff of her brave choice to trust her practice and play from memory—like bowing to warm applause and realizing her hours of steady rehearsal live inside her, not just on paper. Avoid abrupt cutoffs ('Then we went home, the end'), silly cop-outs ('Then I woke up'), or random brand-new twists that ignore everything that came before.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-guided", title: "End where your events lead: guided practice",
     skillId: S_ccssWriting4W3e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3e","steps"],
@@ -4134,10 +3573,8 @@ const activities: Activity[] = [
   }, [
     "Read 'The Dropped Sheet Music' summary carefully. Which ending follows naturally from Clara's events and effort? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read 'The Dropped Sheet Music' summary carefully. Which ending follows naturally from Clara's events and effort? Answer with a single key word, number, tap, or card choice.",
-    "Read 'The Dropped Sheet Music' summary carefully. Which ending follows naturally from Clara's events and effort? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, read 'The Dropped Sheet Music' summary carefully. Which ending follows naturally from Clara's events and effort? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-independent", title: "End where your events lead: independent check",
     skillId: S_ccssWriting4W3e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3e"],
@@ -4148,10 +3585,8 @@ const activities: Activity[] = [
   }, [
     "Why does the ending 'Then Clara finished playing, packed her case, and ate macaroni for dinner, the end' feel weaker than an earned Grade 4 narrative conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the ending 'Then Clara finished playing, packed her case, and ate macaroni for dinner, the end' feel weaker than an earned Grade 4 narrative conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Why does the ending 'Then Clara finished playing, packed her case, and ate macaroni for dinner, the end' feel weaker than an earned Grade 4 narrative conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, why does the ending 'Then Clara finished playing, packed her case, and ate macaroni for dinner, the end' feel weaker than an earned Grade 4 narrative conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-match", title: "End where your events lead: sort and match",
     skillId: S_ccssWriting4W3e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3e"],
@@ -4167,10 +3602,8 @@ const activities: Activity[] = [
   }, [
     "Match each short story summary to the candidate conclusion that logically completes its events. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each short story summary to the candidate conclusion that logically completes its events. Tap, slide, or name each matching pair.",
-    "Match each short story summary to the candidate conclusion that logically completes its events. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, match each short story summary to the candidate conclusion that logically completes its events. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-check", title: "End where your events lead: formative check",
     skillId: S_ccssWriting4W3e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3e","rubric-cards"],
@@ -4181,10 +3614,8 @@ const activities: Activity[] = [
   }, [
     "A student ended a story about repairing a squeaky bicycle with a grandparent by writing: 'And then my cousin adopted a green parrot that could sing.' What makes that ending miss Grade 4 narrative standard W.4.3e? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student ended a story about repairing a squeaky bicycle with a grandparent by writing: 'And then my cousin adopted a green parrot that could sing.' What makes that ending miss Grade 4 narrative standard W.4.3e? Answer with a single key word, number, tap, or card choice.",
-    "A student ended a story about repairing a squeaky bicycle with a grandparent by writing: 'And then my cousin adopted a green parrot that could sing.' What makes that ending miss Grade 4 narrative standard W.4.3e? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, a student ended a story about repairing a squeaky bicycle with a grandparent by writing: 'And then my cousin adopted a green parrot that could sing.' What makes that ending miss Grade 4 narrative standard W.4.3e? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-reteach", title: "End where your events lead: another way in",
     skillId: S_ccssWriting4W3e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-3e","steps"],
@@ -4193,10 +3624,8 @@ const activities: Activity[] = [
   }, [
     "Think of your story's ending as the landing pad built directly from the bridge of your events. Before you write the final paragraph, glance back at two things: (1) What problem did my character wrestle with? (2) What choice or action resolved it? Let your conclusion show the natural result—a changed feeling, a quiet realization, a warmer relationship, or a next step tied directly to those exact events. Never pull the plug with 'Then I woke up' or wander off into an unrelated dinner routine. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your story's ending as the landing pad built directly from the bridge of your events. Before you write the final paragraph, glance back at two things: (1) What problem did my character wrestle with? (2) What choice or action resolved it? Let your conclusion show the natural result—a changed feeling, a quiet realization, a warmer relationship, or a next step tied directly to those exact events. Never pull the plug with 'Then I woke up' or wander off into an unrelated dinner routine. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your story's ending as the landing pad built directly from the bridge of your events. Before you write the final paragraph, glance back at two things: (1) What problem did my character wrestle with? (2) What choice or action resolved it? Let your conclusion show the natural result—a changed feeling, a quiet realization, a warmer relationship, or a next step tied directly to those exact events. Never pull the plug with 'Then I woke up' or wander off into an unrelated dinner routine. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your story's ending as the landing pad built directly from the bridge of your events. Before you write the final paragraph, glance back at two things: (1) What problem did my character wrestle with? (2) What choice or action resolved it? Let your conclusion show the natural result—a changed feeling, a quiet realization, a warmer relationship, or a next step tied directly to those exact events. Never pull the plug with 'Then I woke up' or wander off into an unrelated dinner routine.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-transfer", title: "End where your events lead: story-ending critique partner check",
     skillId: S_ccssWriting4W3e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4208,10 +3637,8 @@ const activities: Activity[] = [
   }, [
     "Your partner wrote a realistic story about a shy fourth grader, Devon, who nervously volunteers to announce the morning weather over the school intercom—stumbles over the word 'precipitation', laughs softly at himself, and finishes the forecast clearly. Which ending follows naturally from Devon's experience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your partner wrote a realistic story about a shy fourth grader, Devon, who nervously volunteers to announce the morning weather over the school intercom—stumbles over the word 'precipitation', laughs softly at himself, and finishes the forecast clearly. Which ending follows naturally from Devon's experience? Answer with a single key word, number, tap, or card choice.",
-    "Your partner wrote a realistic story about a shy fourth grader, Devon, who nervously volunteers to announce the morning weather over the school intercom—stumbles over the word 'precipitation', laughs softly at himself, and finishes the forecast clearly. Which ending follows naturally from Devon's experience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, your partner wrote a realistic story about a shy fourth grader, Devon, who nervously volunteers to announce the morning weather over the school intercom—stumbles over the word 'precipitation', laughs softly at himself, and finishes the forecast clearly. Which ending follows naturally from Devon's experience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-3e-show", title: "End where your events lead: show what you know",
     skillId: S_ccssWriting4W3e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-3e","rubric-cards","help-cards"],
@@ -4223,10 +3650,8 @@ const activities: Activity[] = [
   }, [
     "Read this short plot summary: 'During a neighborhood blackout, sisters Hana and Zoe stop arguing over a shared tablet, light two flashlights, and invent shadow puppets on the living-room ceiling until the lamps blink back on.' Which conclusion grows most naturally from those narrated events? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read this short plot summary: 'During a neighborhood blackout, sisters Hana and Zoe stop arguing over a shared tablet, light two flashlights, and invent shadow puppets on the living-room ceiling until the lamps blink back on.' Which conclusion grows most naturally from those narrated events? Answer with a single key word, number, tap, or card choice.",
-    "Read this short plot summary: 'During a neighborhood blackout, sisters Hana and Zoe stop arguing over a shared tablet, light two flashlights, and invent shadow puppets on the living-room ceiling until the lamps blink back on.' Which conclusion grows most naturally from those narrated events? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful story-arc bridge cards (Problem/Effort → Turning Point → Earned Ending) and recital-story ending strips on the desk, read this short plot summary: 'During a neighborhood blackout, sisters Hana and Zoe stop arguing over a shared tablet, light two flashlights, and invent shadow puppets on the living-room ceiling until the lamps blink back on.' Which conclusion grows most naturally from those narrated events? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-instruction", title: "Shape a piece for its task, purpose, and audience: worked example",
     skillId: S_ccssWriting4W4, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-4","steps"],
@@ -4235,10 +3660,8 @@ const activities: Activity[] = [
   }, [
     "Clear, coherent fourth-grade writing never uses one-size-fits-all organization—you shape your format, detail level, and tone to match your TAP: Task (what form you are writing), Audience (who will read it), and Purpose (why you are writing). Using the exact same Oakridge Butterfly Garden facts, a grant letter to the principal focuses on the `$85` signpost budget and formal request; a family newsletter informs parents about the `36 native seedlings` and volunteer pride; and a garden path sign for kindergarteners uses short, welcoming action rules ('Walk on the wood chips! Look with gentle eyes!'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Clear, coherent fourth-grade writing never uses one-size-fits-all organization—you shape your format, detail level, and tone to match your TAP: Task (what form you are writing), Audience (who will read it), and Purpose (why you are writing). Using the exact same Oakridge Butterfly Garden facts, a grant letter to the principal focuses on the `$85` signpost budget and formal request; a family newsletter informs parents about the `36 native seedlings` and volunteer pride; and a garden path sign for kindergarteners uses short, welcoming action rules ('Walk on the wood chips! Look with gentle eyes!'). Listen or read along; use a key word, tap, or card when ready.",
-    "Clear, coherent fourth-grade writing never uses one-size-fits-all organization—you shape your format, detail level, and tone to match your TAP: Task (what form you are writing), Audience (who will read it), and Purpose (why you are writing). Using the exact same Oakridge Butterfly Garden facts, a grant letter to the principal focuses on the `$85` signpost budget and formal request; a family newsletter informs parents about the `36 native seedlings` and volunteer pride; and a garden path sign for kindergarteners uses short, welcoming action rules ('Walk on the wood chips! Look with gentle eyes!'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts mirroring the lesson board while reading aloud; no response is required yet. Say: Clear, coherent fourth-grade writing never uses one-size-fits-all organization—you shape your format, detail level, and tone to match your TAP: Task (what form you are writing), Audience (who will read it), and Purpose (why you are writing). Using the exact same Oakridge Butterfly Garden facts, a grant letter to the principal focuses on the `$85` signpost budget and formal request; a family newsletter informs parents about the `36 native seedlings` and volunteer pride; and a garden path sign for kindergarteners uses short, welcoming action rules ('Walk on the wood chips! Look with gentle eyes!').",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-guided", title: "Shape a piece for its task, purpose, and audience: guided practice",
     skillId: S_ccssWriting4W4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-4","steps"],
@@ -4248,10 +3671,8 @@ const activities: Activity[] = [
   }, [
     "Look at the Core Facts for the Oakridge Monarch Butterfly Garden. If your Task is a pathway sign for kindergarten visitors and your Purpose is keeping caterpillars safe, which wording and organization fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the Core Facts for the Oakridge Monarch Butterfly Garden. If your Task is a pathway sign for kindergarten visitors and your Purpose is keeping caterpillars safe, which wording and organization fits best? Answer with a single key word, number, tap, or card choice.",
-    "Look at the Core Facts for the Oakridge Monarch Butterfly Garden. If your Task is a pathway sign for kindergarten visitors and your Purpose is keeping caterpillars safe, which wording and organization fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, look at the Core Facts for the Oakridge Monarch Butterfly Garden. If your Task is a pathway sign for kindergarten visitors and your Purpose is keeping caterpillars safe, which wording and organization fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-independent", title: "Shape a piece for its task, purpose, and audience: independent check",
     skillId: S_ccssWriting4W4, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-4"],
@@ -4262,10 +3683,8 @@ const activities: Activity[] = [
   }, [
     "Now shift your Audience to Principal Lee and your Purpose to requesting `$85` for weatherproof plaques. Which organizational choice fits THAT task, purpose, and audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now shift your Audience to Principal Lee and your Purpose to requesting `$85` for weatherproof plaques. Which organizational choice fits THAT task, purpose, and audience? Answer with a single key word, number, tap, or card choice.",
-    "Now shift your Audience to Principal Lee and your Purpose to requesting `$85` for weatherproof plaques. Which organizational choice fits THAT task, purpose, and audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, now shift your Audience to Principal Lee and your Purpose to requesting `$85` for weatherproof plaques. Which organizational choice fits THAT task, purpose, and audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-match", title: "Shape a piece for its task, purpose, and audience: sort and match",
     skillId: S_ccssWriting4W4, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-4"],
@@ -4281,10 +3700,8 @@ const activities: Activity[] = [
   }, [
     "Match each butterfly-garden writing piece to the exact Task, Audience, and Purpose it serves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each butterfly-garden writing piece to the exact Task, Audience, and Purpose it serves. Tap, slide, or name each matching pair.",
-    "Match each butterfly-garden writing piece to the exact Task, Audience, and Purpose it serves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, match each butterfly-garden writing piece to the exact Task, Audience, and Purpose it serves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-check", title: "Shape a piece for its task, purpose, and audience: formative check",
     skillId: S_ccssWriting4W4, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-4","rubric-cards"],
@@ -4295,10 +3712,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader turned in the exact same text—a budget breakdown of cedar post prices—for BOTH the principal grant letter AND the kindergarten garden sign. Why does that fail the TAP check for the garden sign? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader turned in the exact same text—a budget breakdown of cedar post prices—for BOTH the principal grant letter AND the kindergarten garden sign. Why does that fail the TAP check for the garden sign? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader turned in the exact same text—a budget breakdown of cedar post prices—for BOTH the principal grant letter AND the kindergarten garden sign. Why does that fail the TAP check for the garden sign? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, a fourth grader turned in the exact same text—a budget breakdown of cedar post prices—for BOTH the principal grant letter AND the kindergarten garden sign. Why does that fail the TAP check for the garden sign? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-reteach", title: "Shape a piece for its task, purpose, and audience: another way in",
     skillId: S_ccssWriting4W4, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-4","steps"],
@@ -4307,10 +3722,8 @@ const activities: Activity[] = [
   }, [
     "Before drafting sentence one, tap the three corners of the TAP Triangle: Task (letter, report, sign, story?), Audience (principal, families, classmates, kindergartners?), Purpose (inform, persuade, entertain, direct?). Every detail you include and every heading or bullet you pick must answer to those three corners. When the audience changes, rework the same facts—trimming details they do not need and spotlighting the exact details they care about. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before drafting sentence one, tap the three corners of the TAP Triangle: Task (letter, report, sign, story?), Audience (principal, families, classmates, kindergartners?), Purpose (inform, persuade, entertain, direct?). Every detail you include and every heading or bullet you pick must answer to those three corners. When the audience changes, rework the same facts—trimming details they do not need and spotlighting the exact details they care about. Listen or read along; use a key word, tap, or card when ready.",
-    "Before drafting sentence one, tap the three corners of the TAP Triangle: Task (letter, report, sign, story?), Audience (principal, families, classmates, kindergartners?), Purpose (inform, persuade, entertain, direct?). Every detail you include and every heading or bullet you pick must answer to those three corners. When the audience changes, rework the same facts—trimming details they do not need and spotlighting the exact details they care about. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts mirroring the lesson board while reading aloud; no response is required yet. Say: Before drafting sentence one, tap the three corners of the TAP Triangle: Task (letter, report, sign, story?), Audience (principal, families, classmates, kindergartners?), Purpose (inform, persuade, entertain, direct?). Every detail you include and every heading or bullet you pick must answer to those three corners. When the audience changes, rework the same facts—trimming details they do not need and spotlighting the exact details they care about.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-transfer", title: "Shape a piece for its task, purpose, and audience: school fire-drill update",
     skillId: S_ccssWriting4W4, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4322,10 +3735,8 @@ const activities: Activity[] = [
   }, [
     "You have safety facts about a new east-wing fire-drill route to the soccer bleachers. You are asked to rework those facts into a quick visual poster for first-grade hallways. Which adaptation best fits that audience and purpose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have safety facts about a new east-wing fire-drill route to the soccer bleachers. You are asked to rework those facts into a quick visual poster for first-grade hallways. Which adaptation best fits that audience and purpose? Answer with a single key word, number, tap, or card choice.",
-    "You have safety facts about a new east-wing fire-drill route to the soccer bleachers. You are asked to rework those facts into a quick visual poster for first-grade hallways. Which adaptation best fits that audience and purpose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, you have safety facts about a new east-wing fire-drill route to the soccer bleachers. You are asked to rework those facts into a quick visual poster for first-grade hallways. Which adaptation best fits that audience and purpose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-4-show", title: "Shape a piece for its task, purpose, and audience: show what you know",
     skillId: S_ccssWriting4W4, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-4","rubric-cards","help-cards"],
@@ -4337,10 +3748,8 @@ const activities: Activity[] = [
   }, [
     "Compare three versions of a piece explaining the same science-club robotics showcase to visiting parents in a school email newsletter. Which piece shows development and organization well matched to its task, purpose, and audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three versions of a piece explaining the same science-club robotics showcase to visiting parents in a school email newsletter. Which piece shows development and organization well matched to its task, purpose, and audience? Answer with a single key word, number, tap, or card choice.",
-    "Compare three versions of a piece explaining the same science-club robotics showcase to visiting parents in a school email newsletter. Which piece shows development and organization well matched to its task, purpose, and audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TAP planning triangle cards (Task, Audience, Purpose) and three butterfly-garden sample texts on the desk, compare three versions of a piece explaining the same science-club robotics showcase to visiting parents in a school email newsletter. Which piece shows development and organization well matched to its task, purpose, and audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-instruction", title: "Plan, revise, and edit: worked example",
     skillId: S_ccssWriting4W5, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-5","steps"],
@@ -4349,10 +3758,8 @@ const activities: Activity[] = [
   }, [
     "Great fourth-grade writers never treat their first draft as finished—they move purposefully through three distinct stages: planning before drafting, revising ideas and structure, and editing surface mechanics in a separate pass. Planning maps your sequence or categories on a graphic organizer first. Revising changes BIG meaning choices based on peer and adult feedback—like reordering Maya's mixed-up turtle events and adding why turtles cross warm pavement. Editing comes AFTER revising to polish capitals (`June`), commas, and spelling so you do not waste time polishing sentences you might still move or rewrite. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great fourth-grade writers never treat their first draft as finished—they move purposefully through three distinct stages: planning before drafting, revising ideas and structure, and editing surface mechanics in a separate pass. Planning maps your sequence or categories on a graphic organizer first. Revising changes BIG meaning choices based on peer and adult feedback—like reordering Maya's mixed-up turtle events and adding why turtles cross warm pavement. Editing comes AFTER revising to polish capitals (`June`), commas, and spelling so you do not waste time polishing sentences you might still move or rewrite. Listen or read along; use a key word, tap, or card when ready.",
-    "Great fourth-grade writers never treat their first draft as finished—they move purposefully through three distinct stages: planning before drafting, revising ideas and structure, and editing surface mechanics in a separate pass. Planning maps your sequence or categories on a graphic organizer first. Revising changes BIG meaning choices based on peer and adult feedback—like reordering Maya's mixed-up turtle events and adding why turtles cross warm pavement. Editing comes AFTER revising to polish capitals (`June`), commas, and spelling so you do not waste time polishing sentences you might still move or rewrite. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft mirroring the lesson board while reading aloud; no response is required yet. Say: Great fourth-grade writers never treat their first draft as finished—they move purposefully through three distinct stages: planning before drafting, revising ideas and structure, and editing surface mechanics in a separate pass. Planning maps your sequence or categories on a graphic organizer first. Revising changes BIG meaning choices based on peer and adult feedback—like reordering Maya's mixed-up turtle events and adding why turtles cross warm pavement. Editing comes AFTER revising to polish capitals (`June`), commas, and spelling so you do not waste time polishing sentences you might still move or rewrite.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-guided", title: "Plan, revise, and edit: guided practice",
     skillId: S_ccssWriting4W5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-5","steps"],
@@ -4362,10 +3769,8 @@ const activities: Activity[] = [
   }, [
     "Look at Partner Maya's feedback on the 'Rescuing the Painted Turtle' draft. Which action represents genuine REVISION rather than surface editing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Partner Maya's feedback on the 'Rescuing the Painted Turtle' draft. Which action represents genuine REVISION rather than surface editing? Answer with a single key word, number, tap, or card choice.",
-    "Look at Partner Maya's feedback on the 'Rescuing the Painted Turtle' draft. Which action represents genuine REVISION rather than surface editing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, look at Partner Maya's feedback on the 'Rescuing the Painted Turtle' draft. Which action represents genuine REVISION rather than surface editing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-independent", title: "Plan, revise, and edit: independent check",
     skillId: S_ccssWriting4W5, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-5"],
@@ -4376,10 +3781,8 @@ const activities: Activity[] = [
   }, [
     "Why did Mr. Lin advise the student to revise the turtle story's order and details BEFORE starting an editing pass for capitalization and spelling? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why did Mr. Lin advise the student to revise the turtle story's order and details BEFORE starting an editing pass for capitalization and spelling? Answer with a single key word, number, tap, or card choice.",
-    "Why did Mr. Lin advise the student to revise the turtle story's order and details BEFORE starting an editing pass for capitalization and spelling? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, why did Mr. Lin advise the student to revise the turtle story's order and details BEFORE starting an editing pass for capitalization and spelling? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-match", title: "Plan, revise, and edit: sort and match",
     skillId: S_ccssWriting4W5, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-5"],
@@ -4395,10 +3798,8 @@ const activities: Activity[] = [
   }, [
     "Match each writer action on the turtle draft to the exact stage of the writing process (Planning, Revising, or Editing). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each writer action on the turtle draft to the exact stage of the writing process (Planning, Revising, or Editing). Tap, slide, or name each matching pair.",
-    "Match each writer action on the turtle draft to the exact stage of the writing process (Planning, Revising, or Editing). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, match each writer action on the turtle draft to the exact stage of the writing process (Planning, Revising, or Editing). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-check", title: "Plan, revise, and edit: formative check",
     skillId: S_ccssWriting4W5, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-5","rubric-cards"],
@@ -4409,10 +3810,8 @@ const activities: Activity[] = [
   }, [
     "A classmate gives you helpful peer feedback: 'I loved your description of the turtle's yellow stripes, but I got lost when you skipped straight to the pond.' Which response shows constructive Grade 4 use of peer feedback? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate gives you helpful peer feedback: 'I loved your description of the turtle's yellow stripes, but I got lost when you skipped straight to the pond.' Which response shows constructive Grade 4 use of peer feedback? Answer with a single key word, number, tap, or card choice.",
-    "A classmate gives you helpful peer feedback: 'I loved your description of the turtle's yellow stripes, but I got lost when you skipped straight to the pond.' Which response shows constructive Grade 4 use of peer feedback? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, a classmate gives you helpful peer feedback: 'I loved your description of the turtle's yellow stripes, but I got lost when you skipped straight to the pond.' Which response shows constructive Grade 4 use of peer feedback? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-reteach", title: "Plan, revise, and edit: another way in",
     skillId: S_ccssWriting4W5, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-5","steps"],
@@ -4421,10 +3820,8 @@ const activities: Activity[] = [
   }, [
     "Remember the clean split between ARMS (Revising) and CUPS (Editing) once your graphic-organizer Plan is built. Revising works like renovating rooms in a house: Add missing explanations, Remove off-topic clutter, Move out-of-order sentences, and Substitute sharper words—especially where peers or teachers say they got confused. Editing works like painting and cleaning the windows afterward: Capitals, Usage, Punctuation, and Spelling. Separating those two passes makes both jobs easier and stronger. Follow the worked example step by step; replay or pause any part before continuing.",
     "Remember the clean split between ARMS (Revising) and CUPS (Editing) once your graphic-organizer Plan is built. Revising works like renovating rooms in a house: Add missing explanations, Remove off-topic clutter, Move out-of-order sentences, and Substitute sharper words—especially where peers or teachers say they got confused. Editing works like painting and cleaning the windows afterward: Capitals, Usage, Punctuation, and Spelling. Separating those two passes makes both jobs easier and stronger. Listen or read along; use a key word, tap, or card when ready.",
-    "Remember the clean split between ARMS (Revising) and CUPS (Editing) once your graphic-organizer Plan is built. Revising works like renovating rooms in a house: Add missing explanations, Remove off-topic clutter, Move out-of-order sentences, and Substitute sharper words—especially where peers or teachers say they got confused. Editing works like painting and cleaning the windows afterward: Capitals, Usage, Punctuation, and Spelling. Separating those two passes makes both jobs easier and stronger. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft mirroring the lesson board while reading aloud; no response is required yet. Say: Remember the clean split between ARMS (Revising) and CUPS (Editing) once your graphic-organizer Plan is built. Revising works like renovating rooms in a house: Add missing explanations, Remove off-topic clutter, Move out-of-order sentences, and Substitute sharper words—especially where peers or teachers say they got confused. Editing works like painting and cleaning the windows afterward: Capitals, Usage, Punctuation, and Spelling. Separating those two passes makes both jobs easier and stronger.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-transfer", title: "Plan, revise, and edit: science-report peer conference",
     skillId: S_ccssWriting4W5, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4436,10 +3833,8 @@ const activities: Activity[] = [
   }, [
     "During a partner conference on an informative draft about volcanoes, your partner writes: 'Your magma diagram is awesome, yet Paragraph 2 mixes up lava cooling with earthquake safety tips, and \"volcanos\" looks misspelled.' Which two-step plan handles both pieces of feedback in the right order? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a partner conference on an informative draft about volcanoes, your partner writes: 'Your magma diagram is awesome, yet Paragraph 2 mixes up lava cooling with earthquake safety tips, and \"volcanos\" looks misspelled.' Which two-step plan handles both pieces of feedback in the right order? Answer with a single key word, number, tap, or card choice.",
-    "During a partner conference on an informative draft about volcanoes, your partner writes: 'Your magma diagram is awesome, yet Paragraph 2 mixes up lava cooling with earthquake safety tips, and \"volcanos\" looks misspelled.' Which two-step plan handles both pieces of feedback in the right order? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, during a partner conference on an informative draft about volcanoes, your partner writes: 'Your magma diagram is awesome, yet Paragraph 2 mixes up lava cooling with earthquake safety tips, and \"volcanos\" looks misspelled.' Which two-step plan handles both pieces of feedback in the right order? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-5-show", title: "Plan, revise, and edit: show what you know",
     skillId: S_ccssWriting4W5, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-5","rubric-cards","help-cards"],
@@ -4451,10 +3846,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student revisions of the turtle draft after receiving Maya's and Mr. Lin's feedback. Which draft demonstrates BOTH successful revision (sequence + explanation) AND clean editing (mechanics)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student revisions of the turtle draft after receiving Maya's and Mr. Lin's feedback. Which draft demonstrates BOTH successful revision (sequence + explanation) AND clean editing (mechanics)? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student revisions of the turtle draft after receiving Maya's and Mr. Lin's feedback. Which draft demonstrates BOTH successful revision (sequence + explanation) AND clean editing (mechanics)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-stage writing-process cards (Plan, Revise, Edit), peer-feedback sticky notes, and a turtle-rescue student draft on the desk, compare three student revisions of the turtle draft after receiving Maya's and Mr. Lin's feedback. Which draft demonstrates BOTH successful revision (sequence + explanation) AND clean editing (mechanics)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-instruction", title: "Produce and publish a full page online: worked example",
     skillId: S_ccssWriting4W6, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-6","steps"],
@@ -4463,10 +3856,8 @@ const activities: Activity[] = [
   }, [
     "Fourth graders use writing technology not just to type neat copies, but to draft a full page steadily, collaborate respectfully online, and publish polished work with adult guidance. Whether you compose with a standard keyboard, dictation, word prediction, or AAC input, digital tools let you structure headings, save progress cleanly, and respond to a classmate's margin comment without scribbling over your whole page. Safe digital publishing also means sharing only inside approved class platforms, crediting photos properly, and never posting private home addresses or full personal details online. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fourth graders use writing technology not just to type neat copies, but to draft a full page steadily, collaborate respectfully online, and publish polished work with adult guidance. Whether you compose with a standard keyboard, dictation, word prediction, or AAC input, digital tools let you structure headings, save progress cleanly, and respond to a classmate's margin comment without scribbling over your whole page. Safe digital publishing also means sharing only inside approved class platforms, crediting photos properly, and never posting private home addresses or full personal details online. Listen or read along; use a key word, tap, or card when ready.",
-    "Fourth graders use writing technology not just to type neat copies, but to draft a full page steadily, collaborate respectfully online, and publish polished work with adult guidance. Whether you compose with a standard keyboard, dictation, word prediction, or AAC input, digital tools let you structure headings, save progress cleanly, and respond to a classmate's margin comment without scribbling over your whole page. Safe digital publishing also means sharing only inside approved class platforms, crediting photos properly, and never posting private home addresses or full personal details online. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards mirroring the lesson board while reading aloud; no response is required yet. Say: Fourth graders use writing technology not just to type neat copies, but to draft a full page steadily, collaborate respectfully online, and publish polished work with adult guidance. Whether you compose with a standard keyboard, dictation, word prediction, or AAC input, digital tools let you structure headings, save progress cleanly, and respond to a classmate's margin comment without scribbling over your whole page. Safe digital publishing also means sharing only inside approved class platforms, crediting photos properly, and never posting private home addresses or full personal details online.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-guided", title: "Produce and publish a full page online: guided practice",
     skillId: S_ccssWriting4W6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-6","steps"],
@@ -4476,10 +3867,8 @@ const activities: Activity[] = [
   }, [
     "Look at Devon's margin comment on Paragraph 2 of Maya's shared bird-guide document. Which response shows productive digital collaboration? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Devon's margin comment on Paragraph 2 of Maya's shared bird-guide document. Which response shows productive digital collaboration? Answer with a single key word, number, tap, or card choice.",
-    "Look at Devon's margin comment on Paragraph 2 of Maya's shared bird-guide document. Which response shows productive digital collaboration? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, look at Devon's margin comment on Paragraph 2 of Maya's shared bird-guide document. Which response shows productive digital collaboration? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-independent", title: "Produce and publish a full page online: independent check",
     skillId: S_ccssWriting4W6, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-6"],
@@ -4490,10 +3879,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader with sore wrists uses speech-to-text dictation paired with keyboard editing to compose a full one-page bird guide in a single writing block. Does this meet Grade 4 technology publishing expectations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader with sore wrists uses speech-to-text dictation paired with keyboard editing to compose a full one-page bird guide in a single writing block. Does this meet Grade 4 technology publishing expectations? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader with sore wrists uses speech-to-text dictation paired with keyboard editing to compose a full one-page bird guide in a single writing block. Does this meet Grade 4 technology publishing expectations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, a fourth grader with sore wrists uses speech-to-text dictation paired with keyboard editing to compose a full one-page bird guide in a single writing block. Does this meet Grade 4 technology publishing expectations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-match", title: "Produce and publish a full page online: sort and match",
     skillId: S_ccssWriting4W6, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-6"],
@@ -4509,10 +3896,8 @@ const activities: Activity[] = [
   }, [
     "Match each digital publishing tool or action to the exact writing job it supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each digital publishing tool or action to the exact writing job it supports. Tap, slide, or name each matching pair.",
-    "Match each digital publishing tool or action to the exact writing job it supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, match each digital publishing tool or action to the exact writing job it supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-check", title: "Produce and publish a full page online: formative check",
     skillId: S_ccssWriting4W6, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-6","rubric-cards"],
@@ -4523,10 +3908,8 @@ const activities: Activity[] = [
   }, [
     "Before clicking 'Publish' on the class's shared Oakridge Bird Guide page, Maya notices she typed her home street address inside her author bio and pasted a hawk photo from an uncredited website. Which pre-publishing step is essential? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before clicking 'Publish' on the class's shared Oakridge Bird Guide page, Maya notices she typed her home street address inside her author bio and pasted a hawk photo from an uncredited website. Which pre-publishing step is essential? Answer with a single key word, number, tap, or card choice.",
-    "Before clicking 'Publish' on the class's shared Oakridge Bird Guide page, Maya notices she typed her home street address inside her author bio and pasted a hawk photo from an uncredited website. Which pre-publishing step is essential? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, before clicking 'Publish' on the class's shared Oakridge Bird Guide page, Maya notices she typed her home street address inside her author bio and pasted a hawk photo from an uncredited website. Which pre-publishing step is essential? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-reteach", title: "Produce and publish a full page online: another way in",
     skillId: S_ccssWriting4W6, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-6","steps"],
@@ -4535,10 +3918,8 @@ const activities: Activity[] = [
   }, [
     "Think of a shared digital document as a clean classroom studio table where partners can leave sticky-note suggestions in the margin without erasing each other's hard work. Use whichever keyboard or accessible input tool lets you build about a full page smoothly in a sitting. Before publishing with adult help, run a three-point Digital Check: (1) Headings and spacing look tidy, (2) Collaborator comments are answered thoughtfully in the draft, and (3) Personal privacy and photo credits are completely safe. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a shared digital document as a clean classroom studio table where partners can leave sticky-note suggestions in the margin without erasing each other's hard work. Use whichever keyboard or accessible input tool lets you build about a full page smoothly in a sitting. Before publishing with adult help, run a three-point Digital Check: (1) Headings and spacing look tidy, (2) Collaborator comments are answered thoughtfully in the draft, and (3) Personal privacy and photo credits are completely safe. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a shared digital document as a clean classroom studio table where partners can leave sticky-note suggestions in the margin without erasing each other's hard work. Use whichever keyboard or accessible input tool lets you build about a full page smoothly in a sitting. Before publishing with adult help, run a three-point Digital Check: (1) Headings and spacing look tidy, (2) Collaborator comments are answered thoughtfully in the draft, and (3) Personal privacy and photo credits are completely safe. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a shared digital document as a clean classroom studio table where partners can leave sticky-note suggestions in the margin without erasing each other's hard work. Use whichever keyboard or accessible input tool lets you build about a full page smoothly in a sitting. Before publishing with adult help, run a three-point Digital Check: (1) Headings and spacing look tidy, (2) Collaborator comments are answered thoughtfully in the draft, and (3) Personal privacy and photo credits are completely safe.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-transfer", title: "Produce and publish a full page online: grade 4 class podcast script doc",
     skillId: S_ccssWriting4W6, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4550,10 +3931,8 @@ const activities: Activity[] = [
   }, [
     "You and a partner share an online document drafting a one-page script about local pollinators. Your partner highlights your opening paragraph and leaves a comment: 'Could we shorten this welcome line so both hosts get a turn speaking in the first 30 seconds?' Which digital collaboration action fits best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You and a partner share an online document drafting a one-page script about local pollinators. Your partner highlights your opening paragraph and leaves a comment: 'Could we shorten this welcome line so both hosts get a turn speaking in the first 30 seconds?' Which digital collaboration action fits best? Answer with a single key word, number, tap, or card choice.",
-    "You and a partner share an online document drafting a one-page script about local pollinators. Your partner highlights your opening paragraph and leaves a comment: 'Could we shorten this welcome line so both hosts get a turn speaking in the first 30 seconds?' Which digital collaboration action fits best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, you and a partner share an online document drafting a one-page script about local pollinators. Your partner highlights your opening paragraph and leaves a comment: 'Could we shorten this welcome line so both hosts get a turn speaking in the first 30 seconds?' Which digital collaboration action fits best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-6-show", title: "Produce and publish a full page online: show what you know",
     skillId: S_ccssWriting4W6, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-6","rubric-cards","help-cards"],
@@ -4565,10 +3944,8 @@ const activities: Activity[] = [
   }, [
     "Which student workflow best reflects Grade 4 skill in using technology to produce, collaborate on, and publish a full page of writing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which student workflow best reflects Grade 4 skill in using technology to produce, collaborate on, and publish a full page of writing? Answer with a single key word, number, tap, or card choice.",
-    "Which student workflow best reflects Grade 4 skill in using technology to produce, collaborate on, and publish a full page of writing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful shared-document collaboration checklist (Drafting Tools, Accessible Input Options, Constructive Comments, Safe Publishing) and bird-guide layout cards on the desk, which student workflow best reflects Grade 4 skill in using technology to produce, collaborate on, and publish a full page of writing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-instruction", title: "Investigate a topic from several angles: worked example",
     skillId: S_ccssWriting4W7, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-7","steps"],
@@ -4577,10 +3954,8 @@ const activities: Activity[] = [
   }, [
     "A strong Grade 4 research project does not just collect five random trivia facts about a huge topic—it investigates different angles of ONE topic so each sub-question deepens your picture of the whole. Look at the Pony Express plan: studying ONLY horse breeds would miss why the service existed, while studying Route & Geography, Relay Logistics, and the Telegraph Turning Point shows how daring riders solved a real communication gap until faster wire technology replaced them. Synthesizing your angles explains how the parts fit into one complete story. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong Grade 4 research project does not just collect five random trivia facts about a huge topic—it investigates different angles of ONE topic so each sub-question deepens your picture of the whole. Look at the Pony Express plan: studying ONLY horse breeds would miss why the service existed, while studying Route & Geography, Relay Logistics, and the Telegraph Turning Point shows how daring riders solved a real communication gap until faster wire technology replaced them. Synthesizing your angles explains how the parts fit into one complete story. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong Grade 4 research project does not just collect five random trivia facts about a huge topic—it investigates different angles of ONE topic so each sub-question deepens your picture of the whole. Look at the Pony Express plan: studying ONLY horse breeds would miss why the service existed, while studying Route & Geography, Relay Logistics, and the Telegraph Turning Point shows how daring riders solved a real communication gap until faster wire technology replaced them. Synthesizing your angles explains how the parts fit into one complete story. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards mirroring the lesson board while reading aloud; no response is required yet. Say: A strong Grade 4 research project does not just collect five random trivia facts about a huge topic—it investigates different angles of ONE topic so each sub-question deepens your picture of the whole. Look at the Pony Express plan: studying ONLY horse breeds would miss why the service existed, while studying Route & Geography, Relay Logistics, and the Telegraph Turning Point shows how daring riders solved a real communication gap until faster wire technology replaced them. Synthesizing your angles explains how the parts fit into one complete story.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-guided", title: "Investigate a topic from several angles: guided practice",
     skillId: S_ccssWriting4W7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-7","steps"],
@@ -4590,10 +3965,8 @@ const activities: Activity[] = [
   }, [
     "Look at the three Focused Investigation Angles for the Pony Express project. Why does splitting one broad topic into three distinct angles build stronger knowledge than asking a single vague question like 'What was the Pony Express?' Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the three Focused Investigation Angles for the Pony Express project. Why does splitting one broad topic into three distinct angles build stronger knowledge than asking a single vague question like 'What was the Pony Express?' Answer with a single key word, number, tap, or card choice.",
-    "Look at the three Focused Investigation Angles for the Pony Express project. Why does splitting one broad topic into three distinct angles build stronger knowledge than asking a single vague question like 'What was the Pony Express?' Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, look at the three Focused Investigation Angles for the Pony Express project. Why does splitting one broad topic into three distinct angles build stronger knowledge than asking a single vague question like 'What was the Pony Express?' Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-independent", title: "Investigate a topic from several angles: independent check",
     skillId: S_ccssWriting4W7, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-7"],
@@ -4604,10 +3977,8 @@ const activities: Activity[] = [
   }, [
     "You have gathered findings from all three Pony Express angles: brutal 1,900-mile terrain (Angle 1), rapid 10-mile horse swaps carrying locked mail pouches (Angle 2), and completion of the transcontinental telegraph line in October 1861 (Angle 3). Which synthesis statement shows how those angles fit together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You have gathered findings from all three Pony Express angles: brutal 1,900-mile terrain (Angle 1), rapid 10-mile horse swaps carrying locked mail pouches (Angle 2), and completion of the transcontinental telegraph line in October 1861 (Angle 3). Which synthesis statement shows how those angles fit together? Answer with a single key word, number, tap, or card choice.",
-    "You have gathered findings from all three Pony Express angles: brutal 1,900-mile terrain (Angle 1), rapid 10-mile horse swaps carrying locked mail pouches (Angle 2), and completion of the transcontinental telegraph line in October 1861 (Angle 3). Which synthesis statement shows how those angles fit together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, you have gathered findings from all three Pony Express angles: brutal 1,900-mile terrain (Angle 1), rapid 10-mile horse swaps carrying locked mail pouches (Angle 2), and completion of the transcontinental telegraph line in October 1861 (Angle 3). Which synthesis statement shows how those angles fit together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-match", title: "Investigate a topic from several angles: sort and match",
     skillId: S_ccssWriting4W7, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-7"],
@@ -4623,10 +3994,8 @@ const activities: Activity[] = [
   }, [
     "Match each discovered Pony Express research note to the specific investigation angle it answers. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each discovered Pony Express research note to the specific investigation angle it answers. Tap, slide, or name each matching pair.",
-    "Match each discovered Pony Express research note to the specific investigation angle it answers. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, match each discovered Pony Express research note to the specific investigation angle it answers. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-check", title: "Investigate a topic from several angles: formative check",
     skillId: S_ccssWriting4W7, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-7","rubric-cards"],
@@ -4637,10 +4006,8 @@ const activities: Activity[] = [
   }, [
     "A student chooses the broad research topic 'Coral Reefs' and proposes these three sub-questions: (1) What colors are coral reefs? (2) Are coral reefs pretty? (3) Do coral reefs look cool in photos? How should the student revise those questions to investigate different genuine angles? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student chooses the broad research topic 'Coral Reefs' and proposes these three sub-questions: (1) What colors are coral reefs? (2) Are coral reefs pretty? (3) Do coral reefs look cool in photos? How should the student revise those questions to investigate different genuine angles? Answer with a single key word, number, tap, or card choice.",
-    "A student chooses the broad research topic 'Coral Reefs' and proposes these three sub-questions: (1) What colors are coral reefs? (2) Are coral reefs pretty? (3) Do coral reefs look cool in photos? How should the student revise those questions to investigate different genuine angles? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, a student chooses the broad research topic 'Coral Reefs' and proposes these three sub-questions: (1) What colors are coral reefs? (2) Are coral reefs pretty? (3) Do coral reefs look cool in photos? How should the student revise those questions to investigate different genuine angles? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-reteach", title: "Investigate a topic from several angles: another way in",
     skillId: S_ccssWriting4W7, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-7","steps"],
@@ -4649,10 +4016,8 @@ const activities: Activity[] = [
   }, [
     "Picture a research topic like a museum statue sitting in the middle of a room—if you stand in only one corner, you miss the back and sides! Walk around your topic by writing two or three distinct 'How' or 'Why' sub-questions covering different angles (for example: How does it work? Where does it happen? What challenges or changes affected it?). After gathering notes for each angle, step back and write a synthesis connecting how Angle 1, Angle 2, and Angle 3 explain the big picture together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Picture a research topic like a museum statue sitting in the middle of a room—if you stand in only one corner, you miss the back and sides! Walk around your topic by writing two or three distinct 'How' or 'Why' sub-questions covering different angles (for example: How does it work? Where does it happen? What challenges or changes affected it?). After gathering notes for each angle, step back and write a synthesis connecting how Angle 1, Angle 2, and Angle 3 explain the big picture together. Listen or read along; use a key word, tap, or card when ready.",
-    "Picture a research topic like a museum statue sitting in the middle of a room—if you stand in only one corner, you miss the back and sides! Walk around your topic by writing two or three distinct 'How' or 'Why' sub-questions covering different angles (for example: How does it work? Where does it happen? What challenges or changes affected it?). After gathering notes for each angle, step back and write a synthesis connecting how Angle 1, Angle 2, and Angle 3 explain the big picture together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards mirroring the lesson board while reading aloud; no response is required yet. Say: Picture a research topic like a museum statue sitting in the middle of a room—if you stand in only one corner, you miss the back and sides! Walk around your topic by writing two or three distinct 'How' or 'Why' sub-questions covering different angles (for example: How does it work? Where does it happen? What challenges or changes affected it?). After gathering notes for each angle, step back and write a synthesis connecting how Angle 1, Angle 2, and Angle 3 explain the big picture together.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-transfer", title: "Investigate a topic from several angles: state-science fair inquiry board",
     skillId: S_ccssWriting4W7, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4664,10 +4029,8 @@ const activities: Activity[] = [
   }, [
     "You are launching a short Grade 4 research project on 'Wildfire Detection'. Which set of sub-questions explores three complementary angles of that single topic? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are launching a short Grade 4 research project on 'Wildfire Detection'. Which set of sub-questions explores three complementary angles of that single topic? Answer with a single key word, number, tap, or card choice.",
-    "You are launching a short Grade 4 research project on 'Wildfire Detection'. Which set of sub-questions explores three complementary angles of that single topic? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, you are launching a short Grade 4 research project on 'Wildfire Detection'. Which set of sub-questions explores three complementary angles of that single topic? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-7-show", title: "Investigate a topic from several angles: show what you know",
     skillId: S_ccssWriting4W7, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-7","rubric-cards","help-cards"],
@@ -4679,10 +4042,8 @@ const activities: Activity[] = [
   }, [
     "A fourth grader researches 'Ancient Roman Aqueducts' from two angles: Angle A (how gently sloped stone channels used gravity to move mountain spring water) and Angle B (how steady fresh water supported public fountains, baths, and farms). Which closing synthesis explains how BOTH angles fit together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fourth grader researches 'Ancient Roman Aqueducts' from two angles: Angle A (how gently sloped stone channels used gravity to move mountain spring water) and Angle B (how steady fresh water supported public fountains, baths, and farms). Which closing synthesis explains how BOTH angles fit together? Answer with a single key word, number, tap, or card choice.",
-    "A fourth grader researches 'Ancient Roman Aqueducts' from two angles: Angle A (how gently sloped stone channels used gravity to move mountain spring water) and Angle B (how steady fresh water supported public fountains, baths, and farms). Which closing synthesis explains how BOTH angles fit together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful research-angle wheel organizer (Central Topic → 3 Focused Sub-Questions → Synthesis Summary) and Pony Express inquiry cards on the desk, a fourth grader researches 'Ancient Roman Aqueducts' from two angles: Angle A (how gently sloped stone channels used gravity to move mountain spring water) and Angle B (how steady fresh water supported public fountains, baths, and farms). Which closing synthesis explains how BOTH angles fit together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-instruction", title: "Collect, sort, and credit your information: worked example",
     skillId: S_ccssWriting4W8, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-8","steps"],
@@ -4691,10 +4052,8 @@ const activities: Activity[] = [
   }, [
     "Responsible Grade 4 researchers do four jobs in order: gather relevant facts from print sources, digital sources, and firsthand experience; filter out off-topic trivia that does not answer the research question; sort paraphrased notes into clean categories; and keep an accurate list of every source consulted. Look at Raw Note 4 about the twelve-dollar gift-shop keychain—even though it really happened on your aquarium trip, it does not explain how octopuses survive in cold oceans, so filter it out while keeping your genuine habitat, defense, and diet notes properly credited. Follow the worked example step by step; replay or pause any part before continuing.",
     "Responsible Grade 4 researchers do four jobs in order: gather relevant facts from print sources, digital sources, and firsthand experience; filter out off-topic trivia that does not answer the research question; sort paraphrased notes into clean categories; and keep an accurate list of every source consulted. Look at Raw Note 4 about the twelve-dollar gift-shop keychain—even though it really happened on your aquarium trip, it does not explain how octopuses survive in cold oceans, so filter it out while keeping your genuine habitat, defense, and diet notes properly credited. Listen or read along; use a key word, tap, or card when ready.",
-    "Responsible Grade 4 researchers do four jobs in order: gather relevant facts from print sources, digital sources, and firsthand experience; filter out off-topic trivia that does not answer the research question; sort paraphrased notes into clean categories; and keep an accurate list of every source consulted. Look at Raw Note 4 about the twelve-dollar gift-shop keychain—even though it really happened on your aquarium trip, it does not explain how octopuses survive in cold oceans, so filter it out while keeping your genuine habitat, defense, and diet notes properly credited. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) mirroring the lesson board while reading aloud; no response is required yet. Say: Responsible Grade 4 researchers do four jobs in order: gather relevant facts from print sources, digital sources, and firsthand experience; filter out off-topic trivia that does not answer the research question; sort paraphrased notes into clean categories; and keep an accurate list of every source consulted. Look at Raw Note 4 about the twelve-dollar gift-shop keychain—even though it really happened on your aquarium trip, it does not explain how octopuses survive in cold oceans, so filter it out while keeping your genuine habitat, defense, and diet notes properly credited.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-guided", title: "Collect, sort, and credit your information: guided practice",
     skillId: S_ccssWriting4W8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-8","steps"],
@@ -4704,10 +4063,8 @@ const activities: Activity[] = [
   }, [
     "Look at the four Collected Raw Notes under the Giant Pacific Octopus research question. Which note should be filtered OUT because it is not relevant to how the octopus survives? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at the four Collected Raw Notes under the Giant Pacific Octopus research question. Which note should be filtered OUT because it is not relevant to how the octopus survives? Answer with a single key word, number, tap, or card choice.",
-    "Look at the four Collected Raw Notes under the Giant Pacific Octopus research question. Which note should be filtered OUT because it is not relevant to how the octopus survives? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, look at the four Collected Raw Notes under the Giant Pacific Octopus research question. Which note should be filtered OUT because it is not relevant to how the octopus survives? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-independent", title: "Collect, sort, and credit your information: independent check",
     skillId: S_ccssWriting4W8, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-8"],
@@ -4718,10 +4075,8 @@ const activities: Activity[] = [
   }, [
     "Which note entry shows a clean, paraphrased research note sorted into the right category with proper source credit—rather than copying a whole webpage blindly with no source? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which note entry shows a clean, paraphrased research note sorted into the right category with proper source credit—rather than copying a whole webpage blindly with no source? Answer with a single key word, number, tap, or card choice.",
-    "Which note entry shows a clean, paraphrased research note sorted into the right category with proper source credit—rather than copying a whole webpage blindly with no source? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, which note entry shows a clean, paraphrased research note sorted into the right category with proper source credit—rather than copying a whole webpage blindly with no source? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-match", title: "Collect, sort, and credit your information: sort and match",
     skillId: S_ccssWriting4W8, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-8"],
@@ -4737,10 +4092,8 @@ const activities: Activity[] = [
   }, [
     "Sort each verified Giant Pacific Octopus research fact into the exact note category where it belongs. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sort each verified Giant Pacific Octopus research fact into the exact note category where it belongs. Tap, slide, or name each matching pair.",
-    "Sort each verified Giant Pacific Octopus research fact into the exact note category where it belongs. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, sort each verified Giant Pacific Octopus research fact into the exact note category where it belongs. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-check", title: "Collect, sort, and credit your information: formative check",
     skillId: S_ccssWriting4W8, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-8","rubric-cards"],
@@ -4751,10 +4104,8 @@ const activities: Activity[] = [
   }, [
     "Which source list entry gives clear, reliable fourth-grade credit for the two published sources in the stimulus? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which source list entry gives clear, reliable fourth-grade credit for the two published sources in the stimulus? Answer with a single key word, number, tap, or card choice.",
-    "Which source list entry gives clear, reliable fourth-grade credit for the two published sources in the stimulus? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, which source list entry gives clear, reliable fourth-grade credit for the two published sources in the stimulus? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-reteach", title: "Collect, sort, and credit your information: another way in",
     skillId: S_ccssWriting4W8, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-8","steps"],
@@ -4763,10 +4114,8 @@ const activities: Activity[] = [
   }, [
     "Use the 'Filter, Folder, Credit' rule whenever you take research notes. First, FILTER every fact against your research question—if a neat detail about gift-shop prices or cartoon movies does not help answer your question, leave it out! Second, drop each kept fact into a labeled FOLDER (`Habitat`, `Defense`, `Diet`) written in brief bullet phrases in your own words. Third, tag EVERY note immediately with its SOURCE (`Author / Title / Organization`) so compiling your final source list takes seconds and honors the people who did the science. Follow the worked example step by step; replay or pause any part before continuing.",
     "Use the 'Filter, Folder, Credit' rule whenever you take research notes. First, FILTER every fact against your research question—if a neat detail about gift-shop prices or cartoon movies does not help answer your question, leave it out! Second, drop each kept fact into a labeled FOLDER (`Habitat`, `Defense`, `Diet`) written in brief bullet phrases in your own words. Third, tag EVERY note immediately with its SOURCE (`Author / Title / Organization`) so compiling your final source list takes seconds and honors the people who did the science. Listen or read along; use a key word, tap, or card when ready.",
-    "Use the 'Filter, Folder, Credit' rule whenever you take research notes. First, FILTER every fact against your research question—if a neat detail about gift-shop prices or cartoon movies does not help answer your question, leave it out! Second, drop each kept fact into a labeled FOLDER (`Habitat`, `Defense`, `Diet`) written in brief bullet phrases in your own words. Third, tag EVERY note immediately with its SOURCE (`Author / Title / Organization`) so compiling your final source list takes seconds and honors the people who did the science. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) mirroring the lesson board while reading aloud; no response is required yet. Say: Use the 'Filter, Folder, Credit' rule whenever you take research notes. First, FILTER every fact against your research question—if a neat detail about gift-shop prices or cartoon movies does not help answer your question, leave it out! Second, drop each kept fact into a labeled FOLDER (`Habitat`, `Defense`, `Diet`) written in brief bullet phrases in your own words. Third, tag EVERY note immediately with its SOURCE (`Author / Title / Organization`) so compiling your final source list takes seconds and honors the people who did the science.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-transfer", title: "Collect, sort, and credit your information: social-studies regional report",
     skillId: S_ccssWriting4W8, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4778,10 +4127,8 @@ const activities: Activity[] = [
   }, [
     "You are researching 'How early lighthouse lenses warned ships away from rocky reefs' using a history book, a maritime museum webpage, and notes from a lighthouse tour. Which raw note should you filter OUT while sorting the rest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are researching 'How early lighthouse lenses warned ships away from rocky reefs' using a history book, a maritime museum webpage, and notes from a lighthouse tour. Which raw note should you filter OUT while sorting the rest? Answer with a single key word, number, tap, or card choice.",
-    "You are researching 'How early lighthouse lenses warned ships away from rocky reefs' using a history book, a maritime museum webpage, and notes from a lighthouse tour. Which raw note should you filter OUT while sorting the rest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, you are researching 'How early lighthouse lenses warned ships away from rocky reefs' using a history book, a maritime museum webpage, and notes from a lighthouse tour. Which raw note should you filter OUT while sorting the rest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-8-show", title: "Collect, sort, and credit your information: show what you know",
     skillId: S_ccssWriting4W8, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-8","rubric-cards","help-cards"],
@@ -4793,10 +4140,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate these three research note setups for the question 'How do beavers transform wetland habitats?'. Which setup demonstrates relevant gathering, clean categorization, and clear source crediting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluate these three research note setups for the question 'How do beavers transform wetland habitats?'. Which setup demonstrates relevant gathering, clean categorization, and clear source crediting? Answer with a single key word, number, tap, or card choice.",
-    "Evaluate these three research note setups for the question 'How do beavers transform wetland habitats?'. Which setup demonstrates relevant gathering, clean categorization, and clear source crediting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful three-column categorized note sheet (Habitat, Defense, Diet), relevance filter cards, and a clean source-list bookmark (Title, Author/Organization, Type) on the desk, evaluate these three research note setups for the question 'How do beavers transform wetland habitats?'. Which setup demonstrates relevant gathering, clean categorization, and clear source crediting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-instruction", title: "Ground your analysis in what the text says: worked example",
     skillId: S_ccssWriting4W9, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9","steps"],
@@ -4805,10 +4150,8 @@ const activities: Activity[] = [
   }, [
     "Whether you are analyzing fiction (Text A) or nonfiction (Text B), Grade 4 analytical writing must stay anchored in what the text actually says—never vague guesses or unsupported personal opinions. Every analytical sentence pairs a clear claim with a tight, relevant text detail that proves THAT exact claim. Notice the match: to prove Owen is determined despite fear in Text A, cite his exact words (`\"the lamp stays lit on my watch\"`) and action (`steadying the brass matchbox even though his fingers shook`); to prove Fresnel lenses improved ship safety in Text B, cite how stepped prisms focus one flame so ships `eighteen miles offshore` can see through rain. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whether you are analyzing fiction (Text A) or nonfiction (Text B), Grade 4 analytical writing must stay anchored in what the text actually says—never vague guesses or unsupported personal opinions. Every analytical sentence pairs a clear claim with a tight, relevant text detail that proves THAT exact claim. Notice the match: to prove Owen is determined despite fear in Text A, cite his exact words (`\"the lamp stays lit on my watch\"`) and action (`steadying the brass matchbox even though his fingers shook`); to prove Fresnel lenses improved ship safety in Text B, cite how stepped prisms focus one flame so ships `eighteen miles offshore` can see through rain. Listen or read along; use a key word, tap, or card when ready.",
-    "Whether you are analyzing fiction (Text A) or nonfiction (Text B), Grade 4 analytical writing must stay anchored in what the text actually says—never vague guesses or unsupported personal opinions. Every analytical sentence pairs a clear claim with a tight, relevant text detail that proves THAT exact claim. Notice the match: to prove Owen is determined despite fear in Text A, cite his exact words (`\"the lamp stays lit on my watch\"`) and action (`steadying the brass matchbox even though his fingers shook`); to prove Fresnel lenses improved ship safety in Text B, cite how stepped prisms focus one flame so ships `eighteen miles offshore` can see through rain. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Whether you are analyzing fiction (Text A) or nonfiction (Text B), Grade 4 analytical writing must stay anchored in what the text actually says—never vague guesses or unsupported personal opinions. Every analytical sentence pairs a clear claim with a tight, relevant text detail that proves THAT exact claim. Notice the match: to prove Owen is determined despite fear in Text A, cite his exact words (`\"the lamp stays lit on my watch\"`) and action (`steadying the brass matchbox even though his fingers shook`); to prove Fresnel lenses improved ship safety in Text B, cite how stepped prisms focus one flame so ships `eighteen miles offshore` can see through rain.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-guided", title: "Ground your analysis in what the text says: guided practice",
     skillId: S_ccssWriting4W9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9","steps"],
@@ -4818,10 +4161,8 @@ const activities: Activity[] = [
   }, [
     "Look at Text A ('Signal on Gull Rock'). A student makes this literary claim: 'Owen acts responsibly even when he feels nervous.' Which detail from Text A proves that exact claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at Text A ('Signal on Gull Rock'). A student makes this literary claim: 'Owen acts responsibly even when he feels nervous.' Which detail from Text A proves that exact claim? Answer with a single key word, number, tap, or card choice.",
-    "Look at Text A ('Signal on Gull Rock'). A student makes this literary claim: 'Owen acts responsibly even when he feels nervous.' Which detail from Text A proves that exact claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, look at Text A ('Signal on Gull Rock'). A student makes this literary claim: 'Owen acts responsibly even when he feels nervous.' Which detail from Text A proves that exact claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-independent", title: "Ground your analysis in what the text says: independent check",
     skillId: S_ccssWriting4W9, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9"],
@@ -4832,10 +4173,8 @@ const activities: Activity[] = [
   }, [
     "Now look at Text B ('How Fresnel Lenses Bend Light'). Which text detail directly backs up the informational claim: 'Fresnel lenses prevent lamp light from going to waste'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Now look at Text B ('How Fresnel Lenses Bend Light'). Which text detail directly backs up the informational claim: 'Fresnel lenses prevent lamp light from going to waste'? Answer with a single key word, number, tap, or card choice.",
-    "Now look at Text B ('How Fresnel Lenses Bend Light'). Which text detail directly backs up the informational claim: 'Fresnel lenses prevent lamp light from going to waste'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, now look at Text B ('How Fresnel Lenses Bend Light'). Which text detail directly backs up the informational claim: 'Fresnel lenses prevent lamp light from going to waste'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-match", title: "Ground your analysis in what the text says: sort and match",
     skillId: S_ccssWriting4W9, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9"],
@@ -4851,10 +4190,8 @@ const activities: Activity[] = [
   }, [
     "Match each text detail from the paired excerpts to the analytical claim it directly supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each text detail from the paired excerpts to the analytical claim it directly supports. Tap, slide, or name each matching pair.",
-    "Match each text detail from the paired excerpts to the analytical claim it directly supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, match each text detail from the paired excerpts to the analytical claim it directly supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-check", title: "Ground your analysis in what the text says: formative check",
     skillId: S_ccssWriting4W9, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9","rubric-cards"],
@@ -4865,10 +4202,8 @@ const activities: Activity[] = [
   }, [
     "A student writes this analytical line about Text B: 'Fresnel lenses helped sailors stay safe during storms. For example, Owen wore a yellow rain slicker on Gull Rock.' Why is the cited detail misaligned with the claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes this analytical line about Text B: 'Fresnel lenses helped sailors stay safe during storms. For example, Owen wore a yellow rain slicker on Gull Rock.' Why is the cited detail misaligned with the claim? Answer with a single key word, number, tap, or card choice.",
-    "A student writes this analytical line about Text B: 'Fresnel lenses helped sailors stay safe during storms. For example, Owen wore a yellow rain slicker on Gull Rock.' Why is the cited detail misaligned with the claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, a student writes this analytical line about Text B: 'Fresnel lenses helped sailors stay safe during storms. For example, Owen wore a yellow rain slicker on Gull Rock.' Why is the cited detail misaligned with the claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-reteach", title: "Ground your analysis in what the text says: another way in",
     skillId: S_ccssWriting4W9, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9","steps"],
@@ -4877,10 +4212,8 @@ const activities: Activity[] = [
   }, [
     "Treat every analytical claim like a locked suitcase and your text evidence like the exact matching key. After you write a claim about a story or nonfiction passage, point physically to the exact sentence in the text that made you think it! Ask yourself: 'Does this exact quote or paraphrased detail actually prove MY claim, or does it merely sit in the same text?' Keeping every cited detail locked tightly to its claim makes literary analysis and informational research rock solid. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat every analytical claim like a locked suitcase and your text evidence like the exact matching key. After you write a claim about a story or nonfiction passage, point physically to the exact sentence in the text that made you think it! Ask yourself: 'Does this exact quote or paraphrased detail actually prove MY claim, or does it merely sit in the same text?' Keeping every cited detail locked tightly to its claim makes literary analysis and informational research rock solid. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat every analytical claim like a locked suitcase and your text evidence like the exact matching key. After you write a claim about a story or nonfiction passage, point physically to the exact sentence in the text that made you think it! Ask yourself: 'Does this exact quote or paraphrased detail actually prove MY claim, or does it merely sit in the same text?' Keeping every cited detail locked tightly to its claim makes literary analysis and informational research rock solid. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Treat every analytical claim like a locked suitcase and your text evidence like the exact matching key. After you write a claim about a story or nonfiction passage, point physically to the exact sentence in the text that made you think it! Ask yourself: 'Does this exact quote or paraphrased detail actually prove MY claim, or does it merely sit in the same text?' Keeping every cited detail locked tightly to its claim makes literary analysis and informational research rock solid.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-transfer", title: "Ground your analysis in what the text says: paired-text reading response",
     skillId: S_ccssWriting4W9, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -4892,10 +4225,8 @@ const activities: Activity[] = [
   }, [
     "You read a nonfiction article explaining how mangrove roots slow ocean storm surges AND a poem celebrating silver herons nesting in mangrove branches. Your essay prompt asks: 'Analyze how the nonfiction author proves mangroves protect coastal towns.' Which evidence choice stays tightly grounded in the right text and claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You read a nonfiction article explaining how mangrove roots slow ocean storm surges AND a poem celebrating silver herons nesting in mangrove branches. Your essay prompt asks: 'Analyze how the nonfiction author proves mangroves protect coastal towns.' Which evidence choice stays tightly grounded in the right text and claim? Answer with a single key word, number, tap, or card choice.",
-    "You read a nonfiction article explaining how mangrove roots slow ocean storm surges AND a poem celebrating silver herons nesting in mangrove branches. Your essay prompt asks: 'Analyze how the nonfiction author proves mangroves protect coastal towns.' Which evidence choice stays tightly grounded in the right text and claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, you read a nonfiction article explaining how mangrove roots slow ocean storm surges AND a poem celebrating silver herons nesting in mangrove branches. Your essay prompt asks: 'Analyze how the nonfiction author proves mangroves protect coastal towns.' Which evidence choice stays tightly grounded in the right text and claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9-show", title: "Ground your analysis in what the text says: show what you know",
     skillId: S_ccssWriting4W9, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9","rubric-cards","help-cards"],
@@ -4907,10 +4238,8 @@ const activities: Activity[] = [
   }, [
     "Compare three student analytical sentences connecting BOTH paired texts ('Signal on Gull Rock' and 'How Fresnel Lenses Bend Light') to the claim: 'Keeping coastal ships safe depends on both reliable technology and dependable human care.' Which response grounds BOTH parts of the claim directly in the texts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three student analytical sentences connecting BOTH paired texts ('Signal on Gull Rock' and 'How Fresnel Lenses Bend Light') to the claim: 'Keeping coastal ships safe depends on both reliable technology and dependable human care.' Which response grounds BOTH parts of the claim directly in the texts? Answer with a single key word, number, tap, or card choice.",
-    "Compare three student analytical sentences connecting BOTH paired texts ('Signal on Gull Rock' and 'How Fresnel Lenses Bend Light') to the claim: 'Keeping coastal ships safe depends on both reliable technology and dependable human care.' Which response grounds BOTH parts of the claim directly in the texts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful Claim-to-Text-Evidence linking strips (Literary Evidence vs. Informational Evidence) and paired lighthouse text excerpts on the desk, compare three student analytical sentences connecting BOTH paired texts ('Signal on Gull Rock' and 'How Fresnel Lenses Bend Light') to the claim: 'Keeping coastal ships safe depends on both reliable technology and dependable human care.' Which response grounds BOTH parts of the claim directly in the texts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-instruction", title: "Write about stories with text evidence: worked example",
     skillId: S_ccssWriting4W9a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9a","steps"],
@@ -4919,10 +4248,8 @@ const activities: Activity[] = [
   }, [
     "When fourth graders write about stories, dramas, or poems, strong literary analysis goes far beyond saying 'Tessa is nice' or retelling the whole plot—it names a clear trait, theme, or turning point and backs it up with specific evidence from a character's words, thoughts, or actions. Look inside 'Tessa's Bridge': we know Tessa is a calm, generous problem-solver NOT because the narrator calls her 'calm and generous', but because she pauses for five quiet seconds through disappointment, explains how double-bracing triangles spreads weight, and hands Malik the ribbon first so both partners share credit. Follow the worked example step by step; replay or pause any part before continuing.",
     "When fourth graders write about stories, dramas, or poems, strong literary analysis goes far beyond saying 'Tessa is nice' or retelling the whole plot—it names a clear trait, theme, or turning point and backs it up with specific evidence from a character's words, thoughts, or actions. Look inside 'Tessa's Bridge': we know Tessa is a calm, generous problem-solver NOT because the narrator calls her 'calm and generous', but because she pauses for five quiet seconds through disappointment, explains how double-bracing triangles spreads weight, and hands Malik the ribbon first so both partners share credit. Listen or read along; use a key word, tap, or card when ready.",
-    "When fourth graders write about stories, dramas, or poems, strong literary analysis goes far beyond saying 'Tessa is nice' or retelling the whole plot—it names a clear trait, theme, or turning point and backs it up with specific evidence from a character's words, thoughts, or actions. Look inside 'Tessa's Bridge': we know Tessa is a calm, generous problem-solver NOT because the narrator calls her 'calm and generous', but because she pauses for five quiet seconds through disappointment, explains how double-bracing triangles spreads weight, and hands Malik the ribbon first so both partners share credit. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers mirroring the lesson board while reading aloud; no response is required yet. Say: When fourth graders write about stories, dramas, or poems, strong literary analysis goes far beyond saying 'Tessa is nice' or retelling the whole plot—it names a clear trait, theme, or turning point and backs it up with specific evidence from a character's words, thoughts, or actions. Look inside 'Tessa's Bridge': we know Tessa is a calm, generous problem-solver NOT because the narrator calls her 'calm and generous', but because she pauses for five quiet seconds through disappointment, explains how double-bracing triangles spreads weight, and hands Malik the ribbon first so both partners share credit.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-guided", title: "Write about stories with text evidence: guided practice",
     skillId: S_ccssWriting4W9a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9a","steps"],
@@ -4932,10 +4259,8 @@ const activities: Activity[] = [
   }, [
     "Read 'Tessa's Bridge' in the stimulus. Which specific detail from the text best supports the literary claim: 'Tessa stays focused on solving the problem even though she feels discouraged at first'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read 'Tessa's Bridge' in the stimulus. Which specific detail from the text best supports the literary claim: 'Tessa stays focused on solving the problem even though she feels discouraged at first'? Answer with a single key word, number, tap, or card choice.",
-    "Read 'Tessa's Bridge' in the stimulus. Which specific detail from the text best supports the literary claim: 'Tessa stays focused on solving the problem even though she feels discouraged at first'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, read 'Tessa's Bridge' in the stimulus. Which specific detail from the text best supports the literary claim: 'Tessa stays focused on solving the problem even though she feels discouraged at first'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-independent", title: "Write about stories with text evidence: independent check",
     skillId: S_ccssWriting4W9a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9a"],
@@ -4946,10 +4271,8 @@ const activities: Activity[] = [
   }, [
     "Which text detail from 'Tessa's Bridge' best proves the claim that Tessa's steady attitude helped shift Malik's mindset? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which text detail from 'Tessa's Bridge' best proves the claim that Tessa's steady attitude helped shift Malik's mindset? Answer with a single key word, number, tap, or card choice.",
-    "Which text detail from 'Tessa's Bridge' best proves the claim that Tessa's steady attitude helped shift Malik's mindset? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, which text detail from 'Tessa's Bridge' best proves the claim that Tessa's steady attitude helped shift Malik's mindset? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-match", title: "Write about stories with text evidence: sort and match",
     skillId: S_ccssWriting4W9a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9a"],
@@ -4965,10 +4288,8 @@ const activities: Activity[] = [
   }, [
     "Match each specific quote or action from 'Tessa's Bridge' to the literary claim it best supports. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each specific quote or action from 'Tessa's Bridge' to the literary claim it best supports. Tap, slide, or name each matching pair.",
-    "Match each specific quote or action from 'Tessa's Bridge' to the literary claim it best supports. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, match each specific quote or action from 'Tessa's Bridge' to the literary claim it best supports. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-check", title: "Write about stories with text evidence: formative check",
     skillId: S_ccssWriting4W9a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9a","rubric-cards"],
@@ -4979,10 +4300,8 @@ const activities: Activity[] = [
   }, [
     "A student writes about 'Tessa's Bridge': 'Tessa is a great teammate because she is super friendly and probably helps everyone at recess too.' Why does this response need revision under Grade 4 standard W.4.9a? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student writes about 'Tessa's Bridge': 'Tessa is a great teammate because she is super friendly and probably helps everyone at recess too.' Why does this response need revision under Grade 4 standard W.4.9a? Answer with a single key word, number, tap, or card choice.",
-    "A student writes about 'Tessa's Bridge': 'Tessa is a great teammate because she is super friendly and probably helps everyone at recess too.' Why does this response need revision under Grade 4 standard W.4.9a? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, a student writes about 'Tessa's Bridge': 'Tessa is a great teammate because she is super friendly and probably helps everyone at recess too.' Why does this response need revision under Grade 4 standard W.4.9a? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-reteach", title: "Write about stories with text evidence: another way in",
     skillId: S_ccssWriting4W9a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9a","steps"],
@@ -4991,10 +4310,8 @@ const activities: Activity[] = [
   }, [
     "Whenever you write about a story, play, or poem, play 'Detective in the Text'—never invent outside habits the author never wrote! Make your claim about a character, setting, or theme, then point to ONE of three kinds of direct literary clues: (1) What the character THINKS or feels inside (`her throat tight with disappointment`), (2) What the character SAYS aloud (`\"We still have twelve minutes\"`), or (3) What the character DOES (`handed the ribbon to Malik first`). Follow your detail with one clear sentence explaining how it proves your point. Follow the worked example step by step; replay or pause any part before continuing.",
     "Whenever you write about a story, play, or poem, play 'Detective in the Text'—never invent outside habits the author never wrote! Make your claim about a character, setting, or theme, then point to ONE of three kinds of direct literary clues: (1) What the character THINKS or feels inside (`her throat tight with disappointment`), (2) What the character SAYS aloud (`\"We still have twelve minutes\"`), or (3) What the character DOES (`handed the ribbon to Malik first`). Follow your detail with one clear sentence explaining how it proves your point. Listen or read along; use a key word, tap, or card when ready.",
-    "Whenever you write about a story, play, or poem, play 'Detective in the Text'—never invent outside habits the author never wrote! Make your claim about a character, setting, or theme, then point to ONE of three kinds of direct literary clues: (1) What the character THINKS or feels inside (`her throat tight with disappointment`), (2) What the character SAYS aloud (`\"We still have twelve minutes\"`), or (3) What the character DOES (`handed the ribbon to Malik first`). Follow your detail with one clear sentence explaining how it proves your point. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers mirroring the lesson board while reading aloud; no response is required yet. Say: Whenever you write about a story, play, or poem, play 'Detective in the Text'—never invent outside habits the author never wrote! Make your claim about a character, setting, or theme, then point to ONE of three kinds of direct literary clues: (1) What the character THINKS or feels inside (`her throat tight with disappointment`), (2) What the character SAYS aloud (`\"We still have twelve minutes\"`), or (3) What the character DOES (`handed the ribbon to Malik first`). Follow your detail with one clear sentence explaining how it proves your point.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-transfer", title: "Write about stories with text evidence: drama scene written response",
     skillId: S_ccssWriting4W9a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -5006,10 +4323,8 @@ const activities: Activity[] = [
   }, [
     "You read a short class play where Stage Direction reads: '[LEO glances twice at the stormy window, quietly drapes his dry wool coat over his younger sister's shoulders, and turns up the lantern wick.]' Your written response argues that Leo is protective of his sister. Which sentence cites the drama text accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You read a short class play where Stage Direction reads: '[LEO glances twice at the stormy window, quietly drapes his dry wool coat over his younger sister's shoulders, and turns up the lantern wick.]' Your written response argues that Leo is protective of his sister. Which sentence cites the drama text accurately? Answer with a single key word, number, tap, or card choice.",
-    "You read a short class play where Stage Direction reads: '[LEO glances twice at the stormy window, quietly drapes his dry wool coat over his younger sister's shoulders, and turns up the lantern wick.]' Your written response argues that Leo is protective of his sister. Which sentence cites the drama text accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, you read a short class play where Stage Direction reads: '[LEO glances twice at the stormy window, quietly drapes his dry wool coat over his younger sister's shoulders, and turns up the lantern wick.]' Your written response argues that Leo is protective of his sister. Which sentence cites the drama text accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9a-show", title: "Write about stories with text evidence: show what you know",
     skillId: S_ccssWriting4W9a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9a","rubric-cards","help-cards"],
@@ -5021,10 +4336,8 @@ const activities: Activity[] = [
   }, [
     "Compare three written responses analyzing the theme of 'Tessa's Bridge'. Which response states a clear literary theme AND supports it with accurate, specific details from the story? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three written responses analyzing the theme of 'Tessa's Bridge'. Which response states a clear literary theme AND supports it with accurate, specific details from the story? Answer with a single key word, number, tap, or card choice.",
-    "Compare three written responses analyzing the theme of 'Tessa's Bridge'. Which response states a clear literary theme AND supports it with accurate, specific details from the story? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful literary-evidence T-chart (Claim about Character/Setting/Theme | Specific Text Proof: Thoughts, Words, Actions) and colored text markers on the desk, compare three written responses analyzing the theme of 'Tessa's Bridge'. Which response states a clear literary theme AND supports it with accurate, specific details from the story? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-instruction", title: "Write about information texts with evidence: worked example",
     skillId: S_ccssWriting4W9b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9b","steps"],
@@ -5033,10 +4346,8 @@ const activities: Activity[] = [
   }, [
     "When fourth graders write about informational texts, you are not just repeating random facts—you explain HOW the author uses reasons and concrete evidence to back up each point, quoting or paraphrasing exact passages that prove your claims about the text. Look at 'How Mangrove Roots Guard the Coast': the author supports the main point that mangroves shield towns from storms by combining a clear mechanism (tangled prop roots slow incoming waves) with a concrete quantitative study (`cut wave height by up to 66 percent during severe storms`). Quoting or accurately paraphrasing that evidence proves your written explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "When fourth graders write about informational texts, you are not just repeating random facts—you explain HOW the author uses reasons and concrete evidence to back up each point, quoting or paraphrasing exact passages that prove your claims about the text. Look at 'How Mangrove Roots Guard the Coast': the author supports the main point that mangroves shield towns from storms by combining a clear mechanism (tangled prop roots slow incoming waves) with a concrete quantitative study (`cut wave height by up to 66 percent during severe storms`). Quoting or accurately paraphrasing that evidence proves your written explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "When fourth graders write about informational texts, you are not just repeating random facts—you explain HOW the author uses reasons and concrete evidence to back up each point, quoting or paraphrasing exact passages that prove your claims about the text. Look at 'How Mangrove Roots Guard the Coast': the author supports the main point that mangroves shield towns from storms by combining a clear mechanism (tangled prop roots slow incoming waves) with a concrete quantitative study (`cut wave height by up to 66 percent during severe storms`). Quoting or accurately paraphrasing that evidence proves your written explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards mirroring the lesson board while reading aloud; no response is required yet. Say: When fourth graders write about informational texts, you are not just repeating random facts—you explain HOW the author uses reasons and concrete evidence to back up each point, quoting or paraphrasing exact passages that prove your claims about the text. Look at 'How Mangrove Roots Guard the Coast': the author supports the main point that mangroves shield towns from storms by combining a clear mechanism (tangled prop roots slow incoming waves) with a concrete quantitative study (`cut wave height by up to 66 percent during severe storms`). Quoting or accurately paraphrasing that evidence proves your written explanation.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-guided", title: "Write about information texts with evidence: guided practice",
     skillId: S_ccssWriting4W9b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9b","steps"],
@@ -5046,10 +4357,8 @@ const activities: Activity[] = [
   }, [
     "Read 'How Mangrove Roots Guard the Coast'. How does the author back up the point that mangrove forests protect shorelines better than bare beaches during severe storms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read 'How Mangrove Roots Guard the Coast'. How does the author back up the point that mangrove forests protect shorelines better than bare beaches during severe storms? Answer with a single key word, number, tap, or card choice.",
-    "Read 'How Mangrove Roots Guard the Coast'. How does the author back up the point that mangrove forests protect shorelines better than bare beaches during severe storms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, read 'How Mangrove Roots Guard the Coast'. How does the author back up the point that mangrove forests protect shorelines better than bare beaches during severe storms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-independent", title: "Write about information texts with evidence: independent check",
     skillId: S_ccssWriting4W9b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9b"],
@@ -5060,10 +4369,8 @@ const activities: Activity[] = [
   }, [
     "A student makes this claim about the mangrove article: 'The author proves that mangroves actually help create stronger coastal land over time.' Which paraphrase from the text supports that exact claim accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student makes this claim about the mangrove article: 'The author proves that mangroves actually help create stronger coastal land over time.' Which paraphrase from the text supports that exact claim accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student makes this claim about the mangrove article: 'The author proves that mangroves actually help create stronger coastal land over time.' Which paraphrase from the text supports that exact claim accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, a student makes this claim about the mangrove article: 'The author proves that mangroves actually help create stronger coastal land over time.' Which paraphrase from the text supports that exact claim accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-match", title: "Write about information texts with evidence: sort and match",
     skillId: S_ccssWriting4W9b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9b"],
@@ -5079,10 +4386,8 @@ const activities: Activity[] = [
   }, [
     "Match each point in 'How Mangrove Roots Guard the Coast' to the exact piece of text evidence the author uses to back it up. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each point in 'How Mangrove Roots Guard the Coast' to the exact piece of text evidence the author uses to back it up. Tap, slide, or name each matching pair.",
-    "Match each point in 'How Mangrove Roots Guard the Coast' to the exact piece of text evidence the author uses to back it up. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, match each point in 'How Mangrove Roots Guard the Coast' to the exact piece of text evidence the author uses to back it up. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-check", title: "Write about information texts with evidence: formative check",
     skillId: S_ccssWriting4W9b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9b","rubric-cards"],
@@ -5093,10 +4398,8 @@ const activities: Activity[] = [
   }, [
     "Which written response correctly quotes AND explains evidence from 'How Mangrove Roots Guard the Coast' to support the claim that mangroves serve more than one ecological role? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which written response correctly quotes AND explains evidence from 'How Mangrove Roots Guard the Coast' to support the claim that mangroves serve more than one ecological role? Answer with a single key word, number, tap, or card choice.",
-    "Which written response correctly quotes AND explains evidence from 'How Mangrove Roots Guard the Coast' to support the claim that mangroves serve more than one ecological role? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, which written response correctly quotes AND explains evidence from 'How Mangrove Roots Guard the Coast' to support the claim that mangroves serve more than one ecological role? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-reteach", title: "Write about information texts with evidence: another way in",
     skillId: S_ccssWriting4W9b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-writing-4-w-9b","steps"],
@@ -5105,10 +4408,8 @@ const activities: Activity[] = [
   }, [
     "Writing about nonfiction works like inspecting a bridge's support beams. First, identify the author's main POINT (`Mangroves shield towns from storms` or `Mangroves prevent erosion`). Second, hunt inside that exact paragraph for the author's PROOF—look for studies, percentages, cause-and-effect explanations, or concrete examples. Third, weave that proof into your own writing either as a sharp, accurate paraphrase in your own words or a short, properly punctuated quotation tied directly to the claim you are explaining. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing about nonfiction works like inspecting a bridge's support beams. First, identify the author's main POINT (`Mangroves shield towns from storms` or `Mangroves prevent erosion`). Second, hunt inside that exact paragraph for the author's PROOF—look for studies, percentages, cause-and-effect explanations, or concrete examples. Third, weave that proof into your own writing either as a sharp, accurate paraphrase in your own words or a short, properly punctuated quotation tied directly to the claim you are explaining. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing about nonfiction works like inspecting a bridge's support beams. First, identify the author's main POINT (`Mangroves shield towns from storms` or `Mangroves prevent erosion`). Second, hunt inside that exact paragraph for the author's PROOF—look for studies, percentages, cause-and-effect explanations, or concrete examples. Third, weave that proof into your own writing either as a sharp, accurate paraphrase in your own words or a short, properly punctuated quotation tied directly to the claim you are explaining. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards mirroring the lesson board while reading aloud; no response is required yet. Say: Writing about nonfiction works like inspecting a bridge's support beams. First, identify the author's main POINT (`Mangroves shield towns from storms` or `Mangroves prevent erosion`). Second, hunt inside that exact paragraph for the author's PROOF—look for studies, percentages, cause-and-effect explanations, or concrete examples. Third, weave that proof into your own writing either as a sharp, accurate paraphrase in your own words or a short, properly punctuated quotation tied directly to the claim you are explaining.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-transfer", title: "Write about information texts with evidence: science article written analysis",
     skillId: S_ccssWriting4W9b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:writing-g4-transfer","band:3-5"],
@@ -5120,10 +4421,8 @@ const activities: Activity[] = [
   }, [
     "You read a short article titled 'Why City Trees Cool Hot Sidewalks' containing this evidence: 'Thermometer readings along Maple Avenue showed shaded sidewalks stayed 18 degrees cooler than treeless pavement two blocks away, while tree leaves released cool water vapor through transpiration.' Which analytical sentence accurately explains how the author supports the claim that street trees lower summer heat? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You read a short article titled 'Why City Trees Cool Hot Sidewalks' containing this evidence: 'Thermometer readings along Maple Avenue showed shaded sidewalks stayed 18 degrees cooler than treeless pavement two blocks away, while tree leaves released cool water vapor through transpiration.' Which analytical sentence accurately explains how the author supports the claim that street trees lower summer heat? Answer with a single key word, number, tap, or card choice.",
-    "You read a short article titled 'Why City Trees Cool Hot Sidewalks' containing this evidence: 'Thermometer readings along Maple Avenue showed shaded sidewalks stayed 18 degrees cooler than treeless pavement two blocks away, while tree leaves released cool water vapor through transpiration.' Which analytical sentence accurately explains how the author supports the claim that street trees lower summer heat? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, you read a short article titled 'Why City Trees Cool Hot Sidewalks' containing this evidence: 'Thermometer readings along Maple Avenue showed shaded sidewalks stayed 18 degrees cooler than treeless pavement two blocks away, while tree leaves released cool water vapor through transpiration.' Which analytical sentence accurately explains how the author supports the claim that street trees lower summer heat? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
-  remActivity({
+  ], "3-5", "writing-g4", unclaimedLevels),
+  remWaveActivity({
     id: "writing-g4-ccss-writing-4-w-9b-show", title: "Write about information texts with evidence: show what you know",
     skillId: S_ccssWriting4W9b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-writing-4-w-9b","rubric-cards","help-cards"],
@@ -5135,9 +4434,7 @@ const activities: Activity[] = [
   }, [
     "Compare three fourth-grade analytical paragraphs responding to 'How Mangrove Roots Guard the Coast'. Which response best explains how the author uses reasons and evidence to support key points? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare three fourth-grade analytical paragraphs responding to 'How Mangrove Roots Guard the Coast'. Which response best explains how the author uses reasons and evidence to support key points? Answer with a single key word, number, tap, or card choice.",
-    "Compare three fourth-grade analytical paragraphs responding to 'How Mangrove Roots Guard the Coast'. Which response best explains how the author uses reasons and evidence to support key points? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful author's-evidence analysis organizer (Author's Point | Supporting Reason/Evidence in Text | Quote or Paraphrase) and mangrove text cards on the desk, compare three fourth-grade analytical paragraphs responding to 'How Mangrove Roots Guard the Coast'. Which response best explains how the author uses reasons and evidence to support key points? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "3-5", "writing-g4"),
+  ], "3-5", "writing-g4", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -5157,7 +4454,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Writing · Grade 4 · Skill Lessons · Fall 2026", "3-5", "writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist; lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards; keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip"),
+  levelAdaptations: remWaveLevelAdaptations("Writing · Grade 4 · Skill Lessons · Fall 2026", "3-5", "writing-tool decision cards (Handwriting, Keyboard, AAC or Voice Input), sample classroom writing job slips, and a comfort-and-purpose checklist; lined cursive practice strips with midline guides, cursive capital reference strip, smooth-glide pens or pencils, and board-note copy cards; keyboard with tactile F and J home-row bumps, upright source-text stand, ergonomic posture card, and a self-paced break cue strip", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

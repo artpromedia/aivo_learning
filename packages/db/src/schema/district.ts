@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -252,6 +253,21 @@ export const interventions = pgTable(
     assignedBy: uuid("assigned_by").references(() => users.id),
     progressNotes: jsonb("progress_notes").default([]),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    /**
+     * DB-21 (0492). NOT NULL in the database; an insert that leaves it out
+     * takes the learner's tenant (trigger), so it stays optional here for the
+     * writers that predate it. A tenant other than the learner's is refused.
+     */
+    tenantId: uuid("tenant_id").references(() => tenants.id),
+    /**
+     * DB-21 (0492): the learner's mtss_tier2 or mtss_tier3 plan
+     * (`sped_iep_plans`, foreign key in the database). The tier must match it.
+     */
+    spedPlanId: uuid("sped_plan_id"),
   },
-  (table) => [index("idx_interventions_learner").on(table.learnerId)],
+  (table) => [
+    index("idx_interventions_learner").on(table.learnerId),
+    index("idx_interventions_tenant_learner").on(table.tenantId, table.learnerId),
+    index("idx_interventions_sped_plan").on(table.spedPlanId).where(sql`${table.spedPlanId} IS NOT NULL`),
+  ],
 );

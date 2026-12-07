@@ -8,19 +8,25 @@
  *
  *   - 2xx (applied / duplicate / superseded) → the recommendation's
  *     receipt `details.brainEffect` flips from `pending` to `applied`
- *     (with the owner's appliedStateSeq / commandId);
+ *     (with the owner's appliedStateSeq / commandId), only when the owner
+ *     confirms the effect applied;
  *   - 422 (rejected — closed reasonCode) → `details.brainEffect` flips to
  *     `refused` with the reason, an error is logged, and the row is
- *     DEAD-LETTERED (non-retryable) so it shows in /internal/outbox-backlog
+ *     dead-lettered (retryable: false, CC-08): an owner refusal is final, so
+ *     it is never retried or acknowledged as delivered; it shows in /internal/outbox-backlog
  *     and in the reconciliation report as unexplained owner traffic. The
  *     approver never sees a green receipt for an effect that did not land;
  *   - 5xx / 429 / network → retryable (the outbox backs off and retries);
  *   - BRAIN_SVC_URL unset → retryable `brain_svc_url_unconfigured` (visible,
  *     never lost).
  */
-import { eq } from "drizzle-orm";
-import { profileRecommendationsV2, type OutboxDeliveryResult } from "@aivo/db";
+import { and, eq, sql } from "drizzle-orm";
+import { adaptiveEventOutbox, profileRecommendationsV2, type Database, type OutboxDeliveryResult } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
+import { finalizeConfirmedPlacement, publishAppliedRecommendationEvents } from "./apply-persistence.js";
+import { rowToRecommendation } from "./drizzle-recommendation-store.js";
+import { notifyDecisionOutcome, queueFailedRecommendationNotice } from "./recommendation-notifier.js";
+import type { AppliedReceipt, ProfileRecommendation } from "./types.js";
 
 const SERVICE_NAME = "recommendation-svc";
 
@@ -36,7 +42,7 @@ export interface BrainCommandRow {
 }
 
 export interface BrainEffectReceiptState {
-  status: "pending" | "applied" | "refused";
+  status: "pending" | "applied" | "refused" | "delivery_exhausted";
   commandKey: string;
   effects?: unknown;
   /** Owner verdict for applied commands (applied | duplicate | superseded). */
@@ -90,37 +96,82 @@ export function parseOwnerRejection(bodyExcerpt: string | undefined): {
 
 /**
  * Merge the owner's verdict into the recommendation's applied receipt
- * (`details.brainEffect`). Read-modify-write on the jsonb column; the row
- * may be absent (test fixtures, legacy rows) — then nothing is written and
- * the caller still dead-letters/acks based on the verdict alone.
+ * (`details.brainEffect`), and publish applied events only after the owner
+ * confirms that the command landed.
  */
 export async function recordBrainEffectVerdict(
   db: DbLike,
   recommendationId: string,
   verdict: Omit<BrainEffectReceiptState, "commandKey" | "effects"> & { commandKey: string },
-): Promise<boolean> {
-  const [row] = await db
-    .select({ appliedReceipt: profileRecommendationsV2.appliedReceipt })
-    .from(profileRecommendationsV2)
-    .where(eq(profileRecommendationsV2.id, recommendationId))
-    .limit(1);
-  if (!row) return false;
-  const receipt = (row.appliedReceipt ?? {}) as Record<string, unknown>;
-  const details = (receipt.details ?? {}) as Record<string, unknown>;
-  const previous = (details.brainEffect ?? {}) as Partial<BrainEffectReceiptState>;
-  const next: BrainEffectReceiptState = {
-    ...previous,
-    ...verdict,
-    adjudicatedAt: new Date().toISOString(),
-  };
-  await db
-    .update(profileRecommendationsV2)
-    .set({
-      appliedReceipt: { ...receipt, details: { ...details, brainEffect: next } },
-      updatedAt: new Date(),
-    })
-    .where(eq(profileRecommendationsV2.id, recommendationId));
-  return true;
+  correlationId?: string,
+  exhaustionLog?: LogLike,
+): Promise<ProfileRecommendation | null> {
+  return db.transaction(async (tx: DbLike) => {
+    const [row] = await tx.select().from(profileRecommendationsV2)
+      .where(eq(profileRecommendationsV2.id, recommendationId)).for("update");
+    if (!row || !["APPLYING", "FAILED", "APPLIED"].includes(row.status)) return null;
+    const recommendation = rowToRecommendation(row);
+    const receipt = recommendation.appliedReceipt as AppliedReceipt | null;
+    const previous = receipt?.details?.brainEffect as BrainEffectReceiptState | undefined;
+    if (!receipt || previous?.commandKey !== verdict.commandKey || previous.status === "applied") {
+      return null;
+    }
+    if (verdict.status === "delivery_exhausted" && (row.status !== "APPLYING" || previous.status !== "pending")) return null;
+    const now = new Date();
+    const next: BrainEffectReceiptState = {
+      ...previous, ...verdict, adjudicatedAt: now.toISOString(),
+    };
+    receipt.details = { ...receipt.details, brainEffect: next };
+    const applied = verdict.status === "applied";
+    if (applied) {
+      await finalizeConfirmedPlacement(tx, recommendation, receipt, correlationId);
+      await publishAppliedRecommendationEvents(tx, recommendation, receipt, correlationId);
+    }
+    const [updated] = await tx.update(profileRecommendationsV2)
+      .set({
+        status: applied ? "APPLIED" : "FAILED",
+        appliedAt: applied ? now : null,
+        declineReason: applied ? null : verdict.status === "delivery_exhausted"
+          ? "brain_command_delivery_exhausted" : `owner_rejected:${verdict.reasonCode ?? "unknown"}`,
+        appliedReceipt: receipt,
+        updatedAt: now,
+      })
+      .where(eq(profileRecommendationsV2.id, recommendationId))
+      .returning();
+    if (exhaustionLog) await queueFailedRecommendationNotice(tx, exhaustionLog, rowToRecommendation(updated));
+    return updated.status === row.status ? null : rowToRecommendation(updated);
+  });
+}
+
+export async function finalizeDeadLetteredBrainCommands(db: Database, log: LogLike): Promise<number> {
+  const r = profileRecommendationsV2;
+  const outbox = adaptiveEventOutbox;
+  const rows = await db.select({
+    id: r.id, key: outbox.idempotencyKey, error: outbox.lastError,
+  }).from(r).innerJoin(outbox, and(
+    eq(outbox.tenantId, r.tenantId),
+    eq(outbox.learnerId, r.learnerId),
+    eq(outbox.idempotencyKey, sql`${r.appliedReceipt} -> 'details' -> 'brainEffect' ->> 'commandKey'`),
+  )).where(and(
+    eq(r.status, "APPLYING"), eq(outbox.sourceService, SERVICE_NAME),
+    eq(outbox.eventType, "owner.command"), eq(outbox.audience, "brain-svc"),
+    eq(outbox.status, "dead_letter"),
+  )).limit(100);
+  let finalized = 0;
+  for (const row of rows) {
+    try {
+      const updated = await recordBrainEffectVerdict(db, row.id, {
+        status: "delivery_exhausted",
+        commandKey: row.key,
+        detail: row.error,
+        reasonCode: "delivery_exhausted",
+      }, undefined, log);
+      if (updated) finalized++;
+    } catch (err) {
+      log.warn({ err, recommendationId: row.id }, "could not finalize a dead-lettered brain command");
+    }
+  }
+  return finalized;
 }
 
 export interface DeliverBrainCommandDeps {
@@ -151,39 +202,52 @@ export async function deliverBrainCommandRow(
     body: row.payload,
   });
   const recommendationId = recommendationIdOf(row);
+  const ownerVerdict = result.ok ? result.data ?? {} : {};
+  const ownerStatus = ownerVerdict.status === "duplicate"
+    ? ownerVerdict.originalStatus
+    : ownerVerdict.status;
 
-  if (result.ok) {
-    const verdict = (result.data ?? {}) as Record<string, unknown>;
+  if (result.ok && (!recommendationId || ownerStatus === "applied")) {
     if (recommendationId) {
       try {
-        await recordBrainEffectVerdict(deps.db, recommendationId, {
+        const recommendation = await recordBrainEffectVerdict(deps.db, recommendationId, {
           status: "applied",
           commandKey: row.idempotencyKey,
-          ownerStatus: typeof verdict.status === "string" ? verdict.status : "applied",
+          ownerStatus: typeof ownerVerdict.status === "string" ? ownerVerdict.status : "applied",
           appliedStateSeq:
-            typeof verdict.appliedStateSeq === "number" ? verdict.appliedStateSeq : null,
-          commandId: typeof verdict.commandId === "string" ? verdict.commandId : null,
-        });
+            typeof ownerVerdict.appliedStateSeq === "number" ? ownerVerdict.appliedStateSeq : null,
+          commandId: typeof ownerVerdict.commandId === "string" ? ownerVerdict.commandId : null,
+          reasonCode: null,
+          detail: null,
+        }, row.correlationId ?? undefined);
+        if (recommendation) {
+          await notifyDecisionOutcome(deps.db, deps.log, recommendation, "approved");
+        }
       } catch (err) {
-        // The owner applied the effect; a receipt bookkeeping failure must not
-        // re-deliver the command (idempotent anyway) — log it loudly instead.
         deps.log.warn(
           { event: "brain_effect.receipt_update_failed", recommendationId, err },
           "owner applied the effect but the receipt could not be updated",
         );
+        return { ok: false, error: "brain_effect_receipt_update_failed", retryable: true };
       }
     }
     return { ok: true };
   }
 
-  if (result.retryable) {
+  if (!result.ok && result.retryable) {
     return { ok: false, error: result.error, retryable: true };
   }
 
-  // Non-retryable refusal from the owner (422 with a closed reasonCode, or
-  // any other 4xx): the effect did NOT land. Record it on the receipt and
-  // dead-letter the row so it is visible, never silently "delivered".
-  const rejection = parseOwnerRejection(result.bodyExcerpt);
+  // The effect did not land. Keep the command on the bounded outbox
+  // schedule and report the refusal on the recommendation immediately.
+  const rejection = result.ok ? {
+    reasonCode: typeof ownerVerdict.reasonCode === "string" ? ownerVerdict.reasonCode : null,
+    detail: null,
+    commandId: typeof ownerVerdict.commandId === "string" ? ownerVerdict.commandId : null,
+  } : parseOwnerRejection(result.bodyExcerpt);
+  const reasonCode = rejection.reasonCode ?? (
+    result.ok ? (ownerStatus === "superseded" ? "superseded" : "owner_unconfirmed") : result.error
+  );
   deps.log.error(
     {
       event: "brain_effect.refused_by_owner",
@@ -197,14 +261,17 @@ export async function deliverBrainCommandRow(
   );
   if (recommendationId) {
     try {
-      await recordBrainEffectVerdict(deps.db, recommendationId, {
+      const recommendation = await recordBrainEffectVerdict(deps.db, recommendationId, {
         status: "refused",
         commandKey: row.idempotencyKey,
-        ownerStatus: "rejected",
-        reasonCode: rejection.reasonCode ?? result.error,
+        ownerStatus: typeof ownerStatus === "string" ? ownerStatus : "rejected",
+        reasonCode,
         detail: rejection.detail,
         commandId: rejection.commandId,
       });
+      if (recommendation) {
+        await notifyDecisionOutcome(deps.db, deps.log, recommendation, "approved");
+      }
     } catch (err) {
       deps.log.warn(
         { event: "brain_effect.receipt_update_failed", recommendationId, err },
@@ -214,7 +281,7 @@ export async function deliverBrainCommandRow(
   }
   return {
     ok: false,
-    error: `owner_rejected:${rejection.reasonCode ?? result.error}`,
+    error: `owner_rejected:${reasonCode}`,
     retryable: false,
   };
 }

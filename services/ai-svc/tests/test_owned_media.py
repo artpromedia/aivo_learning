@@ -52,7 +52,7 @@ def harness(monkeypatch):
         elif model == "aivo-asr":
             output = {"text": "hello"}
         elif model == "aivo-tts":
-            output = {"audioBase64": base64.b64encode(WAV).decode()}
+            output = {"audioBase64": base64.b64encode(WAV).decode(), "language": "es-419"}
         else:
             output = {
                 "imageBase64": base64.b64encode(PNG).decode(),
@@ -94,6 +94,34 @@ def test_owned_transport_checks_identity_safety_and_emits_only_accounting(modali
         assert calls[-1][1]["contentDigest"] == "sha256:" + hashlib.sha256(PNG).hexdigest()
     elif modality == "speech":
         assert [m for m, _ in calls] == ["aivo-safety", "aivo-tts"]
+        assert calls[-1][1]["locale"] == "en"
+        assert result.output.language == "es-419"
+
+
+@pytest.mark.parametrize("language", [None, "und", "es 419"])
+def test_owned_speech_refuses_audio_with_an_unverified_language(language, harness):
+    charges, receipts, _, response = harness
+
+    def unverified(request):
+        result = response(request)
+        body = result.json()
+        if body["modelId"] == "aivo-tts":
+            body["output"]["language"] = language
+        return httpx.Response(200, json=body)
+
+    with pytest.raises(MediaEgressFailed) as error:
+        asyncio.run(
+            media.invoke_owned_media(
+                modality="speech",
+                tenant_id="tenant",
+                purpose="fixture",
+                text="Listo.",
+                locale="es",
+                transport=httpx.MockTransport(unverified),
+            )
+        )
+    assert str(error.value.last_error) == "owned_media_speech_language_unverified"
+    assert not charges and not receipts
 
 
 @pytest.mark.parametrize(

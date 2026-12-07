@@ -14,7 +14,7 @@
  * LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const APPLES_3_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'><g fill='#e23'><circle cx='15' cy='20' r='12'/><circle cx='45' cy='20' r='12'/><circle cx='75' cy='20' r='12'/></g></svg>`;
 const APPLES_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'><g fill='#e23'><circle cx='15' cy='20' r='12'/><circle cx='45' cy='20' r='12'/><circle cx='75' cy='20' r='12'/><circle cx='105' cy='20' r='12'/><circle cx='135' cy='20' r='12'/></g></svg>`;
@@ -819,7 +819,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const mathKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const mathKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

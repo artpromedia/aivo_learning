@@ -50,7 +50,7 @@
  * by the publish floor.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const SURFACE_TEMPS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><g font-family='sans-serif' font-size='9' fill='#222'><text x='150' y='13' text-anchor='middle' font-weight='bold'>Green Team data · Surface temperature (°C) · Sept 12</text><rect x='4' y='20' width='292' height='18' fill='#dde8f3'/><rect x='4' y='56' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='92' width='292' height='18' fill='#f3f6f9'/><rect x='4' y='20' width='292' height='108' fill='none' stroke='#8899aa'/><text x='8' y='32' font-weight='bold'>Surface</text><g text-anchor='middle' font-weight='bold'><text x='150' y='32'>9 am</text><text x='190' y='32'>11 am</text><text x='230' y='32'>1 pm</text><text x='270' y='32'>3 pm</text></g><text x='8' y='50'>Sunny blacktop court</text><text x='8' y='68'>White court line (painted)</text><text x='8' y='86'>Shaded blacktop (trees)</text><text x='8' y='104'>Grass field</text><text x='8' y='122'>Air, 1.5 m above ground</text><g text-anchor='middle'><text x='150' y='50'>32</text><text x='190' y='50'>43</text><text x='230' y='50'>52</text><text x='270' y='50'>49</text><text x='150' y='68'>28</text><text x='190' y='68'>34</text><text x='230' y='68'>38</text><text x='270' y='68'>37</text><text x='150' y='86'>27</text><text x='190' y='86'>30</text><text x='230' y='86'>34</text><text x='270' y='86'>33</text><text x='150' y='104'>26</text><text x='190' y='104'>29</text><text x='230' y='104'>32</text><text x='270' y='104'>31</text><text x='150' y='122'>24</text><text x='190' y='122'>28</text><text x='230' y='122'>31</text><text x='270' y='122'>31</text></g><text x='150' y='143' text-anchor='middle' font-size='7.5' fill='#555'>Surfaces: infrared thermometer, avg of 3 readings · Air: shaded air thermometer</text></g></svg>`;
 
@@ -1030,7 +1030,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const science68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const science68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

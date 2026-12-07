@@ -18,6 +18,7 @@
  * deterministic session path uses). A scaffold band never silently plans.
  */
 import { randomUUID } from "node:crypto";
+import { activityDeliveryAtLevel } from "@aivo/tutor-runtime";
 import {
   TUTOR_PLAN_CONTRACT_VERSION,
   TUTOR_SUBJECTS,
@@ -133,14 +134,9 @@ const SELECTION_ACCESS_METHODS: readonly TutorResponseMethod[] = [
   "partner_assisted",
 ];
 
-function activityLevels(activity: Activity): readonly string[] {
-  return activity.adaptations?.functioningLevels ?? [];
-}
-
-/** Does this activity serve the session's functioning level? */
-function servesLevel(activity: Activity, level: TutorFunctioningLevel): boolean {
-  const levels = activityLevels(activity);
-  return levels.length === 0 ? level === "STANDARD" : levels.includes(level);
+/** Does this activity serve the session's functioning level? One rule, owned by tutor-runtime (D4). */
+function servesLevel(activity: Activity, level: TutorFunctioningLevel, packSubject?: string): boolean {
+  return activityDeliveryAtLevel(activity, level, packSubject).status === "served";
 }
 
 function expandResponseMode(mode: ResponseMode): readonly TutorResponseMethod[] {
@@ -470,7 +466,7 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
   // ── Usable activities: this level AND a response the learner can make ──
   const learnerMethods = adaptiveState.responseMethods as readonly TutorResponseMethod[];
   const usable = contentPack.activities.filter(
-    (a) => servesLevel(a, level) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
+    (a) => servesLevel(a, level, contentPack.subject) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
   );
   const draftIds: ReadonlySet<string> = new Set(input.draftSupplement?.activityIds ?? []);
 

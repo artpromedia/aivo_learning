@@ -504,7 +504,7 @@ export function deliveryFor(row, d, ctx) {
   const access = standardLoops.length === 0
     ? { status: "not_applicable", levelsNotBound: [], note: "no loop is bound, so no response method is served at any level" }
     : notBound.length
-      ? { status: "inaccessible_response_method", levelsNotBound: notBound, note: `the tutor declares ${notBound.join(", ")} but no loop for this objective binds there: a learner working at that level has no response method that preserves the construct, so the work is kept and no scored inference is made` }
+      ? { status: "inaccessible_response_method", levelsNotBound: notBound, note: `the tutor declares ${notBound.join(", ")} but no loop for this objective binds there: a learner working at that level gets no lesson for it, because no activity has a variant the planner serves at that level (a template variant is not served at NON_VERBAL or PRE_SYMBOLIC, D4) or the level cannot show the construct, so the work is kept and no scored inference is made` }
       : { status: "all_declared_levels_bound", levelsNotBound: [], note: null };
 
   // ── Work still owed, by kind ─────────────────────────────────────────

@@ -2,7 +2,7 @@
  * Spark Grades 3–5. Each objective has a complete teaching sequence and
  * response variants. Curriculum review is recorded on the pull request.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const LIFE = "ngss.3-LS1-1";
@@ -737,7 +737,7 @@ const draft: Omit<ContentPack, "review"> = {
 
 // The seal binds the candidate to its exact content. Curriculum owners record
 // their approval on the pull request before the pack may merge.
-export const science35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const science35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

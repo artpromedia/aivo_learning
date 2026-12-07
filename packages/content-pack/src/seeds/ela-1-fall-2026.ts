@@ -15,7 +15,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DIGRAPH_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'><g fill='#fff' stroke='#583'><rect x='5' y='5' width='60' height='70' rx='8'/><rect x='80' y='5' width='60' height='70' rx='8'/><rect x='155' y='5' width='60' height='70' rx='8'/></g><g font-size='30' font-family='sans-serif' fill='#264' text-anchor='middle'><text x='35' y='50'>sh</text><text x='110' y='50'>ch</text><text x='185' y='50'>th</text></g></svg>`;
 const MAGIC_E_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 70'><text x='20' y='45' font-size='28' font-family='sans-serif' fill='#333'>cap</text><path d='M85 38h38' stroke='#333' stroke-width='3'/><polygon points='123,32 135,38 123,44' fill='#333'/><text x='150' y='45' font-size='28' font-family='sans-serif' fill='#333'>cap</text><text x='202' y='45' font-size='28' font-family='sans-serif' fill='#c22'>e</text><ellipse cx='209' cy='37' rx='14' ry='19' fill='none' stroke='#c22' stroke-width='2' stroke-dasharray='4 3'/></svg>`;
@@ -851,7 +851,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela1Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela1Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

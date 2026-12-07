@@ -126,7 +126,19 @@ function rendererFor(templateId: string): ((data: TemplateData) => Rendered) | n
     case "iep_update":
       return renderIEPUpdate;
     case "recommendation_pending":
-      return renderRecommendationPending;
+      return (data) => typeof data.levelChange === "string"
+        ? renderRecommendationNotice("Review a learning change", { body: data.levelChange })
+        : renderRecommendationPending(data);
+    case "recommendation_applied":
+      return (data) => renderRecommendationNotice("Learning change applied", data);
+    case "recommendation_declined":
+      return (data) => renderRecommendationNotice("Learning change declined", data);
+    case "recommendation_failed":
+      return (data) => renderRecommendationNotice("Learning change could not be applied", data);
+    case "recommendation_expired":
+      return (data) => renderRecommendationNotice("Learning suggestion expired", data);
+    case "recommendation_reminder":
+      return (data) => renderRecommendationNotice("Reminder: review a learning change", data);
     case "mfa_code":
       return renderMfaCode;
     case "mfa_recovery_used":
@@ -689,6 +701,15 @@ function renderIEPUpdate(data: TemplateData) {
     subject: `IEP update for ${learnerName}: ${goalName}`,
     html,
     text: `IEP update for ${learnerName}: ${goalName}. ${(data.update as string) || ""}`,
+  };
+}
+
+function renderRecommendationNotice(subject: string, data: TemplateData): Rendered {
+  const body = String(data.body ?? "");
+  return {
+    subject,
+    text: body,
+    html: simpleArchetype({ subject, heading: esc(subject), bodyHtml: esc(body) }),
   };
 }
 
@@ -1347,19 +1368,21 @@ function renderTeacherInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const schoolName = (data.schoolName as string) || "your school";
   const inviteUrl = ctaUrl("teacher_invite", data.inviteUrl);
+  const staffRole = data.role === "INTERVENER" ? "an intervener" : data.role === "SCHOOL_NURSE" ? "a school nurse" : null;
+  const subject = staffRole ? `You're invited to join ${schoolName} on AIVO Learning` : `You're invited to teach at ${schoolName} on AIVO Learning`;
   const html = simpleArchetype({
-    subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
-    heading: "You've been invited to teach on AIVO Learning",
-    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME} as a teacher.`,
-    bodyHtml: `<div style="text-align:center;">You'll be able to manage your classes, lesson plans, and learners.</div>`,
+    subject,
+    heading: staffRole ? "You've been invited to join AIVO Learning" : "You've been invited to teach on AIVO Learning",
+    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME} as ${staffRole ?? "a teacher"}.`,
+    bodyHtml: staffRole ? "" : `<div style="text-align:center;">You'll be able to manage your classes, lesson plans, and learners.</div>`,
     cta: inviteUrl ? { href: esc(inviteUrl), label: "Accept invitation" } : undefined,
     notice: { html: "This invitation expires in 72 hours. After accepting, you'll set a password. If you weren't expecting this, you can safely ignore this email." },
     noticeAfterCta: true,
   });
   return {
-    subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
+    subject,
     html,
-    text: `You've been invited to join ${schoolName} on AIVO Learning as a teacher.${inviteUrl ? ` Accept your invitation here: ${inviteUrl}` : ""}\n\nThis link expires in 72 hours.`,
+    text: `You've been invited to join ${schoolName} on AIVO Learning as ${staffRole ?? "a teacher"}.${inviteUrl ? ` Accept your invitation here: ${inviteUrl}` : ""}\n\nThis link expires in 72 hours.`,
   };
 }
 
@@ -2002,6 +2025,11 @@ export const AVAILABLE_TEMPLATES = [
     name: "Recommendation Awaiting Approval",
     channels: ["email", "push"],
   },
+  { id: "recommendation_applied", name: "Recommendation Applied", channels: ["email", "in_app"] },
+  { id: "recommendation_declined", name: "Recommendation Declined", channels: ["email", "in_app"] },
+  { id: "recommendation_failed", name: "Recommendation Failed", channels: ["email", "in_app"] },
+  { id: "recommendation_expired", name: "Recommendation Expired", channels: ["email", "in_app"] },
+  { id: "recommendation_reminder", name: "Recommendation Reminder", channels: ["email", "in_app"] },
   { id: "mfa_code", name: "MFA Verification Code", channels: ["email"] },
   { id: "mfa_recovery_used", name: "MFA Backup Code Used (Security Notice)", channels: ["email"] },
   { id: "district_admin_invite", name: "District Admin Invite", channels: ["email"] },

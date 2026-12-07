@@ -886,9 +886,9 @@ export const lessons = {
       "When a class picks one action together, we do it in steps. First we listen while each option is shown: option one, make a poster; option two, do a cleanup; option three, write a letter. Then everyone shows agree or disagree for each option with a thumbs-up or thumbs-down paddle, and we listen to why. Then everyone casts one vote by putting one sticker under the option they choose. We count the stickers, and the option with the most is what the class decided. Listening, showing agree or disagree, and voting are the steps that help a whole class agree.",
     guided: {
       prompt: "The teacher is showing the three option cards. It is the listening step. What do we do right now?",
-      choices: ["Put our sticker on an option right away", "Look at each card and listen to what it is", "Shout our favorite option"],
+      choices: ["Put our sticker on an option right away", "Look at each card or listen to what it is", "Shout our favorite option"],
       correct: 1,
-      hint: "Before we choose, we need to know what the choices are. What should our ears and eyes do?",
+      hint: "Before we choose, we need to know what the choices are. What should we do with our eyes or ears?",
     },
     practice: {
       prompt: "Now we hold up our paddles. The teacher says, show me if you agree with the cleanup option. What do you do?",
@@ -898,7 +898,7 @@ export const lessons = {
     sort: {
       prompt: "Match each step of the class decision to what we do in that step.",
       pairs: [
-        ["Listening step", "Look at and hear each option"],
+        ["Listening step", "Look at or hear each option"],
         ["Agree or disagree step", "Hold up thumbs-up or thumbs-down"],
         ["Voting step", "Put one sticker under your choice"],
         ["Deciding step", "Count stickers and name the winner"],
@@ -910,7 +910,7 @@ export const lessons = {
       correct: 1,
     },
     reteach:
-      "Let's walk through the steps with our bodies, one step at a time. Step one, listening: hands in lap, eyes on the card, while I say what the option is. Step two, agree or disagree: I hold up the paddle and you turn yours thumbs-up or thumbs-down, and I say one reason. Step three, voting: you hold one sticker, walk to the easel, and put it under one card. Step four, deciding: we count together and point to the card with the most. Now you show me the paddle step for the cleanup option.",
+      "Let's walk through the steps with our bodies, one step at a time. Step one, listening: look at the card or listen to my voice while I say what the option is. Step two, agree or disagree: I hold up the paddle and you turn yours thumbs-up or thumbs-down, and I say one reason. Step three, voting: you hold one sticker, walk to the easel, and put it under one card. Step four, deciding: we count together and point to the card with the most. Now you show me the paddle step for the cleanup option.",
     transfer: {
       setting: "choosing the class pet name",
       prompt: "The class is choosing a name for the class fish using the same steps. Everyone listened to three names and voted with stickers. Which step helped the class agree on one name?",

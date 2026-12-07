@@ -27,9 +27,11 @@ import { useTranslations } from "next-intl";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import {
   flushAdultNotifyQueue,
+  formatDeliveredToNames,
   notifyMyAdult,
   pendingAdultNotifies,
   type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
 } from "@/lib/api/learner-notify";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import type { LearnerFocusScope, LearnerFocusState } from "@/lib/focus/guard";
@@ -85,9 +87,11 @@ export function EmergencyAssist({
   className,
 }: EmergencyAssistProps) {
   const t = useTranslations("learner.focus");
+  const tCalm = useTranslations("learner.calm");
   const [state, setState] = React.useState<AssistState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
   const sendingRef = React.useRef(false);
 
   // What is genuinely still waiting to send, on this device. Reconnecting
@@ -127,16 +131,19 @@ export function EmergencyAssist({
     if (!learnerId) {
       // Nobody to attribute the message to, so nothing is sent and nothing
       // claims to have been. The ask above was still recorded.
+      setDeliveredTo([]);
       setState("failed");
       return;
     }
     sendingRef.current = true;
+    setDeliveredTo([]);
     setState("sending");
     void notifyMyAdult({ learnerId, reason: "get_my_adult" })
       .then((outcome) => {
         sendingRef.current = false;
         setOffline(outcome.offline);
         setPending(outcome.pending);
+        setDeliveredTo(outcome.deliveredTo ?? []);
         setState(outcome.delivery);
         trackLearnerEvent("adult_rescue_requested", {
           reason: "get_my_adult",
@@ -148,6 +155,7 @@ export function EmergencyAssist({
       })
       .catch(() => {
         sendingRef.current = false;
+        setDeliveredTo([]);
         setState("failed");
       });
   }, [learnerId, scope, sessionId]);
@@ -155,6 +163,10 @@ export function EmergencyAssist({
   // "Try again" only where trying again is a real option. With no adult on
   // file a replay gets the same answer, so the button keeps its plain word.
   const retryWord = state === "failed" || state === "queued";
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => tCalm(`adult.roles.${role}`))
+      : "";
 
   return (
     <div
@@ -204,7 +216,16 @@ export function EmergencyAssist({
           style={{ color: "var(--state-recovery-fg)" }}
         >
           {state === "sending" ? <p>{t("assist.sending")}</p> : null}
-          {state === "sent" ? <p>{t("assist.sent")}</p> : null}
+          {state === "sent" ? (
+            <>
+              <p>{t("assist.sent")}</p>
+              {recipientNames ? (
+                <p data-testid="emergency-assist-delivered-to" className="mt-0.5">
+                  {t("assist.sentTo", { recipients: recipientNames })}
+                </p>
+              ) : null}
+            </>
+          ) : null}
           {state === "queued" ? (
             <p>{offline ? t("assist.queuedOffline") : t("assist.queuedNotSeen")}</p>
           ) : null}

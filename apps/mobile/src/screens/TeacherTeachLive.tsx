@@ -28,6 +28,7 @@ export function TeacherTeachLive() {
   const [groupsStatus, setGroupsStatus] = React.useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = React.useState("");
   const [helpCount, setHelpCount] = React.useState(0);
+  const [armEndSession, setArmEndSession] = React.useState(false);
   const lastAppliedSeq = React.useRef(-1);
   React.useEffect(() => {
     if (!sessionId) {
@@ -120,8 +121,25 @@ export function TeacherTeachLive() {
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
                 <MobileButton label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} />
                 <MobileButton label={t("classroom.resumeAll")} variant="outline" onPress={() => void command("resume_all")} />
-                <MobileButton label={t("classroom.endSession")} variant="outline" onPress={() => void command("end_session")} />
+                {!armEndSession ? (
+                  <MobileButton label={t("classroom.endSession")} variant="outline" onPress={() => setArmEndSession(true)} />
+                ) : null}
               </View>
+              {armEndSession ? (
+                <View style={{ gap: SPACE.sm }}>
+                  <BodyText>{t("classroom.confirmEndSession")}</BodyText>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+                    <MobileButton
+                      label={t("classroom.confirmEndSessionBtn")}
+                      onPress={() => {
+                        setArmEndSession(false);
+                        void command("end_session");
+                      }}
+                    />
+                    <MobileButton label={t("classroom.cancel")} variant="outline" onPress={() => setArmEndSession(false)} />
+                  </View>
+                </View>
+              ) : null}
               {groupsStatus === "loading" ? <MobileState kind="loading" /> : null}
               {groupsStatus === "error" ? <UnavailableValue reason={t("classroom.unavailable")} /> : null}
               {groupsStatus === "success" && groups.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}

@@ -23,7 +23,7 @@ const workers = "aivo.social-studies.prek.match-worker-products";
 const CTX = "our-classroom-day";
 
 const assets: Asset[] = [
-  labeledCards("rule-cards", [{ label: "Sit on the rug", fill: "#d4edda" }, { label: "Hands to self", fill: "#dce9f7" }], "Two picture rule cards: a child sitting on the rug, and a child with hands folded in their own lap."),
+  labeledCards("rule-cards", [{ label: "Sit on the rug", fill: "#d4edda" }, { label: "Hands to self", fill: "#dce9f7" }], "Two picture rule cards: a child sitting on the rug, and a child sitting next to a friend, holding their own toy, not touching the friend."),
   sequenceStrip("day-strip", ["Arrive", "Play", "Go home"], "A first-next-last strip of the class day: arriving with a backpack, playing with blocks, going home with a grown-up."),
   labeledCards("day-photos", [{ label: "Go home", fill: "#f5e6c8" }, { label: "Arrive", fill: "#cfe3f5" }, { label: "Play", fill: "#e2c2f0" }], "Three class photos out of order: going home, arriving, playing."),
   labeledCards("worker-cards", [{ label: "Baker", fill: "#f7c59f" }, { label: "Farmer", fill: "#d4edda" }, { label: "Builder", fill: "#e9d2b4" }], "Three worker cards: a baker in an apron, a farmer with a basket, a builder in a hard hat."),
@@ -48,9 +48,9 @@ const activities: Activity[] = [
     id: "ss-prek-rules-instruction", title: "The pictures tell us what to do",
     skillId: rules, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["rule-cards"],
-    prompt: "Adult: point to the rug card. 'This picture says sit on the rug.' Sit. Point to the hands card. 'This one says hands to self.' Fold your hands in your lap. 'When I point to a picture, we do what it shows. Your body can do it your way: sitting, kneeling, or in your chair at the rug.'",
+    prompt: "Adult: point to the rug card. 'This picture says sit on the rug.' Sit. Point to the hands card. 'This one says hands to self: my hands stay on my own body and my own things.' Hold your own toy or rest your hands on your own knees. 'When I point to a picture, we do what it shows. Your body can do it your way: sitting, kneeling, or in your chair at the rug, and your hands can keep moving on your own body or things.'",
   }, [
-    "Adult: point to the rug card and sit. Point to the hands card and fold your hands. 'When I point, we do it.'",
+    "Adult: point to the rug card and sit. Point to the hands card and hold your own toy: 'My hands stay on me and my things.' 'When I point, we do it.'",
     "Adult: point. Sit. Point. Hands.",
     "Adult: point to each card and do the action slowly where the child can see.",
     "Hold each card up, do the action, set the card down in reach. Let the learner watch, copy or pass.",
@@ -59,13 +59,13 @@ const activities: Activity[] = [
     id: "ss-prek-rules-guided", title: "Which picture is this?",
     skillId: rules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["rule-cards"],
-    prompt: "Adult: fold your hands in your lap and ask 'Which picture am I doing?' Wait for a point, look or tap.",
+    prompt: "Adult: kneeling or standing by the rug, hold your own toy close to you and ask 'Which picture am I doing?' Wait for a point, look or tap.",
     choices: choices(["Sit on the rug", "Hands to self"], 1),
   }, [
-    "Adult: fold your hands. 'Which picture?' Wait.",
+    "Adult: hold your own toy. 'Which picture?' Wait.",
     "Adult: hands. 'Which?'",
     "Adult: do the action; cards in fixed places; a look or reach is the answer.",
-    "Fold your hands with the two cards in reach and wait for a reach or gaze. Record the level.",
+    "Hold your own toy with the two cards in reach and wait for a reach or gaze. Record the level.",
   ], CTX),
   play({
     id: "ss-prek-rules-independent", title: "Do the picture I point to",
@@ -83,10 +83,10 @@ const activities: Activity[] = [
     id: "ss-prek-rules-independent-match", title: "Match the friend to the rule",
     skillId: rules, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["rule-cards"],
-    prompt: "Adult: show two consented class photos, one child sitting on the rug and one with hands in their lap, and let the child place each photo on the matching rule card.",
+    prompt: "Adult: show two consented class photos, one child sitting on the rug and one next to a friend, holding their own toy or resting their hands on their own knees, and let the child place each photo on the matching rule card.",
     choices: [
       { id: "r-sit", label: "Photo: friend sitting on the rug", value: "Sit on the rug", correct: true },
-      { id: "r-hands", label: "Photo: friend with hands in lap", value: "Hands to self", correct: true },
+      { id: "r-hands", label: "Photo: friend with hands on their own toy or knees, not touching the child beside them", value: "Hands to self", correct: true },
     ],
   }, [
     "Adult: 'Which rule is this friend doing?' Place the photo on the card.",
@@ -114,7 +114,7 @@ const activities: Activity[] = [
     id: "ss-prek-rules-reteach", title: "Photo of you doing it",
     skillId: rules, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["rule-cards"],
-    prompt: "Adult: if a drawn card is hard to read, use the child's own photo. With family consent, take a photo of the child sitting on the rug and one with hands in lap, and tape them next to the rule cards. 'That is you, on the rug.' Point to the photo, then the card, then do it together. Own photo first, drawing second.",
+    prompt: "Adult: if a drawn card is hard to read, use the child's own photo. With consent from each pictured child's family, take a photo of the child sitting on the rug and one of the child next to a friend (or next to you or a puppet), holding their own toy or resting their hands on their knees, and tape them next to the rule cards. 'That is you, on the rug.' Point to the photo, then the card, then do it together. Own photo first, drawing second.",
   }, [
     "Adult: tape the child's own consented photos next to the cards. Point to the photo, then the card, then do it.",
     "Adult: 'You, on the rug.' Point. Do it.",

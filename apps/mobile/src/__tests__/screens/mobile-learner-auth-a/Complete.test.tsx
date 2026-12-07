@@ -4,7 +4,7 @@ import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import { lastLessonRewards } from "@mobile/lib/lastLessonRewards";
 
 jest.mock("@/lib/api/learner-stage", () => ({ getLearnerStageEnabled: jest.fn() }));
-jest.mock("@mobile/lib/lastLessonRewards", () => ({ lastLessonRewards: jest.fn(() => null) }));
+jest.mock("@mobile/lib/lastLessonRewards", () => ({ lastLessonRewards: jest.fn(() => null), lastLessonCompletion: jest.fn(() => null) }));
 beforeEach(() => { jest.clearAllMocks(); });
 
 test("Complete renders a truthful reward state without emoji for the legacy cohort", async () => {

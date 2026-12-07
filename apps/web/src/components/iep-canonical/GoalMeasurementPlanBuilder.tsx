@@ -22,11 +22,22 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import type { IepGoalMeasurementPlan, MeasurementDirection, MetricType } from "@aivo/iep-contracts";
+import {
+  DECISION_RULE_KINDS,
+  LEGACY_DECISION_RULE_ALIASES,
+  LEGACY_DECISION_RULES_NEEDING_CHOICE,
+  isDecisionRuleKind,
+  type DecisionRuleKind,
+  type IepGoalMeasurementPlan,
+  type MeasurementDirection,
+  type MetricType,
+} from "@aivo/iep-contracts";
 import { validateMeasurementPlan } from "@aivo/iep-contracts/schema";
 import {
+  createGoalObjective,
   createMeasurementPlan,
   getGoal,
+  getGoalProgress,
   getRecommendation,
   getVersion,
   isCanonicalNotEnabled,
@@ -34,15 +45,22 @@ import {
   listMeasurementPlans,
   type GoalDetailWire,
   type GoalObjectiveWire,
+  type GoalProgressSnapshotWire,
   type MeasurementPlanWire,
 } from "@/lib/api/iepCanonical";
+import { extractDecisionRuleChoiceRequired, type DecisionRuleChoiceRequired } from "@/lib/iep/accommodationMapping";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { FormErrorBanner } from "@/components/states/FieldError";
 import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { ProvenancePill } from "./ProvenancePill";
-import { METRIC_TYPE_LABELS, MEASUREMENT_PLAN_ISSUE_TEXT } from "./tokens";
+import {
+  DECISION_RULE_DEFAULT_PARAMS,
+  DECISION_RULE_LABELS,
+  METRIC_TYPE_LABELS,
+  lookupMeasurementPlanIssue,
+} from "./tokens";
 
 const METRIC_TYPES: MetricType[] = [
   "percent_correct",
@@ -64,13 +82,6 @@ const METRIC_TYPES: MetricType[] = [
 
 const DIRECTIONS: MeasurementDirection[] = ["increase", "decrease", "maintain"];
 const CADENCE_PERIODS = ["daily", "weekly", "biweekly", "monthly", "quarterly"] as const;
-const DECISION_RULE_PRESETS = [
-  "three_consecutive_below_aimline",
-  "three_consecutive_above_aimline",
-  "four_point_trend",
-  "gas_scale",
-  "custom",
-];
 
 const inputCls = "mt-1 min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-sm";
 
@@ -90,7 +101,7 @@ interface FormState {
   targetValue: string;
   targetBy: string;
   targetNote: string;
-  decisionRuleKind: string;
+  decisionRuleKind: DecisionRuleKind | "";
   decisionRuleParams: ParamRow[];
   cadencePeriod: (typeof CADENCE_PERIODS)[number];
   cadencePerPeriod: string;
@@ -105,6 +116,18 @@ interface FormState {
   objectiveId: string;
 }
 
+function defaultParamsFor(kind: DecisionRuleKind): ParamRow[] {
+  return DECISION_RULE_DEFAULT_PARAMS[kind].map((p) => ({ ...p }));
+}
+
+function isDefaultParamSet(rows: ParamRow[]): boolean {
+  if (rows.length === 0) return true;
+  return DECISION_RULE_KINDS.some((kind) => {
+    const def = DECISION_RULE_DEFAULT_PARAMS[kind];
+    return def.length === rows.length && def.every((d, i) => rows[i]?.key === d.key && rows[i]?.value === d.value);
+  });
+}
+
 function blankForm(): FormState {
   return {
     instrument: "",
@@ -117,8 +140,8 @@ function blankForm(): FormState {
     targetValue: "",
     targetBy: "",
     targetNote: "",
-    decisionRuleKind: "three_consecutive_above_aimline",
-    decisionRuleParams: [{ key: "consecutivePoints", value: "3" }],
+    decisionRuleKind: "consecutive_vs_aimline",
+    decisionRuleParams: defaultParamsFor("consecutive_vs_aimline"),
     cadencePeriod: "weekly",
     cadencePerPeriod: "1",
     channelIndependent: true,
@@ -165,12 +188,20 @@ export function GoalMeasurementPlanBuilder({
   const [versionNumber, setVersionNumber] = React.useState<number>(0);
   const [objectives, setObjectives] = React.useState<GoalObjectiveWire[]>([]);
   const [plans, setPlans] = React.useState<MeasurementPlanWire[]>([]);
+  const [progress, setProgress] = React.useState<GoalProgressSnapshotWire | null>(null);
   const [aiSuggested, setAiSuggested] = React.useState<{ title: string } | null>(null);
+  const [legacyDraftNotice, setLegacyDraftNotice] = React.useState<{ legacyKind: string; mappedTo?: DecisionRuleKind } | null>(null);
   const [form, setForm] = React.useState<FormState>(blankForm());
   const [saving, setSaving] = React.useState(false);
   const [submitIssues, setSubmitIssues] = React.useState<string[]>([]);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [savedNotice, setSavedNotice] = React.useState<string | null>(null);
+  const [addingObjective, setAddingObjective] = React.useState(false);
+  const [objStatement, setObjStatement] = React.useState("");
+  const [objCriterion, setObjCriterion] = React.useState("");
+  const [objTargetDate, setObjTargetDate] = React.useState("");
+  const [objSaving, setObjSaving] = React.useState(false);
+  const [objError, setObjError] = React.useState<string | null>(null);
 
   const load = React.useCallback(() => {
     let alive = true;
@@ -185,10 +216,11 @@ export function GoalMeasurementPlanBuilder({
       }
       setGoal(goalResult.data);
 
-      const [versionResult, objectivesResult, plansResult] = await Promise.all([
+      const [versionResult, objectivesResult, plansResult, progressResult] = await Promise.all([
         getVersion(goalResult.data.versionId),
         listGoalObjectives(goalId),
         listMeasurementPlans(goalId),
+        goalResult.data.measurementPlanId ? getGoalProgress(goalId) : Promise.resolve(null),
       ]);
       if (!alive) return;
       if (versionResult.status === "success" && versionResult.data) {
@@ -197,6 +229,7 @@ export function GoalMeasurementPlanBuilder({
       }
       setObjectives(objectivesResult.status === "success" ? (objectivesResult.data ?? []) : []);
       setPlans(plansResult.status === "success" ? (plansResult.data ?? []) : []);
+      setProgress(progressResult && progressResult.status === "success" ? (progressResult.data ?? null) : null);
 
       if (fromRecommendationId) {
         const recResult = await getRecommendation(fromRecommendationId);
@@ -207,6 +240,27 @@ export function GoalMeasurementPlanBuilder({
           if (patch && patch.kind === "update_measurement_plan") {
             const draft = patch.to;
             setAiSuggested({ title: recResult.data.title });
+
+            const rawKind = draft.decisionRule.kind;
+            let resolvedKind: DecisionRuleKind | "" = "";
+            let resolvedParams: ParamRow[] = Object.entries(draft.decisionRule.params).map(([key, value]) => ({
+              key,
+              value: String(value),
+            }));
+            if (isDecisionRuleKind(rawKind)) {
+              resolvedKind = rawKind;
+              setLegacyDraftNotice(null);
+            } else if (Object.prototype.hasOwnProperty.call(LEGACY_DECISION_RULE_ALIASES, rawKind)) {
+              const alias = LEGACY_DECISION_RULE_ALIASES[rawKind as keyof typeof LEGACY_DECISION_RULE_ALIASES];
+              resolvedKind = alias.kind;
+              const merged = { ...alias.params, ...draft.decisionRule.params };
+              resolvedParams = Object.entries(merged).map(([key, value]) => ({ key, value: String(value) }));
+              setLegacyDraftNotice({ legacyKind: rawKind, mappedTo: alias.kind });
+            } else {
+              resolvedKind = "";
+              setLegacyDraftNotice({ legacyKind: rawKind });
+            }
+
             setForm((prev) => ({
               ...prev,
               instrument: draft.instrument,
@@ -219,11 +273,8 @@ export function GoalMeasurementPlanBuilder({
               targetValue: String(draft.target.value),
               targetBy: draft.target.by,
               targetNote: draft.target.note ?? "",
-              decisionRuleKind: draft.decisionRule.kind,
-              decisionRuleParams: Object.entries(draft.decisionRule.params).map(([key, value]) => ({
-                key,
-                value: String(value),
-              })),
+              decisionRuleKind: resolvedKind,
+              decisionRuleParams: resolvedParams,
               cadencePeriod: draft.cadence.period,
               cadencePerPeriod: String(draft.cadence.perPeriod),
               channelIndependent: draft.channels.includes("independent"),
@@ -251,6 +302,41 @@ export function GoalMeasurementPlanBuilder({
   function setField<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
     setSavedNotice(null);
+  }
+
+  function selectDecisionRule(nextKind: DecisionRuleKind) {
+    setForm((prev) => ({
+      ...prev,
+      decisionRuleKind: nextKind,
+      decisionRuleParams: isDefaultParamSet(prev.decisionRuleParams)
+        ? defaultParamsFor(nextKind)
+        : prev.decisionRuleParams,
+    }));
+    setSavedNotice(null);
+  }
+
+  async function onCreateObjective() {
+    if (!objStatement.trim() || !objCriterion.trim()) return;
+    setObjError(null);
+    setObjSaving(true);
+    const nextSequence = objectives.reduce((maxSeq, o) => Math.max(maxSeq, o.sequence), 0) + 1;
+    const res = await createGoalObjective(goalId, {
+      statement: objStatement.trim(),
+      sequence: nextSequence,
+      criterion: objCriterion.trim(),
+      targetDate: objTargetDate || undefined,
+    });
+    setObjSaving(false);
+    if (res.status !== "success" || !res.data) {
+      setObjError(res.error?.message ?? "Could not create objective.");
+      return;
+    }
+    setObjectives((prev) => [...prev, res.data!]);
+    setField("objectiveId", res.data.id);
+    setObjStatement("");
+    setObjCriterion("");
+    setObjTargetDate("");
+    setAddingObjective(false);
   }
 
   function buildCandidate(): IepGoalMeasurementPlan {
@@ -287,6 +373,10 @@ export function GoalMeasurementPlanBuilder({
     ];
     const result = await createMeasurementPlan(goalId, {
       objectiveId: form.objectiveId || undefined,
+      skillRefs: goal?.skillRefs?.length ? goal.skillRefs : undefined,
+      standardRefs: goal?.standardRefs?.length
+        ? goal.standardRefs.map(({ framework, code }) => ({ framework, code }))
+        : undefined,
       instrument: form.instrument,
       metricType: form.metricType,
       unit: form.unit,
@@ -323,6 +413,7 @@ export function GoalMeasurementPlanBuilder({
     }
 
     setAiSuggested(null);
+    setLegacyDraftNotice(null);
     setPlans((prev) => [result.data!, ...prev]);
     setSavedNotice(
       `Saved as plan version ${result.data.planVersion} — recorded as team-entered. Progress will now compute against this plan.`,
@@ -341,6 +432,15 @@ export function GoalMeasurementPlanBuilder({
   if (!goal) return null;
 
   const allIssueCodes = [...new Set(submitIssues)];
+  const activePlan = plans.find((p) => p.id === goal.measurementPlanId) ?? plans[0] ?? null;
+  const choiceFromProgress: DecisionRuleChoiceRequired | null = extractDecisionRuleChoiceRequired(progress);
+  const choiceFromActivePlan: DecisionRuleChoiceRequired | null =
+    !choiceFromProgress &&
+    activePlan &&
+    (LEGACY_DECISION_RULES_NEEDING_CHOICE as readonly string[]).includes(activePlan.decisionRuleKind)
+      ? { legacyKind: activePlan.decisionRuleKind, options: DECISION_RULE_KINDS }
+      : null;
+  const legacyChoiceNeeded = choiceFromProgress ?? choiceFromActivePlan;
 
   return (
     <div className="mx-auto flex max-w-[820px] flex-col gap-5 p-5 [&_:focus-visible]:outline-action">
@@ -355,6 +455,33 @@ export function GoalMeasurementPlanBuilder({
 
       <h1 className="font-heading text-xl font-bold text-ink">Goal builder — measurement plan</h1>
       <VersionBanner state={versionState} versionNumber={versionNumber} />
+
+      {legacyChoiceNeeded && (
+        <div
+          role="alert"
+          className="rounded-input border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950"
+        >
+          <p className="text-sm font-bold text-amber-950">
+            Choose a canonical decision rule for this legacy plan
+          </p>
+          <p className="mt-1 leading-relaxed">
+            {progress?.sufficiency ??
+              `This plan was signed with the legacy decision rule "${legacyChoiceNeeded.legacyKind}", which has no exact equivalent the calculator can apply. Choose one of the canonical decision rules below to compute progress.`}
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {DECISION_RULE_KINDS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => selectDecisionRule(kind)}
+                className="min-h-[36px] rounded-input border border-amber-400 bg-white px-3 text-xs font-bold text-amber-950 hover:bg-amber-100"
+              >
+                Use {DECISION_RULE_LABELS[kind]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <section aria-labelledby="goal-heading" className="rounded-input border border-default bg-card p-4">
         <h2 id="goal-heading" className="text-xs font-bold uppercase tracking-wide text-muted">
@@ -371,6 +498,20 @@ export function GoalMeasurementPlanBuilder({
             <dd className="text-ink-2">{goal.targetStatement}</dd>
           </div>
         </dl>
+        {(goal.standardRefs.length > 0 || goal.skillRefs.length > 0) && (
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-default pt-2.5">
+            {goal.standardRefs.map((s, idx) => (
+              <span key={`std-${idx}`} className="rounded-chip bg-surface px-2 py-0.5 text-xs font-semibold text-ink-2">
+                Standard: {s.framework} {s.code}
+              </span>
+            ))}
+            {goal.skillRefs.map((sk, idx) => (
+              <span key={`sk-${idx}`} className="rounded-chip bg-surface px-2 py-0.5 text-xs font-semibold text-ink-2">
+                Skill: {sk.skillGraphId}:{sk.skillId}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       {plans.length > 0 && (
@@ -390,18 +531,37 @@ export function GoalMeasurementPlanBuilder({
                 </tr>
               </thead>
               <tbody>
-                {plans.map((p) => (
-                  <tr key={p.id} className="border-t border-default">
-                    <td className="px-3 py-2 font-bold text-ink">v{p.planVersion}{p.id === goal.measurementPlanId ? " (current)" : ""}</td>
-                    <td className="px-3 py-2 text-ink-2">{METRIC_TYPE_LABELS[p.metricType] ?? p.metricType}</td>
-                    <td className="px-3 py-2 text-ink-2">{p.unit}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-muted">{p.decisionRuleKind}</td>
-                    <td className="px-3 py-2 text-muted">
-                      {p.effectiveStart}
-                      {p.effectiveEnd ? ` – ${p.effectiveEnd}` : " – open"}
-                    </td>
-                  </tr>
-                ))}
+                {plans.map((p) => {
+                  const needsChoice = (LEGACY_DECISION_RULES_NEEDING_CHOICE as readonly string[]).includes(p.decisionRuleKind);
+                  const isAlias = Object.prototype.hasOwnProperty.call(LEGACY_DECISION_RULE_ALIASES, p.decisionRuleKind);
+                  const label = isDecisionRuleKind(p.decisionRuleKind)
+                    ? DECISION_RULE_LABELS[p.decisionRuleKind]
+                    : p.decisionRuleKind;
+                  return (
+                    <tr key={p.id} className="border-t border-default">
+                      <td className="px-3 py-2 font-bold text-ink">v{p.planVersion}{p.id === goal.measurementPlanId ? " (current)" : ""}</td>
+                      <td className="px-3 py-2 text-ink-2">{METRIC_TYPE_LABELS[p.metricType] ?? p.metricType}</td>
+                      <td className="px-3 py-2 text-ink-2">{p.unit}</td>
+                      <td className="px-3 py-2 text-xs text-muted">
+                        <span className="font-semibold text-ink-2">{label}</span>
+                        {needsChoice && (
+                          <span className="ml-1.5 inline-block rounded-chip bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-900">
+                            Choose a canonical rule
+                          </span>
+                        )}
+                        {isAlias && (
+                          <span className="ml-1.5 inline-block rounded-chip bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted">
+                            Reads as {DECISION_RULE_LABELS.consecutive_vs_aimline}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-muted">
+                        {p.effectiveStart}
+                        {p.effectiveEnd ? ` – ${p.effectiveEnd}` : " – open"}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -409,12 +569,21 @@ export function GoalMeasurementPlanBuilder({
       )}
 
       {aiSuggested && (
-        <div className="flex items-center gap-2 rounded-input border border-default bg-action/10 px-3.5 py-2.5">
-          <ProvenancePill label="ai_proposal" citeCount={1} material={false} />
-          <p className="text-xs font-semibold text-ink-2">
-            Pre-filled from recommendation &ldquo;{aiSuggested.title}&rdquo;. Review every field — saving records this
-            plan as team-entered, not AI-authored.
-          </p>
+        <div className="flex flex-col gap-1.5 rounded-input border border-default bg-action/10 px-3.5 py-2.5">
+          <div className="flex items-center gap-2">
+            <ProvenancePill label="ai_proposal" citeCount={1} material={false} />
+            <p className="text-xs font-semibold text-ink-2">
+              Pre-filled from recommendation &ldquo;{aiSuggested.title}&rdquo;. Review every field — saving records this
+              plan as team-entered, not AI-authored.
+            </p>
+          </div>
+          {legacyDraftNotice && (
+            <p className="text-xs font-bold text-amber-900">
+              {legacyDraftNotice.mappedTo
+                ? `The draft used legacy rule "${legacyDraftNotice.legacyKind}", mapped to "${DECISION_RULE_LABELS[legacyDraftNotice.mappedTo]}".`
+                : `The draft used legacy rule "${legacyDraftNotice.legacyKind}". Choose a canonical decision rule below before saving.`}
+            </p>
+          )}
         </div>
       )}
 
@@ -435,7 +604,7 @@ export function GoalMeasurementPlanBuilder({
             </p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5">
               {allIssueCodes.map((code) => {
-                const known = MEASUREMENT_PLAN_ISSUE_TEXT[code.replace(/:\d+$/, "")];
+                const known = lookupMeasurementPlanIssue(code);
                 return (
                   <li key={code} className="text-xs font-semibold text-red-700">
                     <a href={known ? `#${known.fieldId}` : undefined} className="underline underline-offset-2">
@@ -459,16 +628,70 @@ export function GoalMeasurementPlanBuilder({
           <Field label="Instrument">
             <input className={inputCls} value={form.instrument} onChange={(e) => setField("instrument", e.target.value)} required />
           </Field>
-          <Field label="Objective (optional)">
-            <select className={inputCls} value={form.objectiveId} onChange={(e) => setField("objectiveId", e.target.value)}>
-              <option value="">None — plan applies to the whole goal</option>
-              {objectives.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.statement}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <div>
+            <Field label="Objective (optional)">
+              <select className={inputCls} value={form.objectiveId} onChange={(e) => setField("objectiveId", e.target.value)}>
+                <option value="">None — plan applies to the whole goal</option>
+                {objectives.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.sequence}. {o.statement}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {versionState === "draft" && !addingObjective && (
+              <button
+                type="button"
+                onClick={() => setAddingObjective(true)}
+                className="mt-1.5 text-xs font-bold text-action underline underline-offset-2"
+              >
+                + Add short-term objective
+              </button>
+            )}
+            {versionState === "draft" && addingObjective && (
+              <div className="mt-2 flex flex-col gap-2 rounded-md border border-dashed border-default bg-surface p-2.5">
+                <input
+                  className={inputCls}
+                  aria-label="Objective statement"
+                  placeholder="Objective statement"
+                  value={objStatement}
+                  onChange={(e) => setObjStatement(e.target.value)}
+                />
+                <input
+                  className={inputCls}
+                  aria-label="Objective mastery criterion"
+                  placeholder="Mastery criterion (e.g. 4 of 5 trials)"
+                  value={objCriterion}
+                  onChange={(e) => setObjCriterion(e.target.value)}
+                />
+                <input
+                  type="date"
+                  className={inputCls}
+                  aria-label="Objective target date (optional)"
+                  value={objTargetDate}
+                  onChange={(e) => setObjTargetDate(e.target.value)}
+                />
+                {objError && <p role="alert" className="text-xs font-bold text-red-700">{objError}</p>}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={objSaving || !objStatement.trim() || !objCriterion.trim()}
+                    onClick={() => void onCreateObjective()}
+                    className="rounded-input bg-action px-3 py-1.5 text-xs font-bold text-action-fg disabled:opacity-60"
+                  >
+                    {objSaving ? "Saving…" : "Save objective"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAddingObjective(false)}
+                    className="rounded-input border border-default px-2.5 py-1.5 text-xs font-bold text-muted"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           <Field label="Metric type" id="mp-metric-type">
             <select
@@ -575,19 +798,27 @@ export function GoalMeasurementPlanBuilder({
           <label htmlFor="drk" className="block text-xs font-bold text-ink-2">
             Decision rule kind — the only pathway to a progress status; there is no universal threshold
           </label>
-          <input
+          <select
             id="drk"
-            list="decision-rule-presets"
             className={inputCls}
             value={form.decisionRuleKind}
-            onChange={(e) => setField("decisionRuleKind", e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (isDecisionRuleKind(v)) selectDecisionRule(v);
+            }}
             required
-          />
-          <datalist id="decision-rule-presets">
-            {DECISION_RULE_PRESETS.map((p) => (
-              <option key={p} value={p} />
+          >
+            {form.decisionRuleKind === "" && (
+              <option value="" disabled>
+                Choose a canonical decision rule…
+              </option>
+            )}
+            {DECISION_RULE_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {DECISION_RULE_LABELS[kind]} ({kind})
+              </option>
             ))}
-          </datalist>
+          </select>
 
           <div className="mt-3 flex flex-col gap-2">
             <span className="text-xs font-bold text-ink-2">Decision rule parameters</span>

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 15 skill(s) in `k12w2-art-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -63,8 +62,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-aivo-art-12-write-process-spec", "Create a reproducible studio procedure", "Creative Arts · Grade 12 · Skill Lessons · Fall 2026 · Grade 12", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Create a reproducible studio procedure: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"These activities assess an artistic decision or concept in context. No separately authored material choice or participation routine in this pack observes that decision or concept."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-instruction", title: "Substantiate an artistic legacy: worked example",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy","steps"],
@@ -73,10 +74,8 @@ const activities: Activity[] = [
   }, [
     "Arguing how one artwork or movement reshaped subsequent art history demands far more than pointing out that Movement A occurred before Movement B. Chronological sequence alone never proves causation; an artistic legacy argument must demonstrate concrete formal, technical, or conceptual transmission backed by named works, exhibition records, artist writings, or direct material borrowing. Whether tracing how Bauhaus modular grid typography reshaped postwar Swiss graphic design, how Dada readymades opened the conceptual runway for late-twentieth-century institutional critique, or how Edo woodblock compositions transformed European printmaking, persuasive scholarship cites specific works on both ends of the bridge and clarifies what later makers transformed rather than merely copied. Follow the worked example step by step; replay or pause any part before continuing.",
     "Arguing how one artwork or movement reshaped subsequent art history demands far more than pointing out that Movement A occurred before Movement B. Chronological sequence alone never proves causation; an artistic legacy argument must demonstrate concrete formal, technical, or conceptual transmission backed by named works, exhibition records, artist writings, or direct material borrowing. Whether tracing how Bauhaus modular grid typography reshaped postwar Swiss graphic design, how Dada readymades opened the conceptual runway for late-twentieth-century institutional critique, or how Edo woodblock compositions transformed European printmaking, persuasive scholarship cites specific works on both ends of the bridge and clarifies what later makers transformed rather than merely copied. Listen or read along; use a key word, tap, or card when ready.",
-    "Arguing how one artwork or movement reshaped subsequent art history demands far more than pointing out that Movement A occurred before Movement B. Chronological sequence alone never proves causation; an artistic legacy argument must demonstrate concrete formal, technical, or conceptual transmission backed by named works, exhibition records, artist writings, or direct material borrowing. Whether tracing how Bauhaus modular grid typography reshaped postwar Swiss graphic design, how Dada readymades opened the conceptual runway for late-twentieth-century institutional critique, or how Edo woodblock compositions transformed European printmaking, persuasive scholarship cites specific works on both ends of the bridge and clarifies what later makers transformed rather than merely copied. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Arguing how one artwork or movement reshaped subsequent art history demands far more than pointing out that Movement A occurred before Movement B. Chronological sequence alone never proves causation; an artistic legacy argument must demonstrate concrete formal, technical, or conceptual transmission backed by named works, exhibition records, artist writings, or direct material borrowing. Whether tracing how Bauhaus modular grid typography reshaped postwar Swiss graphic design, how Dada readymades opened the conceptual runway for late-twentieth-century institutional critique, or how Edo woodblock compositions transformed European printmaking, persuasive scholarship cites specific works on both ends of the bridge and clarifies what later makers transformed rather than merely copied.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-guided", title: "Substantiate an artistic legacy: guided practice",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy","steps"],
@@ -86,10 +85,8 @@ const activities: Activity[] = [
   }, [
     "Drawing on the Edo woodblock lineage dossier in the stimulus, which claim best substantiates a documented artistic legacy rather than vague chronological similarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Drawing on the Edo woodblock lineage dossier in the stimulus, which claim best substantiates a documented artistic legacy rather than vague chronological similarity? Answer with a single key word, number, tap, or card choice.",
-    "Drawing on the Edo woodblock lineage dossier in the stimulus, which claim best substantiates a documented artistic legacy rather than vague chronological similarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, drawing on the Edo woodblock lineage dossier in the stimulus, which claim best substantiates a documented artistic legacy rather than vague chronological similarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-independent", title: "Substantiate an artistic legacy: independent check",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy"],
@@ -100,10 +97,8 @@ const activities: Activity[] = [
   }, [
     "A senior writes an essay claiming Marcel Duchamp's 1917 readymade Fountain opened conceptual possibilities for late-twentieth-century installation art. Which pairing of specific evidence makes this legacy claim genuinely rigorous? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior writes an essay claiming Marcel Duchamp's 1917 readymade Fountain opened conceptual possibilities for late-twentieth-century installation art. Which pairing of specific evidence makes this legacy claim genuinely rigorous? Answer with a single key word, number, tap, or card choice.",
-    "A senior writes an essay claiming Marcel Duchamp's 1917 readymade Fountain opened conceptual possibilities for late-twentieth-century installation art. Which pairing of specific evidence makes this legacy claim genuinely rigorous? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, a senior writes an essay claiming Marcel Duchamp's 1917 readymade Fountain opened conceptual possibilities for late-twentieth-century installation art. Which pairing of specific evidence makes this legacy claim genuinely rigorous? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-match", title: "Substantiate an artistic legacy: sort and match",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy"],
@@ -119,10 +114,8 @@ const activities: Activity[] = [
   }, [
     "Classify each sentence from a Grade 12 art-history paper as providing substantiated legacy evidence or committing an unsubstantiated chronological leap. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each sentence from a Grade 12 art-history paper as providing substantiated legacy evidence or committing an unsubstantiated chronological leap. Tap, slide, or name each matching pair.",
-    "Classify each sentence from a Grade 12 art-history paper as providing substantiated legacy evidence or committing an unsubstantiated chronological leap. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, classify each sentence from a Grade 12 art-history paper as providing substantiated legacy evidence or committing an unsubstantiated chronological leap. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-check", title: "Substantiate an artistic legacy: formative check",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy","rubric-cards"],
@@ -133,10 +126,8 @@ const activities: Activity[] = [
   }, [
     "When tracing how 1920s Mexican muralists such as Diego Rivera and José Clemente Orozco influenced U.S. New Deal civic murals and later Chicano community muralism, why must a strong essay highlight *adaptations* alongside continuities? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When tracing how 1920s Mexican muralists such as Diego Rivera and José Clemente Orozco influenced U.S. New Deal civic murals and later Chicano community muralism, why must a strong essay highlight *adaptations* alongside continuities? Answer with a single key word, number, tap, or card choice.",
-    "When tracing how 1920s Mexican muralists such as Diego Rivera and José Clemente Orozco influenced U.S. New Deal civic murals and later Chicano community muralism, why must a strong essay highlight *adaptations* alongside continuities? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, when tracing how 1920s Mexican muralists such as Diego Rivera and José Clemente Orozco influenced U.S. New Deal civic murals and later Chicano community muralism, why must a strong essay highlight *adaptations* alongside continuities? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-reteach", title: "Substantiate an artistic legacy: another way in",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy","steps"],
@@ -145,10 +136,8 @@ const activities: Activity[] = [
   }, [
     "Think of an artistic legacy argument as building a verifiable three-span bridge across time. Span 1 pins down the specific formal or conceptual breakthrough in an earlier named work—not a fuzzy mood, but an observable mechanism like flat color-plane cropping, serial repetition, or site-specific materials. Span 2 supplies the historical transmission channel—an exhibition visited, a published manifesto, a teacher-student studio lineage, or a documented archive. Span 3 names specific later works and shows exactly how those artists inherited and re-engineered that possibility for a new cultural moment. Remove any span and the argument slips back into coincidence. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of an artistic legacy argument as building a verifiable three-span bridge across time. Span 1 pins down the specific formal or conceptual breakthrough in an earlier named work—not a fuzzy mood, but an observable mechanism like flat color-plane cropping, serial repetition, or site-specific materials. Span 2 supplies the historical transmission channel—an exhibition visited, a published manifesto, a teacher-student studio lineage, or a documented archive. Span 3 names specific later works and shows exactly how those artists inherited and re-engineered that possibility for a new cultural moment. Remove any span and the argument slips back into coincidence. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of an artistic legacy argument as building a verifiable three-span bridge across time. Span 1 pins down the specific formal or conceptual breakthrough in an earlier named work—not a fuzzy mood, but an observable mechanism like flat color-plane cropping, serial repetition, or site-specific materials. Span 2 supplies the historical transmission channel—an exhibition visited, a published manifesto, a teacher-student studio lineage, or a documented archive. Span 3 names specific later works and shows exactly how those artists inherited and re-engineered that possibility for a new cultural moment. Remove any span and the argument slips back into coincidence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Think of an artistic legacy argument as building a verifiable three-span bridge across time. Span 1 pins down the specific formal or conceptual breakthrough in an earlier named work—not a fuzzy mood, but an observable mechanism like flat color-plane cropping, serial repetition, or site-specific materials. Span 2 supplies the historical transmission channel—an exhibition visited, a published manifesto, a teacher-student studio lineage, or a documented archive. Span 3 names specific later works and shows exactly how those artists inherited and re-engineered that possibility for a new cultural moment. Remove any span and the argument slips back into coincidence.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-transfer", title: "Substantiate an artistic legacy: for a senior art-history symposium panel",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -160,10 +149,8 @@ const activities: Activity[] = [
   }, [
     "You are presenting a five-minute talk arguing that Hannah Höch's Weimar-era Dada photomontages (such as Cut with the Kitchen Knife, 1919–1920) unlocked visual strategies essential to contemporary political collage and digital remix culture. Which outline builds the strongest scholarly proof? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are presenting a five-minute talk arguing that Hannah Höch's Weimar-era Dada photomontages (such as Cut with the Kitchen Knife, 1919–1920) unlocked visual strategies essential to contemporary political collage and digital remix culture. Which outline builds the strongest scholarly proof? Answer with a single key word, number, tap, or card choice.",
-    "You are presenting a five-minute talk arguing that Hannah Höch's Weimar-era Dada photomontages (such as Cut with the Kitchen Knife, 1919–1920) unlocked visual strategies essential to contemporary political collage and digital remix culture. Which outline builds the strongest scholarly proof? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, you are presenting a five-minute talk arguing that Hannah Höch's Weimar-era Dada photomontages (such as Cut with the Kitchen Knife, 1919–1920) unlocked visual strategies essential to contemporary political collage and digital remix culture. Which outline builds the strongest scholarly proof? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-artistic-legacy-show", title: "Substantiate an artistic legacy: show what you know",
     skillId: S_aivoArt12ArgueArtisticLegacy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-artistic-legacy","rubric-cards","help-cards"],
@@ -175,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors argue how the Bauhaus school (1919–1933) altered later visual culture. Priya cites Herbert Bayer's geometric sans-serif typography and Marcel Breuer's tubular-steel Wassily Chair, traces faculty immigration to Chicago's New Bauhaus and Harvard, and demonstrates how those modular principles shaped Josef Müller-Brockmann's grid posters and modern UI design systems. Jonah writes that the Bauhaus looked modern and sleek, so almost every clean white building built in the last hundred years proves its influence. Whose argument substantiates an artistic legacy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors argue how the Bauhaus school (1919–1933) altered later visual culture. Priya cites Herbert Bayer's geometric sans-serif typography and Marcel Breuer's tubular-steel Wassily Chair, traces faculty immigration to Chicago's New Bauhaus and Harvard, and demonstrates how those modular principles shaped Josef Müller-Brockmann's grid posters and modern UI design systems. Jonah writes that the Bauhaus looked modern and sleek, so almost every clean white building built in the last hundred years proves its influence. Whose argument substantiates an artistic legacy? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors argue how the Bauhaus school (1919–1933) altered later visual culture. Priya cites Herbert Bayer's geometric sans-serif typography and Marcel Breuer's tubular-steel Wassily Chair, traces faculty immigration to Chicago's New Bauhaus and Harvard, and demonstrates how those modular principles shaped Josef Müller-Brockmann's grid posters and modern UI design systems. Jonah writes that the Bauhaus looked modern and sleek, so almost every clean white building built in the last hundred years proves its influence. Whose argument substantiates an artistic legacy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric on the desk, two seniors argue how the Bauhaus school (1919–1933) altered later visual culture. Priya cites Herbert Bayer's geometric sans-serif typography and Marcel Breuer's tubular-steel Wassily Chair, traces faculty immigration to Chicago's New Bauhaus and Harvard, and demonstrates how those modular principles shaped Josef Müller-Brockmann's grid posters and modern UI design systems. Jonah writes that the Bauhaus looked modern and sleek, so almost every clean white building built in the last hundred years proves its influence. Whose argument substantiates an artistic legacy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-instruction", title: "Make a capstone's color decisions accountable: worked example",
     skillId: S_aivoArt12ArgueColorIntent, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-color-intent","steps"],
@@ -187,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "At the senior capstone level, color cannot remain mere surface decoration or personal favorite-hue habit; every major chromatic choice must carry structural and conceptual accountability. Directing color as meaning involves orchestrating four linked variables—dominant value key, warm-versus-cool temperature balance, chroma restraint versus focal saturation, and the material or cultural origin of pigments—so each decision actively advances your capstone's thesis. Writing an accountable color rationale means naming every major chromatic zone, explaining its perceptual role in guiding viewer attention, and verifying that no leftover decorative hue quietly contradicts the concept. Follow the worked example step by step; replay or pause any part before continuing.",
     "At the senior capstone level, color cannot remain mere surface decoration or personal favorite-hue habit; every major chromatic choice must carry structural and conceptual accountability. Directing color as meaning involves orchestrating four linked variables—dominant value key, warm-versus-cool temperature balance, chroma restraint versus focal saturation, and the material or cultural origin of pigments—so each decision actively advances your capstone's thesis. Writing an accountable color rationale means naming every major chromatic zone, explaining its perceptual role in guiding viewer attention, and verifying that no leftover decorative hue quietly contradicts the concept. Listen or read along; use a key word, tap, or card when ready.",
-    "At the senior capstone level, color cannot remain mere surface decoration or personal favorite-hue habit; every major chromatic choice must carry structural and conceptual accountability. Directing color as meaning involves orchestrating four linked variables—dominant value key, warm-versus-cool temperature balance, chroma restraint versus focal saturation, and the material or cultural origin of pigments—so each decision actively advances your capstone's thesis. Writing an accountable color rationale means naming every major chromatic zone, explaining its perceptual role in guiding viewer attention, and verifying that no leftover decorative hue quietly contradicts the concept. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: At the senior capstone level, color cannot remain mere surface decoration or personal favorite-hue habit; every major chromatic choice must carry structural and conceptual accountability. Directing color as meaning involves orchestrating four linked variables—dominant value key, warm-versus-cool temperature balance, chroma restraint versus focal saturation, and the material or cultural origin of pigments—so each decision actively advances your capstone's thesis. Writing an accountable color rationale means naming every major chromatic zone, explaining its perceptual role in guiding viewer attention, and verifying that no leftover decorative hue quietly contradicts the concept.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-guided", title: "Make a capstone's color decisions accountable: guided practice",
     skillId: S_aivoArt12ArgueColorIntent, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-color-intent","steps"],
@@ -200,10 +183,8 @@ const activities: Activity[] = [
   }, [
     "Inspecting the 'Tidal Margin' capstone color dossier in the stimulus, how does the interplay between raw mineral sienna/chalk washes and synthetic safety-orange bands function conceptually? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Inspecting the 'Tidal Margin' capstone color dossier in the stimulus, how does the interplay between raw mineral sienna/chalk washes and synthetic safety-orange bands function conceptually? Answer with a single key word, number, tap, or card choice.",
-    "Inspecting the 'Tidal Margin' capstone color dossier in the stimulus, how does the interplay between raw mineral sienna/chalk washes and synthetic safety-orange bands function conceptually? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, inspecting the 'Tidal Margin' capstone color dossier in the stimulus, how does the interplay between raw mineral sienna/chalk washes and synthetic safety-orange bands function conceptually? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-independent", title: "Make a capstone's color decisions accountable: independent check",
     skillId: S_aivoArt12ArgueColorIntent, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-color-intent"],
@@ -214,10 +195,8 @@ const activities: Activity[] = [
   }, [
     "During a senior capstone color audit, a student whose sculptural installation examines quiet domestic grief notices she instinctively glazed the interior shadows in cheerful bright turquoise because she loves that glaze jar. What does color accountability require? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a senior capstone color audit, a student whose sculptural installation examines quiet domestic grief notices she instinctively glazed the interior shadows in cheerful bright turquoise because she loves that glaze jar. What does color accountability require? Answer with a single key word, number, tap, or card choice.",
-    "During a senior capstone color audit, a student whose sculptural installation examines quiet domestic grief notices she instinctively glazed the interior shadows in cheerful bright turquoise because she loves that glaze jar. What does color accountability require? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, during a senior capstone color audit, a student whose sculptural installation examines quiet domestic grief notices she instinctively glazed the interior shadows in cheerful bright turquoise because she loves that glaze jar. What does color accountability require? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-match", title: "Make a capstone's color decisions accountable: sort and match",
     skillId: S_aivoArt12ArgueColorIntent, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-color-intent"],
@@ -233,10 +212,8 @@ const activities: Activity[] = [
   }, [
     "Match each major capstone color lever to the conceptual accountability question an artist should answer in writing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each major capstone color lever to the conceptual accountability question an artist should answer in writing. Tap, slide, or name each matching pair.",
-    "Match each major capstone color lever to the conceptual accountability question an artist should answer in writing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, match each major capstone color lever to the conceptual accountability question an artist should answer in writing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-check", title: "Make a capstone's color decisions accountable: formative check",
     skillId: S_aivoArt12ArgueColorIntent, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-color-intent","rubric-cards"],
@@ -247,10 +224,8 @@ const activities: Activity[] = [
   }, [
     "Why is writing 'I used red for anger and blue for sadness' inadequate as a Grade 12 capstone color rationale? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is writing 'I used red for anger and blue for sadness' inadequate as a Grade 12 capstone color rationale? Answer with a single key word, number, tap, or card choice.",
-    "Why is writing 'I used red for anger and blue for sadness' inadequate as a Grade 12 capstone color rationale? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, why is writing 'I used red for anger and blue for sadness' inadequate as a Grade 12 capstone color rationale? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-reteach", title: "Make a capstone's color decisions accountable: another way in",
     skillId: S_aivoArt12ArgueColorIntent, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-argue-color-intent","steps"],
@@ -259,10 +234,8 @@ const activities: Activity[] = [
   }, [
     "Treat your capstone palette like a film cinematographer's color script: nothing enters the frame by accident. Spread three sticky notes beside your work labeled '70% Dominant Field,' '25% Supporting Bridge,' and '5% Focal Accent.' Next to each swatch, write one crisp sentence answering two questions: 'What does this color physically *do* to the viewer's eye here?' and 'How does that visual effect serve my capstone's central question?' If any loud color patch sits on the piece with no answer better than 'I already had that tube open,' you have caught an unaccountable habit before final installation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your capstone palette like a film cinematographer's color script: nothing enters the frame by accident. Spread three sticky notes beside your work labeled '70% Dominant Field,' '25% Supporting Bridge,' and '5% Focal Accent.' Next to each swatch, write one crisp sentence answering two questions: 'What does this color physically *do* to the viewer's eye here?' and 'How does that visual effect serve my capstone's central question?' If any loud color patch sits on the piece with no answer better than 'I already had that tube open,' you have caught an unaccountable habit before final installation. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your capstone palette like a film cinematographer's color script: nothing enters the frame by accident. Spread three sticky notes beside your work labeled '70% Dominant Field,' '25% Supporting Bridge,' and '5% Focal Accent.' Next to each swatch, write one crisp sentence answering two questions: 'What does this color physically *do* to the viewer's eye here?' and 'How does that visual effect serve my capstone's central question?' If any loud color patch sits on the piece with no answer better than 'I already had that tube open,' you have caught an unaccountable habit before final installation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your capstone palette like a film cinematographer's color script: nothing enters the frame by accident. Spread three sticky notes beside your work labeled '70% Dominant Field,' '25% Supporting Bridge,' and '5% Focal Accent.' Next to each swatch, write one crisp sentence answering two questions: 'What does this color physically *do* to the viewer's eye here?' and 'How does that visual effect serve my capstone's central question?' If any loud color patch sits on the piece with no answer better than 'I already had that tube open,' you have caught an unaccountable habit before final installation.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-transfer", title: "Make a capstone's color decisions accountable: when briefing an exhibition catalog essayist",
     skillId: S_aivoArt12ArgueColorIntent, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -274,10 +247,8 @@ const activities: Activity[] = [
   }, [
     "A student curator writing your senior show catalog note asks why your six-foot painted portrait of a retired night-shift nurse uses greenish fluorescent hospital highlights across the shoulder while keeping the sitter's hands bathed in soft low-chroma warm umber. Which concise explanation makes those color decisions fully accountable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student curator writing your senior show catalog note asks why your six-foot painted portrait of a retired night-shift nurse uses greenish fluorescent hospital highlights across the shoulder while keeping the sitter's hands bathed in soft low-chroma warm umber. Which concise explanation makes those color decisions fully accountable? Answer with a single key word, number, tap, or card choice.",
-    "A student curator writing your senior show catalog note asks why your six-foot painted portrait of a retired night-shift nurse uses greenish fluorescent hospital highlights across the shoulder while keeping the sitter's hands bathed in soft low-chroma warm umber. Which concise explanation makes those color decisions fully accountable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, a student curator writing your senior show catalog note asks why your six-foot painted portrait of a retired night-shift nurse uses greenish fluorescent hospital highlights across the shoulder while keeping the sitter's hands bathed in soft low-chroma warm umber. Which concise explanation makes those color decisions fully accountable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-argue-color-intent-show", title: "Make a capstone's color decisions accountable: show what you know",
     skillId: S_aivoArt12ArgueColorIntent, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-argue-color-intent","rubric-cards","help-cards"],
@@ -289,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors submit color-intent rationales for their capstones. Nadia accounts for every major zone of her 'Tidal Margin' triptych—linking low-chroma local clay oxides, high-key misty washes, and stark synthetic safety-orange horizon strips directly to coastal erosion and civic surveying. Bryce writes that he picked neon cyan, metallic gold, and crimson for his painting about quiet woodland solitude because those three colors always look bold next to each other. Whose capstone demonstrates accountable color direction? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors submit color-intent rationales for their capstones. Nadia accounts for every major zone of her 'Tidal Margin' triptych—linking low-chroma local clay oxides, high-key misty washes, and stark synthetic safety-orange horizon strips directly to coastal erosion and civic surveying. Bryce writes that he picked neon cyan, metallic gold, and crimson for his painting about quiet woodland solitude because those three colors always look bold next to each other. Whose capstone demonstrates accountable color direction? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors submit color-intent rationales for their capstones. Nadia accounts for every major zone of her 'Tidal Margin' triptych—linking low-chroma local clay oxides, high-key misty washes, and stark synthetic safety-orange horizon strips directly to coastal erosion and civic surveying. Bryce writes that he picked neon cyan, metallic gold, and crimson for his painting about quiet woodland solitude because those three colors always look bold next to each other. Whose capstone demonstrates accountable color direction? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet on the desk, two seniors submit color-intent rationales for their capstones. Nadia accounts for every major zone of her 'Tidal Margin' triptych—linking low-chroma local clay oxides, high-key misty washes, and stark synthetic safety-orange horizon strips directly to coastal erosion and civic surveying. Bryce writes that he picked neon cyan, metallic gold, and crimson for his painting about quiet woodland solitude because those three colors always look bold next to each other. Whose capstone demonstrates accountable color direction? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-instruction", title: "Resolve a series' formal inconsistencies: worked example",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-audit-series-language","steps"],
@@ -300,10 +269,8 @@ const activities: Activity[] = [
   }, [
     "When eight or ten works hang together as a senior series, viewers judge the formal grammar governing the entire room, not merely each isolated rectangle. Auditing a finished series means inspecting every piece side by side to map its shared formal rules—edge treatment, spatial perspective convention, mark-making scale, margin discipline, and surface finish—and separating productive artistic variation from an accidental anomaly that breaks the system. Catching and revising an outlier piece—such as one glossy, airbrushed frame sitting amid seven dry, scumbled matte canvases—elevates a cluster of separate projects into a disciplined exhibition body. Follow the worked example step by step; replay or pause any part before continuing.",
     "When eight or ten works hang together as a senior series, viewers judge the formal grammar governing the entire room, not merely each isolated rectangle. Auditing a finished series means inspecting every piece side by side to map its shared formal rules—edge treatment, spatial perspective convention, mark-making scale, margin discipline, and surface finish—and separating productive artistic variation from an accidental anomaly that breaks the system. Catching and revising an outlier piece—such as one glossy, airbrushed frame sitting amid seven dry, scumbled matte canvases—elevates a cluster of separate projects into a disciplined exhibition body. Listen or read along; use a key word, tap, or card when ready.",
-    "When eight or ten works hang together as a senior series, viewers judge the formal grammar governing the entire room, not merely each isolated rectangle. Auditing a finished series means inspecting every piece side by side to map its shared formal rules—edge treatment, spatial perspective convention, mark-making scale, margin discipline, and surface finish—and separating productive artistic variation from an accidental anomaly that breaks the system. Catching and revising an outlier piece—such as one glossy, airbrushed frame sitting amid seven dry, scumbled matte canvases—elevates a cluster of separate projects into a disciplined exhibition body. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan mirroring the lesson board while reading aloud; no response is required yet. Say: When eight or ten works hang together as a senior series, viewers judge the formal grammar governing the entire room, not merely each isolated rectangle. Auditing a finished series means inspecting every piece side by side to map its shared formal rules—edge treatment, spatial perspective convention, mark-making scale, margin discipline, and surface finish—and separating productive artistic variation from an accidental anomaly that breaks the system. Catching and revising an outlier piece—such as one glossy, airbrushed frame sitting amid seven dry, scumbled matte canvases—elevates a cluster of separate projects into a disciplined exhibition body.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-guided", title: "Resolve a series' formal inconsistencies: guided practice",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-audit-series-language","steps"],
@@ -312,10 +279,8 @@ const activities: Activity[] = [
   }, [
     "A senior pins up an eight-piece charcoal-and-gesso architectural series. Seven sheets share heavy matte gesso grounds, razor-ruled architectural verticals, raw torn deckle edges, and restrained graphite wash shadows. Piece 6, painted earlier in the fall, has smooth machine-cut borders, fuzzy rounded charcoal smudges, and a glossy acrylic spray coat. What does a disciplined series audit conclude about Piece 6? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior pins up an eight-piece charcoal-and-gesso architectural series. Seven sheets share heavy matte gesso grounds, razor-ruled architectural verticals, raw torn deckle edges, and restrained graphite wash shadows. Piece 6, painted earlier in the fall, has smooth machine-cut borders, fuzzy rounded charcoal smudges, and a glossy acrylic spray coat. What does a disciplined series audit conclude about Piece 6? Answer with a single key word, number, tap, or card choice.",
-    "A senior pins up an eight-piece charcoal-and-gesso architectural series. Seven sheets share heavy matte gesso grounds, razor-ruled architectural verticals, raw torn deckle edges, and restrained graphite wash shadows. Piece 6, painted earlier in the fall, has smooth machine-cut borders, fuzzy rounded charcoal smudges, and a glossy acrylic spray coat. What does a disciplined series audit conclude about Piece 6? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, a senior pins up an eight-piece charcoal-and-gesso architectural series. Seven sheets share heavy matte gesso grounds, razor-ruled architectural verticals, raw torn deckle edges, and restrained graphite wash shadows. Piece 6, painted earlier in the fall, has smooth machine-cut borders, fuzzy rounded charcoal smudges, and a glossy acrylic spray coat. What does a disciplined series audit conclude about Piece 6? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-independent", title: "Resolve a series' formal inconsistencies: independent check",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-audit-series-language"],
@@ -325,10 +290,8 @@ const activities: Activity[] = [
   }, [
     "While auditing a six-sculpture stoneware series examining tectonic strata, a student notices that Piece 4 shifts from vertical stacked slabs into a low horizontal bridge while preserving the exact same grogged raw clay body, ash-glaze break, and fractured bevel seams. Should Piece 4 be treated as a broken-system error or a purposeful variation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While auditing a six-sculpture stoneware series examining tectonic strata, a student notices that Piece 4 shifts from vertical stacked slabs into a low horizontal bridge while preserving the exact same grogged raw clay body, ash-glaze break, and fractured bevel seams. Should Piece 4 be treated as a broken-system error or a purposeful variation? Answer with a single key word, number, tap, or card choice.",
-    "While auditing a six-sculpture stoneware series examining tectonic strata, a student notices that Piece 4 shifts from vertical stacked slabs into a low horizontal bridge while preserving the exact same grogged raw clay body, ash-glaze break, and fractured bevel seams. Should Piece 4 be treated as a broken-system error or a purposeful variation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, while auditing a six-sculpture stoneware series examining tectonic strata, a student notices that Piece 4 shifts from vertical stacked slabs into a low horizontal bridge while preserving the exact same grogged raw clay body, ash-glaze break, and fractured bevel seams. Should Piece 4 be treated as a broken-system error or a purposeful variation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-match", title: "Resolve a series' formal inconsistencies: sort and match",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-audit-series-language"],
@@ -343,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "Distinguish changes within a senior series that act as purposeful formal variations from inconsistencies that fracture the series' visual system. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Distinguish changes within a senior series that act as purposeful formal variations from inconsistencies that fracture the series' visual system. Tap, slide, or name each matching pair.",
-    "Distinguish changes within a senior series that act as purposeful formal variations from inconsistencies that fracture the series' visual system. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, distinguish changes within a senior series that act as purposeful formal variations from inconsistencies that fracture the series' visual system. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-check", title: "Resolve a series' formal inconsistencies: formative check",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-audit-series-language","rubric-cards"],
@@ -356,10 +317,8 @@ const activities: Activity[] = [
   }, [
     "Why is inspecting all works in a series simultaneously—pinned on one continuous wall or arranged in a single digital contact grid—far more effective than critiquing pieces one at a time in separate folders? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why is inspecting all works in a series simultaneously—pinned on one continuous wall or arranged in a single digital contact grid—far more effective than critiquing pieces one at a time in separate folders? Answer with a single key word, number, tap, or card choice.",
-    "Why is inspecting all works in a series simultaneously—pinned on one continuous wall or arranged in a single digital contact grid—far more effective than critiquing pieces one at a time in separate folders? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, why is inspecting all works in a series simultaneously—pinned on one continuous wall or arranged in a single digital contact grid—far more effective than critiquing pieces one at a time in separate folders? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-reteach", title: "Resolve a series' formal inconsistencies: another way in",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-audit-series-language","steps"],
@@ -367,10 +326,8 @@ const activities: Activity[] = [
   }, [
     "Imagine proofreading a ten-page architectural monograph where nine pages are typeset in crisp serif columns with balanced margins and Page 7 suddenly switches to comic-sans neon lettering: even if Page 7's sentences are smart, the sudden grammar rupture breaks reader trust. Conduct a five-point visual audit across your whole pinned series: (1) Surface & Sheen, (2) Edge & Mark Cadence, (3) Spatial/Perspective Logic, (4) Value & Palette Register, and (5) Border/Presentation Treatment. Any work that intentionally modulates one variable while holding the core grammar intact enriches the series; any piece that breaks several rules by accident needs targeted studio revision before exhibition. Follow the worked example step by step; replay or pause any part before continuing.",
     "Imagine proofreading a ten-page architectural monograph where nine pages are typeset in crisp serif columns with balanced margins and Page 7 suddenly switches to comic-sans neon lettering: even if Page 7's sentences are smart, the sudden grammar rupture breaks reader trust. Conduct a five-point visual audit across your whole pinned series: (1) Surface & Sheen, (2) Edge & Mark Cadence, (3) Spatial/Perspective Logic, (4) Value & Palette Register, and (5) Border/Presentation Treatment. Any work that intentionally modulates one variable while holding the core grammar intact enriches the series; any piece that breaks several rules by accident needs targeted studio revision before exhibition. Listen or read along; use a key word, tap, or card when ready.",
-    "Imagine proofreading a ten-page architectural monograph where nine pages are typeset in crisp serif columns with balanced margins and Page 7 suddenly switches to comic-sans neon lettering: even if Page 7's sentences are smart, the sudden grammar rupture breaks reader trust. Conduct a five-point visual audit across your whole pinned series: (1) Surface & Sheen, (2) Edge & Mark Cadence, (3) Spatial/Perspective Logic, (4) Value & Palette Register, and (5) Border/Presentation Treatment. Any work that intentionally modulates one variable while holding the core grammar intact enriches the series; any piece that breaks several rules by accident needs targeted studio revision before exhibition. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan mirroring the lesson board while reading aloud; no response is required yet. Say: Imagine proofreading a ten-page architectural monograph where nine pages are typeset in crisp serif columns with balanced margins and Page 7 suddenly switches to comic-sans neon lettering: even if Page 7's sentences are smart, the sudden grammar rupture breaks reader trust. Conduct a five-point visual audit across your whole pinned series: (1) Surface & Sheen, (2) Edge & Mark Cadence, (3) Spatial/Perspective Logic, (4) Value & Palette Register, and (5) Border/Presentation Treatment. Any work that intentionally modulates one variable while holding the core grammar intact enriches the series; any piece that breaks several rules by accident needs targeted studio revision before exhibition.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-transfer", title: "Resolve a series' formal inconsistencies: during pre-opening curation of a senior thesis alcove",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -381,10 +338,8 @@ const activities: Activity[] = [
   }, [
     "Two weeks before your school gallery opening, you lay out nine completed photolithographs on the printshop rack. Eight prints carry crisp half-inch embossed plate borders and balanced cool-gray ink density, whereas Print 5 suffers from pale under-inked midtones and an off-square cropped margin from an early press run. Which action reflects rigorous senior-level series auditing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two weeks before your school gallery opening, you lay out nine completed photolithographs on the printshop rack. Eight prints carry crisp half-inch embossed plate borders and balanced cool-gray ink density, whereas Print 5 suffers from pale under-inked midtones and an off-square cropped margin from an early press run. Which action reflects rigorous senior-level series auditing? Answer with a single key word, number, tap, or card choice.",
-    "Two weeks before your school gallery opening, you lay out nine completed photolithographs on the printshop rack. Eight prints carry crisp half-inch embossed plate borders and balanced cool-gray ink density, whereas Print 5 suffers from pale under-inked midtones and an off-square cropped margin from an early press run. Which action reflects rigorous senior-level series auditing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, two weeks before your school gallery opening, you lay out nine completed photolithographs on the printshop rack. Eight prints carry crisp half-inch embossed plate borders and balanced cool-gray ink density, whereas Print 5 suffers from pale under-inked midtones and an off-square cropped margin from an early press run. Which action reflects rigorous senior-level series auditing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-audit-series-language-show", title: "Resolve a series' formal inconsistencies: show what you know",
     skillId: S_aivoArt12AuditSeriesLanguage, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-audit-series-language","rubric-cards","help-cards"],
@@ -395,10 +350,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors audit their eight-work thesis series before final mounting. Marcus constructs a wall-audit matrix tracking edge quality, surface sheen, and compositional tension; he retains Work 5's dramatic close-up shift because its dry brush texture and warm-gray key extend the grammar, but reworks Work 2's flat poster-like foliage to restore atmospheric layering consistent with the suite. Chloe glances through her folder and concludes that since all eight paintings depict city parks, no visual discrepancies could possibly exist. Whose audit demonstrates formal mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors audit their eight-work thesis series before final mounting. Marcus constructs a wall-audit matrix tracking edge quality, surface sheen, and compositional tension; he retains Work 5's dramatic close-up shift because its dry brush texture and warm-gray key extend the grammar, but reworks Work 2's flat poster-like foliage to restore atmospheric layering consistent with the suite. Chloe glances through her folder and concludes that since all eight paintings depict city parks, no visual discrepancies could possibly exist. Whose audit demonstrates formal mastery? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors audit their eight-work thesis series before final mounting. Marcus constructs a wall-audit matrix tracking edge quality, surface sheen, and compositional tension; he retains Work 5's dramatic close-up shift because its dry brush texture and warm-gray key extend the grammar, but reworks Work 2's flat poster-like foliage to restore atmospheric layering consistent with the suite. Chloe glances through her folder and concludes that since all eight paintings depict city parks, no visual discrepancies could possibly exist. Whose audit demonstrates formal mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan on the desk, two seniors audit their eight-work thesis series before final mounting. Marcus constructs a wall-audit matrix tracking edge quality, surface sheen, and compositional tension; he retains Work 5's dramatic close-up shift because its dry brush texture and warm-gray key extend the grammar, but reworks Work 2's flat poster-like foliage to restore atmospheric layering consistent with the suite. Chloe glances through her folder and concludes that since all eight paintings depict city parks, no visual discrepancies could possibly exist. Whose audit demonstrates formal mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-instruction", title: "Respond to questions about a capstone: worked example",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices","steps"],
@@ -406,10 +359,8 @@ const activities: Activity[] = [
   }, [
     "Presenting a senior capstone before a live review panel tests whether you can stand behind your artistic decisions calmly when unexpected questions arise. Defending choices does not mean arguing stubbornly against every critique or inventing elaborate symbolism on the spot; it means listening carefully to what a panelist actually noticed, pointing straight to observable visual evidence and documented studio trials to explain your reasoning, and acknowledging genuine trade-offs with intellectual honesty. Whether responding verbally, through an AAC device, or with structured visual pointing and written cards, poise comes from knowing your material decisions deeply enough to discuss both what works and what remains productively tense. Follow the worked example step by step; replay or pause any part before continuing.",
     "Presenting a senior capstone before a live review panel tests whether you can stand behind your artistic decisions calmly when unexpected questions arise. Defending choices does not mean arguing stubbornly against every critique or inventing elaborate symbolism on the spot; it means listening carefully to what a panelist actually noticed, pointing straight to observable visual evidence and documented studio trials to explain your reasoning, and acknowledging genuine trade-offs with intellectual honesty. Whether responding verbally, through an AAC device, or with structured visual pointing and written cards, poise comes from knowing your material decisions deeply enough to discuss both what works and what remains productively tense. Listen or read along; use a key word, tap, or card when ready.",
-    "Presenting a senior capstone before a live review panel tests whether you can stand behind your artistic decisions calmly when unexpected questions arise. Defending choices does not mean arguing stubbornly against every critique or inventing elaborate symbolism on the spot; it means listening carefully to what a panelist actually noticed, pointing straight to observable visual evidence and documented studio trials to explain your reasoning, and acknowledging genuine trade-offs with intellectual honesty. Whether responding verbally, through an AAC device, or with structured visual pointing and written cards, poise comes from knowing your material decisions deeply enough to discuss both what works and what remains productively tense. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools mirroring the lesson board while reading aloud; no response is required yet. Say: Presenting a senior capstone before a live review panel tests whether you can stand behind your artistic decisions calmly when unexpected questions arise. Defending choices does not mean arguing stubbornly against every critique or inventing elaborate symbolism on the spot; it means listening carefully to what a panelist actually noticed, pointing straight to observable visual evidence and documented studio trials to explain your reasoning, and acknowledging genuine trade-offs with intellectual honesty. Whether responding verbally, through an AAC device, or with structured visual pointing and written cards, poise comes from knowing your material decisions deeply enough to discuss both what works and what remains productively tense.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-guided", title: "Respond to questions about a capstone: guided practice",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices","steps"],
@@ -418,10 +369,8 @@ const activities: Activity[] = [
   }, [
     "During a live capstone review, an outside juror asks an unanticipated question: 'Why did you leave the lower quarter of this monumental linen canvas completely unpainted and raw—did you run out of studio time?' Which response models a grounded, evidence-based defense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a live capstone review, an outside juror asks an unanticipated question: 'Why did you leave the lower quarter of this monumental linen canvas completely unpainted and raw—did you run out of studio time?' Which response models a grounded, evidence-based defense? Answer with a single key word, number, tap, or card choice.",
-    "During a live capstone review, an outside juror asks an unanticipated question: 'Why did you leave the lower quarter of this monumental linen canvas completely unpainted and raw—did you run out of studio time?' Which response models a grounded, evidence-based defense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, during a live capstone review, an outside juror asks an unanticipated question: 'Why did you leave the lower quarter of this monumental linen canvas completely unpainted and raw—did you run out of studio time?' Which response models a grounded, evidence-based defense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-independent", title: "Respond to questions about a capstone: independent check",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices"],
@@ -431,10 +380,8 @@ const activities: Activity[] = [
   }, [
     "A panelist points out a valid unforeseen issue you had not caught before review: from ten feet away, the pale silver stencil lettering across your glass panel disappears under bright ceiling spotlights. What is the strongest live response during defense? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A panelist points out a valid unforeseen issue you had not caught before review: from ten feet away, the pale silver stencil lettering across your glass panel disappears under bright ceiling spotlights. What is the strongest live response during defense? Answer with a single key word, number, tap, or card choice.",
-    "A panelist points out a valid unforeseen issue you had not caught before review: from ten feet away, the pale silver stencil lettering across your glass panel disappears under bright ceiling spotlights. What is the strongest live response during defense? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, a panelist points out a valid unforeseen issue you had not caught before review: from ten feet away, the pale silver stencil lettering across your glass panel disappears under bright ceiling spotlights. What is the strongest live response during defense? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-match", title: "Respond to questions about a capstone: sort and match",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices"],
@@ -449,10 +396,8 @@ const activities: Activity[] = [
   }, [
     "Match each challenging live capstone review prompt to the most constructive, evidence-grounded defense strategy. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each challenging live capstone review prompt to the most constructive, evidence-grounded defense strategy. Tap, slide, or name each matching pair.",
-    "Match each challenging live capstone review prompt to the most constructive, evidence-grounded defense strategy. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, match each challenging live capstone review prompt to the most constructive, evidence-grounded defense strategy. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-check", title: "Respond to questions about a capstone: formative check",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices","rubric-cards"],
@@ -462,10 +407,8 @@ const activities: Activity[] = [
   }, [
     "Why does bringing your dated process sketchbook and material test proofs into a live capstone defense strengthen your answers to unanticipated questions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does bringing your dated process sketchbook and material test proofs into a live capstone defense strengthen your answers to unanticipated questions? Answer with a single key word, number, tap, or card choice.",
-    "Why does bringing your dated process sketchbook and material test proofs into a live capstone defense strengthen your answers to unanticipated questions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, why does bringing your dated process sketchbook and material test proofs into a live capstone defense strengthen your answers to unanticipated questions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-reteach", title: "Respond to questions about a capstone: another way in",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices","steps"],
@@ -473,10 +416,8 @@ const activities: Activity[] = [
   }, [
     "Think of a live capstone defense not as a courtroom trial where you must prove perfection, but as a collegial studio seminar where curious peers want to see inside your creative engine. When an unexpected question hits, pause for three steady breaths before answering—through speech, AAC, or pointing to your process board. Use the three-step anchor: **Confirm** what the questioner observed ('Yes, that sharp gap in the center is noticeable from back here'), **Ground** your reasoning in tangible visual/process evidence ('In my third trial I tested closing it, and the tension vanished'), and **Engage** honestly if the question uncovers a fresh blind spot you can refine. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a live capstone defense not as a courtroom trial where you must prove perfection, but as a collegial studio seminar where curious peers want to see inside your creative engine. When an unexpected question hits, pause for three steady breaths before answering—through speech, AAC, or pointing to your process board. Use the three-step anchor: **Confirm** what the questioner observed ('Yes, that sharp gap in the center is noticeable from back here'), **Ground** your reasoning in tangible visual/process evidence ('In my third trial I tested closing it, and the tension vanished'), and **Engage** honestly if the question uncovers a fresh blind spot you can refine. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a live capstone defense not as a courtroom trial where you must prove perfection, but as a collegial studio seminar where curious peers want to see inside your creative engine. When an unexpected question hits, pause for three steady breaths before answering—through speech, AAC, or pointing to your process board. Use the three-step anchor: **Confirm** what the questioner observed ('Yes, that sharp gap in the center is noticeable from back here'), **Ground** your reasoning in tangible visual/process evidence ('In my third trial I tested closing it, and the tension vanished'), and **Engage** honestly if the question uncovers a fresh blind spot you can refine. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a live capstone defense not as a courtroom trial where you must prove perfection, but as a collegial studio seminar where curious peers want to see inside your creative engine. When an unexpected question hits, pause for three steady breaths before answering—through speech, AAC, or pointing to your process board. Use the three-step anchor: **Confirm** what the questioner observed ('Yes, that sharp gap in the center is noticeable from back here'), **Ground** your reasoning in tangible visual/process evidence ('In my third trial I tested closing it, and the tension vanished'), and **Engage** honestly if the question uncovers a fresh blind spot you can refine.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-transfer", title: "Respond to questions about a capstone: at a civic youth arts grant interview",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -487,10 +428,8 @@ const activities: Activity[] = [
   }, [
     "You are pitching a site-specific woven willow sculpture for a neighborhood riverfront trail. A parks engineer unexpectedly asks whether spring floodwaters will tear loose untreated willow branches and create debris hazards downstream. How do you respond effectively in the live session? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are pitching a site-specific woven willow sculpture for a neighborhood riverfront trail. A parks engineer unexpectedly asks whether spring floodwaters will tear loose untreated willow branches and create debris hazards downstream. How do you respond effectively in the live session? Answer with a single key word, number, tap, or card choice.",
-    "You are pitching a site-specific woven willow sculpture for a neighborhood riverfront trail. A parks engineer unexpectedly asks whether spring floodwaters will tear loose untreated willow branches and create debris hazards downstream. How do you respond effectively in the live session? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, you are pitching a site-specific woven willow sculpture for a neighborhood riverfront trail. A parks engineer unexpectedly asks whether spring floodwaters will tear loose untreated willow branches and create debris hazards downstream. How do you respond effectively in the live session? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-capstone-choices-show", title: "Respond to questions about a capstone: show what you know",
     skillId: S_aivoArt12DefendCapstoneChoices, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-capstone-choices","rubric-cards","help-cards"],
@@ -501,10 +440,8 @@ const activities: Activity[] = [
   }, [
     "During senior capstone jury reviews, two students face the same unscripted question: 'Why repeat the exact same doorway silhouette across four separate panels?' Elena pauses, points to subtle shifts in shadow angle and scraped paint thickness across Panels 1 through 4, opens her sketchbook to earlier rejected compositions, and explains how holding architecture fixed lets viewers track light and erosion across seasons—while openly noting a panelist's suggestion to tighten spacing between Panels 2 and 3. Derek bristles, replies 'Because that's just my aesthetic,' and crosses his arms silently. Whose defense demonstrates senior-level critical poise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During senior capstone jury reviews, two students face the same unscripted question: 'Why repeat the exact same doorway silhouette across four separate panels?' Elena pauses, points to subtle shifts in shadow angle and scraped paint thickness across Panels 1 through 4, opens her sketchbook to earlier rejected compositions, and explains how holding architecture fixed lets viewers track light and erosion across seasons—while openly noting a panelist's suggestion to tighten spacing between Panels 2 and 3. Derek bristles, replies 'Because that's just my aesthetic,' and crosses his arms silently. Whose defense demonstrates senior-level critical poise? Answer with a single key word, number, tap, or card choice.",
-    "During senior capstone jury reviews, two students face the same unscripted question: 'Why repeat the exact same doorway silhouette across four separate panels?' Elena pauses, points to subtle shifts in shadow angle and scraped paint thickness across Panels 1 through 4, opens her sketchbook to earlier rejected compositions, and explains how holding architecture fixed lets viewers track light and erosion across seasons—while openly noting a panelist's suggestion to tighten spacing between Panels 2 and 3. Derek bristles, replies 'Because that's just my aesthetic,' and crosses his arms silently. Whose defense demonstrates senior-level critical poise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful installed capstone work and process sketchbook, unanticipated panel question deck, evidence-backed response framework card, and optional AAC/written defense support tools on the desk, during senior capstone jury reviews, two students face the same unscripted question: 'Why repeat the exact same doorway silhouette across four separate panels?' Elena pauses, points to subtle shifts in shadow angle and scraped paint thickness across Panels 1 through 4, opens her sketchbook to earlier rejected compositions, and explains how holding architecture fixed lets viewers track light and erosion across seasons—while openly noting a panelist's suggestion to tighten spacing between Panels 2 and 3. Derek bristles, replies 'Because that's just my aesthetic,' and crosses his arms silently. Whose defense demonstrates senior-level critical poise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-instruction", title: "Justify the final portfolio as a whole: worked example",
     skillId: S_aivoArt12DefendFinalSelection, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-final-selection","steps"],
@@ -512,10 +449,8 @@ const activities: Activity[] = [
   }, [
     "Curating a final senior portfolio requires ruthless editorial judgment: what you leave *out* defines your artistic identity almost as sharply as what you keep *in*. Presenting and defending the final selection as a whole means explaining not only why each included piece stands strong individually, but how the curated sequence operates together—why Piece 1 opens with immediate command, how middle works reveal expanding conceptual inquiry and technical mastery without redundancy, why tempting sentimental favorites were cut, and why the closing work leaves a lasting synthesis of your artistic trajectory. Follow the worked example step by step; replay or pause any part before continuing.",
     "Curating a final senior portfolio requires ruthless editorial judgment: what you leave *out* defines your artistic identity almost as sharply as what you keep *in*. Presenting and defending the final selection as a whole means explaining not only why each included piece stands strong individually, but how the curated sequence operates together—why Piece 1 opens with immediate command, how middle works reveal expanding conceptual inquiry and technical mastery without redundancy, why tempting sentimental favorites were cut, and why the closing work leaves a lasting synthesis of your artistic trajectory. Listen or read along; use a key word, tap, or card when ready.",
-    "Curating a final senior portfolio requires ruthless editorial judgment: what you leave *out* defines your artistic identity almost as sharply as what you keep *in*. Presenting and defending the final selection as a whole means explaining not only why each included piece stands strong individually, but how the curated sequence operates together—why Piece 1 opens with immediate command, how middle works reveal expanding conceptual inquiry and technical mastery without redundancy, why tempting sentimental favorites were cut, and why the closing work leaves a lasting synthesis of your artistic trajectory. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board mirroring the lesson board while reading aloud; no response is required yet. Say: Curating a final senior portfolio requires ruthless editorial judgment: what you leave *out* defines your artistic identity almost as sharply as what you keep *in*. Presenting and defending the final selection as a whole means explaining not only why each included piece stands strong individually, but how the curated sequence operates together—why Piece 1 opens with immediate command, how middle works reveal expanding conceptual inquiry and technical mastery without redundancy, why tempting sentimental favorites were cut, and why the closing work leaves a lasting synthesis of your artistic trajectory.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-guided", title: "Justify the final portfolio as a whole: guided practice",
     skillId: S_aivoArt12DefendFinalSelection, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-final-selection","steps"],
@@ -524,10 +459,8 @@ const activities: Activity[] = [
   }, [
     "During a final portfolio presentation, a faculty reviewer asks why you included ten works instead of twelve, noting you left out two technically polished graphite pet portraits from sophomore year. Which curatorial rationale best defends the selection as a whole? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a final portfolio presentation, a faculty reviewer asks why you included ten works instead of twelve, noting you left out two technically polished graphite pet portraits from sophomore year. Which curatorial rationale best defends the selection as a whole? Answer with a single key word, number, tap, or card choice.",
-    "During a final portfolio presentation, a faculty reviewer asks why you included ten works instead of twelve, noting you left out two technically polished graphite pet portraits from sophomore year. Which curatorial rationale best defends the selection as a whole? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, during a final portfolio presentation, a faculty reviewer asks why you included ten works instead of twelve, noting you left out two technically polished graphite pet portraits from sophomore year. Which curatorial rationale best defends the selection as a whole? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-independent", title: "Justify the final portfolio as a whole: independent check",
     skillId: S_aivoArt12DefendFinalSelection, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-final-selection"],
@@ -537,10 +470,8 @@ const activities: Activity[] = [
   }, [
     "While sequencing ten final portfolio pieces, a student notices Works 4, 5, and 6 are nearly identical medium-sized ink studies of the exact same bicycle wheel from similar angles. Why should the artist cut two of those studies and replace them with stronger varied works before defending the portfolio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While sequencing ten final portfolio pieces, a student notices Works 4, 5, and 6 are nearly identical medium-sized ink studies of the exact same bicycle wheel from similar angles. Why should the artist cut two of those studies and replace them with stronger varied works before defending the portfolio? Answer with a single key word, number, tap, or card choice.",
-    "While sequencing ten final portfolio pieces, a student notices Works 4, 5, and 6 are nearly identical medium-sized ink studies of the exact same bicycle wheel from similar angles. Why should the artist cut two of those studies and replace them with stronger varied works before defending the portfolio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, while sequencing ten final portfolio pieces, a student notices Works 4, 5, and 6 are nearly identical medium-sized ink studies of the exact same bicycle wheel from similar angles. Why should the artist cut two of those studies and replace them with stronger varied works before defending the portfolio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-match", title: "Justify the final portfolio as a whole: sort and match",
     skillId: S_aivoArt12DefendFinalSelection, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-final-selection"],
@@ -555,10 +486,8 @@ const activities: Activity[] = [
   }, [
     "Match each portfolio curation decision to the holistic curatorial function it serves when defending the final selection. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each portfolio curation decision to the holistic curatorial function it serves when defending the final selection. Tap, slide, or name each matching pair.",
-    "Match each portfolio curation decision to the holistic curatorial function it serves when defending the final selection. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, match each portfolio curation decision to the holistic curatorial function it serves when defending the final selection. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-check", title: "Justify the final portfolio as a whole: formative check",
     skillId: S_aivoArt12DefendFinalSelection, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-final-selection","rubric-cards"],
@@ -568,10 +497,8 @@ const activities: Activity[] = [
   }, [
     "A reviewer asks, 'How does this portfolio as a whole show your growth over the past two years rather than simply displaying your ten prettiest pictures?' Which structural evidence answers that question most persuasively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A reviewer asks, 'How does this portfolio as a whole show your growth over the past two years rather than simply displaying your ten prettiest pictures?' Which structural evidence answers that question most persuasively? Answer with a single key word, number, tap, or card choice.",
-    "A reviewer asks, 'How does this portfolio as a whole show your growth over the past two years rather than simply displaying your ten prettiest pictures?' Which structural evidence answers that question most persuasively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, a reviewer asks, 'How does this portfolio as a whole show your growth over the past two years rather than simply displaying your ten prettiest pictures?' Which structural evidence answers that question most persuasively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-reteach", title: "Justify the final portfolio as a whole: another way in",
     skillId: S_aivoArt12DefendFinalSelection, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-defend-final-selection","steps"],
@@ -579,10 +506,8 @@ const activities: Activity[] = [
   }, [
     "Think of defending your final portfolio like a film director explaining the final cut of a feature film: deleted scenes can be well-acted and still hurt the movie's pacing. Lay every candidate artwork on a table and ask three tough editorial questions: (1) Does every single piece add a *distinct* visual or conceptual note no other piece already plays? (2) Does the sequence open strong, sustain curiosity through the middle, and land with resonance at the end? (3) Can I articulate in two crisp sentences why each excluded work stayed out and how the chosen set charts my genuine growth? Answering those turns your selection into an intentional curatorial statement. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of defending your final portfolio like a film director explaining the final cut of a feature film: deleted scenes can be well-acted and still hurt the movie's pacing. Lay every candidate artwork on a table and ask three tough editorial questions: (1) Does every single piece add a *distinct* visual or conceptual note no other piece already plays? (2) Does the sequence open strong, sustain curiosity through the middle, and land with resonance at the end? (3) Can I articulate in two crisp sentences why each excluded work stayed out and how the chosen set charts my genuine growth? Answering those turns your selection into an intentional curatorial statement. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of defending your final portfolio like a film director explaining the final cut of a feature film: deleted scenes can be well-acted and still hurt the movie's pacing. Lay every candidate artwork on a table and ask three tough editorial questions: (1) Does every single piece add a *distinct* visual or conceptual note no other piece already plays? (2) Does the sequence open strong, sustain curiosity through the middle, and land with resonance at the end? (3) Can I articulate in two crisp sentences why each excluded work stayed out and how the chosen set charts my genuine growth? Answering those turns your selection into an intentional curatorial statement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board mirroring the lesson board while reading aloud; no response is required yet. Say: Think of defending your final portfolio like a film director explaining the final cut of a feature film: deleted scenes can be well-acted and still hurt the movie's pacing. Lay every candidate artwork on a table and ask three tough editorial questions: (1) Does every single piece add a *distinct* visual or conceptual note no other piece already plays? (2) Does the sequence open strong, sustain curiosity through the middle, and land with resonance at the end? (3) Can I articulate in two crisp sentences why each excluded work stayed out and how the chosen set charts my genuine growth? Answering those turns your selection into an intentional curatorial statement.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-transfer", title: "Justify the final portfolio as a whole: at a college National Portfolio Day table review",
     skillId: S_aivoArt12DefendFinalSelection, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -593,10 +518,8 @@ const activities: Activity[] = [
   }, [
     "An admissions representative reviews your twelve-piece physical and digital portfolio and asks why you placed an experimental cast-paper architectural relief right between two large oil interiors instead of grouping all paintings together and all reliefs at the end. Which explanation defends your sequence thoughtfully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An admissions representative reviews your twelve-piece physical and digital portfolio and asks why you placed an experimental cast-paper architectural relief right between two large oil interiors instead of grouping all paintings together and all reliefs at the end. Which explanation defends your sequence thoughtfully? Answer with a single key word, number, tap, or card choice.",
-    "An admissions representative reviews your twelve-piece physical and digital portfolio and asks why you placed an experimental cast-paper architectural relief right between two large oil interiors instead of grouping all paintings together and all reliefs at the end. Which explanation defends your sequence thoughtfully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, an admissions representative reviews your twelve-piece physical and digital portfolio and asks why you placed an experimental cast-paper architectural relief right between two large oil interiors instead of grouping all paintings together and all reliefs at the end. Which explanation defends your sequence thoughtfully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-defend-final-selection-show", title: "Justify the final portfolio as a whole: show what you know",
     skillId: S_aivoArt12DefendFinalSelection, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-defend-final-selection","rubric-cards","help-cards"],
@@ -607,10 +530,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors present and defend their final ten-piece portfolios. Devon walks the committee through why Slot 1 establishes his core inquiry into civic transit, why he cut three repetitive sketch studies to spotlight decisive technical breakthroughs from drypoint to layered aquatint, and how the closing diptych synthesizes two years of formal growth. Brianna flips rapidly through ten unrelated school assignments in the order they were graded and says, 'These were the ten pieces I still had lying unripped in my locker.' Whose defense justifies the portfolio as a cohesive whole? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors present and defend their final ten-piece portfolios. Devon walks the committee through why Slot 1 establishes his core inquiry into civic transit, why he cut three repetitive sketch studies to spotlight decisive technical breakthroughs from drypoint to layered aquatint, and how the closing diptych synthesizes two years of formal growth. Brianna flips rapidly through ten unrelated school assignments in the order they were graded and says, 'These were the ten pieces I still had lying unripped in my locker.' Whose defense justifies the portfolio as a cohesive whole? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors present and defend their final ten-piece portfolios. Devon walks the committee through why Slot 1 establishes his core inquiry into civic transit, why he cut three repetitive sketch studies to spotlight decisive technical breakthroughs from drypoint to layered aquatint, and how the closing diptych synthesizes two years of formal growth. Brianna flips rapidly through ten unrelated school assignments in the order they were graded and says, 'These were the ten pieces I still had lying unripped in my locker.' Whose defense justifies the portfolio as a cohesive whole? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful full candidate pool of 15–20 works, curated final 8–12 portfolio sequence, edit-rationale worksheet (included vs. cut pieces), and growth-arc timeline board on the desk, two seniors present and defend their final ten-piece portfolios. Devon walks the committee through why Slot 1 establishes his core inquiry into civic transit, why he cut three repetitive sketch studies to spotlight decisive technical breakthroughs from drypoint to layered aquatint, and how the closing diptych synthesizes two years of formal growth. Brianna flips rapidly through ten unrelated school assignments in the order they were graded and says, 'These were the ten pieces I still had lying unripped in my locker.' Whose defense justifies the portfolio as a cohesive whole? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-instruction", title: "Direct a capstone from plan to display: worked example",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle","steps"],
@@ -618,10 +539,8 @@ const activities: Activity[] = [
   }, [
     "Driving a self-directed senior capstone from initial proposal to public exhibition turns a student artist into an independent project director. Unlike short teacher-assigned exercises, a multi-month capstone requires scoping realistic ambition against real studio constraints—material ordering delays, kiln firing cycles, oil-paint curing intervals, print-edition drying racks, critique checkpoints, and gallery hanging logistics. Documenting every major pivot along that cycle—why a chosen scale shifted, how a mid-point critique reshaped an armature, or how installation lighting was recalibrated—proves professional accountability from blank proposal page to opening reception. Follow the worked example step by step; replay or pause any part before continuing.",
     "Driving a self-directed senior capstone from initial proposal to public exhibition turns a student artist into an independent project director. Unlike short teacher-assigned exercises, a multi-month capstone requires scoping realistic ambition against real studio constraints—material ordering delays, kiln firing cycles, oil-paint curing intervals, print-edition drying racks, critique checkpoints, and gallery hanging logistics. Documenting every major pivot along that cycle—why a chosen scale shifted, how a mid-point critique reshaped an armature, or how installation lighting was recalibrated—proves professional accountability from blank proposal page to opening reception. Listen or read along; use a key word, tap, or card when ready.",
-    "Driving a self-directed senior capstone from initial proposal to public exhibition turns a student artist into an independent project director. Unlike short teacher-assigned exercises, a multi-month capstone requires scoping realistic ambition against real studio constraints—material ordering delays, kiln firing cycles, oil-paint curing intervals, print-edition drying racks, critique checkpoints, and gallery hanging logistics. Documenting every major pivot along that cycle—why a chosen scale shifted, how a mid-point critique reshaped an armature, or how installation lighting was recalibrated—proves professional accountability from blank proposal page to opening reception. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Driving a self-directed senior capstone from initial proposal to public exhibition turns a student artist into an independent project director. Unlike short teacher-assigned exercises, a multi-month capstone requires scoping realistic ambition against real studio constraints—material ordering delays, kiln firing cycles, oil-paint curing intervals, print-edition drying racks, critique checkpoints, and gallery hanging logistics. Documenting every major pivot along that cycle—why a chosen scale shifted, how a mid-point critique reshaped an armature, or how installation lighting was recalibrated—proves professional accountability from blank proposal page to opening reception.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-guided", title: "Direct a capstone from plan to display: guided practice",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle","steps"],
@@ -630,10 +549,8 @@ const activities: Activity[] = [
   }, [
     "A senior proposes casting six life-size bronze figures from scratch over a ten-week school semester with zero foundry budget or prior metal-casting training. Applying realistic capstone project management at the proposal stage, what is the smartest adjustment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior proposes casting six life-size bronze figures from scratch over a ten-week school semester with zero foundry budget or prior metal-casting training. Applying realistic capstone project management at the proposal stage, what is the smartest adjustment? Answer with a single key word, number, tap, or card choice.",
-    "A senior proposes casting six life-size bronze figures from scratch over a ten-week school semester with zero foundry budget or prior metal-casting training. Applying realistic capstone project management at the proposal stage, what is the smartest adjustment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, a senior proposes casting six life-size bronze figures from scratch over a ten-week school semester with zero foundry budget or prior metal-casting training. Applying realistic capstone project management at the proposal stage, what is the smartest adjustment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-independent", title: "Direct a capstone from plan to display: independent check",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle"],
@@ -643,10 +560,8 @@ const activities: Activity[] = [
   }, [
     "While scheduling a twelve-week oil-and-collage capstone triptych for a May 15 exhibition, a student plans to finish wet oil impasto brushwork on May 14 and varnish it on the morning of May 15. Why does backwards production scheduling prevent this breakdown? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While scheduling a twelve-week oil-and-collage capstone triptych for a May 15 exhibition, a student plans to finish wet oil impasto brushwork on May 14 and varnish it on the morning of May 15. Why does backwards production scheduling prevent this breakdown? Answer with a single key word, number, tap, or card choice.",
-    "While scheduling a twelve-week oil-and-collage capstone triptych for a May 15 exhibition, a student plans to finish wet oil impasto brushwork on May 14 and varnish it on the morning of May 15. Why does backwards production scheduling prevent this breakdown? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, while scheduling a twelve-week oil-and-collage capstone triptych for a May 15 exhibition, a student plans to finish wet oil impasto brushwork on May 14 and varnish it on the morning of May 15. Why does backwards production scheduling prevent this breakdown? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-match", title: "Direct a capstone from plan to display: sort and match",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle"],
@@ -661,10 +576,8 @@ const activities: Activity[] = [
   }, [
     "Sequence each core studio management task into the appropriate phase of a self-directed senior capstone cycle. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Sequence each core studio management task into the appropriate phase of a self-directed senior capstone cycle. Tap, slide, or name each matching pair.",
-    "Sequence each core studio management task into the appropriate phase of a self-directed senior capstone cycle. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, sequence each core studio management task into the appropriate phase of a self-directed senior capstone cycle. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-check", title: "Direct a capstone from plan to display: formative check",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle","rubric-cards"],
@@ -674,10 +587,8 @@ const activities: Activity[] = [
   }, [
     "Halfway through building a suspended fabric-and-wood installation, supply delays prevent a specialty translucent silk from arriving on time. Which action best models self-directed capstone leadership and decision logging? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Halfway through building a suspended fabric-and-wood installation, supply delays prevent a specialty translucent silk from arriving on time. Which action best models self-directed capstone leadership and decision logging? Answer with a single key word, number, tap, or card choice.",
-    "Halfway through building a suspended fabric-and-wood installation, supply delays prevent a specialty translucent silk from arriving on time. Which action best models self-directed capstone leadership and decision logging? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, halfway through building a suspended fabric-and-wood installation, supply delays prevent a specialty translucent silk from arriving on time. Which action best models self-directed capstone leadership and decision logging? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-reteach", title: "Direct a capstone from plan to display: another way in",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle","steps"],
@@ -685,10 +596,8 @@ const activities: Activity[] = [
   }, [
     "Managing a senior capstone is like staging an independent architectural build: inspiration lights the fuse, yet backward scheduling and a honest decision log actually get the structure standing by opening night. Start from your fixed Exhibition Day and walk backward on a wall calendar: subtract installation and lighting setup, subtract archival framing/glazing and photo documentation, subtract curing or kiln cooling time, and place two mandatory mid-course critique checkpoints right in the middle. Keep a running one-page Decision Log recording each major fork in the road—date, issue encountered, tested options, and chosen resolution—so every step from proposal to gallery wall stays traceable and under your command. Follow the worked example step by step; replay or pause any part before continuing.",
     "Managing a senior capstone is like staging an independent architectural build: inspiration lights the fuse, yet backward scheduling and a honest decision log actually get the structure standing by opening night. Start from your fixed Exhibition Day and walk backward on a wall calendar: subtract installation and lighting setup, subtract archival framing/glazing and photo documentation, subtract curing or kiln cooling time, and place two mandatory mid-course critique checkpoints right in the middle. Keep a running one-page Decision Log recording each major fork in the road—date, issue encountered, tested options, and chosen resolution—so every step from proposal to gallery wall stays traceable and under your command. Listen or read along; use a key word, tap, or card when ready.",
-    "Managing a senior capstone is like staging an independent architectural build: inspiration lights the fuse, yet backward scheduling and a honest decision log actually get the structure standing by opening night. Start from your fixed Exhibition Day and walk backward on a wall calendar: subtract installation and lighting setup, subtract archival framing/glazing and photo documentation, subtract curing or kiln cooling time, and place two mandatory mid-course critique checkpoints right in the middle. Keep a running one-page Decision Log recording each major fork in the road—date, issue encountered, tested options, and chosen resolution—so every step from proposal to gallery wall stays traceable and under your command. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist mirroring the lesson board while reading aloud; no response is required yet. Say: Managing a senior capstone is like staging an independent architectural build: inspiration lights the fuse, yet backward scheduling and a honest decision log actually get the structure standing by opening night. Start from your fixed Exhibition Day and walk backward on a wall calendar: subtract installation and lighting setup, subtract archival framing/glazing and photo documentation, subtract curing or kiln cooling time, and place two mandatory mid-course critique checkpoints right in the middle. Keep a running one-page Decision Log recording each major fork in the road—date, issue encountered, tested options, and chosen resolution—so every step from proposal to gallery wall stays traceable and under your command.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-transfer", title: "Direct a capstone from plan to display: when directing a senior community pop-up exhibit",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -699,10 +608,8 @@ const activities: Activity[] = [
   }, [
     "You and two fellow seniors reserve a vacant storefront for a weekend thesis pop-up showcase six weeks away. Which project-management plan protects both artwork integrity and public readiness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You and two fellow seniors reserve a vacant storefront for a weekend thesis pop-up showcase six weeks away. Which project-management plan protects both artwork integrity and public readiness? Answer with a single key word, number, tap, or card choice.",
-    "You and two fellow seniors reserve a vacant storefront for a weekend thesis pop-up showcase six weeks away. Which project-management plan protects both artwork integrity and public readiness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, you and two fellow seniors reserve a vacant storefront for a weekend thesis pop-up showcase six weeks away. Which project-management plan protects both artwork integrity and public readiness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-drive-capstone-cycle-show", title: "Direct a capstone from plan to display: show what you know",
     skillId: S_aivoArt12DriveCapstoneCycle, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-drive-capstone-cycle","rubric-cards","help-cards"],
@@ -713,10 +620,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors complete semester-long capstones. Mateo writes a feasible ceramic-and-steel proposal, logs material procurement lead times, documents two crucial kiln-warping pivots in his decision log, finishes dry-fit mounting five days early, and installs leveled plinths with clean printed didactics on opening day. Sam scribbles a two-sentence concept in February, switches topics three times without notes, attempts to glue wet wood frames together an hour before exhibition opening, and leaves no labels or documentation. Whose execution models full ownership of the capstone cycle? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors complete semester-long capstones. Mateo writes a feasible ceramic-and-steel proposal, logs material procurement lead times, documents two crucial kiln-warping pivots in his decision log, finishes dry-fit mounting five days early, and installs leveled plinths with clean printed didactics on opening day. Sam scribbles a two-sentence concept in February, switches topics three times without notes, attempts to glue wet wood frames together an hour before exhibition opening, and leaves no labels or documentation. Whose execution models full ownership of the capstone cycle? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors complete semester-long capstones. Mateo writes a feasible ceramic-and-steel proposal, logs material procurement lead times, documents two crucial kiln-warping pivots in his decision log, finishes dry-fit mounting five days early, and installs leveled plinths with clean printed didactics on opening day. Sam scribbles a two-sentence concept in February, switches topics three times without notes, attempts to glue wet wood frames together an hour before exhibition opening, and leaves no labels or documentation. Whose execution models full ownership of the capstone cycle? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful capstone proposal charter, multi-month milestone Gantt or studio calendar, material procurement & lead-time tracker, dated decision log, and exhibition installation checklist on the desk, two seniors complete semester-long capstones. Mateo writes a feasible ceramic-and-steel proposal, logs material procurement lead times, documents two crucial kiln-warping pivots in his decision log, finishes dry-fit mounting five days early, and installs leveled plinths with clean printed didactics on opening day. Sam scribbles a two-sentence concept in February, switches topics three times without notes, attempts to glue wet wood frames together an hour before exhibition opening, and leaves no labels or documentation. Whose execution models full ownership of the capstone cycle? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-instruction", title: "Assemble a complete capstone portfolio: worked example",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio","steps"],
@@ -724,10 +629,8 @@ const activities: Activity[] = [
   }, [
     "Finalizing a senior capstone portfolio means transforming completed artworks into a permanent, portable, presentation-ready archive that can enter college admissions portals, juried exhibitions, scholarship boards, or grant applications without last-minute panic. A complete capstone package rests on four synchronized pillars: eight to twelve cohesive finished works; a concise, jargon-free artist statement anchored in those exact pieces; an accurate artwork inventory sheet recording title, completion year, exact H × W × D dimensions, medium/support, and edition or display notes; and cleanly cropped, color-verified digital files paired with model-release or reference attribution records where applicable. Follow the worked example step by step; replay or pause any part before continuing.",
     "Finalizing a senior capstone portfolio means transforming completed artworks into a permanent, portable, presentation-ready archive that can enter college admissions portals, juried exhibitions, scholarship boards, or grant applications without last-minute panic. A complete capstone package rests on four synchronized pillars: eight to twelve cohesive finished works; a concise, jargon-free artist statement anchored in those exact pieces; an accurate artwork inventory sheet recording title, completion year, exact H × W × D dimensions, medium/support, and edition or display notes; and cleanly cropped, color-verified digital files paired with model-release or reference attribution records where applicable. Listen or read along; use a key word, tap, or card when ready.",
-    "Finalizing a senior capstone portfolio means transforming completed artworks into a permanent, portable, presentation-ready archive that can enter college admissions portals, juried exhibitions, scholarship boards, or grant applications without last-minute panic. A complete capstone package rests on four synchronized pillars: eight to twelve cohesive finished works; a concise, jargon-free artist statement anchored in those exact pieces; an accurate artwork inventory sheet recording title, completion year, exact H × W × D dimensions, medium/support, and edition or display notes; and cleanly cropped, color-verified digital files paired with model-release or reference attribution records where applicable. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier mirroring the lesson board while reading aloud; no response is required yet. Say: Finalizing a senior capstone portfolio means transforming completed artworks into a permanent, portable, presentation-ready archive that can enter college admissions portals, juried exhibitions, scholarship boards, or grant applications without last-minute panic. A complete capstone package rests on four synchronized pillars: eight to twelve cohesive finished works; a concise, jargon-free artist statement anchored in those exact pieces; an accurate artwork inventory sheet recording title, completion year, exact H × W × D dimensions, medium/support, and edition or display notes; and cleanly cropped, color-verified digital files paired with model-release or reference attribution records where applicable.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-guided", title: "Assemble a complete capstone portfolio: guided practice",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio","steps"],
@@ -736,10 +639,8 @@ const activities: Activity[] = [
   }, [
     "Before archiving a ten-work senior capstone portfolio, you audit the folder and find ten clean photographs, a polished artist statement, and an inventory spreadsheet—yet the spreadsheet omits physical dimensions on four pieces, lists 'mixed stuff' as the medium on Piece 7, and lacks consistent naming across digital files. Which refinement brings the package to professional standard? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before archiving a ten-work senior capstone portfolio, you audit the folder and find ten clean photographs, a polished artist statement, and an inventory spreadsheet—yet the spreadsheet omits physical dimensions on four pieces, lists 'mixed stuff' as the medium on Piece 7, and lacks consistent naming across digital files. Which refinement brings the package to professional standard? Answer with a single key word, number, tap, or card choice.",
-    "Before archiving a ten-work senior capstone portfolio, you audit the folder and find ten clean photographs, a polished artist statement, and an inventory spreadsheet—yet the spreadsheet omits physical dimensions on four pieces, lists 'mixed stuff' as the medium on Piece 7, and lacks consistent naming across digital files. Which refinement brings the package to professional standard? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, before archiving a ten-work senior capstone portfolio, you audit the folder and find ten clean photographs, a polished artist statement, and an inventory spreadsheet—yet the spreadsheet omits physical dimensions on four pieces, lists 'mixed stuff' as the medium on Piece 7, and lacks consistent naming across digital files. Which refinement brings the package to professional standard? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-independent", title: "Assemble a complete capstone portfolio: independent check",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio"],
@@ -749,10 +650,8 @@ const activities: Activity[] = [
   }, [
     "Why does a finalized capstone digital archive typically store both uncompressed high-resolution master files (such as 300 dpi TIFF or high-quality PSD/PNG) and standardized web-ready sRGB JPEG copies? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does a finalized capstone digital archive typically store both uncompressed high-resolution master files (such as 300 dpi TIFF or high-quality PSD/PNG) and standardized web-ready sRGB JPEG copies? Answer with a single key word, number, tap, or card choice.",
-    "Why does a finalized capstone digital archive typically store both uncompressed high-resolution master files (such as 300 dpi TIFF or high-quality PSD/PNG) and standardized web-ready sRGB JPEG copies? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, why does a finalized capstone digital archive typically store both uncompressed high-resolution master files (such as 300 dpi TIFF or high-quality PSD/PNG) and standardized web-ready sRGB JPEG copies? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-match", title: "Assemble a complete capstone portfolio: sort and match",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio"],
@@ -767,10 +666,8 @@ const activities: Activity[] = [
   }, [
     "Match each core component of a finalized eight-to-twelve-work capstone portfolio to the exact quality verification check it requires before sign-off. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each core component of a finalized eight-to-twelve-work capstone portfolio to the exact quality verification check it requires before sign-off. Tap, slide, or name each matching pair.",
-    "Match each core component of a finalized eight-to-twelve-work capstone portfolio to the exact quality verification check it requires before sign-off. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, match each core component of a finalized eight-to-twelve-work capstone portfolio to the exact quality verification check it requires before sign-off. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-check", title: "Assemble a complete capstone portfolio: formative check",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio","rubric-cards"],
@@ -780,10 +677,8 @@ const activities: Activity[] = [
   }, [
     "A senior's capstone includes a collaborative documentary portrait photograph featuring a recognizable neighborhood shopkeeper alongside an archival 1954 city plat map borrowed from a public municipal library. What ethical and legal record belongs inside the finalized capstone portfolio folder? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior's capstone includes a collaborative documentary portrait photograph featuring a recognizable neighborhood shopkeeper alongside an archival 1954 city plat map borrowed from a public municipal library. What ethical and legal record belongs inside the finalized capstone portfolio folder? Answer with a single key word, number, tap, or card choice.",
-    "A senior's capstone includes a collaborative documentary portrait photograph featuring a recognizable neighborhood shopkeeper alongside an archival 1954 city plat map borrowed from a public municipal library. What ethical and legal record belongs inside the finalized capstone portfolio folder? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, a senior's capstone includes a collaborative documentary portrait photograph featuring a recognizable neighborhood shopkeeper alongside an archival 1954 city plat map borrowed from a public municipal library. What ethical and legal record belongs inside the finalized capstone portfolio folder? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-reteach", title: "Assemble a complete capstone portfolio: another way in",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio","steps"],
@@ -791,10 +686,8 @@ const activities: Activity[] = [
   }, [
     "Think of your finalized capstone portfolio as a museum accession packet for your own body of work: five years from now, someone opening that drive should be able to publish, curate, or cite every single piece without tracking you down for missing details. Run a calm four-pillar sign-off check: (1) **Count & Cohesion**—8 to 12 resolved pieces in deliberate display order; (2) **Statement Alignment**—every claim in your statement matches the pieces actually present; (3) **Inventory Precision**—exact dimensions (Height × Width × Depth), complete materials, dates, and matched slide numbers; (4) **Presentation Files & Ethics**—straightened, glare-free master + web-ready exports plus attribution/release logs. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your finalized capstone portfolio as a museum accession packet for your own body of work: five years from now, someone opening that drive should be able to publish, curate, or cite every single piece without tracking you down for missing details. Run a calm four-pillar sign-off check: (1) **Count & Cohesion**—8 to 12 resolved pieces in deliberate display order; (2) **Statement Alignment**—every claim in your statement matches the pieces actually present; (3) **Inventory Precision**—exact dimensions (Height × Width × Depth), complete materials, dates, and matched slide numbers; (4) **Presentation Files & Ethics**—straightened, glare-free master + web-ready exports plus attribution/release logs. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your finalized capstone portfolio as a museum accession packet for your own body of work: five years from now, someone opening that drive should be able to publish, curate, or cite every single piece without tracking you down for missing details. Run a calm four-pillar sign-off check: (1) **Count & Cohesion**—8 to 12 resolved pieces in deliberate display order; (2) **Statement Alignment**—every claim in your statement matches the pieces actually present; (3) **Inventory Precision**—exact dimensions (Height × Width × Depth), complete materials, dates, and matched slide numbers; (4) **Presentation Files & Ethics**—straightened, glare-free master + web-ready exports plus attribution/release logs. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your finalized capstone portfolio as a museum accession packet for your own body of work: five years from now, someone opening that drive should be able to publish, curate, or cite every single piece without tracking you down for missing details. Run a calm four-pillar sign-off check: (1) **Count & Cohesion**—8 to 12 resolved pieces in deliberate display order; (2) **Statement Alignment**—every claim in your statement matches the pieces actually present; (3) **Inventory Precision**—exact dimensions (Height × Width × Depth), complete materials, dates, and matched slide numbers; (4) **Presentation Files & Ethics**—straightened, glare-free master + web-ready exports plus attribution/release logs.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-transfer", title: "Assemble a complete capstone portfolio: when archiving work for college scholarship applications",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -805,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Two weeks after graduation, a prestigious national young-artist fellowship opens with a 48-hour submission window requiring ten sRGB images, an exact checklist with dimensions in inches, and a 250-word statement. Because you finalized your capstone portfolio properly in May, what allows you to submit calmly and accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two weeks after graduation, a prestigious national young-artist fellowship opens with a 48-hour submission window requiring ten sRGB images, an exact checklist with dimensions in inches, and a 250-word statement. Because you finalized your capstone portfolio properly in May, what allows you to submit calmly and accurately? Answer with a single key word, number, tap, or card choice.",
-    "Two weeks after graduation, a prestigious national young-artist fellowship opens with a 48-hour submission window requiring ten sRGB images, an exact checklist with dimensions in inches, and a 250-word statement. Because you finalized your capstone portfolio properly in May, what allows you to submit calmly and accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, two weeks after graduation, a prestigious national young-artist fellowship opens with a 48-hour submission window requiring ten sRGB images, an exact checklist with dimensions in inches, and a 250-word statement. Because you finalized your capstone portfolio properly in May, what allows you to submit calmly and accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finalize-capstone-portfolio-show", title: "Assemble a complete capstone portfolio: show what you know",
     skillId: S_aivoArt12FinalizeCapstonePortfolio, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finalize-capstone-portfolio","rubric-cards","help-cards"],
@@ -819,10 +710,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors turn in their finalized capstone portfolios. Lucia delivers ten cohesive works in intentional sequence, a 275-word edited statement grounded directly in her suite, a complete inventory sheet matching `01` through `10` with exact H × W × D dimensions and materials, both 300 dpi masters and clean sRGB JPEGs, and signed model-release/source logs. Ben turns in six finished pieces plus four blurry phone snapshots of unfinished charcoal drafts, an outdated statement referencing an abandoned sculpture series, and no inventory dimensions. Whose package fulfills a finalized capstone portfolio? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors turn in their finalized capstone portfolios. Lucia delivers ten cohesive works in intentional sequence, a 275-word edited statement grounded directly in her suite, a complete inventory sheet matching `01` through `10` with exact H × W × D dimensions and materials, both 300 dpi masters and clean sRGB JPEGs, and signed model-release/source logs. Ben turns in six finished pieces plus four blurry phone snapshots of unfinished charcoal drafts, an outdated statement referencing an abandoned sculpture series, and no inventory dimensions. Whose package fulfills a finalized capstone portfolio? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors turn in their finalized capstone portfolios. Lucia delivers ten cohesive works in intentional sequence, a 275-word edited statement grounded directly in her suite, a complete inventory sheet matching `01` through `10` with exact H × W × D dimensions and materials, both 300 dpi masters and clean sRGB JPEGs, and signed model-release/source logs. Ben turns in six finished pieces plus four blurry phone snapshots of unfinished charcoal drafts, an outdated statement referencing an abandoned sculpture series, and no inventory dimensions. Whose package fulfills a finalized capstone portfolio? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful 8–12 completed capstone artworks, master archival inventory spreadsheet, finalized 250–300 word artist statement, calibrated digital master files (TIFF/PDF and sRGB JPEG), and attribution/release dossier on the desk, two seniors turn in their finalized capstone portfolios. Lucia delivers ten cohesive works in intentional sequence, a 275-word edited statement grounded directly in her suite, a complete inventory sheet matching `01` through `10` with exact H × W × D dimensions and materials, both 300 dpi masters and clean sRGB JPEGs, and signed model-release/source logs. Ben turns in six finished pieces plus four blurry phone snapshots of unfinished charcoal drafts, an outdated statement referencing an abandoned sculpture series, and no inventory dimensions. Whose package fulfills a finalized capstone portfolio? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-instruction", title: "Prepare a work for its display conditions: worked example",
     skillId: S_aivoArt12FinishExhibitionReady, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready","steps"],
@@ -830,10 +719,8 @@ const activities: Activity[] = [
   }, [
     "Great studio craft loses authority the moment a viewer notices buckled paper taped with masking tape, unpainted staple-studded canvas edges, smudged pastel dust smearing against glass, or an unstable wobbly clay sculpture. Finishing artwork to exhibition standard matches preservation and hardware engineering directly to the medium and display environment. Works on paper require acid-free backing, linen T-hinges, and spacers or bevel mats under UV-filtering glazing so delicate charcoal or pastel never touches glass; stretched canvases require clean gallery-wrapped or strip-framed edges, archival isolation coat plus removable varnish once cured, and rated D-ring hardware; three-dimensional forms require level weighted footings, felt surface pads, and stable plinth clearances. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great studio craft loses authority the moment a viewer notices buckled paper taped with masking tape, unpainted staple-studded canvas edges, smudged pastel dust smearing against glass, or an unstable wobbly clay sculpture. Finishing artwork to exhibition standard matches preservation and hardware engineering directly to the medium and display environment. Works on paper require acid-free backing, linen T-hinges, and spacers or bevel mats under UV-filtering glazing so delicate charcoal or pastel never touches glass; stretched canvases require clean gallery-wrapped or strip-framed edges, archival isolation coat plus removable varnish once cured, and rated D-ring hardware; three-dimensional forms require level weighted footings, felt surface pads, and stable plinth clearances. Listen or read along; use a key word, tap, or card when ready.",
-    "Great studio craft loses authority the moment a viewer notices buckled paper taped with masking tape, unpainted staple-studded canvas edges, smudged pastel dust smearing against glass, or an unstable wobbly clay sculpture. Finishing artwork to exhibition standard matches preservation and hardware engineering directly to the medium and display environment. Works on paper require acid-free backing, linen T-hinges, and spacers or bevel mats under UV-filtering glazing so delicate charcoal or pastel never touches glass; stretched canvases require clean gallery-wrapped or strip-framed edges, archival isolation coat plus removable varnish once cured, and rated D-ring hardware; three-dimensional forms require level weighted footings, felt surface pads, and stable plinth clearances. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads mirroring the lesson board while reading aloud; no response is required yet. Say: Great studio craft loses authority the moment a viewer notices buckled paper taped with masking tape, unpainted staple-studded canvas edges, smudged pastel dust smearing against glass, or an unstable wobbly clay sculpture. Finishing artwork to exhibition standard matches preservation and hardware engineering directly to the medium and display environment. Works on paper require acid-free backing, linen T-hinges, and spacers or bevel mats under UV-filtering glazing so delicate charcoal or pastel never touches glass; stretched canvases require clean gallery-wrapped or strip-framed edges, archival isolation coat plus removable varnish once cured, and rated D-ring hardware; three-dimensional forms require level weighted footings, felt surface pads, and stable plinth clearances.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-guided", title: "Prepare a work for its display conditions: guided practice",
     skillId: S_aivoArt12FinishExhibitionReady, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready","steps"],
@@ -842,10 +729,8 @@ const activities: Activity[] = [
   }, [
     "A senior is preparing a heavily layered soft-pastel drawing on cotton paper for a month-long exhibition in a brightly sunlit lobby. Which finishing and mounting assembly protects the artwork to museum exhibition standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior is preparing a heavily layered soft-pastel drawing on cotton paper for a month-long exhibition in a brightly sunlit lobby. Which finishing and mounting assembly protects the artwork to museum exhibition standards? Answer with a single key word, number, tap, or card choice.",
-    "A senior is preparing a heavily layered soft-pastel drawing on cotton paper for a month-long exhibition in a brightly sunlit lobby. Which finishing and mounting assembly protects the artwork to museum exhibition standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, a senior is preparing a heavily layered soft-pastel drawing on cotton paper for a month-long exhibition in a brightly sunlit lobby. Which finishing and mounting assembly protects the artwork to museum exhibition standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-independent", title: "Prepare a work for its display conditions: independent check",
     skillId: S_aivoArt12FinishExhibitionReady, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready"],
@@ -855,10 +740,8 @@ const activities: Activity[] = [
   }, [
     "Why do conservation-minded painters apply a thin clear acrylic isolation coat before brushing final removable varnish over a fully cured acrylic painting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do conservation-minded painters apply a thin clear acrylic isolation coat before brushing final removable varnish over a fully cured acrylic painting? Answer with a single key word, number, tap, or card choice.",
-    "Why do conservation-minded painters apply a thin clear acrylic isolation coat before brushing final removable varnish over a fully cured acrylic painting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, why do conservation-minded painters apply a thin clear acrylic isolation coat before brushing final removable varnish over a fully cured acrylic painting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-match", title: "Prepare a work for its display conditions: sort and match",
     skillId: S_aivoArt12FinishExhibitionReady, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready"],
@@ -873,10 +756,8 @@ const activities: Activity[] = [
   }, [
     "Match each artwork medium to the exhibition-standard finishing and display preparation fitted specifically to its physical properties. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each artwork medium to the exhibition-standard finishing and display preparation fitted specifically to its physical properties. Tap, slide, or name each matching pair.",
-    "Match each artwork medium to the exhibition-standard finishing and display preparation fitted specifically to its physical properties. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, match each artwork medium to the exhibition-standard finishing and display preparation fitted specifically to its physical properties. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-check", title: "Prepare a work for its display conditions: formative check",
     skillId: S_aivoArt12FinishExhibitionReady, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready","rubric-cards"],
@@ -886,10 +767,8 @@ const activities: Activity[] = [
   }, [
     "An artist stretches a heavy 40 × 50 inch wooden-cradled mixed-media panel weighing twenty-eight pounds and screws two tiny brass sawtooth hangers into the soft back luan veneer. What exhibition-safety failure does this hardware choice risk? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An artist stretches a heavy 40 × 50 inch wooden-cradled mixed-media panel weighing twenty-eight pounds and screws two tiny brass sawtooth hangers into the soft back luan veneer. What exhibition-safety failure does this hardware choice risk? Answer with a single key word, number, tap, or card choice.",
-    "An artist stretches a heavy 40 × 50 inch wooden-cradled mixed-media panel weighing twenty-eight pounds and screws two tiny brass sawtooth hangers into the soft back luan veneer. What exhibition-safety failure does this hardware choice risk? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, an artist stretches a heavy 40 × 50 inch wooden-cradled mixed-media panel weighing twenty-eight pounds and screws two tiny brass sawtooth hangers into the soft back luan veneer. What exhibition-safety failure does this hardware choice risk? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-reteach", title: "Prepare a work for its display conditions: another way in",
     skillId: S_aivoArt12FinishExhibitionReady, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready","steps"],
@@ -897,10 +776,8 @@ const activities: Activity[] = [
   }, [
     "Before calling any exhibition piece 'done,' walk slowly around it with a conservator's five-point checklist: **Edges** (are canvas sides clean, paper borders unsmudged, and ceramic bottoms sanded smooth?), **Bonding** (is every adhesive acid-free and reversible rather than acidic craft glue or duct tape?), **Protection** (does glazing include a spacer gap and UV protection, or has paint cured fully before archival sealing?), **Hardware** (are D-rings, wire, cleats, or plinth pads rated securely for the artwork's true weight?), and **Sightlines** (does the piece hang level at standard gallery eye level without snagging passersby?). Exhibition polish shows respect for both your craft and your audience. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before calling any exhibition piece 'done,' walk slowly around it with a conservator's five-point checklist: **Edges** (are canvas sides clean, paper borders unsmudged, and ceramic bottoms sanded smooth?), **Bonding** (is every adhesive acid-free and reversible rather than acidic craft glue or duct tape?), **Protection** (does glazing include a spacer gap and UV protection, or has paint cured fully before archival sealing?), **Hardware** (are D-rings, wire, cleats, or plinth pads rated securely for the artwork's true weight?), and **Sightlines** (does the piece hang level at standard gallery eye level without snagging passersby?). Exhibition polish shows respect for both your craft and your audience. Listen or read along; use a key word, tap, or card when ready.",
-    "Before calling any exhibition piece 'done,' walk slowly around it with a conservator's five-point checklist: **Edges** (are canvas sides clean, paper borders unsmudged, and ceramic bottoms sanded smooth?), **Bonding** (is every adhesive acid-free and reversible rather than acidic craft glue or duct tape?), **Protection** (does glazing include a spacer gap and UV protection, or has paint cured fully before archival sealing?), **Hardware** (are D-rings, wire, cleats, or plinth pads rated securely for the artwork's true weight?), and **Sightlines** (does the piece hang level at standard gallery eye level without snagging passersby?). Exhibition polish shows respect for both your craft and your audience. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads mirroring the lesson board while reading aloud; no response is required yet. Say: Before calling any exhibition piece 'done,' walk slowly around it with a conservator's five-point checklist: **Edges** (are canvas sides clean, paper borders unsmudged, and ceramic bottoms sanded smooth?), **Bonding** (is every adhesive acid-free and reversible rather than acidic craft glue or duct tape?), **Protection** (does glazing include a spacer gap and UV protection, or has paint cured fully before archival sealing?), **Hardware** (are D-rings, wire, cleats, or plinth pads rated securely for the artwork's true weight?), and **Sightlines** (does the piece hang level at standard gallery eye level without snagging passersby?). Exhibition polish shows respect for both your craft and your audience.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-transfer", title: "Prepare a work for its display conditions: when shipping artwork to a regional juried gallery",
     skillId: S_aivoArt12FinishExhibitionReady, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -911,10 +788,8 @@ const activities: Activity[] = [
   }, [
     "Your framed watercolor painting on 300 lb cotton paper has been accepted into an out-of-town gallery requiring courier shipping. Why do experienced exhibition registrars specify UV-filtering museum acrylic (Plexiglas) instead of standard fragile sheet glass for shipped works on paper? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your framed watercolor painting on 300 lb cotton paper has been accepted into an out-of-town gallery requiring courier shipping. Why do experienced exhibition registrars specify UV-filtering museum acrylic (Plexiglas) instead of standard fragile sheet glass for shipped works on paper? Answer with a single key word, number, tap, or card choice.",
-    "Your framed watercolor painting on 300 lb cotton paper has been accepted into an out-of-town gallery requiring courier shipping. Why do experienced exhibition registrars specify UV-filtering museum acrylic (Plexiglas) instead of standard fragile sheet glass for shipped works on paper? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, your framed watercolor painting on 300 lb cotton paper has been accepted into an out-of-town gallery requiring courier shipping. Why do experienced exhibition registrars specify UV-filtering museum acrylic (Plexiglas) instead of standard fragile sheet glass for shipped works on paper? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-finish-exhibition-ready-show", title: "Prepare a work for its display conditions: show what you know",
     skillId: S_aivoArt12FinishExhibitionReady, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-finish-exhibition-ready","rubric-cards","help-cards"],
@@ -925,10 +800,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors prepare mixed-media works on paper and canvas for the school gallery showcase. Omar trims clean margins, floats his rag paper with archival mulberry hinges inside a UV-glazed spaced frame, finishes his companion canvas's deep gallery edges neatly, applies a cured isolation coat and satin varnish, and installs weight-rated steel D-rings with vinyl-coated wire. Trey scotch-tapes a curled drawing straight onto corrugated cardboard and hangs a raw staple-covered oil canvas crookedly from a single thumbtack. Whose preparation meets exhibition standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors prepare mixed-media works on paper and canvas for the school gallery showcase. Omar trims clean margins, floats his rag paper with archival mulberry hinges inside a UV-glazed spaced frame, finishes his companion canvas's deep gallery edges neatly, applies a cured isolation coat and satin varnish, and installs weight-rated steel D-rings with vinyl-coated wire. Trey scotch-tapes a curled drawing straight onto corrugated cardboard and hangs a raw staple-covered oil canvas crookedly from a single thumbtack. Whose preparation meets exhibition standards? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors prepare mixed-media works on paper and canvas for the school gallery showcase. Omar trims clean margins, floats his rag paper with archival mulberry hinges inside a UV-glazed spaced frame, finishes his companion canvas's deep gallery edges neatly, applies a cured isolation coat and satin varnish, and installs weight-rated steel D-rings with vinyl-coated wire. Trey scotch-tapes a curled drawing straight onto corrugated cardboard and hangs a raw staple-covered oil canvas crookedly from a single thumbtack. Whose preparation meets exhibition standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful acid-free 4-ply museum mat board, archival linen hinging tape, UV-filtering acrylic/glass glazing, D-rings and braided picture wire, removable isolation coat and archival varnish, wooden gallery cradle/plinths, and felt bumper pads on the desk, two seniors prepare mixed-media works on paper and canvas for the school gallery showcase. Omar trims clean margins, floats his rag paper with archival mulberry hinges inside a UV-glazed spaced frame, finishes his companion canvas's deep gallery edges neatly, applies a cured isolation coat and satin varnish, and installs weight-rated steel D-rings with vinyl-coated wire. Trey scotch-tapes a curled drawing straight onto corrugated cardboard and hangs a raw staple-covered oil canvas crookedly from a single thumbtack. Whose preparation meets exhibition standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-instruction", title: "Connect eras through a curatorial question: worked example",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept","steps"],
@@ -937,10 +810,8 @@ const activities: Activity[] = [
   }, [
     "Great exhibitions do not simply sort objects by century like storage drawers; they stage an active intellectual conversation across time around one sharp curatorial question. Framing a cross-era exhibition concept means crafting an open, investigable question—neither a factual quiz with one yes-or-no answer nor an unfocused umbrella like 'Nature in Art'—and choreographing physical gallery sightlines, wall pairings, and interpretive labels so visitors actively discover dialogue and friction between historical and contemporary works. Rigorous curatorial framing also protects historical specificity, making sure each era's cultural context stays accurately grounded rather than flattened into vague timeless universality. Follow the worked example step by step; replay or pause any part before continuing.",
     "Great exhibitions do not simply sort objects by century like storage drawers; they stage an active intellectual conversation across time around one sharp curatorial question. Framing a cross-era exhibition concept means crafting an open, investigable question—neither a factual quiz with one yes-or-no answer nor an unfocused umbrella like 'Nature in Art'—and choreographing physical gallery sightlines, wall pairings, and interpretive labels so visitors actively discover dialogue and friction between historical and contemporary works. Rigorous curatorial framing also protects historical specificity, making sure each era's cultural context stays accurately grounded rather than flattened into vague timeless universality. Listen or read along; use a key word, tap, or card when ready.",
-    "Great exhibitions do not simply sort objects by century like storage drawers; they stage an active intellectual conversation across time around one sharp curatorial question. Framing a cross-era exhibition concept means crafting an open, investigable question—neither a factual quiz with one yes-or-no answer nor an unfocused umbrella like 'Nature in Art'—and choreographing physical gallery sightlines, wall pairings, and interpretive labels so visitors actively discover dialogue and friction between historical and contemporary works. Rigorous curatorial framing also protects historical specificity, making sure each era's cultural context stays accurately grounded rather than flattened into vague timeless universality. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template mirroring the lesson board while reading aloud; no response is required yet. Say: Great exhibitions do not simply sort objects by century like storage drawers; they stage an active intellectual conversation across time around one sharp curatorial question. Framing a cross-era exhibition concept means crafting an open, investigable question—neither a factual quiz with one yes-or-no answer nor an unfocused umbrella like 'Nature in Art'—and choreographing physical gallery sightlines, wall pairings, and interpretive labels so visitors actively discover dialogue and friction between historical and contemporary works. Rigorous curatorial framing also protects historical specificity, making sure each era's cultural context stays accurately grounded rather than flattened into vague timeless universality.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-guided", title: "Connect eras through a curatorial question: guided practice",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept","steps"],
@@ -950,10 +821,8 @@ const activities: Activity[] = [
   }, [
     "Evaluating the 'Who Draws the Map?' curatorial sketch in the stimulus, why does placing a 1662 colonial atlas map in direct visual sightline with contemporary counter-mapping works strengthen the exhibition concept? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Evaluating the 'Who Draws the Map?' curatorial sketch in the stimulus, why does placing a 1662 colonial atlas map in direct visual sightline with contemporary counter-mapping works strengthen the exhibition concept? Answer with a single key word, number, tap, or card choice.",
-    "Evaluating the 'Who Draws the Map?' curatorial sketch in the stimulus, why does placing a 1662 colonial atlas map in direct visual sightline with contemporary counter-mapping works strengthen the exhibition concept? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, evaluating the 'Who Draws the Map?' curatorial sketch in the stimulus, why does placing a 1662 colonial atlas map in direct visual sightline with contemporary counter-mapping works strengthen the exhibition concept? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-independent", title: "Connect eras through a curatorial question: independent check",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept"],
@@ -964,10 +833,8 @@ const activities: Activity[] = [
   }, [
     "A student drafts three candidate curatorial questions for a cross-era exhibition pairing Renaissance gilded portraits, nineteenth-century studio tintypes, and contemporary augmented-reality selfie installations. Which question best sustains genuine visitor inquiry? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student drafts three candidate curatorial questions for a cross-era exhibition pairing Renaissance gilded portraits, nineteenth-century studio tintypes, and contemporary augmented-reality selfie installations. Which question best sustains genuine visitor inquiry? Answer with a single key word, number, tap, or card choice.",
-    "A student drafts three candidate curatorial questions for a cross-era exhibition pairing Renaissance gilded portraits, nineteenth-century studio tintypes, and contemporary augmented-reality selfie installations. Which question best sustains genuine visitor inquiry? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, a student drafts three candidate curatorial questions for a cross-era exhibition pairing Renaissance gilded portraits, nineteenth-century studio tintypes, and contemporary augmented-reality selfie installations. Which question best sustains genuine visitor inquiry? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-match", title: "Connect eras through a curatorial question: sort and match",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept"],
@@ -983,10 +850,8 @@ const activities: Activity[] = [
   }, [
     "Distinguish strong cross-era curatorial design moves from weak exhibition habits that either flatten history or fragment the gallery. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Distinguish strong cross-era curatorial design moves from weak exhibition habits that either flatten history or fragment the gallery. Tap, slide, or name each matching pair.",
-    "Distinguish strong cross-era curatorial design moves from weak exhibition habits that either flatten history or fragment the gallery. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, distinguish strong cross-era curatorial design moves from weak exhibition habits that either flatten history or fragment the gallery. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-check", title: "Connect eras through a curatorial question: formative check",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept","rubric-cards"],
@@ -997,10 +862,8 @@ const activities: Activity[] = [
   }, [
     "When drafting the introductory gallery text for a cross-era show connecting medieval illuminated manuscripts with contemporary artist zines, what tone best serves diverse museum visitors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When drafting the introductory gallery text for a cross-era show connecting medieval illuminated manuscripts with contemporary artist zines, what tone best serves diverse museum visitors? Answer with a single key word, number, tap, or card choice.",
-    "When drafting the introductory gallery text for a cross-era show connecting medieval illuminated manuscripts with contemporary artist zines, what tone best serves diverse museum visitors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, when drafting the introductory gallery text for a cross-era show connecting medieval illuminated manuscripts with contemporary artist zines, what tone best serves diverse museum visitors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-reteach", title: "Connect eras through a curatorial question: another way in",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept","steps"],
@@ -1009,10 +872,8 @@ const activities: Activity[] = [
   }, [
     "Think of a curator as a dinner-party host seating guests from different centuries next to each other specifically because they have something urgent to debate. First, test your curatorial question: if Google can answer it in one date, it is too narrow; if any museum object on Earth could fit inside it, it is too broad. Aim right in the sweet spot—a focused question linking material craft, social power, or perception across eras. Then sketch a simple bird's-eye floor plan and draw dotted sightline arrows showing the exact physical pairings where visitors look from a historic work straight across to a contemporary response—and write labels that preserve each object's true cultural roots. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a curator as a dinner-party host seating guests from different centuries next to each other specifically because they have something urgent to debate. First, test your curatorial question: if Google can answer it in one date, it is too narrow; if any museum object on Earth could fit inside it, it is too broad. Aim right in the sweet spot—a focused question linking material craft, social power, or perception across eras. Then sketch a simple bird's-eye floor plan and draw dotted sightline arrows showing the exact physical pairings where visitors look from a historic work straight across to a contemporary response—and write labels that preserve each object's true cultural roots. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a curator as a dinner-party host seating guests from different centuries next to each other specifically because they have something urgent to debate. First, test your curatorial question: if Google can answer it in one date, it is too narrow; if any museum object on Earth could fit inside it, it is too broad. Aim right in the sweet spot—a focused question linking material craft, social power, or perception across eras. Then sketch a simple bird's-eye floor plan and draw dotted sightline arrows showing the exact physical pairings where visitors look from a historic work straight across to a contemporary response—and write labels that preserve each object's true cultural roots. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a curator as a dinner-party host seating guests from different centuries next to each other specifically because they have something urgent to debate. First, test your curatorial question: if Google can answer it in one date, it is too narrow; if any museum object on Earth could fit inside it, it is too broad. Aim right in the sweet spot—a focused question linking material craft, social power, or perception across eras. Then sketch a simple bird's-eye floor plan and draw dotted sightline arrows showing the exact physical pairings where visitors look from a historic work straight across to a contemporary response—and write labels that preserve each object's true cultural roots.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-transfer", title: "Connect eras through a curatorial question: for a municipal museum teen curatorial council",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1024,10 +885,8 @@ const activities: Activity[] = [
   }, [
     "Your city museum invites teen curators to propose a one-gallery exhibition drawing from both the permanent historic textile vault and works by living local fiber artists. Which curatorial concept proposal is most compelling to the museum board? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your city museum invites teen curators to propose a one-gallery exhibition drawing from both the permanent historic textile vault and works by living local fiber artists. Which curatorial concept proposal is most compelling to the museum board? Answer with a single key word, number, tap, or card choice.",
-    "Your city museum invites teen curators to propose a one-gallery exhibition drawing from both the permanent historic textile vault and works by living local fiber artists. Which curatorial concept proposal is most compelling to the museum board? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, your city museum invites teen curators to propose a one-gallery exhibition drawing from both the permanent historic textile vault and works by living local fiber artists. Which curatorial concept proposal is most compelling to the museum board? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-frame-exhibition-concept-show", title: "Connect eras through a curatorial question: show what you know",
     skillId: S_aivoArt12FrameExhibitionConcept, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-frame-exhibition-concept","rubric-cards","help-cards"],
@@ -1039,10 +898,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors submit exhibition concepts connecting historical and contemporary art. Layla frames 'Domestic Thresholds: How Do Framed Doorways and Windows Stage Belonging and Exclusion Across Eras?' pairing seventeenth-century Dutch interior views in direct sightline with Carrie Mae Weems's Kitchen Table Series and contemporary architectural video projections, complete with scaled floor plan and contextually respectful wall labels. Grant proposes 'Cool Art Old and New,' listing twelve random famous paintings from cave art to neon signs with no spatial diagram or connecting question. Whose proposal models strong curatorial framing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors submit exhibition concepts connecting historical and contemporary art. Layla frames 'Domestic Thresholds: How Do Framed Doorways and Windows Stage Belonging and Exclusion Across Eras?' pairing seventeenth-century Dutch interior views in direct sightline with Carrie Mae Weems's Kitchen Table Series and contemporary architectural video projections, complete with scaled floor plan and contextually respectful wall labels. Grant proposes 'Cool Art Old and New,' listing twelve random famous paintings from cave art to neon signs with no spatial diagram or connecting question. Whose proposal models strong curatorial framing? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors submit exhibition concepts connecting historical and contemporary art. Layla frames 'Domestic Thresholds: How Do Framed Doorways and Windows Stage Belonging and Exclusion Across Eras?' pairing seventeenth-century Dutch interior views in direct sightline with Carrie Mae Weems's Kitchen Table Series and contemporary architectural video projections, complete with scaled floor plan and contextually respectful wall labels. Grant proposes 'Cool Art Old and New,' listing twelve random famous paintings from cave art to neon signs with no spatial diagram or connecting question. Whose proposal models strong curatorial framing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful curatorial question rubric, thumbnail floor-plan layout board, historical and contemporary object research cards, sightline diagram overlays, and draft introductory wall-text template on the desk, two seniors submit exhibition concepts connecting historical and contemporary art. Layla frames 'Domestic Thresholds: How Do Framed Doorways and Windows Stage Belonging and Exclusion Across Eras?' pairing seventeenth-century Dutch interior views in direct sightline with Carrie Mae Weems's Kitchen Table Series and contemporary architectural video projections, complete with scaled floor plan and contextually respectful wall labels. Grant proposes 'Cool Art Old and New,' listing twelve random famous paintings from cave art to neon signs with no spatial diagram or connecting question. Whose proposal models strong curatorial framing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-instruction", title: "Check the fidelity of portfolio reproductions: worked example",
     skillId: S_aivoArt12ProofPortfolioColor, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color","steps"],
@@ -1050,10 +907,8 @@ const activities: Activity[] = [
   }, [
     "A jury evaluating your digital portfolio never sees your original painting or textile; they judge only the photograph you send. Color drift—yellowish tungsten casts, washed-out glare over glossy impasto, crushed shadow blacks, or neon oversaturation from auto-enhance phone filters—silently misrepresents months of careful mixing. Controlling reproduction fidelity begins at capture: mount the camera perpendicular on a tripod under even 45-degree diffused daylight-balanced lamps, shoot RAW with an 18% neutral gray card or color target in the first reference frame, set custom white balance and inspect the histogram against clipping, soft-proof in sRGB for screens or CMYK/ICC paper profiles for print, and verify every edit side by side against the physical artwork under neutral light. Follow the worked example step by step; replay or pause any part before continuing.",
     "A jury evaluating your digital portfolio never sees your original painting or textile; they judge only the photograph you send. Color drift—yellowish tungsten casts, washed-out glare over glossy impasto, crushed shadow blacks, or neon oversaturation from auto-enhance phone filters—silently misrepresents months of careful mixing. Controlling reproduction fidelity begins at capture: mount the camera perpendicular on a tripod under even 45-degree diffused daylight-balanced lamps, shoot RAW with an 18% neutral gray card or color target in the first reference frame, set custom white balance and inspect the histogram against clipping, soft-proof in sRGB for screens or CMYK/ICC paper profiles for print, and verify every edit side by side against the physical artwork under neutral light. Listen or read along; use a key word, tap, or card when ready.",
-    "A jury evaluating your digital portfolio never sees your original painting or textile; they judge only the photograph you send. Color drift—yellowish tungsten casts, washed-out glare over glossy impasto, crushed shadow blacks, or neon oversaturation from auto-enhance phone filters—silently misrepresents months of careful mixing. Controlling reproduction fidelity begins at capture: mount the camera perpendicular on a tripod under even 45-degree diffused daylight-balanced lamps, shoot RAW with an 18% neutral gray card or color target in the first reference frame, set custom white balance and inspect the histogram against clipping, soft-proof in sRGB for screens or CMYK/ICC paper profiles for print, and verify every edit side by side against the physical artwork under neutral light. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing mirroring the lesson board while reading aloud; no response is required yet. Say: A jury evaluating your digital portfolio never sees your original painting or textile; they judge only the photograph you send. Color drift—yellowish tungsten casts, washed-out glare over glossy impasto, crushed shadow blacks, or neon oversaturation from auto-enhance phone filters—silently misrepresents months of careful mixing. Controlling reproduction fidelity begins at capture: mount the camera perpendicular on a tripod under even 45-degree diffused daylight-balanced lamps, shoot RAW with an 18% neutral gray card or color target in the first reference frame, set custom white balance and inspect the histogram against clipping, soft-proof in sRGB for screens or CMYK/ICC paper profiles for print, and verify every edit side by side against the physical artwork under neutral light.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-guided", title: "Check the fidelity of portfolio reproductions: guided practice",
     skillId: S_aivoArt12ProofPortfolioColor, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color","steps"],
@@ -1062,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "While photographing a deeply textured dark-blue oil painting indoors beneath warm overhead classroom ceiling bulbs, a student's smartphone auto-mode produces bright white hotspot reflections across the brush ridges and shifts the ultramarine shadows toward murky olive-green. Which studio capture setup corrects both errors at the source? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While photographing a deeply textured dark-blue oil painting indoors beneath warm overhead classroom ceiling bulbs, a student's smartphone auto-mode produces bright white hotspot reflections across the brush ridges and shifts the ultramarine shadows toward murky olive-green. Which studio capture setup corrects both errors at the source? Answer with a single key word, number, tap, or card choice.",
-    "While photographing a deeply textured dark-blue oil painting indoors beneath warm overhead classroom ceiling bulbs, a student's smartphone auto-mode produces bright white hotspot reflections across the brush ridges and shifts the ultramarine shadows toward murky olive-green. Which studio capture setup corrects both errors at the source? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, while photographing a deeply textured dark-blue oil painting indoors beneath warm overhead classroom ceiling bulbs, a student's smartphone auto-mode produces bright white hotspot reflections across the brush ridges and shifts the ultramarine shadows toward murky olive-green. Which studio capture setup corrects both errors at the source? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-independent", title: "Check the fidelity of portfolio reproductions: independent check",
     skillId: S_aivoArt12ProofPortfolioColor, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color"],
@@ -1075,10 +928,8 @@ const activities: Activity[] = [
   }, [
     "After calibrating white balance with a neutral gray card, a senior inspects the photo's RGB histogram and sees a tall flat spike slammed hard against the extreme right highlight wall, causing delicate pale cream cloud nuances in the original watercolor to turn solid blank white. Which corrective edit restores reproduction fidelity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After calibrating white balance with a neutral gray card, a senior inspects the photo's RGB histogram and sees a tall flat spike slammed hard against the extreme right highlight wall, causing delicate pale cream cloud nuances in the original watercolor to turn solid blank white. Which corrective edit restores reproduction fidelity? Answer with a single key word, number, tap, or card choice.",
-    "After calibrating white balance with a neutral gray card, a senior inspects the photo's RGB histogram and sees a tall flat spike slammed hard against the extreme right highlight wall, causing delicate pale cream cloud nuances in the original watercolor to turn solid blank white. Which corrective edit restores reproduction fidelity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, after calibrating white balance with a neutral gray card, a senior inspects the photo's RGB histogram and sees a tall flat spike slammed hard against the extreme right highlight wall, causing delicate pale cream cloud nuances in the original watercolor to turn solid blank white. Which corrective edit restores reproduction fidelity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-match", title: "Check the fidelity of portfolio reproductions: sort and match",
     skillId: S_aivoArt12ProofPortfolioColor, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color"],
@@ -1093,10 +944,8 @@ const activities: Activity[] = [
   }, [
     "Match each portfolio reproduction error to the color-management step that diagnoses or resolves it accurately. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each portfolio reproduction error to the color-management step that diagnoses or resolves it accurately. Tap, slide, or name each matching pair.",
-    "Match each portfolio reproduction error to the color-management step that diagnoses or resolves it accurately. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, match each portfolio reproduction error to the color-management step that diagnoses or resolves it accurately. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-check", title: "Check the fidelity of portfolio reproductions: formative check",
     skillId: S_aivoArt12ProofPortfolioColor, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color","rubric-cards"],
@@ -1106,10 +955,8 @@ const activities: Activity[] = [
   }, [
     "Why must final color-correction proofing always happen with the physical artwork positioned directly beside a calibrated monitor under consistent neutral light—rather than adjusting colors strictly from memory at midnight? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why must final color-correction proofing always happen with the physical artwork positioned directly beside a calibrated monitor under consistent neutral light—rather than adjusting colors strictly from memory at midnight? Answer with a single key word, number, tap, or card choice.",
-    "Why must final color-correction proofing always happen with the physical artwork positioned directly beside a calibrated monitor under consistent neutral light—rather than adjusting colors strictly from memory at midnight? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, why must final color-correction proofing always happen with the physical artwork positioned directly beside a calibrated monitor under consistent neutral light—rather than adjusting colors strictly from memory at midnight? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-reteach", title: "Check the fidelity of portfolio reproductions: another way in",
     skillId: S_aivoArt12ProofPortfolioColor, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color","steps"],
@@ -1117,10 +964,8 @@ const activities: Activity[] = [
   }, [
     "Think of color proofing as building an honest mirror rather than applying glamorous Instagram polish: your job is fidelity, not artificial punch. Four disciplined habits beat expensive gear every time: (1) Kill mixed lighting—turn off warm overhead fixtures and light the art evenly from both left and right at 45 degrees; (2) Include a neutral gray card in one quick calibration shot so software removes hidden tint mathematically; (3) Watch the histogram ends so subtle highlights and dark shadow textures never clip flat; (4) Match output color space to destination—sRGB for web portals, ICC soft-proofed test prints for physical catalogs—holding the real piece right beside the proof before signing off. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of color proofing as building an honest mirror rather than applying glamorous Instagram polish: your job is fidelity, not artificial punch. Four disciplined habits beat expensive gear every time: (1) Kill mixed lighting—turn off warm overhead fixtures and light the art evenly from both left and right at 45 degrees; (2) Include a neutral gray card in one quick calibration shot so software removes hidden tint mathematically; (3) Watch the histogram ends so subtle highlights and dark shadow textures never clip flat; (4) Match output color space to destination—sRGB for web portals, ICC soft-proofed test prints for physical catalogs—holding the real piece right beside the proof before signing off. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of color proofing as building an honest mirror rather than applying glamorous Instagram polish: your job is fidelity, not artificial punch. Four disciplined habits beat expensive gear every time: (1) Kill mixed lighting—turn off warm overhead fixtures and light the art evenly from both left and right at 45 degrees; (2) Include a neutral gray card in one quick calibration shot so software removes hidden tint mathematically; (3) Watch the histogram ends so subtle highlights and dark shadow textures never clip flat; (4) Match output color space to destination—sRGB for web portals, ICC soft-proofed test prints for physical catalogs—holding the real piece right beside the proof before signing off. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing mirroring the lesson board while reading aloud; no response is required yet. Say: Think of color proofing as building an honest mirror rather than applying glamorous Instagram polish: your job is fidelity, not artificial punch. Four disciplined habits beat expensive gear every time: (1) Kill mixed lighting—turn off warm overhead fixtures and light the art evenly from both left and right at 45 degrees; (2) Include a neutral gray card in one quick calibration shot so software removes hidden tint mathematically; (3) Watch the histogram ends so subtle highlights and dark shadow textures never clip flat; (4) Match output color space to destination—sRGB for web portals, ICC soft-proofed test prints for physical catalogs—holding the real piece right beside the proof before signing off.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-transfer", title: "Check the fidelity of portfolio reproductions: when producing a print exhibition catalog",
     skillId: S_aivoArt12ProofPortfolioColor, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1131,10 +976,8 @@ const activities: Activity[] = [
   }, [
     "Your senior class is printing a 40-page glossy exhibition catalog through an offset print shop. Your own watercolor spreads look vibrant electric cobalt on your laptop screen, yet when you enable the print shop's coated-paper CMYK soft-proof profile, the cobalt visibly shifts slightly duller and warmer. What is the smartest pre-press step? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your senior class is printing a 40-page glossy exhibition catalog through an offset print shop. Your own watercolor spreads look vibrant electric cobalt on your laptop screen, yet when you enable the print shop's coated-paper CMYK soft-proof profile, the cobalt visibly shifts slightly duller and warmer. What is the smartest pre-press step? Answer with a single key word, number, tap, or card choice.",
-    "Your senior class is printing a 40-page glossy exhibition catalog through an offset print shop. Your own watercolor spreads look vibrant electric cobalt on your laptop screen, yet when you enable the print shop's coated-paper CMYK soft-proof profile, the cobalt visibly shifts slightly duller and warmer. What is the smartest pre-press step? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, your senior class is printing a 40-page glossy exhibition catalog through an offset print shop. Your own watercolor spreads look vibrant electric cobalt on your laptop screen, yet when you enable the print shop's coated-paper CMYK soft-proof profile, the cobalt visibly shifts slightly duller and warmer. What is the smartest pre-press step? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-proof-portfolio-color-show", title: "Check the fidelity of portfolio reproductions: show what you know",
     skillId: S_aivoArt12ProofPortfolioColor, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-proof-portfolio-color","rubric-cards","help-cards"],
@@ -1145,10 +988,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors photograph and proof the same matte ochre-and-indigo encaustic painting for college portfolios. Kenji shoots RAW on a level tripod with paired 45-degree daylight-balanced lamps, calibrates custom white balance using an 18% gray card, verifies zero highlight/shadow clipping on the histogram, exports sRGB, and confirms hue fidelity holding the painting beside the calibrated screen. Marisa snaps a handheld photo beside a sunny window under warm ceiling bulbs and taps 'Vivid Auto-Enhance' until the indigo glows neon purple. Whose reproduction models color-proofing fidelity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors photograph and proof the same matte ochre-and-indigo encaustic painting for college portfolios. Kenji shoots RAW on a level tripod with paired 45-degree daylight-balanced lamps, calibrates custom white balance using an 18% gray card, verifies zero highlight/shadow clipping on the histogram, exports sRGB, and confirms hue fidelity holding the painting beside the calibrated screen. Marisa snaps a handheld photo beside a sunny window under warm ceiling bulbs and taps 'Vivid Auto-Enhance' until the indigo glows neon purple. Whose reproduction models color-proofing fidelity? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors photograph and proof the same matte ochre-and-indigo encaustic painting for college portfolios. Kenji shoots RAW on a level tripod with paired 45-degree daylight-balanced lamps, calibrates custom white balance using an 18% gray card, verifies zero highlight/shadow clipping on the histogram, exports sRGB, and confirms hue fidelity holding the painting beside the calibrated screen. Marisa snaps a handheld photo beside a sunny window under warm ceiling bulbs and taps 'Vivid Auto-Enhance' until the indigo glows neon purple. Whose reproduction models color-proofing fidelity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful DSLR or manual-mode camera on tripod, paired 45-degree diffused daylight-balanced studio lamps (CRI 95+, ~5000–5500K), 18% neutral gray card / ColorChecker target, raw photo editor with histogram and ICC soft-proofing, and physical artwork for side-by-side proofing on the desk, two seniors photograph and proof the same matte ochre-and-indigo encaustic painting for college portfolios. Kenji shoots RAW on a level tripod with paired 45-degree daylight-balanced lamps, calibrates custom white balance using an 18% gray card, verifies zero highlight/shadow clipping on the histogram, exports sRGB, and confirms hue fidelity holding the painting beside the calibrated screen. Marisa snaps a handheld photo beside a sunny window under warm ceiling bulbs and taps 'Vivid Auto-Enhance' until the indigo glows neon purple. Whose reproduction models color-proofing fidelity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-instruction", title: "Carry one formal rule through a capstone: worked example",
     skillId: S_aivoArt12SetFormalConstraints, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-set-formal-constraints","steps"],
@@ -1156,10 +997,8 @@ const activities: Activity[] = [
   }, [
     "Paradoxically, total unlimited freedom often produces scattered, indecisive artwork, whereas one razor-sharp self-imposed constraint unlocks deep structural invention. Writing an explicit formal constraint—such as 'every value plane across this four-panel capstone is built solely from straight unblended graphite strokes angled at 0, 45, and 90 degrees' or 'every structural join uses woven cotton twine with zero glue or metal fasteners'—forces you to solve every compositional challenge inside one coherent visual logic. Holding fast to that self-authored rule across an entire complex capstone—resisting shortcuts when a tricky passage tempts you to cheat—forges unmistakable formal rigor. Follow the worked example step by step; replay or pause any part before continuing.",
     "Paradoxically, total unlimited freedom often produces scattered, indecisive artwork, whereas one razor-sharp self-imposed constraint unlocks deep structural invention. Writing an explicit formal constraint—such as 'every value plane across this four-panel capstone is built solely from straight unblended graphite strokes angled at 0, 45, and 90 degrees' or 'every structural join uses woven cotton twine with zero glue or metal fasteners'—forces you to solve every compositional challenge inside one coherent visual logic. Holding fast to that self-authored rule across an entire complex capstone—resisting shortcuts when a tricky passage tempts you to cheat—forges unmistakable formal rigor. Listen or read along; use a key word, tap, or card when ready.",
-    "Paradoxically, total unlimited freedom often produces scattered, indecisive artwork, whereas one razor-sharp self-imposed constraint unlocks deep structural invention. Writing an explicit formal constraint—such as 'every value plane across this four-panel capstone is built solely from straight unblended graphite strokes angled at 0, 45, and 90 degrees' or 'every structural join uses woven cotton twine with zero glue or metal fasteners'—forces you to solve every compositional challenge inside one coherent visual logic. Holding fast to that self-authored rule across an entire complex capstone—resisting shortcuts when a tricky passage tempts you to cheat—forges unmistakable formal rigor. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece mirroring the lesson board while reading aloud; no response is required yet. Say: Paradoxically, total unlimited freedom often produces scattered, indecisive artwork, whereas one razor-sharp self-imposed constraint unlocks deep structural invention. Writing an explicit formal constraint—such as 'every value plane across this four-panel capstone is built solely from straight unblended graphite strokes angled at 0, 45, and 90 degrees' or 'every structural join uses woven cotton twine with zero glue or metal fasteners'—forces you to solve every compositional challenge inside one coherent visual logic. Holding fast to that self-authored rule across an entire complex capstone—resisting shortcuts when a tricky passage tempts you to cheat—forges unmistakable formal rigor.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-guided", title: "Carry one formal rule through a capstone: guided practice",
     skillId: S_aivoArt12SetFormalConstraints, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-set-formal-constraints","steps"],
@@ -1168,10 +1007,8 @@ const activities: Activity[] = [
   }, [
     "Which self-imposed formal constraint is written concretely enough to govern studio decisions objectively across an entire senior capstone painting? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which self-imposed formal constraint is written concretely enough to govern studio decisions objectively across an entire senior capstone painting? Answer with a single key word, number, tap, or card choice.",
-    "Which self-imposed formal constraint is written concretely enough to govern studio decisions objectively across an entire senior capstone painting? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, which self-imposed formal constraint is written concretely enough to govern studio decisions objectively across an entire senior capstone painting? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-independent", title: "Carry one formal rule through a capstone: independent check",
     skillId: S_aivoArt12SetFormalConstraints, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-set-formal-constraints"],
@@ -1181,10 +1018,8 @@ const activities: Activity[] = [
   }, [
     "Three weeks into a stoneware sculpture governed by the self-imposed constraint 'constructed entirely from hollow three-inch hexagonal modules without exterior glaze,' a student struggles to bridge a curved archway and thinks about slapping soft hand-pinched coils across the gap to finish quickly. Why does holding to the constraint matter right here? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Three weeks into a stoneware sculpture governed by the self-imposed constraint 'constructed entirely from hollow three-inch hexagonal modules without exterior glaze,' a student struggles to bridge a curved archway and thinks about slapping soft hand-pinched coils across the gap to finish quickly. Why does holding to the constraint matter right here? Answer with a single key word, number, tap, or card choice.",
-    "Three weeks into a stoneware sculpture governed by the self-imposed constraint 'constructed entirely from hollow three-inch hexagonal modules without exterior glaze,' a student struggles to bridge a curved archway and thinks about slapping soft hand-pinched coils across the gap to finish quickly. Why does holding to the constraint matter right here? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, three weeks into a stoneware sculpture governed by the self-imposed constraint 'constructed entirely from hollow three-inch hexagonal modules without exterior glaze,' a student struggles to bridge a curved archway and thinks about slapping soft hand-pinched coils across the gap to finish quickly. Why does holding to the constraint matter right here? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-match", title: "Carry one formal rule through a capstone: sort and match",
     skillId: S_aivoArt12SetFormalConstraints, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-set-formal-constraints"],
@@ -1199,10 +1034,8 @@ const activities: Activity[] = [
   }, [
     "Classify each self-authored studio rule as a disciplined generative formal constraint or an overly vague preference lacking testable governance. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each self-authored studio rule as a disciplined generative formal constraint or an overly vague preference lacking testable governance. Tap, slide, or name each matching pair.",
-    "Classify each self-authored studio rule as a disciplined generative formal constraint or an overly vague preference lacking testable governance. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, classify each self-authored studio rule as a disciplined generative formal constraint or an overly vague preference lacking testable governance. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-check", title: "Carry one formal rule through a capstone: formative check",
     skillId: S_aivoArt12SetFormalConstraints, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-set-formal-constraints","rubric-cards"],
@@ -1212,10 +1045,8 @@ const activities: Activity[] = [
   }, [
     "How does carrying one tightly held formal constraint across a complex capstone work actually strengthen—rather than stifle—conceptual expression? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does carrying one tightly held formal constraint across a complex capstone work actually strengthen—rather than stifle—conceptual expression? Answer with a single key word, number, tap, or card choice.",
-    "How does carrying one tightly held formal constraint across a complex capstone work actually strengthen—rather than stifle—conceptual expression? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, how does carrying one tightly held formal constraint across a complex capstone work actually strengthen—rather than stifle—conceptual expression? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-reteach", title: "Carry one formal rule through a capstone: another way in",
     skillId: S_aivoArt12SetFormalConstraints, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-set-formal-constraints","steps"],
@@ -1223,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Think of a self-imposed formal constraint like a poet choosing the strict rhyme and meter of a sonnet—or a jazz soloist improvising over one four-note motif: the walls do not trap creativity; they give creativity something sturdy to push against. Write your rule in one unambiguous sentence that a stranger walking into the studio could verify on sight ('Only raw charcoal dust, eraser lifts, and vertical ruled contours—no diagonal hatching or color'). Tape that sentence to your easel wall. Whenever a hard corner tempts you to break the rule out of convenience, ask: 'How can my chosen constraint itself solve this problem more inventively?' Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a self-imposed formal constraint like a poet choosing the strict rhyme and meter of a sonnet—or a jazz soloist improvising over one four-note motif: the walls do not trap creativity; they give creativity something sturdy to push against. Write your rule in one unambiguous sentence that a stranger walking into the studio could verify on sight ('Only raw charcoal dust, eraser lifts, and vertical ruled contours—no diagonal hatching or color'). Tape that sentence to your easel wall. Whenever a hard corner tempts you to break the rule out of convenience, ask: 'How can my chosen constraint itself solve this problem more inventively?' Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a self-imposed formal constraint like a poet choosing the strict rhyme and meter of a sonnet—or a jazz soloist improvising over one four-note motif: the walls do not trap creativity; they give creativity something sturdy to push against. Write your rule in one unambiguous sentence that a stranger walking into the studio could verify on sight ('Only raw charcoal dust, eraser lifts, and vertical ruled contours—no diagonal hatching or color'). Tape that sentence to your easel wall. Whenever a hard corner tempts you to break the rule out of convenience, ask: 'How can my chosen constraint itself solve this problem more inventively?' Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a self-imposed formal constraint like a poet choosing the strict rhyme and meter of a sonnet—or a jazz soloist improvising over one four-note motif: the walls do not trap creativity; they give creativity something sturdy to push against. Write your rule in one unambiguous sentence that a stranger walking into the studio could verify on sight ('Only raw charcoal dust, eraser lifts, and vertical ruled contours—no diagonal hatching or color'). Tape that sentence to your easel wall. Whenever a hard corner tempts you to break the rule out of convenience, ask: 'How can my chosen constraint itself solve this problem more inventively?'",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-transfer", title: "Carry one formal rule through a capstone: for a design-challenge public transit poster series",
     skillId: S_aivoArt12SetFormalConstraints, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1237,10 +1066,8 @@ const activities: Activity[] = [
   }, [
     "You enter a civic poster competition honoring neighborhood libraries under a self-imposed constraint: every visual shape across your three-poster set must derive strictly from folded paper silhouettes photographed under a single raking side light—zero drawn ink outlines or digital gradients. Halfway through Poster 3, a bookshelf motif looks flat. Which fix honors your constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You enter a civic poster competition honoring neighborhood libraries under a self-imposed constraint: every visual shape across your three-poster set must derive strictly from folded paper silhouettes photographed under a single raking side light—zero drawn ink outlines or digital gradients. Halfway through Poster 3, a bookshelf motif looks flat. Which fix honors your constraint? Answer with a single key word, number, tap, or card choice.",
-    "You enter a civic poster competition honoring neighborhood libraries under a self-imposed constraint: every visual shape across your three-poster set must derive strictly from folded paper silhouettes photographed under a single raking side light—zero drawn ink outlines or digital gradients. Halfway through Poster 3, a bookshelf motif looks flat. Which fix honors your constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, you enter a civic poster competition honoring neighborhood libraries under a self-imposed constraint: every visual shape across your three-poster set must derive strictly from folded paper silhouettes photographed under a single raking side light—zero drawn ink outlines or digital gradients. Halfway through Poster 3, a bookshelf motif looks flat. Which fix honors your constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-set-formal-constraints-show", title: "Carry one formal rule through a capstone: show what you know",
     skillId: S_aivoArt12SetFormalConstraints, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-set-formal-constraints","rubric-cards","help-cards"],
@@ -1251,10 +1078,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors draft formal-constraint contracts for their capstones. Nadia writes, 'Every form in this 40 × 60 inch architectural study is built exclusively from vertical and horizontal ruled ink lines spaced by density—no curves, washes, or shading smudges,' and solves even sunlit round domes through graduated step-line intervals across the whole sheet. Evan writes, 'Use limited lines and minimal colors,' then adds blended pastel skies, glitter accents, and curved brush sweeps whenever corners feel empty. Whose capstone demonstrates rigorous formal constraint? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors draft formal-constraint contracts for their capstones. Nadia writes, 'Every form in this 40 × 60 inch architectural study is built exclusively from vertical and horizontal ruled ink lines spaced by density—no curves, washes, or shading smudges,' and solves even sunlit round domes through graduated step-line intervals across the whole sheet. Evan writes, 'Use limited lines and minimal colors,' then adds blended pastel skies, glitter accents, and curved brush sweeps whenever corners feel empty. Whose capstone demonstrates rigorous formal constraint? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors draft formal-constraint contracts for their capstones. Nadia writes, 'Every form in this 40 × 60 inch architectural study is built exclusively from vertical and horizontal ruled ink lines spaced by density—no curves, washes, or shading smudges,' and solves even sunlit round domes through graduated step-line intervals across the whole sheet. Evan writes, 'Use limited lines and minimal colors,' then adds blended pastel skies, glitter accents, and curved brush sweeps whenever corners feel empty. Whose capstone demonstrates rigorous formal constraint? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful written formal-constraint contract card, restricted tool/material kit aligned to the chosen rule, process compliance checklist, and capstone studio piece on the desk, two seniors draft formal-constraint contracts for their capstones. Nadia writes, 'Every form in this 40 × 60 inch architectural study is built exclusively from vertical and horizontal ruled ink lines spaced by density—no curves, washes, or shading smudges,' and solves even sunlit round domes through graduated step-line intervals across the whole sheet. Evan writes, 'Use limited lines and minimal colors,' then adds blended pastel skies, glitter accents, and curved brush sweeps whenever corners feel empty. Whose capstone demonstrates rigorous formal constraint? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-instruction", title: "Ground a personal artistic philosophy: worked example",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy","steps"],
@@ -1263,10 +1088,8 @@ const activities: Activity[] = [
   }, [
     "An authentic artistic philosophy explains the core convictions governing why you make what you make, how you engage materials and craft, and what relationship you seek with viewers—without hiding behind empty motivational slogans or dense borrowed jargon. Articulating a personal philosophy at Grade 12 means testing every abstract commitment against tangible evidence inside your own finished works. If your statement declares a commitment to slow material honesty, ecological reuse, or unsettling passive spectatorship, you must be able to point directly to exact surfaces, structural choices, and named finished works where those commitments visibly live. Follow the worked example step by step; replay or pause any part before continuing.",
     "An authentic artistic philosophy explains the core convictions governing why you make what you make, how you engage materials and craft, and what relationship you seek with viewers—without hiding behind empty motivational slogans or dense borrowed jargon. Articulating a personal philosophy at Grade 12 means testing every abstract commitment against tangible evidence inside your own finished works. If your statement declares a commitment to slow material honesty, ecological reuse, or unsettling passive spectatorship, you must be able to point directly to exact surfaces, structural choices, and named finished works where those commitments visibly live. Listen or read along; use a key word, tap, or card when ready.",
-    "An authentic artistic philosophy explains the core convictions governing why you make what you make, how you engage materials and craft, and what relationship you seek with viewers—without hiding behind empty motivational slogans or dense borrowed jargon. Articulating a personal philosophy at Grade 12 means testing every abstract commitment against tangible evidence inside your own finished works. If your statement declares a commitment to slow material honesty, ecological reuse, or unsettling passive spectatorship, you must be able to point directly to exact surfaces, structural choices, and named finished works where those commitments visibly live. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map mirroring the lesson board while reading aloud; no response is required yet. Say: An authentic artistic philosophy explains the core convictions governing why you make what you make, how you engage materials and craft, and what relationship you seek with viewers—without hiding behind empty motivational slogans or dense borrowed jargon. Articulating a personal philosophy at Grade 12 means testing every abstract commitment against tangible evidence inside your own finished works. If your statement declares a commitment to slow material honesty, ecological reuse, or unsettling passive spectatorship, you must be able to point directly to exact surfaces, structural choices, and named finished works where those commitments visibly live.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-guided", title: "Ground a personal artistic philosophy: guided practice",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy","steps"],
@@ -1276,10 +1099,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Excerpt A and Excerpt B in the stimulus, what makes Excerpt B a genuinely grounded artistic philosophy rather than interchangeable generic prose? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Excerpt A and Excerpt B in the stimulus, what makes Excerpt B a genuinely grounded artistic philosophy rather than interchangeable generic prose? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Excerpt A and Excerpt B in the stimulus, what makes Excerpt B a genuinely grounded artistic philosophy rather than interchangeable generic prose? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, comparing Excerpt A and Excerpt B in the stimulus, what makes Excerpt B a genuinely grounded artistic philosophy rather than interchangeable generic prose? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-independent", title: "Ground a personal artistic philosophy: independent check",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy"],
@@ -1290,10 +1111,8 @@ const activities: Activity[] = [
   }, [
     "A senior's draft philosophy claims: 'My studio practice centers on dismantling passive viewership through kinetic tactile engagement.' Yet all nine finished pieces in her show are small, quiet watercolor botanicals sealed behind flat glass frames hung at standard height. What disconnect needs resolving? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior's draft philosophy claims: 'My studio practice centers on dismantling passive viewership through kinetic tactile engagement.' Yet all nine finished pieces in her show are small, quiet watercolor botanicals sealed behind flat glass frames hung at standard height. What disconnect needs resolving? Answer with a single key word, number, tap, or card choice.",
-    "A senior's draft philosophy claims: 'My studio practice centers on dismantling passive viewership through kinetic tactile engagement.' Yet all nine finished pieces in her show are small, quiet watercolor botanicals sealed behind flat glass frames hung at standard height. What disconnect needs resolving? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, a senior's draft philosophy claims: 'My studio practice centers on dismantling passive viewership through kinetic tactile engagement.' Yet all nine finished pieces in her show are small, quiet watercolor botanicals sealed behind flat glass frames hung at standard height. What disconnect needs resolving? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-match", title: "Ground a personal artistic philosophy: sort and match",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy"],
@@ -1309,10 +1128,8 @@ const activities: Activity[] = [
   }, [
     "Classify each artist-philosophy revision move as grounding commitments in real studio practice or slipping into unsubstantiated abstraction. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each artist-philosophy revision move as grounding commitments in real studio practice or slipping into unsubstantiated abstraction. Tap, slide, or name each matching pair.",
-    "Classify each artist-philosophy revision move as grounding commitments in real studio practice or slipping into unsubstantiated abstraction. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, classify each artist-philosophy revision move as grounding commitments in real studio practice or slipping into unsubstantiated abstraction. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-check", title: "Ground a personal artistic philosophy: formative check",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy","rubric-cards"],
@@ -1323,10 +1140,8 @@ const activities: Activity[] = [
   }, [
     "What simple 'swap test' helps a Grade 12 artist spot vague clichés inside a draft artistic philosophy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What simple 'swap test' helps a Grade 12 artist spot vague clichés inside a draft artistic philosophy? Answer with a single key word, number, tap, or card choice.",
-    "What simple 'swap test' helps a Grade 12 artist spot vague clichés inside a draft artistic philosophy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, what simple 'swap test' helps a Grade 12 artist spot vague clichés inside a draft artistic philosophy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-reteach", title: "Ground a personal artistic philosophy: another way in",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy","steps"],
@@ -1335,10 +1150,8 @@ const activities: Activity[] = [
   }, [
     "Think of your artistic philosophy as a bridge linking three concrete questions: **What draws my sustained attention in the world?**, **How do my chosen materials and processes physically embody my values?**, and **Where exactly in my finished works can a viewer see that conviction in action?** Start by looking straight at three finished pieces on the wall before typing a single philosophical word—let your actual brushwork, joinery, lighting, or subject choices tell you what you genuinely care about. When you ground every conviction in real studio details and named pieces, your philosophy reads with rare adult clarity and authority. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of your artistic philosophy as a bridge linking three concrete questions: **What draws my sustained attention in the world?**, **How do my chosen materials and processes physically embody my values?**, and **Where exactly in my finished works can a viewer see that conviction in action?** Start by looking straight at three finished pieces on the wall before typing a single philosophical word—let your actual brushwork, joinery, lighting, or subject choices tell you what you genuinely care about. When you ground every conviction in real studio details and named pieces, your philosophy reads with rare adult clarity and authority. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of your artistic philosophy as a bridge linking three concrete questions: **What draws my sustained attention in the world?**, **How do my chosen materials and processes physically embody my values?**, and **Where exactly in my finished works can a viewer see that conviction in action?** Start by looking straight at three finished pieces on the wall before typing a single philosophical word—let your actual brushwork, joinery, lighting, or subject choices tell you what you genuinely care about. When you ground every conviction in real studio details and named pieces, your philosophy reads with rare adult clarity and authority. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map mirroring the lesson board while reading aloud; no response is required yet. Say: Think of your artistic philosophy as a bridge linking three concrete questions: **What draws my sustained attention in the world?**, **How do my chosen materials and processes physically embody my values?**, and **Where exactly in my finished works can a viewer see that conviction in action?** Start by looking straight at three finished pieces on the wall before typing a single philosophical word—let your actual brushwork, joinery, lighting, or subject choices tell you what you genuinely care about. When you ground every conviction in real studio details and named pieces, your philosophy reads with rare adult clarity and authority.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-transfer", title: "Ground a personal artistic philosophy: for a senior gallery talk and printed brochure",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1350,10 +1163,8 @@ const activities: Activity[] = [
   }, [
     "Visitors at your senior thesis opening pick up a printed artist brochure expecting to understand what guides your woven recycled-plastic tapestries. Which opening passage speaks respectfully to general audiences while grounding your philosophy in finished work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Visitors at your senior thesis opening pick up a printed artist brochure expecting to understand what guides your woven recycled-plastic tapestries. Which opening passage speaks respectfully to general audiences while grounding your philosophy in finished work? Answer with a single key word, number, tap, or card choice.",
-    "Visitors at your senior thesis opening pick up a printed artist brochure expecting to understand what guides your woven recycled-plastic tapestries. Which opening passage speaks respectfully to general audiences while grounding your philosophy in finished work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, visitors at your senior thesis opening pick up a printed artist brochure expecting to understand what guides your woven recycled-plastic tapestries. Which opening passage speaks respectfully to general audiences while grounding your philosophy in finished work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-state-artistic-philosophy-show", title: "Ground a personal artistic philosophy: show what you know",
     skillId: S_aivoArt12StateArtisticPhilosophy, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-state-artistic-philosophy","rubric-cards","help-cards"],
@@ -1365,10 +1176,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors submit personal artistic philosophy statements paired with their capstone portfolios. Tariq articulates his conviction that everyday industrial labor deserves monumental visual weight—pointing to his six-foot charcoal tonal build, exposed erasure scars, and low heroic vantage in Foundry Hands I and Night Shift Apron. Alyssa writes two paragraphs declaring that she creates art to 'express raw emotion, break free of limits, and make people feel deeply' without citing a single medium, process, or finished title. Whose statement successfully grounds a personal artistic philosophy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors submit personal artistic philosophy statements paired with their capstone portfolios. Tariq articulates his conviction that everyday industrial labor deserves monumental visual weight—pointing to his six-foot charcoal tonal build, exposed erasure scars, and low heroic vantage in Foundry Hands I and Night Shift Apron. Alyssa writes two paragraphs declaring that she creates art to 'express raw emotion, break free of limits, and make people feel deeply' without citing a single medium, process, or finished title. Whose statement successfully grounds a personal artistic philosophy? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors submit personal artistic philosophy statements paired with their capstone portfolios. Tariq articulates his conviction that everyday industrial labor deserves monumental visual weight—pointing to his six-foot charcoal tonal build, exposed erasure scars, and low heroic vantage in Foundry Hands I and Night Shift Apron. Alyssa writes two paragraphs declaring that she creates art to 'express raw emotion, break free of limits, and make people feel deeply' without citing a single medium, process, or finished title. Whose statement successfully grounds a personal artistic philosophy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful finished senior body of work, published artist philosophy exemplars, cliché-to-concrete revision organizer, and work-anchoring evidence map on the desk, two seniors submit personal artistic philosophy statements paired with their capstone portfolios. Tariq articulates his conviction that everyday industrial labor deserves monumental visual weight—pointing to his six-foot charcoal tonal build, exposed erasure scars, and low heroic vantage in Foundry Hands I and Night Shift Apron. Alyssa writes two paragraphs declaring that she creates art to 'express raw emotion, break free of limits, and make people feel deeply' without citing a single medium, process, or finished title. Whose statement successfully grounds a personal artistic philosophy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-instruction", title: "Coordinate a capstone's composition: worked example",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure","steps"],
@@ -1376,10 +1185,8 @@ const activities: Activity[] = [
   }, [
     "Monumental artworks feel inevitable when every macro-compositional lever pulls in the exact same direction. Composing a unified capstone requires coordinating three foundational structural decisions simultaneously: **format** (aspect ratio, scale, and multi-panel rhythm—such as an expansive horizontal scroll, tight square, towering vertical column, or fractured diptych), **vantage** (viewer eye level and distance—worm's-eye awe, intimate eye-level encounter, or detached aerial survey), and **underlying structural armature** (sweeping diagonal thrust, anchored pyramidal stability, modular architectural grid, or centrifugal radial pull). When format, vantage, and structure reinforce your stated intent together, the viewer feels your meaning structurally even before decoding details. Follow the worked example step by step; replay or pause any part before continuing.",
     "Monumental artworks feel inevitable when every macro-compositional lever pulls in the exact same direction. Composing a unified capstone requires coordinating three foundational structural decisions simultaneously: **format** (aspect ratio, scale, and multi-panel rhythm—such as an expansive horizontal scroll, tight square, towering vertical column, or fractured diptych), **vantage** (viewer eye level and distance—worm's-eye awe, intimate eye-level encounter, or detached aerial survey), and **underlying structural armature** (sweeping diagonal thrust, anchored pyramidal stability, modular architectural grid, or centrifugal radial pull). When format, vantage, and structure reinforce your stated intent together, the viewer feels your meaning structurally even before decoding details. Listen or read along; use a key word, tap, or card when ready.",
-    "Monumental artworks feel inevitable when every macro-compositional lever pulls in the exact same direction. Composing a unified capstone requires coordinating three foundational structural decisions simultaneously: **format** (aspect ratio, scale, and multi-panel rhythm—such as an expansive horizontal scroll, tight square, towering vertical column, or fractured diptych), **vantage** (viewer eye level and distance—worm's-eye awe, intimate eye-level encounter, or detached aerial survey), and **underlying structural armature** (sweeping diagonal thrust, anchored pyramidal stability, modular architectural grid, or centrifugal radial pull). When format, vantage, and structure reinforce your stated intent together, the viewer feels your meaning structurally even before decoding details. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails mirroring the lesson board while reading aloud; no response is required yet. Say: Monumental artworks feel inevitable when every macro-compositional lever pulls in the exact same direction. Composing a unified capstone requires coordinating three foundational structural decisions simultaneously: **format** (aspect ratio, scale, and multi-panel rhythm—such as an expansive horizontal scroll, tight square, towering vertical column, or fractured diptych), **vantage** (viewer eye level and distance—worm's-eye awe, intimate eye-level encounter, or detached aerial survey), and **underlying structural armature** (sweeping diagonal thrust, anchored pyramidal stability, modular architectural grid, or centrifugal radial pull). When format, vantage, and structure reinforce your stated intent together, the viewer feels your meaning structurally even before decoding details.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-guided", title: "Coordinate a capstone's composition: guided practice",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure","steps"],
@@ -1388,10 +1195,8 @@ const activities: Activity[] = [
   }, [
     "A senior's capstone thesis investigates the overwhelming vertical pressure of dense metropolitan apartment towers on a lone courtyard tree. Which combination of format, vantage, and structural armature best unifies all three compositional levers around that intent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A senior's capstone thesis investigates the overwhelming vertical pressure of dense metropolitan apartment towers on a lone courtyard tree. Which combination of format, vantage, and structural armature best unifies all three compositional levers around that intent? Answer with a single key word, number, tap, or card choice.",
-    "A senior's capstone thesis investigates the overwhelming vertical pressure of dense metropolitan apartment towers on a lone courtyard tree. Which combination of format, vantage, and structural armature best unifies all three compositional levers around that intent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, a senior's capstone thesis investigates the overwhelming vertical pressure of dense metropolitan apartment towers on a lone courtyard tree. Which combination of format, vantage, and structural armature best unifies all three compositional levers around that intent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-independent", title: "Coordinate a capstone's composition: independent check",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure"],
@@ -1401,10 +1206,8 @@ const activities: Activity[] = [
   }, [
     "During a mid-stage critique, a painter explains her capstone intends to convey quiet, timeless solidarity among three community elders seated at a porch table—yet she composed it on a narrow jagged diagonal slash from a dizzying high-angle bird's-eye viewpoint. Why does the work feel unsettled despite warm colors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "During a mid-stage critique, a painter explains her capstone intends to convey quiet, timeless solidarity among three community elders seated at a porch table—yet she composed it on a narrow jagged diagonal slash from a dizzying high-angle bird's-eye viewpoint. Why does the work feel unsettled despite warm colors? Answer with a single key word, number, tap, or card choice.",
-    "During a mid-stage critique, a painter explains her capstone intends to convey quiet, timeless solidarity among three community elders seated at a porch table—yet she composed it on a narrow jagged diagonal slash from a dizzying high-angle bird's-eye viewpoint. Why does the work feel unsettled despite warm colors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, during a mid-stage critique, a painter explains her capstone intends to convey quiet, timeless solidarity among three community elders seated at a porch table—yet she composed it on a narrow jagged diagonal slash from a dizzying high-angle bird's-eye viewpoint. Why does the work feel unsettled despite warm colors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-match", title: "Coordinate a capstone's composition: sort and match",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure"],
@@ -1419,10 +1222,8 @@ const activities: Activity[] = [
   }, [
     "Match each senior capstone conceptual intent to the unified triad of format, vantage, and structural armature that reinforces it most powerfully. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each senior capstone conceptual intent to the unified triad of format, vantage, and structural armature that reinforces it most powerfully. Tap, slide, or name each matching pair.",
-    "Match each senior capstone conceptual intent to the unified triad of format, vantage, and structural armature that reinforces it most powerfully. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, match each senior capstone conceptual intent to the unified triad of format, vantage, and structural armature that reinforces it most powerfully. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-check", title: "Coordinate a capstone's composition: formative check",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure","rubric-cards"],
@@ -1432,10 +1233,8 @@ const activities: Activity[] = [
   }, [
     "Before transferring a capstone drawing onto a 48 × 72 inch final panel, what rapid diagnostic check confirms whether format, vantage, and structural armature genuinely align with your stated intent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before transferring a capstone drawing onto a 48 × 72 inch final panel, what rapid diagnostic check confirms whether format, vantage, and structural armature genuinely align with your stated intent? Answer with a single key word, number, tap, or card choice.",
-    "Before transferring a capstone drawing onto a 48 × 72 inch final panel, what rapid diagnostic check confirms whether format, vantage, and structural armature genuinely align with your stated intent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, before transferring a capstone drawing onto a 48 × 72 inch final panel, what rapid diagnostic check confirms whether format, vantage, and structural armature genuinely align with your stated intent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-reteach", title: "Coordinate a capstone's composition: another way in",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure","steps"],
@@ -1443,10 +1242,8 @@ const activities: Activity[] = [
   }, [
     "Think of a capstone composition like a cathedral or suspension bridge: no amount of gorgeous stained glass or bright paint saves a structure whose bones fight its purpose. Before committing full studio hours, place tracing paper over your thumbnail and draw just three things in bold marker: the outer **Format** rectangle, a dashed **Eye-Level** line showing where the viewer stands, and three to five thick arrows showing the **Armature** (horizontal calm, pyramidal anchor, plunging diagonal, or tight grid). Step six feet back and ask: if every recognizable object vanished leaving only those red arrows inside that box, would the skeleton still feel like my capstone's idea? Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a capstone composition like a cathedral or suspension bridge: no amount of gorgeous stained glass or bright paint saves a structure whose bones fight its purpose. Before committing full studio hours, place tracing paper over your thumbnail and draw just three things in bold marker: the outer **Format** rectangle, a dashed **Eye-Level** line showing where the viewer stands, and three to five thick arrows showing the **Armature** (horizontal calm, pyramidal anchor, plunging diagonal, or tight grid). Step six feet back and ask: if every recognizable object vanished leaving only those red arrows inside that box, would the skeleton still feel like my capstone's idea? Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a capstone composition like a cathedral or suspension bridge: no amount of gorgeous stained glass or bright paint saves a structure whose bones fight its purpose. Before committing full studio hours, place tracing paper over your thumbnail and draw just three things in bold marker: the outer **Format** rectangle, a dashed **Eye-Level** line showing where the viewer stands, and three to five thick arrows showing the **Armature** (horizontal calm, pyramidal anchor, plunging diagonal, or tight grid). Step six feet back and ask: if every recognizable object vanished leaving only those red arrows inside that box, would the skeleton still feel like my capstone's idea? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a capstone composition like a cathedral or suspension bridge: no amount of gorgeous stained glass or bright paint saves a structure whose bones fight its purpose. Before committing full studio hours, place tracing paper over your thumbnail and draw just three things in bold marker: the outer **Format** rectangle, a dashed **Eye-Level** line showing where the viewer stands, and three to five thick arrows showing the **Armature** (horizontal calm, pyramidal anchor, plunging diagonal, or tight grid). Step six feet back and ask: if every recognizable object vanished leaving only those red arrows inside that box, would the skeleton still feel like my capstone's idea?",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-transfer", title: "Coordinate a capstone's composition: when designing a monumental stairwell mural proposal",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1457,10 +1254,8 @@ const activities: Activity[] = [
   }, [
     "Your school commissions a tall two-story stairwell mural celebrating collaborative scientific discovery ascending across generations. How can format, vantage, and armature unite with the architectural stairwell itself? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Your school commissions a tall two-story stairwell mural celebrating collaborative scientific discovery ascending across generations. How can format, vantage, and armature unite with the architectural stairwell itself? Answer with a single key word, number, tap, or card choice.",
-    "Your school commissions a tall two-story stairwell mural celebrating collaborative scientific discovery ascending across generations. How can format, vantage, and armature unite with the architectural stairwell itself? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, your school commissions a tall two-story stairwell mural celebrating collaborative scientific discovery ascending across generations. How can format, vantage, and armature unite with the architectural stairwell itself? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-unify-capstone-structure-show", title: "Coordinate a capstone's composition: show what you know",
     skillId: S_aivoArt12UnifyCapstoneStructure, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-unify-capstone-structure","rubric-cards","help-cards"],
@@ -1471,10 +1266,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors present compositional plans for capstones investigating 'quiet domestic isolation in winter.' Maya selects a wide, low-ceilinged horizontal diptych separated by a physical two-inch wall gap, uses a restrained eye-level vantage across an empty hallway table, and builds sparse echoing horizontal planes that stretch silence across the split. Kyle picks a narrow frantic diagonal diamond canvas tilted at forty-five degrees with an extreme bird's-eye angle plunging straight down onto a crowded coffee table. Whose compositional architecture unifies format, vantage, and structure behind stated intent? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors present compositional plans for capstones investigating 'quiet domestic isolation in winter.' Maya selects a wide, low-ceilinged horizontal diptych separated by a physical two-inch wall gap, uses a restrained eye-level vantage across an empty hallway table, and builds sparse echoing horizontal planes that stretch silence across the split. Kyle picks a narrow frantic diagonal diamond canvas tilted at forty-five degrees with an extreme bird's-eye angle plunging straight down onto a crowded coffee table. Whose compositional architecture unifies format, vantage, and structure behind stated intent? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors present compositional plans for capstones investigating 'quiet domestic isolation in winter.' Maya selects a wide, low-ceilinged horizontal diptych separated by a physical two-inch wall gap, uses a restrained eye-level vantage across an empty hallway table, and builds sparse echoing horizontal planes that stretch silence across the split. Kyle picks a narrow frantic diagonal diamond canvas tilted at forty-five degrees with an extreme bird's-eye angle plunging straight down onto a crowded coffee table. Whose compositional architecture unifies format, vantage, and structure behind stated intent? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful proportion and format viewfinder templates, perspective eye-level guides, structural armature tracing overlays (diagonal, grid, radial, triangular), and capstone compositional thumbnails on the desk, two seniors present compositional plans for capstones investigating 'quiet domestic isolation in winter.' Maya selects a wide, low-ceilinged horizontal diptych separated by a physical two-inch wall gap, uses a restrained eye-level vantage across an empty hallway table, and builds sparse echoing horizontal planes that stretch silence across the split. Kyle picks a narrow frantic diagonal diamond canvas tilted at forty-five degrees with an extreme bird's-eye angle plunging straight down onto a crowded coffee table. Whose compositional architecture unifies format, vantage, and structure behind stated intent? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-instruction", title: "Evaluate the coherence of a body of work: worked example",
     skillId: S_aivoArt12WriteExhibitionReview, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-exhibition-review","steps"],
@@ -1483,10 +1276,8 @@ const activities: Activity[] = [
   }, [
     "Reviewing an entire exhibition—or writing an incisive catalog note evaluating a body of work—shifts your analytical lens from single-object critique to curatorial coherence. Rather than listing twelve isolated thumbs-up or thumbs-down mini-reviews, an exhibition critic evaluates how the pieces converse as an orchestrated whole: does the installed sequence substantiate, complicate, or contradict the stated curatorial thesis? How do pacing, wall density, lighting shifts, and transitions between rooms guide visitor comprehension? When outlier works disrupt the show—or when unexpected juxtapositions productively deepen the thesis—a credible review documents exact gallery evidence to judge whether the entire body of work holds together. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reviewing an entire exhibition—or writing an incisive catalog note evaluating a body of work—shifts your analytical lens from single-object critique to curatorial coherence. Rather than listing twelve isolated thumbs-up or thumbs-down mini-reviews, an exhibition critic evaluates how the pieces converse as an orchestrated whole: does the installed sequence substantiate, complicate, or contradict the stated curatorial thesis? How do pacing, wall density, lighting shifts, and transitions between rooms guide visitor comprehension? When outlier works disrupt the show—or when unexpected juxtapositions productively deepen the thesis—a credible review documents exact gallery evidence to judge whether the entire body of work holds together. Listen or read along; use a key word, tap, or card when ready.",
-    "Reviewing an entire exhibition—or writing an incisive catalog note evaluating a body of work—shifts your analytical lens from single-object critique to curatorial coherence. Rather than listing twelve isolated thumbs-up or thumbs-down mini-reviews, an exhibition critic evaluates how the pieces converse as an orchestrated whole: does the installed sequence substantiate, complicate, or contradict the stated curatorial thesis? How do pacing, wall density, lighting shifts, and transitions between rooms guide visitor comprehension? When outlier works disrupt the show—or when unexpected juxtapositions productively deepen the thesis—a credible review documents exact gallery evidence to judge whether the entire body of work holds together. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Reviewing an entire exhibition—or writing an incisive catalog note evaluating a body of work—shifts your analytical lens from single-object critique to curatorial coherence. Rather than listing twelve isolated thumbs-up or thumbs-down mini-reviews, an exhibition critic evaluates how the pieces converse as an orchestrated whole: does the installed sequence substantiate, complicate, or contradict the stated curatorial thesis? How do pacing, wall density, lighting shifts, and transitions between rooms guide visitor comprehension? When outlier works disrupt the show—or when unexpected juxtapositions productively deepen the thesis—a credible review documents exact gallery evidence to judge whether the entire body of work holds together.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-guided", title: "Evaluate the coherence of a body of work: guided practice",
     skillId: S_aivoArt12WriteExhibitionReview, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-exhibition-review","steps"],
@@ -1496,10 +1287,8 @@ const activities: Activity[] = [
   }, [
     "Using the 'Material Thresholds' dossier in the stimulus, which evaluative claim assesses the exhibition's overall coherence with sharp curatorial evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the 'Material Thresholds' dossier in the stimulus, which evaluative claim assesses the exhibition's overall coherence with sharp curatorial evidence? Answer with a single key word, number, tap, or card choice.",
-    "Using the 'Material Thresholds' dossier in the stimulus, which evaluative claim assesses the exhibition's overall coherence with sharp curatorial evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, using the 'Material Thresholds' dossier in the stimulus, which evaluative claim assesses the exhibition's overall coherence with sharp curatorial evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-independent", title: "Evaluate the coherence of a body of work: independent check",
     skillId: S_aivoArt12WriteExhibitionReview, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-exhibition-review"],
@@ -1510,10 +1299,8 @@ const activities: Activity[] = [
   }, [
     "While reviewing a solo retrospective of forty ceramic vessels, a critic notices the curator crammed all forty bowls shoulder-to-shoulder along two narrow shelves under flat fluorescent tubes, erasing distinctions between delicate early tea bowls and bold late sculptural vessels. How should the review address exhibition design? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "While reviewing a solo retrospective of forty ceramic vessels, a critic notices the curator crammed all forty bowls shoulder-to-shoulder along two narrow shelves under flat fluorescent tubes, erasing distinctions between delicate early tea bowls and bold late sculptural vessels. How should the review address exhibition design? Answer with a single key word, number, tap, or card choice.",
-    "While reviewing a solo retrospective of forty ceramic vessels, a critic notices the curator crammed all forty bowls shoulder-to-shoulder along two narrow shelves under flat fluorescent tubes, erasing distinctions between delicate early tea bowls and bold late sculptural vessels. How should the review address exhibition design? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, while reviewing a solo retrospective of forty ceramic vessels, a critic notices the curator crammed all forty bowls shoulder-to-shoulder along two narrow shelves under flat fluorescent tubes, erasing distinctions between delicate early tea bowls and bold late sculptural vessels. How should the review address exhibition design? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-match", title: "Evaluate the coherence of a body of work: sort and match",
     skillId: S_aivoArt12WriteExhibitionReview, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-exhibition-review"],
@@ -1529,10 +1316,8 @@ const activities: Activity[] = [
   }, [
     "Classify each evaluative observation from a Grade 12 exhibition review according to the dimension of exhibition coherence it examines. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each evaluative observation from a Grade 12 exhibition review according to the dimension of exhibition coherence it examines. Tap, slide, or name each matching pair.",
-    "Classify each evaluative observation from a Grade 12 exhibition review according to the dimension of exhibition coherence it examines. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, classify each evaluative observation from a Grade 12 exhibition review according to the dimension of exhibition coherence it examines. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-check", title: "Evaluate the coherence of a body of work: formative check",
     skillId: S_aivoArt12WriteExhibitionReview, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-exhibition-review","rubric-cards"],
@@ -1543,10 +1328,8 @@ const activities: Activity[] = [
   }, [
     "How does a published *catalog note* evaluating a cohesive body of work differ subtly in purpose from an independent *newspaper exhibition review*, even though both rely on visual evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does a published *catalog note* evaluating a cohesive body of work differ subtly in purpose from an independent *newspaper exhibition review*, even though both rely on visual evidence? Answer with a single key word, number, tap, or card choice.",
-    "How does a published *catalog note* evaluating a cohesive body of work differ subtly in purpose from an independent *newspaper exhibition review*, even though both rely on visual evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, how does a published *catalog note* evaluating a cohesive body of work differ subtly in purpose from an independent *newspaper exhibition review*, even though both rely on visual evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-reteach", title: "Evaluate the coherence of a body of work: another way in",
     skillId: S_aivoArt12WriteExhibitionReview, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-exhibition-review","steps"],
@@ -1555,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "Walk an exhibition twice before writing a single critical paragraph. On your first pass, experience the rooms naturally as a curious visitor: where does the argument grab you, where does energy sag, and which adjacent pairings spark unexpected insight? On your second pass, audit like an editor carrying the curatorial statement in hand: check alignment between the stated premise and the actual objects on the wall, note how lighting and spacing shape rhythm, and test whether apparent outliers deepen the question or feel tacked on. Anchoring every evaluative verdict in specific room transitions and named works transforms personal reaction into authoritative public criticism. Follow the worked example step by step; replay or pause any part before continuing.",
     "Walk an exhibition twice before writing a single critical paragraph. On your first pass, experience the rooms naturally as a curious visitor: where does the argument grab you, where does energy sag, and which adjacent pairings spark unexpected insight? On your second pass, audit like an editor carrying the curatorial statement in hand: check alignment between the stated premise and the actual objects on the wall, note how lighting and spacing shape rhythm, and test whether apparent outliers deepen the question or feel tacked on. Anchoring every evaluative verdict in specific room transitions and named works transforms personal reaction into authoritative public criticism. Listen or read along; use a key word, tap, or card when ready.",
-    "Walk an exhibition twice before writing a single critical paragraph. On your first pass, experience the rooms naturally as a curious visitor: where does the argument grab you, where does energy sag, and which adjacent pairings spark unexpected insight? On your second pass, audit like an editor carrying the curatorial statement in hand: check alignment between the stated premise and the actual objects on the wall, note how lighting and spacing shape rhythm, and test whether apparent outliers deepen the question or feel tacked on. Anchoring every evaluative verdict in specific room transitions and named works transforms personal reaction into authoritative public criticism. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric mirroring the lesson board while reading aloud; no response is required yet. Say: Walk an exhibition twice before writing a single critical paragraph. On your first pass, experience the rooms naturally as a curious visitor: where does the argument grab you, where does energy sag, and which adjacent pairings spark unexpected insight? On your second pass, audit like an editor carrying the curatorial statement in hand: check alignment between the stated premise and the actual objects on the wall, note how lighting and spacing shape rhythm, and test whether apparent outliers deepen the question or feel tacked on. Anchoring every evaluative verdict in specific room transitions and named works transforms personal reaction into authoritative public criticism.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-transfer", title: "Evaluate the coherence of a body of work: for a regional youth biennale catalog and arts blog",
     skillId: S_aivoArt12WriteExhibitionReview, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1570,10 +1351,8 @@ const activities: Activity[] = [
   }, [
     "You are assigned to review a twenty-piece regional student showcase titled 'After the Storm.' Sixteen works probe regional flooding through nuanced photography, woven reeds, and water-stained maps; four works are lighthearted fantasy dragon illustrations hung right at the entrance. How should your review frame a fair, rigorous critique? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "You are assigned to review a twenty-piece regional student showcase titled 'After the Storm.' Sixteen works probe regional flooding through nuanced photography, woven reeds, and water-stained maps; four works are lighthearted fantasy dragon illustrations hung right at the entrance. How should your review frame a fair, rigorous critique? Answer with a single key word, number, tap, or card choice.",
-    "You are assigned to review a twenty-piece regional student showcase titled 'After the Storm.' Sixteen works probe regional flooding through nuanced photography, woven reeds, and water-stained maps; four works are lighthearted fantasy dragon illustrations hung right at the entrance. How should your review frame a fair, rigorous critique? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, you are assigned to review a twenty-piece regional student showcase titled 'After the Storm.' Sixteen works probe regional flooding through nuanced photography, woven reeds, and water-stained maps; four works are lighthearted fantasy dragon illustrations hung right at the entrance. How should your review frame a fair, rigorous critique? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-exhibition-review-show", title: "Evaluate the coherence of a body of work: show what you know",
     skillId: S_aivoArt12WriteExhibitionReview, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-exhibition-review","rubric-cards","help-cards"],
@@ -1585,10 +1364,8 @@ const activities: Activity[] = [
   }, [
     "Two seniors submit exhibition reviews of 'Material Thresholds.' Elena evaluates the entire three-room arc against its curatorial wall thesis—analyzing how the generous pacing and directional track lighting on cast concrete and oxidized steel in Rooms A and B enact architectural erosion convincingly, while demonstrating with specific gallery evidence how the unmediated neon sneaker prints in the Exit Corridor fracture conceptual closure. Gavin writes one sentence about each of the twelve pieces in numerical order ('Piece 1 was gray and solid; Piece 2 was rusty steel') and ends with 'Overall this was an interesting show with lots of variety.' Whose writing evaluates the coherence of a body of work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors submit exhibition reviews of 'Material Thresholds.' Elena evaluates the entire three-room arc against its curatorial wall thesis—analyzing how the generous pacing and directional track lighting on cast concrete and oxidized steel in Rooms A and B enact architectural erosion convincingly, while demonstrating with specific gallery evidence how the unmediated neon sneaker prints in the Exit Corridor fracture conceptual closure. Gavin writes one sentence about each of the twelve pieces in numerical order ('Piece 1 was gray and solid; Piece 2 was rusty steel') and ends with 'Overall this was an interesting show with lots of variety.' Whose writing evaluates the coherence of a body of work? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors submit exhibition reviews of 'Material Thresholds.' Elena evaluates the entire three-room arc against its curatorial wall thesis—analyzing how the generous pacing and directional track lighting on cast concrete and oxidized steel in Rooms A and B enact architectural erosion convincingly, while demonstrating with specific gallery evidence how the unmediated neon sneaker prints in the Exit Corridor fracture conceptual closure. Gavin writes one sentence about each of the twelve pieces in numerical order ('Piece 1 was gray and solid; Piece 2 was rusty steel') and ends with 'Overall this was an interesting show with lots of variety.' Whose writing evaluates the coherence of a body of work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful exhibition press release and curatorial statement, scaled gallery floor plan, gallery observation notes across rooms, catalog essay models, and coherence evaluation rubric on the desk, two seniors submit exhibition reviews of 'Material Thresholds.' Elena evaluates the entire three-room arc against its curatorial wall thesis—analyzing how the generous pacing and directional track lighting on cast concrete and oxidized steel in Rooms A and B enact architectural erosion convincingly, while demonstrating with specific gallery evidence how the unmediated neon sneaker prints in the Exit Corridor fracture conceptual closure. Gavin writes one sentence about each of the twelve pieces in numerical order ('Piece 1 was gray and solid; Piece 2 was rusty steel') and ends with 'Overall this was an interesting show with lots of variety.' Whose writing evaluates the coherence of a body of work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-instruction", title: "Create a reproducible studio procedure: worked example",
     skillId: S_aivoArt12WriteProcessSpec, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-process-spec","steps"],
@@ -1597,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "Mastery in advanced media-making includes the ability to transfer technical knowledge cleanly so another studio artist can reproduce consistent results without guessing. A reproducible studio process specification reads like an engineering protocol rather than casual kitchen lore: it names exact substrates and preparation steps, quantifies ratios and concentrations, records explicit machine or environmental settings (UV wavelength and exposure duration, kiln cone and hold schedule, press blanket calibration, ink dilution, curing humidity), integrates concrete PPE, ventilation, and waste-disposal safety practices, and includes observable diagnostic checkpoints so a peer knows immediately whether a step succeeded before moving forward. Follow the worked example step by step; replay or pause any part before continuing.",
     "Mastery in advanced media-making includes the ability to transfer technical knowledge cleanly so another studio artist can reproduce consistent results without guessing. A reproducible studio process specification reads like an engineering protocol rather than casual kitchen lore: it names exact substrates and preparation steps, quantifies ratios and concentrations, records explicit machine or environmental settings (UV wavelength and exposure duration, kiln cone and hold schedule, press blanket calibration, ink dilution, curing humidity), integrates concrete PPE, ventilation, and waste-disposal safety practices, and includes observable diagnostic checkpoints so a peer knows immediately whether a step succeeded before moving forward. Listen or read along; use a key word, tap, or card when ready.",
-    "Mastery in advanced media-making includes the ability to transfer technical knowledge cleanly so another studio artist can reproduce consistent results without guessing. A reproducible studio process specification reads like an engineering protocol rather than casual kitchen lore: it names exact substrates and preparation steps, quantifies ratios and concentrations, records explicit machine or environmental settings (UV wavelength and exposure duration, kiln cone and hold schedule, press blanket calibration, ink dilution, curing humidity), integrates concrete PPE, ventilation, and waste-disposal safety practices, and includes observable diagnostic checkpoints so a peer knows immediately whether a step succeeded before moving forward. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: Mastery in advanced media-making includes the ability to transfer technical knowledge cleanly so another studio artist can reproduce consistent results without guessing. A reproducible studio process specification reads like an engineering protocol rather than casual kitchen lore: it names exact substrates and preparation steps, quantifies ratios and concentrations, records explicit machine or environmental settings (UV wavelength and exposure duration, kiln cone and hold schedule, press blanket calibration, ink dilution, curing humidity), integrates concrete PPE, ventilation, and waste-disposal safety practices, and includes observable diagnostic checkpoints so a peer knows immediately whether a step succeeded before moving forward.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-guided", title: "Create a reproducible studio procedure: guided practice",
     skillId: S_aivoArt12WriteProcessSpec, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-process-spec","steps"],
@@ -1610,10 +1385,8 @@ const activities: Activity[] = [
   }, [
     "Comparing Draft A and Draft B of the cyanotype fabric procedure in the stimulus, which three critical omissions make Draft A impossible for another student to replicate reliably and safely? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Comparing Draft A and Draft B of the cyanotype fabric procedure in the stimulus, which three critical omissions make Draft A impossible for another student to replicate reliably and safely? Answer with a single key word, number, tap, or card choice.",
-    "Comparing Draft A and Draft B of the cyanotype fabric procedure in the stimulus, which three critical omissions make Draft A impossible for another student to replicate reliably and safely? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, comparing Draft A and Draft B of the cyanotype fabric procedure in the stimulus, which three critical omissions make Draft A impossible for another student to replicate reliably and safely? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-independent", title: "Create a reproducible studio procedure: independent check",
     skillId: S_aivoArt12WriteProcessSpec, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-process-spec"],
@@ -1624,10 +1397,8 @@ const activities: Activity[] = [
   }, [
     "A ceramic student documents a stoneware glaze-application spec as: 'Dip bisque mug into celadon bucket quickly, wipe bottom, fire hot in kiln.' Which revision turns this vague reminder into a reproducible studio specification? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ceramic student documents a stoneware glaze-application spec as: 'Dip bisque mug into celadon bucket quickly, wipe bottom, fire hot in kiln.' Which revision turns this vague reminder into a reproducible studio specification? Answer with a single key word, number, tap, or card choice.",
-    "A ceramic student documents a stoneware glaze-application spec as: 'Dip bisque mug into celadon bucket quickly, wipe bottom, fire hot in kiln.' Which revision turns this vague reminder into a reproducible studio specification? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, a ceramic student documents a stoneware glaze-application spec as: 'Dip bisque mug into celadon bucket quickly, wipe bottom, fire hot in kiln.' Which revision turns this vague reminder into a reproducible studio specification? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-match", title: "Create a reproducible studio procedure: sort and match",
     skillId: S_aivoArt12WriteProcessSpec, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-process-spec"],
@@ -1643,10 +1414,8 @@ const activities: Activity[] = [
   }, [
     "Match each essential section of a reproducible Grade 12 studio process specification to the concrete operational information it must supply. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each essential section of a reproducible Grade 12 studio process specification to the concrete operational information it must supply. Tap, slide, or name each matching pair.",
-    "Match each essential section of a reproducible Grade 12 studio process specification to the concrete operational information it must supply. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, match each essential section of a reproducible Grade 12 studio process specification to the concrete operational information it must supply. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-check", title: "Create a reproducible studio procedure: formative check",
     skillId: S_aivoArt12WriteProcessSpec, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-process-spec","rubric-cards"],
@@ -1657,10 +1426,8 @@ const activities: Activity[] = [
   }, [
     "What is the definitive validation test proving that your written studio process specification truly works? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What is the definitive validation test proving that your written studio process specification truly works? Answer with a single key word, number, tap, or card choice.",
-    "What is the definitive validation test proving that your written studio process specification truly works? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, what is the definitive validation test proving that your written studio process specification truly works? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-reteach", title: "Create a reproducible studio procedure: another way in",
     skillId: S_aivoArt12WriteProcessSpec, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-aivo-art-12-write-process-spec","steps"],
@@ -1669,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "The hardest part of writing a reproducible process spec is overcoming 'expert blindness'—all the tiny physical micro-adjustments your hands make automatically (dampening paper to cool matte softness, checking roller hiss on an ink slab, wearing nitrile gloves before opening ferric salts) that you forget to write down. Record yourself executing the process step by step, capturing every measurement, setting dial, drying cue, and safety precaution in real time. Then run a silent peer-replication trial: stand back with your hands in your pockets while a classmate follows *only* your sheet. Wherever they pause or guess, tighten that exact line until the document stands completely on its own. Follow the worked example step by step; replay or pause any part before continuing.",
     "The hardest part of writing a reproducible process spec is overcoming 'expert blindness'—all the tiny physical micro-adjustments your hands make automatically (dampening paper to cool matte softness, checking roller hiss on an ink slab, wearing nitrile gloves before opening ferric salts) that you forget to write down. Record yourself executing the process step by step, capturing every measurement, setting dial, drying cue, and safety precaution in real time. Then run a silent peer-replication trial: stand back with your hands in your pockets while a classmate follows *only* your sheet. Wherever they pause or guess, tighten that exact line until the document stands completely on its own. Listen or read along; use a key word, tap, or card when ready.",
-    "The hardest part of writing a reproducible process spec is overcoming 'expert blindness'—all the tiny physical micro-adjustments your hands make automatically (dampening paper to cool matte softness, checking roller hiss on an ink slab, wearing nitrile gloves before opening ferric salts) that you forget to write down. Record yourself executing the process step by step, capturing every measurement, setting dial, drying cue, and safety precaution in real time. Then run a silent peer-replication trial: stand back with your hands in your pockets while a classmate follows *only* your sheet. Wherever they pause or guess, tighten that exact line until the document stands completely on its own. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet mirroring the lesson board while reading aloud; no response is required yet. Say: The hardest part of writing a reproducible process spec is overcoming 'expert blindness'—all the tiny physical micro-adjustments your hands make automatically (dampening paper to cool matte softness, checking roller hiss on an ink slab, wearing nitrile gloves before opening ferric salts) that you forget to write down. Record yourself executing the process step by step, capturing every measurement, setting dial, drying cue, and safety precaution in real time. Then run a silent peer-replication trial: stand back with your hands in your pockets while a classmate follows *only* your sheet. Wherever they pause or guess, tighten that exact line until the document stands completely on its own.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-transfer", title: "Create a reproducible studio procedure: when handing off a shared school printshop workflow",
     skillId: S_aivoArt12WriteProcessSpec, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:creative-arts-g12-transfer","band:9-12"],
@@ -1684,10 +1449,8 @@ const activities: Activity[] = [
   }, [
     "As graduating studio lead, you must leave a binder procedure so next year's printmaking class can seal and print textured intaglio collagraph plates cleanly without tearing the press blankets or lifting shellac. Which inclusion makes your handoff spec genuinely durable? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "As graduating studio lead, you must leave a binder procedure so next year's printmaking class can seal and print textured intaglio collagraph plates cleanly without tearing the press blankets or lifting shellac. Which inclusion makes your handoff spec genuinely durable? Answer with a single key word, number, tap, or card choice.",
-    "As graduating studio lead, you must leave a binder procedure so next year's printmaking class can seal and print textured intaglio collagraph plates cleanly without tearing the press blankets or lifting shellac. Which inclusion makes your handoff spec genuinely durable? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, as graduating studio lead, you must leave a binder procedure so next year's printmaking class can seal and print textured intaglio collagraph plates cleanly without tearing the press blankets or lifting shellac. Which inclusion makes your handoff spec genuinely durable? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
-  remActivity({
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
+  remWaveActivity({
     id: "creative-arts-g12-aivo-art-12-write-process-spec-show", title: "Create a reproducible studio procedure: show what you know",
     skillId: S_aivoArt12WriteProcessSpec, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-aivo-art-12-write-process-spec","rubric-cards","help-cards"],
@@ -1699,9 +1462,7 @@ const activities: Activity[] = [
   }, [
     "Two seniors submit technical process specs for peer replication of relief woodcut printing on Japanese kozo paper. Priya documents block sanding grit (220-grit birch), exact oil-modified ink tack reduction (2 drops burnt plate oil per tablespoon), brayer charging texture cue ('soft satin hiss, zero orange-peel ridge'), baren hand-pressure sequence, ventilation/rag-disposal safety bin, and diagnostic troubleshooting for pale spots—and a classmate replicates a crisp edition solely from her sheet. Owen writes five informal sentences telling peers to 'carve cleanly, roll out enough ink, and rub firmly with a spoon until it looks good.' Whose specification achieves studio reproducibility? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two seniors submit technical process specs for peer replication of relief woodcut printing on Japanese kozo paper. Priya documents block sanding grit (220-grit birch), exact oil-modified ink tack reduction (2 drops burnt plate oil per tablespoon), brayer charging texture cue ('soft satin hiss, zero orange-peel ridge'), baren hand-pressure sequence, ventilation/rag-disposal safety bin, and diagnostic troubleshooting for pale spots—and a classmate replicates a crisp edition solely from her sheet. Owen writes five informal sentences telling peers to 'carve cleanly, roll out enough ink, and rub firmly with a spoon until it looks good.' Whose specification achieves studio reproducibility? Answer with a single key word, number, tap, or card choice.",
-    "Two seniors submit technical process specs for peer replication of relief woodcut printing on Japanese kozo paper. Priya documents block sanding grit (220-grit birch), exact oil-modified ink tack reduction (2 drops burnt plate oil per tablespoon), brayer charging texture cue ('soft satin hiss, zero orange-peel ridge'), baren hand-pressure sequence, ventilation/rag-disposal safety bin, and diagnostic troubleshooting for pale spots—and a classmate replicates a crisp edition solely from her sheet. Owen writes five informal sentences telling peers to 'carve cleanly, roll out enough ink, and rub firmly with a spoon until it looks good.' Whose specification achieves studio reproducibility? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful studio process step-log template, digital scale and measuring tools, equipment calibration/setting log, safety data sheet (SDS) PPE guide, and peer-replication test sheet on the desk, two seniors submit technical process specs for peer replication of relief woodcut printing on Japanese kozo paper. Priya documents block sanding grit (220-grit birch), exact oil-modified ink tack reduction (2 drops burnt plate oil per tablespoon), brayer charging texture cue ('soft satin hiss, zero orange-peel ridge'), baren hand-pressure sequence, ventilation/rag-disposal safety bin, and diagnostic troubleshooting for pale spots—and a classmate replicates a crisp edition solely from her sheet. Owen writes five informal sentences telling peers to 'carve cleanly, roll out enough ink, and rub firmly with a spoon until it looks good.' Whose specification achieves studio reproducibility? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "creative-arts-g12"),
+  ], "9-12", "creative-arts-g12", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -1721,7 +1482,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Creative Arts · Grade 12 · Skill Lessons · Fall 2026", "9-12", "chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric; capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet; full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan"),
+  levelAdaptations: remWaveLevelAdaptations("Creative Arts · Grade 12 · Skill Lessons · Fall 2026", "9-12", "chronological lineage map, high-resolution reproductions of paired historical and later works, exhibition catalog citations, and causal-evidence argument rubric; capstone color map and swatch cards, finished or near-finished capstone panels, lighting test lamp, and color-accountability annotation sheet; full finished series laid out side by side on critique wall or digital contact grid, formal-language audit rubric (edges, mark scale, spatial rules, framing, finish), and revision action plan", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

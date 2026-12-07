@@ -14,9 +14,10 @@
   overflow: hidden;
   color: var(--stage-color-ink);
   background: var(--stage-color-background);
-  font-family: var(--font-dm-sans), 'DM Sans', sans-serif;
+  font-family: var(--learner-font-family, var(--font-dm-sans), 'DM Sans', sans-serif);
   font-size: var(--stage-type-body);
-  line-height: var(--stage-type-bodyLine);
+  letter-spacing: var(--learner-letter-spacing, normal);
+  line-height: var(--learner-line-height, var(--stage-type-bodyLine));
 }
 .header {
   position: relative;
@@ -55,15 +56,15 @@
   flex: 1 1 240px;
   min-width: 0;
   margin: 0;
-  font-family: var(--font-manrope), 'Manrope', sans-serif;
+  font-family: var(--learner-font-family, var(--font-manrope), 'Manrope', sans-serif);
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.045em;
+  line-height: var(--learner-line-height, 1.1);
+  letter-spacing: var(--learner-letter-spacing, -0.045em);
   color: var(--stage-color-ink);
   overflow-wrap: anywhere;
 }
-.instruction { max-width: 75ch; font-size: var(--stage-type-body); line-height: var(--stage-type-bodyLine); color: var(--stage-color-muted); overflow-wrap: anywhere; }
+.instruction { max-width: 75ch; font-size: var(--stage-type-body); line-height: var(--learner-line-height, var(--stage-type-bodyLine)); letter-spacing: var(--learner-letter-spacing, normal); color: var(--stage-color-muted); overflow-wrap: anywhere; }
 .jumpHelp {
   display: inline-flex;
   align-items: center;

@@ -7,20 +7,19 @@
  * (`node scripts/curriculum/k12-9-wave4-lesson-packs.mjs --check`).
  *
  * Covers 33 skill(s) in `ccss-ela-9-12`, `k12w2-writing-9-12`
- * with full 7-phase loops across all five functioning levels, AAC + switch_scan
- * access, independent stimulus preservation, and honest recognition evidenceClaims.
+ * with full 7-phase loops, AAC and switch access, and independent stimulus preservation.
+ * NON_VERBAL and PRE_SYMBOLIC activities count only where adapted content is available.
  *
- * Review status: human review of record is the owner attestation
- * owner-attested:2026-11-20 (the project owner stated that human educator and
- * accessibility reviews are complete; no individual reviewer is named).
+ * Review of the original material: owner-attested:2026-11-20.
+ * Adapted activity provenance is recorded on each LevelVariant.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {
   REMEDIATION_DATE,
   referenceCardsSvg,
-  remActivity,
+  remWaveActivity,
   remChoices,
-  remLevelAdaptations,
+  remWaveLevelAdaptations,
   remRubric,
   sealWave4Pack,
   skillDiagramSvg,
@@ -99,8 +98,10 @@ const assets: Asset[] = [
   skillDiagramSvg("board-ccss-ela-w-9-10-9b", "Write an evidence-based critique of nonfiction", "Writing · Grade 9 · Skill Lessons · Fall 2026 · Grade 9", ["Learn", "Try", "Apply", "Show"], "Visual routine board for Write an evidence-based critique of nonfiction: learn, try, apply, show."),
 ];
 
+const unclaimedLevels: ContentPack["unclaimedLevels"] = {"PRE_SYMBOLIC":"The reading activities require responses to print or language that an object choice alone cannot show. This pack has no separately authored early-literacy observation routine for those constructs."};
+
 const activities: Activity[] = [
-  remActivity({
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-instruction", title: "Demonstrate command of standard English grammar: worked example",
     skillId: S_ccssElaL9101, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-1","steps"],
@@ -109,10 +110,8 @@ const activities: Activity[] = [
   }, [
     "Strong high-school prose pairs parallel structure with deliberate phrase and clause variety so complex ideas read cleanly. Parallel structure requires items joined by coordinating or correlative conjunctions to share the exact same grammatical form—so sentence 1 should align three base verbs ('commute', 'finish', and 'save') rather than switching into an -ing form ('saving'). Alongside symmetry, varied modifiers clarify how ideas relate: sentence 2 uses an absolute phrase ('Buses running on twenty-minute headways') to set a condition, sentence 3 opens with an adverbial clause ('Although district leaders praised...') to signal contrast, and sentence 4 embeds a relative clause ('that serves the medical district') to identify which route needs attention. Follow the worked example step by step; replay or pause any part before continuing.",
     "Strong high-school prose pairs parallel structure with deliberate phrase and clause variety so complex ideas read cleanly. Parallel structure requires items joined by coordinating or correlative conjunctions to share the exact same grammatical form—so sentence 1 should align three base verbs ('commute', 'finish', and 'save') rather than switching into an -ing form ('saving'). Alongside symmetry, varied modifiers clarify how ideas relate: sentence 2 uses an absolute phrase ('Buses running on twenty-minute headways') to set a condition, sentence 3 opens with an adverbial clause ('Although district leaders praised...') to signal contrast, and sentence 4 embeds a relative clause ('that serves the medical district') to identify which route needs attention. Listen or read along; use a key word, tap, or card when ready.",
-    "Strong high-school prose pairs parallel structure with deliberate phrase and clause variety so complex ideas read cleanly. Parallel structure requires items joined by coordinating or correlative conjunctions to share the exact same grammatical form—so sentence 1 should align three base verbs ('commute', 'finish', and 'save') rather than switching into an -ing form ('saving'). Alongside symmetry, varied modifiers clarify how ideas relate: sentence 2 uses an absolute phrase ('Buses running on twenty-minute headways') to set a condition, sentence 3 opens with an adverbial clause ('Although district leaders praised...') to signal contrast, and sentence 4 embeds a relative clause ('that serves the medical district') to identify which route needs attention. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft mirroring the lesson board while reading aloud; no response is required yet. Say: Strong high-school prose pairs parallel structure with deliberate phrase and clause variety so complex ideas read cleanly. Parallel structure requires items joined by coordinating or correlative conjunctions to share the exact same grammatical form—so sentence 1 should align three base verbs ('commute', 'finish', and 'save') rather than switching into an -ing form ('saving'). Alongside symmetry, varied modifiers clarify how ideas relate: sentence 2 uses an absolute phrase ('Buses running on twenty-minute headways') to set a condition, sentence 3 opens with an adverbial clause ('Although district leaders praised...') to signal contrast, and sentence 4 embeds a relative clause ('that serves the medical district') to identify which route needs attention.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-guided", title: "Demonstrate command of standard English grammar: guided practice",
     skillId: S_ccssElaL9101, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-1","steps"],
@@ -122,10 +121,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of sentence 1 establishes clean parallel structure across all three benefits of extending Route 14? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of sentence 1 establishes clean parallel structure across all three benefits of extending Route 14? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of sentence 1 establishes clean parallel structure across all three benefits of extending Route 14? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, which revision of sentence 1 establishes clean parallel structure across all three benefits of extending Route 14? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-independent", title: "Demonstrate command of standard English grammar: independent check",
     skillId: S_ccssElaL9101, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-1"],
@@ -136,10 +133,8 @@ const activities: Activity[] = [
   }, [
     "Examine how sentence 3 ('Although district leaders praised the youth apprenticeship program, they left transit funding out of the spring budget') organizes its ideas. What grammatical structure creates the contrast? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine how sentence 3 ('Although district leaders praised the youth apprenticeship program, they left transit funding out of the spring budget') organizes its ideas. What grammatical structure creates the contrast? Answer with a single key word, number, tap, or card choice.",
-    "Examine how sentence 3 ('Although district leaders praised the youth apprenticeship program, they left transit funding out of the spring budget') organizes its ideas. What grammatical structure creates the contrast? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, examine how sentence 3 ('Although district leaders praised the youth apprenticeship program, they left transit funding out of the spring budget') organizes its ideas. What grammatical structure creates the contrast? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-match", title: "Demonstrate command of standard English grammar: sort and match",
     skillId: S_ccssElaL9101, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-1"],
@@ -155,10 +150,8 @@ const activities: Activity[] = [
   }, [
     "Match each underlined-style structure from the transit op-ed to the phrase or clause category it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each underlined-style structure from the transit op-ed to the phrase or clause category it illustrates. Tap, slide, or name each matching pair.",
-    "Match each underlined-style structure from the transit op-ed to the phrase or clause category it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, match each underlined-style structure from the transit op-ed to the phrase or clause category it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-check", title: "Demonstrate command of standard English grammar: formative check",
     skillId: S_ccssElaL9101, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-1","rubric-cards"],
@@ -169,10 +162,8 @@ const activities: Activity[] = [
   }, [
     "A writer drafts a follow-up line using correlative conjunctions: 'Evening bus passes would not only widen access to paid internships but also reducing late-night traffic near campus.' Which revision restores grammatical balance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer drafts a follow-up line using correlative conjunctions: 'Evening bus passes would not only widen access to paid internships but also reducing late-night traffic near campus.' Which revision restores grammatical balance? Answer with a single key word, number, tap, or card choice.",
-    "A writer drafts a follow-up line using correlative conjunctions: 'Evening bus passes would not only widen access to paid internships but also reducing late-night traffic near campus.' Which revision restores grammatical balance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, a writer drafts a follow-up line using correlative conjunctions: 'Evening bus passes would not only widen access to paid internships but also reducing late-night traffic near campus.' Which revision restores grammatical balance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-reteach", title: "Demonstrate command of standard English grammar: another way in",
     skillId: S_ccssElaL9101, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-1","steps"],
@@ -181,10 +172,8 @@ const activities: Activity[] = [
   }, [
     "To diagnose grammar control across a draft, run two quick structural checks. First, circle every series ('A, B, and C') and correlative pair ('not only...but also', 'either...or') and verify that each slot begins with the same part of speech—verb with verb, noun phrase with noun phrase, prepositional phrase with prepositional phrase. Second, look at sentence openings and modifiers: combining independent clauses with purposeful participial, absolute, relative, and adverbial structures replaces choppy repetition with explicit logical relationships like cause, concession, and condition. Follow the worked example step by step; replay or pause any part before continuing.",
     "To diagnose grammar control across a draft, run two quick structural checks. First, circle every series ('A, B, and C') and correlative pair ('not only...but also', 'either...or') and verify that each slot begins with the same part of speech—verb with verb, noun phrase with noun phrase, prepositional phrase with prepositional phrase. Second, look at sentence openings and modifiers: combining independent clauses with purposeful participial, absolute, relative, and adverbial structures replaces choppy repetition with explicit logical relationships like cause, concession, and condition. Listen or read along; use a key word, tap, or card when ready.",
-    "To diagnose grammar control across a draft, run two quick structural checks. First, circle every series ('A, B, and C') and correlative pair ('not only...but also', 'either...or') and verify that each slot begins with the same part of speech—verb with verb, noun phrase with noun phrase, prepositional phrase with prepositional phrase. Second, look at sentence openings and modifiers: combining independent clauses with purposeful participial, absolute, relative, and adverbial structures replaces choppy repetition with explicit logical relationships like cause, concession, and condition. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft mirroring the lesson board while reading aloud; no response is required yet. Say: To diagnose grammar control across a draft, run two quick structural checks. First, circle every series ('A, B, and C') and correlative pair ('not only...but also', 'either...or') and verify that each slot begins with the same part of speech—verb with verb, noun phrase with noun phrase, prepositional phrase with prepositional phrase. Second, look at sentence openings and modifiers: combining independent clauses with purposeful participial, absolute, relative, and adverbial structures replaces choppy repetition with explicit logical relationships like cause, concession, and condition.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-transfer", title: "Demonstrate command of standard English grammar: robotics grant proposal",
     skillId: S_ccssElaL9101, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -196,10 +185,8 @@ const activities: Activity[] = [
   }, [
     "A club treasurer writes: 'The stipend will fund precision sensors, purchasing replacement batteries, and to calibrate the vision camera.' Which edit makes the proposal line parallel and concise? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A club treasurer writes: 'The stipend will fund precision sensors, purchasing replacement batteries, and to calibrate the vision camera.' Which edit makes the proposal line parallel and concise? Answer with a single key word, number, tap, or card choice.",
-    "A club treasurer writes: 'The stipend will fund precision sensors, purchasing replacement batteries, and to calibrate the vision camera.' Which edit makes the proposal line parallel and concise? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, a club treasurer writes: 'The stipend will fund precision sensors, purchasing replacement batteries, and to calibrate the vision camera.' Which edit makes the proposal line parallel and concise? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-1-show", title: "Demonstrate command of standard English grammar: show what you know",
     skillId: S_ccssElaL9101, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-1","rubric-cards","help-cards"],
@@ -211,10 +198,8 @@ const activities: Activity[] = [
   }, [
     "Which two-sentence revision for a city council brief demonstrates both balanced parallel structure and purposeful clause variety without a dangling modifier? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which two-sentence revision for a city council brief demonstrates both balanced parallel structure and purposeful clause variety without a dangling modifier? Answer with a single key word, number, tap, or card choice.",
-    "Which two-sentence revision for a city council brief demonstrates both balanced parallel structure and purposeful clause variety without a dangling modifier? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft on the desk, which two-sentence revision for a city council brief demonstrates both balanced parallel structure and purposeful clause variety without a dangling modifier? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-instruction", title: "Proofread a complete passage: worked example",
     skillId: S_ccssElaL9102, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2","steps"],
@@ -223,10 +208,8 @@ const activities: Activity[] = [
   }, [
     "Proofreading a complete passage means inspecting capitalization, punctuation, and spelling as an integrated system so mechanics never distract a reader from meaning. In the foreword draft, sentence 1 misses a calendar proper noun ('october' must be 'October') while rightly capitalizing the historical period 'Great Depression' and keeping the directional adjective 'southern' lowercase. Sentence 2 opens a nonrestrictive participial modifier ('preserved in audio transcripts') with a comma but drops the closing comma needed to set it off from the main verb 'reflect'. Sentence 3 uses a colon and serial commas cleanly, whereas sentence 4 contains a classic phonetic spelling slip ('pronounciation' instead of 'pronunciation'). Follow the worked example step by step; replay or pause any part before continuing.",
     "Proofreading a complete passage means inspecting capitalization, punctuation, and spelling as an integrated system so mechanics never distract a reader from meaning. In the foreword draft, sentence 1 misses a calendar proper noun ('october' must be 'October') while rightly capitalizing the historical period 'Great Depression' and keeping the directional adjective 'southern' lowercase. Sentence 2 opens a nonrestrictive participial modifier ('preserved in audio transcripts') with a comma but drops the closing comma needed to set it off from the main verb 'reflect'. Sentence 3 uses a colon and serial commas cleanly, whereas sentence 4 contains a classic phonetic spelling slip ('pronounciation' instead of 'pronunciation'). Listen or read along; use a key word, tap, or card when ready.",
-    "Proofreading a complete passage means inspecting capitalization, punctuation, and spelling as an integrated system so mechanics never distract a reader from meaning. In the foreword draft, sentence 1 misses a calendar proper noun ('october' must be 'October') while rightly capitalizing the historical period 'Great Depression' and keeping the directional adjective 'southern' lowercase. Sentence 2 opens a nonrestrictive participial modifier ('preserved in audio transcripts') with a comma but drops the closing comma needed to set it off from the main verb 'reflect'. Sentence 3 uses a colon and serial commas cleanly, whereas sentence 4 contains a classic phonetic spelling slip ('pronounciation' instead of 'pronunciation'). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft mirroring the lesson board while reading aloud; no response is required yet. Say: Proofreading a complete passage means inspecting capitalization, punctuation, and spelling as an integrated system so mechanics never distract a reader from meaning. In the foreword draft, sentence 1 misses a calendar proper noun ('october' must be 'October') while rightly capitalizing the historical period 'Great Depression' and keeping the directional adjective 'southern' lowercase. Sentence 2 opens a nonrestrictive participial modifier ('preserved in audio transcripts') with a comma but drops the closing comma needed to set it off from the main verb 'reflect'. Sentence 3 uses a colon and serial commas cleanly, whereas sentence 4 contains a classic phonetic spelling slip ('pronounciation' instead of 'pronunciation').",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-guided", title: "Proofread a complete passage: guided practice",
     skillId: S_ccssElaL9102, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2","steps"],
@@ -236,10 +219,8 @@ const activities: Activity[] = [
   }, [
     "Which edit fixes the missing punctuation mark in sentence 2 ('Their recollections, preserved in audio transcripts reflect how drought reshaped neighborhood mutual aid')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which edit fixes the missing punctuation mark in sentence 2 ('Their recollections, preserved in audio transcripts reflect how drought reshaped neighborhood mutual aid')? Answer with a single key word, number, tap, or card choice.",
-    "Which edit fixes the missing punctuation mark in sentence 2 ('Their recollections, preserved in audio transcripts reflect how drought reshaped neighborhood mutual aid')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, which edit fixes the missing punctuation mark in sentence 2 ('Their recollections, preserved in audio transcripts reflect how drought reshaped neighborhood mutual aid')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-independent", title: "Proofread a complete passage: independent check",
     skillId: S_ccssElaL9102, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2"],
@@ -250,10 +231,8 @@ const activities: Activity[] = [
   }, [
     "Compare all four sentences in the literary magazine foreword. Which pair of corrections resolves the remaining capitalization and spelling errors in sentences 1 and 4? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Compare all four sentences in the literary magazine foreword. Which pair of corrections resolves the remaining capitalization and spelling errors in sentences 1 and 4? Answer with a single key word, number, tap, or card choice.",
-    "Compare all four sentences in the literary magazine foreword. Which pair of corrections resolves the remaining capitalization and spelling errors in sentences 1 and 4? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, compare all four sentences in the literary magazine foreword. Which pair of corrections resolves the remaining capitalization and spelling errors in sentences 1 and 4? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-match", title: "Proofread a complete passage: sort and match",
     skillId: S_ccssElaL9102, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2"],
@@ -269,10 +248,8 @@ const activities: Activity[] = [
   }, [
     "Assign each proofreading correction from a high-school humanities journal to the mechanical convention it applies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Assign each proofreading correction from a high-school humanities journal to the mechanical convention it applies. Tap, slide, or name each matching pair.",
-    "Assign each proofreading correction from a high-school humanities journal to the mechanical convention it applies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, assign each proofreading correction from a high-school humanities journal to the mechanical convention it applies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-check", title: "Proofread a complete passage: formative check",
     skillId: S_ccssElaL9102, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2","rubric-cards"],
@@ -283,10 +260,8 @@ const activities: Activity[] = [
   }, [
     "A student adds an acknowledgments line: 'Special thanks go to Dr. Priya Nair, Curator of Regional Archives at the county Historical society, for verifying dates.' Which set of proofreading edits applies standard capitalization conventions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student adds an acknowledgments line: 'Special thanks go to Dr. Priya Nair, Curator of Regional Archives at the county Historical society, for verifying dates.' Which set of proofreading edits applies standard capitalization conventions? Answer with a single key word, number, tap, or card choice.",
-    "A student adds an acknowledgments line: 'Special thanks go to Dr. Priya Nair, Curator of Regional Archives at the county Historical society, for verifying dates.' Which set of proofreading edits applies standard capitalization conventions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, a student adds an acknowledgments line: 'Special thanks go to Dr. Priya Nair, Curator of Regional Archives at the county Historical society, for verifying dates.' Which set of proofreading edits applies standard capitalization conventions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-reteach", title: "Proofread a complete passage: another way in",
     skillId: S_ccssElaL9102, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2","steps"],
@@ -295,10 +270,8 @@ const activities: Activity[] = [
   }, [
     "Reading a finished draft once from top to bottom lets familiar sentences blur past your eye, so proofread in three targeted passes. Pass one scans proper nouns—months, official organization names, formal titles before a name, and historical periods—while leaving general compass directions and generic job titles lowercase. Pass two checks sentence boundaries and paired commas around interrupting phrases. Pass three reads sentence by sentence from the bottom up to isolate commonly misspelled academic words like 'pronunciation', 'occurrence', and 'separate'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Reading a finished draft once from top to bottom lets familiar sentences blur past your eye, so proofread in three targeted passes. Pass one scans proper nouns—months, official organization names, formal titles before a name, and historical periods—while leaving general compass directions and generic job titles lowercase. Pass two checks sentence boundaries and paired commas around interrupting phrases. Pass three reads sentence by sentence from the bottom up to isolate commonly misspelled academic words like 'pronunciation', 'occurrence', and 'separate'. Listen or read along; use a key word, tap, or card when ready.",
-    "Reading a finished draft once from top to bottom lets familiar sentences blur past your eye, so proofread in three targeted passes. Pass one scans proper nouns—months, official organization names, formal titles before a name, and historical periods—while leaving general compass directions and generic job titles lowercase. Pass two checks sentence boundaries and paired commas around interrupting phrases. Pass three reads sentence by sentence from the bottom up to isolate commonly misspelled academic words like 'pronunciation', 'occurrence', and 'separate'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft mirroring the lesson board while reading aloud; no response is required yet. Say: Reading a finished draft once from top to bottom lets familiar sentences blur past your eye, so proofread in three targeted passes. Pass one scans proper nouns—months, official organization names, formal titles before a name, and historical periods—while leaving general compass directions and generic job titles lowercase. Pass two checks sentence boundaries and paired commas around interrupting phrases. Pass three reads sentence by sentence from the bottom up to isolate commonly misspelled academic words like 'pronunciation', 'occurrence', and 'separate'.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-transfer", title: "Proofread a complete passage: museum exhibit wall plaque",
     skillId: S_ccssElaL9102, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -310,10 +283,8 @@ const activities: Activity[] = [
   }, [
     "Review this draft museum label: 'During the late Nineteenth century, textile workers in eastern Massachusetts, organized mutual-aid libraries to share technical manuals.' Which proofread version fixes both the capitalization and punctuation mistakes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Review this draft museum label: 'During the late Nineteenth century, textile workers in eastern Massachusetts, organized mutual-aid libraries to share technical manuals.' Which proofread version fixes both the capitalization and punctuation mistakes? Answer with a single key word, number, tap, or card choice.",
-    "Review this draft museum label: 'During the late Nineteenth century, textile workers in eastern Massachusetts, organized mutual-aid libraries to share technical manuals.' Which proofread version fixes both the capitalization and punctuation mistakes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, review this draft museum label: 'During the late Nineteenth century, textile workers in eastern Massachusetts, organized mutual-aid libraries to share technical manuals.' Which proofread version fixes both the capitalization and punctuation mistakes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2-show", title: "Proofread a complete passage: show what you know",
     skillId: S_ccssElaL9102, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2","rubric-cards","help-cards"],
@@ -325,10 +296,8 @@ const activities: Activity[] = [
   }, [
     "Which proofread passage for an oral-history newsletter exhibits accurate capitalization, punctuation, and spelling throughout? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which proofread passage for an oral-history newsletter exhibits accurate capitalization, punctuation, and spelling throughout? Answer with a single key word, number, tap, or card choice.",
-    "Which proofread passage for an oral-history newsletter exhibits accurate capitalization, punctuation, and spelling throughout? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft on the desk, which proofread passage for an oral-history newsletter exhibits accurate capitalization, punctuation, and spelling throughout? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-instruction", title: "Join complete thoughts without a comma splice: worked example",
     skillId: S_ccssElaL9102a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2a","steps"],
@@ -337,10 +306,8 @@ const activities: Activity[] = [
   }, [
     "A semicolon links two closely related independent clauses—each able to stand alone as a full sentence—without a coordinating conjunction like 'and' or 'but'. Sentence 4 uses a bare semicolon effectively to sharpen the numerical contrast between two neighborhoods, while sentence 2 pairs a semicolon with a conjunctive adverb ('however') followed by a comma to signal a qualification. Two frequent high-school pitfalls appear in sentences 1 and 3: sentence 1 joins two complete sentences with only a comma (a comma splice), whereas sentence 3 places a semicolon after a dependent clause ('Because compact sidewalk soil restricts root growth'), breaking a single complex sentence in half. Follow the worked example step by step; replay or pause any part before continuing.",
     "A semicolon links two closely related independent clauses—each able to stand alone as a full sentence—without a coordinating conjunction like 'and' or 'but'. Sentence 4 uses a bare semicolon effectively to sharpen the numerical contrast between two neighborhoods, while sentence 2 pairs a semicolon with a conjunctive adverb ('however') followed by a comma to signal a qualification. Two frequent high-school pitfalls appear in sentences 1 and 3: sentence 1 joins two complete sentences with only a comma (a comma splice), whereas sentence 3 places a semicolon after a dependent clause ('Because compact sidewalk soil restricts root growth'), breaking a single complex sentence in half. Listen or read along; use a key word, tap, or card when ready.",
-    "A semicolon links two closely related independent clauses—each able to stand alone as a full sentence—without a coordinating conjunction like 'and' or 'but'. Sentence 4 uses a bare semicolon effectively to sharpen the numerical contrast between two neighborhoods, while sentence 2 pairs a semicolon with a conjunctive adverb ('however') followed by a comma to signal a qualification. Two frequent high-school pitfalls appear in sentences 1 and 3: sentence 1 joins two complete sentences with only a comma (a comma splice), whereas sentence 3 places a semicolon after a dependent clause ('Because compact sidewalk soil restricts root growth'), breaking a single complex sentence in half. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft mirroring the lesson board while reading aloud; no response is required yet. Say: A semicolon links two closely related independent clauses—each able to stand alone as a full sentence—without a coordinating conjunction like 'and' or 'but'. Sentence 4 uses a bare semicolon effectively to sharpen the numerical contrast between two neighborhoods, while sentence 2 pairs a semicolon with a conjunctive adverb ('however') followed by a comma to signal a qualification. Two frequent high-school pitfalls appear in sentences 1 and 3: sentence 1 joins two complete sentences with only a comma (a comma splice), whereas sentence 3 places a semicolon after a dependent clause ('Because compact sidewalk soil restricts root growth'), breaking a single complex sentence in half.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-guided", title: "Join complete thoughts without a comma splice: guided practice",
     skillId: S_ccssElaL9102a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2a","steps"],
@@ -350,10 +317,8 @@ const activities: Activity[] = [
   }, [
     "How should sentence 1 ('Mature street trees shade asphalt corridors during July heat waves, they also intercept stormwater before it overwhelms neighborhood drains') be revised to repair the comma splice while showing an additive link? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should sentence 1 ('Mature street trees shade asphalt corridors during July heat waves, they also intercept stormwater before it overwhelms neighborhood drains') be revised to repair the comma splice while showing an additive link? Answer with a single key word, number, tap, or card choice.",
-    "How should sentence 1 ('Mature street trees shade asphalt corridors during July heat waves, they also intercept stormwater before it overwhelms neighborhood drains') be revised to repair the comma splice while showing an additive link? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, how should sentence 1 ('Mature street trees shade asphalt corridors during July heat waves, they also intercept stormwater before it overwhelms neighborhood drains') be revised to repair the comma splice while showing an additive link? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-independent", title: "Join complete thoughts without a comma splice: independent check",
     skillId: S_ccssElaL9102a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2a"],
@@ -364,10 +329,8 @@ const activities: Activity[] = [
   }, [
     "Why does the semicolon in sentence 3 ('Because compact sidewalk soil restricts root growth; engineers recommend structural soil cells under new plazas') violate standard semicolon rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the semicolon in sentence 3 ('Because compact sidewalk soil restricts root growth; engineers recommend structural soil cells under new plazas') violate standard semicolon rules? Answer with a single key word, number, tap, or card choice.",
-    "Why does the semicolon in sentence 3 ('Because compact sidewalk soil restricts root growth; engineers recommend structural soil cells under new plazas') violate standard semicolon rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, why does the semicolon in sentence 3 ('Because compact sidewalk soil restricts root growth; engineers recommend structural soil cells under new plazas') violate standard semicolon rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-match", title: "Join complete thoughts without a comma splice: sort and match",
     skillId: S_ccssElaL9102a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2a"],
@@ -383,10 +346,8 @@ const activities: Activity[] = [
   }, [
     "Match each conjunctive adverb or semicolon construction to the exact logical relationship it signals between two independent clauses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each conjunctive adverb or semicolon construction to the exact logical relationship it signals between two independent clauses. Tap, slide, or name each matching pair.",
-    "Match each conjunctive adverb or semicolon construction to the exact logical relationship it signals between two independent clauses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, match each conjunctive adverb or semicolon construction to the exact logical relationship it signals between two independent clauses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-check", title: "Join complete thoughts without a comma splice: formative check",
     skillId: S_ccssElaL9102a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2a","rubric-cards"],
@@ -397,10 +358,8 @@ const activities: Activity[] = [
   }, [
     "A writer joins two findings in a hydrology section: 'Drought stress slowed maple growth in 2024' and 'city foresters shifted future orders toward drought-tolerant bur oaks.' Which sentence punctuates the conjunctive adverb properly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer joins two findings in a hydrology section: 'Drought stress slowed maple growth in 2024' and 'city foresters shifted future orders toward drought-tolerant bur oaks.' Which sentence punctuates the conjunctive adverb properly? Answer with a single key word, number, tap, or card choice.",
-    "A writer joins two findings in a hydrology section: 'Drought stress slowed maple growth in 2024' and 'city foresters shifted future orders toward drought-tolerant bur oaks.' Which sentence punctuates the conjunctive adverb properly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, a writer joins two findings in a hydrology section: 'Drought stress slowed maple growth in 2024' and 'city foresters shifted future orders toward drought-tolerant bur oaks.' Which sentence punctuates the conjunctive adverb properly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-reteach", title: "Join complete thoughts without a comma splice: another way in",
     skillId: S_ccssElaL9102a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2a","steps"],
@@ -409,10 +368,8 @@ const activities: Activity[] = [
   }, [
     "Before placing a semicolon, run the two-door independence test: cover the semicolon and read the left side aloud, then read the right side aloud. If BOTH sides could take a period and stand as complete sentences, a semicolon fits—either alone for tight balance or paired with a conjunctive adverb plus a comma ('; consequently,' or '; nevertheless,'). If either side starts with a subordinator like 'because', 'although', or 'while' and cannot stand alone, swap the semicolon for a comma. Never leave a bare comma between two independent clauses without 'for, and, nor, but, or, yet, so'. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before placing a semicolon, run the two-door independence test: cover the semicolon and read the left side aloud, then read the right side aloud. If BOTH sides could take a period and stand as complete sentences, a semicolon fits—either alone for tight balance or paired with a conjunctive adverb plus a comma ('; consequently,' or '; nevertheless,'). If either side starts with a subordinator like 'because', 'although', or 'while' and cannot stand alone, swap the semicolon for a comma. Never leave a bare comma between two independent clauses without 'for, and, nor, but, or, yet, so'. Listen or read along; use a key word, tap, or card when ready.",
-    "Before placing a semicolon, run the two-door independence test: cover the semicolon and read the left side aloud, then read the right side aloud. If BOTH sides could take a period and stand as complete sentences, a semicolon fits—either alone for tight balance or paired with a conjunctive adverb plus a comma ('; consequently,' or '; nevertheless,'). If either side starts with a subordinator like 'because', 'although', or 'while' and cannot stand alone, swap the semicolon for a comma. Never leave a bare comma between two independent clauses without 'for, and, nor, but, or, yet, so'. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft mirroring the lesson board while reading aloud; no response is required yet. Say: Before placing a semicolon, run the two-door independence test: cover the semicolon and read the left side aloud, then read the right side aloud. If BOTH sides could take a period and stand as complete sentences, a semicolon fits—either alone for tight balance or paired with a conjunctive adverb plus a comma ('; consequently,' or '; nevertheless,'). If either side starts with a subordinator like 'because', 'although', or 'while' and cannot stand alone, swap the semicolon for a comma. Never leave a bare comma between two independent clauses without 'for, and, nor, but, or, yet, so'.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-transfer", title: "Join complete thoughts without a comma splice: economics case study",
     skillId: S_ccssElaL9102a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -424,10 +381,8 @@ const activities: Activity[] = [
   }, [
     "Edit this comma splice from a student market report: 'Local roasters faced higher shipping tariffs this quarter, nevertheless, neighborhood café demand remained steady.' Which version uses standard semicolon punctuation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Edit this comma splice from a student market report: 'Local roasters faced higher shipping tariffs this quarter, nevertheless, neighborhood café demand remained steady.' Which version uses standard semicolon punctuation? Answer with a single key word, number, tap, or card choice.",
-    "Edit this comma splice from a student market report: 'Local roasters faced higher shipping tariffs this quarter, nevertheless, neighborhood café demand remained steady.' Which version uses standard semicolon punctuation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, edit this comma splice from a student market report: 'Local roasters faced higher shipping tariffs this quarter, nevertheless, neighborhood café demand remained steady.' Which version uses standard semicolon punctuation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2a-show", title: "Join complete thoughts without a comma splice: show what you know",
     skillId: S_ccssElaL9102a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2a","rubric-cards","help-cards"],
@@ -439,10 +394,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence demonstrates accurate semicolon linkage between closely related independent clauses with no comma splice or fragment error? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence demonstrates accurate semicolon linkage between closely related independent clauses with no comma splice or fragment error? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence demonstrates accurate semicolon linkage between closely related independent clauses with no comma splice or fragment error? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft on the desk, which sentence demonstrates accurate semicolon linkage between closely related independent clauses with no comma splice or fragment error? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-instruction", title: "Prepare a reader for a list or quotation: worked example",
     skillId: S_ccssElaL9102b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2b","steps"],
@@ -451,10 +404,8 @@ const activities: Activity[] = [
   }, [
     "A colon acts like a directional signpost telling the reader that what follows—a formal list, an appositive explanation, or a quotation—completes the exact promise made before the mark. The core rule for high-school prose is simple: the words BEFORE the colon must form a complete independent clause. Sentences 1 and 3 obey that rule cleanly because 'High school archivists cataloged three primary artifact types from the basement vault' and 'One 1963 leaflet stated the coalition's objective plainly' can each stand alone. Sentences 2 and 4 break the rule by jamming a colon between a verb ('included') or subordinator ('that') and its direct complement. Follow the worked example step by step; replay or pause any part before continuing.",
     "A colon acts like a directional signpost telling the reader that what follows—a formal list, an appositive explanation, or a quotation—completes the exact promise made before the mark. The core rule for high-school prose is simple: the words BEFORE the colon must form a complete independent clause. Sentences 1 and 3 obey that rule cleanly because 'High school archivists cataloged three primary artifact types from the basement vault' and 'One 1963 leaflet stated the coalition's objective plainly' can each stand alone. Sentences 2 and 4 break the rule by jamming a colon between a verb ('included') or subordinator ('that') and its direct complement. Listen or read along; use a key word, tap, or card when ready.",
-    "A colon acts like a directional signpost telling the reader that what follows—a formal list, an appositive explanation, or a quotation—completes the exact promise made before the mark. The core rule for high-school prose is simple: the words BEFORE the colon must form a complete independent clause. Sentences 1 and 3 obey that rule cleanly because 'High school archivists cataloged three primary artifact types from the basement vault' and 'One 1963 leaflet stated the coalition's objective plainly' can each stand alone. Sentences 2 and 4 break the rule by jamming a colon between a verb ('included') or subordinator ('that') and its direct complement. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft mirroring the lesson board while reading aloud; no response is required yet. Say: A colon acts like a directional signpost telling the reader that what follows—a formal list, an appositive explanation, or a quotation—completes the exact promise made before the mark. The core rule for high-school prose is simple: the words BEFORE the colon must form a complete independent clause. Sentences 1 and 3 obey that rule cleanly because 'High school archivists cataloged three primary artifact types from the basement vault' and 'One 1963 leaflet stated the coalition's objective plainly' can each stand alone. Sentences 2 and 4 break the rule by jamming a colon between a verb ('included') or subordinator ('that') and its direct complement.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-guided", title: "Prepare a reader for a list or quotation: guided practice",
     skillId: S_ccssElaL9102b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2b","steps"],
@@ -464,10 +415,8 @@ const activities: Activity[] = [
   }, [
     "Which revision repairs the misplaced colon in sentence 2 ('Their research goals included: verifying eyewitness dates, interviewing retired printers, and mapping downtown routes')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision repairs the misplaced colon in sentence 2 ('Their research goals included: verifying eyewitness dates, interviewing retired printers, and mapping downtown routes')? Answer with a single key word, number, tap, or card choice.",
-    "Which revision repairs the misplaced colon in sentence 2 ('Their research goals included: verifying eyewitness dates, interviewing retired printers, and mapping downtown routes')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, which revision repairs the misplaced colon in sentence 2 ('Their research goals included: verifying eyewitness dates, interviewing retired printers, and mapping downtown routes')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-independent", title: "Prepare a reader for a list or quotation: independent check",
     skillId: S_ccssElaL9102b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2b"],
@@ -478,10 +427,8 @@ const activities: Activity[] = [
   }, [
     "Look at sentence 4 in the archive essay ('Archivist Elena Ruiz emphasized that: the margins of those leaflets reveal how students debated nonviolent tactics overnight'). Which revision uses a colon accurately to introduce her exact point? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at sentence 4 in the archive essay ('Archivist Elena Ruiz emphasized that: the margins of those leaflets reveal how students debated nonviolent tactics overnight'). Which revision uses a colon accurately to introduce her exact point? Answer with a single key word, number, tap, or card choice.",
-    "Look at sentence 4 in the archive essay ('Archivist Elena Ruiz emphasized that: the margins of those leaflets reveal how students debated nonviolent tactics overnight'). Which revision uses a colon accurately to introduce her exact point? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, look at sentence 4 in the archive essay ('Archivist Elena Ruiz emphasized that: the margins of those leaflets reveal how students debated nonviolent tactics overnight'). Which revision uses a colon accurately to introduce her exact point? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-match", title: "Prepare a reader for a list or quotation: sort and match",
     skillId: S_ccssElaL9102b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2b"],
@@ -497,10 +444,8 @@ const activities: Activity[] = [
   }, [
     "Classify each draft sentence by whether its colon usage follows standard conventions or splits a grammatical unit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each draft sentence by whether its colon usage follows standard conventions or splits a grammatical unit. Tap, slide, or name each matching pair.",
-    "Classify each draft sentence by whether its colon usage follows standard conventions or splits a grammatical unit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, classify each draft sentence by whether its colon usage follows standard conventions or splits a grammatical unit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-check", title: "Prepare a reader for a list or quotation: formative check",
     skillId: S_ccssElaL9102b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2b","rubric-cards"],
@@ -511,10 +456,8 @@ const activities: Activity[] = [
   }, [
     "A writer wants to introduce a full-sentence quotation from a 1964 city council transcript using a colon. Which framing sentence meets the independent-clause requirement? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer wants to introduce a full-sentence quotation from a 1964 city council transcript using a colon. Which framing sentence meets the independent-clause requirement? Answer with a single key word, number, tap, or card choice.",
-    "A writer wants to introduce a full-sentence quotation from a 1964 city council transcript using a colon. Which framing sentence meets the independent-clause requirement? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, a writer wants to introduce a full-sentence quotation from a 1964 city council transcript using a colon. Which framing sentence meets the independent-clause requirement? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-reteach", title: "Prepare a reader for a list or quotation: another way in",
     skillId: S_ccssElaL9102b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2b","steps"],
@@ -523,10 +466,8 @@ const activities: Activity[] = [
   }, [
     "Treat the colon as a gate that only opens after a grammatically complete thought. Cover everything from the colon onward and check whether the words to the left could end with a period. 'The folder held three items' passes, so a colon can announce the list. 'The folder held' or 'The folder included items such as' leaves the reader hanging mid-clause, so delete the colon or add a summary noun ('the following items:') to complete the sentence first. For quotations, use a comma after short dialogue tags like 'wrote,' and reserve the colon for a full-sentence analytical lead-in. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat the colon as a gate that only opens after a grammatically complete thought. Cover everything from the colon onward and check whether the words to the left could end with a period. 'The folder held three items' passes, so a colon can announce the list. 'The folder held' or 'The folder included items such as' leaves the reader hanging mid-clause, so delete the colon or add a summary noun ('the following items:') to complete the sentence first. For quotations, use a comma after short dialogue tags like 'wrote,' and reserve the colon for a full-sentence analytical lead-in. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat the colon as a gate that only opens after a grammatically complete thought. Cover everything from the colon onward and check whether the words to the left could end with a period. 'The folder held three items' passes, so a colon can announce the list. 'The folder held' or 'The folder included items such as' leaves the reader hanging mid-clause, so delete the colon or add a summary noun ('the following items:') to complete the sentence first. For quotations, use a comma after short dialogue tags like 'wrote,' and reserve the colon for a full-sentence analytical lead-in. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft mirroring the lesson board while reading aloud; no response is required yet. Say: Treat the colon as a gate that only opens after a grammatically complete thought. Cover everything from the colon onward and check whether the words to the left could end with a period. 'The folder held three items' passes, so a colon can announce the list. 'The folder held' or 'The folder included items such as' leaves the reader hanging mid-clause, so delete the colon or add a summary noun ('the following items:') to complete the sentence first. For quotations, use a comma after short dialogue tags like 'wrote,' and reserve the colon for a full-sentence analytical lead-in.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-transfer", title: "Prepare a reader for a list or quotation: biology research abstract",
     skillId: S_ccssElaL9102b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -538,10 +479,8 @@ const activities: Activity[] = [
   }, [
     "A student revises an abstract: 'Our watershed survey measured: dissolved nitrates, turbidity, and stream temperature across six stations.' Which version applies colon conventions accurately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student revises an abstract: 'Our watershed survey measured: dissolved nitrates, turbidity, and stream temperature across six stations.' Which version applies colon conventions accurately? Answer with a single key word, number, tap, or card choice.",
-    "A student revises an abstract: 'Our watershed survey measured: dissolved nitrates, turbidity, and stream temperature across six stations.' Which version applies colon conventions accurately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, a student revises an abstract: 'Our watershed survey measured: dissolved nitrates, turbidity, and stream temperature across six stations.' Which version applies colon conventions accurately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2b-show", title: "Prepare a reader for a list or quotation: show what you know",
     skillId: S_ccssElaL9102b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2b","rubric-cards","help-cards"],
@@ -553,10 +492,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence uses a colon accurately to introduce a formal quotation or appositive list without splitting a verb or preposition from its object? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence uses a colon accurately to introduce a formal quotation or appositive list without splitting a verb or preposition from its object? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence uses a colon accurately to introduce a formal quotation or appositive list without splitting a verb or preposition from its object? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful independent-clause colon gate cards, list-and-quotation framing strips, and a civic history essay draft on the desk, which sentence uses a colon accurately to introduce a formal quotation or appositive list without splitting a verb or preposition from its object? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-instruction", title: "Check a draft for spelling traps: worked example",
     skillId: S_ccssElaL9102c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2c","steps"],
@@ -565,10 +502,8 @@ const activities: Activity[] = [
   }, [
     "At the high-school level, spell-checkers catch obvious typos while sailing right past valid English words used in the wrong meaning slot. In the engineering proposal, sentence 1 confuses 'principal' (main or school leader) with 'principle' (a governing rule or scientific law). Sentence 2 uses 'compliment' (flattering praise) where the writer means 'complement' (to complete or enhance as a pair). Sentence 4 confuses 'illicit' (unlawful) with 'elicit' (to draw out a response). Meanwhile, sentence 3 gets two notoriously tricky pairs right: the verb 'affect' (to influence) and the adjective 'discrete' (separate, distinct—unlike 'discreet', meaning tactful or private). Follow the worked example step by step; replay or pause any part before continuing.",
     "At the high-school level, spell-checkers catch obvious typos while sailing right past valid English words used in the wrong meaning slot. In the engineering proposal, sentence 1 confuses 'principal' (main or school leader) with 'principle' (a governing rule or scientific law). Sentence 2 uses 'compliment' (flattering praise) where the writer means 'complement' (to complete or enhance as a pair). Sentence 4 confuses 'illicit' (unlawful) with 'elicit' (to draw out a response). Meanwhile, sentence 3 gets two notoriously tricky pairs right: the verb 'affect' (to influence) and the adjective 'discrete' (separate, distinct—unlike 'discreet', meaning tactful or private). Listen or read along; use a key word, tap, or card when ready.",
-    "At the high-school level, spell-checkers catch obvious typos while sailing right past valid English words used in the wrong meaning slot. In the engineering proposal, sentence 1 confuses 'principal' (main or school leader) with 'principle' (a governing rule or scientific law). Sentence 2 uses 'compliment' (flattering praise) where the writer means 'complement' (to complete or enhance as a pair). Sentence 4 confuses 'illicit' (unlawful) with 'elicit' (to draw out a response). Meanwhile, sentence 3 gets two notoriously tricky pairs right: the verb 'affect' (to influence) and the adjective 'discrete' (separate, distinct—unlike 'discreet', meaning tactful or private). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft mirroring the lesson board while reading aloud; no response is required yet. Say: At the high-school level, spell-checkers catch obvious typos while sailing right past valid English words used in the wrong meaning slot. In the engineering proposal, sentence 1 confuses 'principal' (main or school leader) with 'principle' (a governing rule or scientific law). Sentence 2 uses 'compliment' (flattering praise) where the writer means 'complement' (to complete or enhance as a pair). Sentence 4 confuses 'illicit' (unlawful) with 'elicit' (to draw out a response). Meanwhile, sentence 3 gets two notoriously tricky pairs right: the verb 'affect' (to influence) and the adjective 'discrete' (separate, distinct—unlike 'discreet', meaning tactful or private).",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-guided", title: "Check a draft for spelling traps: guided practice",
     skillId: S_ccssElaL9102c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2c","steps"],
@@ -578,10 +513,8 @@ const activities: Activity[] = [
   }, [
     "In sentences 1 and 2 of the cold-storage proposal, which pair of replacements fixes the meaning-changing spelling errors? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In sentences 1 and 2 of the cold-storage proposal, which pair of replacements fixes the meaning-changing spelling errors? Answer with a single key word, number, tap, or card choice.",
-    "In sentences 1 and 2 of the cold-storage proposal, which pair of replacements fixes the meaning-changing spelling errors? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, in sentences 1 and 2 of the cold-storage proposal, which pair of replacements fixes the meaning-changing spelling errors? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-independent", title: "Check a draft for spelling traps: independent check",
     skillId: S_ccssElaL9102c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2c"],
@@ -592,10 +525,8 @@ const activities: Activity[] = [
   }, [
     "Examine sentences 3 and 4 of the proposal. Which correction resolves the word-choice trap in sentence 4 without altering an accurate spelling in sentence 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Examine sentences 3 and 4 of the proposal. Which correction resolves the word-choice trap in sentence 4 without altering an accurate spelling in sentence 3? Answer with a single key word, number, tap, or card choice.",
-    "Examine sentences 3 and 4 of the proposal. Which correction resolves the word-choice trap in sentence 4 without altering an accurate spelling in sentence 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, examine sentences 3 and 4 of the proposal. Which correction resolves the word-choice trap in sentence 4 without altering an accurate spelling in sentence 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-match", title: "Check a draft for spelling traps: sort and match",
     skillId: S_ccssElaL9102c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2c"],
@@ -611,10 +542,8 @@ const activities: Activity[] = [
   }, [
     "Match each commonly confused academic word to the sentence context where its spelling conveys the intended meaning. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each commonly confused academic word to the sentence context where its spelling conveys the intended meaning. Tap, slide, or name each matching pair.",
-    "Match each commonly confused academic word to the sentence context where its spelling conveys the intended meaning. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, match each commonly confused academic word to the sentence context where its spelling conveys the intended meaning. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-check", title: "Check a draft for spelling traps: formative check",
     skillId: S_ccssElaL9102c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2c","rubric-cards"],
@@ -625,10 +554,8 @@ const activities: Activity[] = [
   }, [
     "A teammate drafts a budget summary: 'Stationary solar mounts resist high winds, and the principle cost lies in lithium-iron batteries rather than aluminum framing.' Which analysis accurately evaluates the underlined-target spellings ('Stationary' and 'principle')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A teammate drafts a budget summary: 'Stationary solar mounts resist high winds, and the principle cost lies in lithium-iron batteries rather than aluminum framing.' Which analysis accurately evaluates the underlined-target spellings ('Stationary' and 'principle')? Answer with a single key word, number, tap, or card choice.",
-    "A teammate drafts a budget summary: 'Stationary solar mounts resist high winds, and the principle cost lies in lithium-iron batteries rather than aluminum framing.' Which analysis accurately evaluates the underlined-target spellings ('Stationary' and 'principle')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, a teammate drafts a budget summary: 'Stationary solar mounts resist high winds, and the principle cost lies in lithium-iron batteries rather than aluminum framing.' Which analysis accurately evaluates the underlined-target spellings ('Stationary' and 'principle')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-reteach", title: "Check a draft for spelling traps: another way in",
     skillId: S_ccssElaL9102c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-2c","steps"],
@@ -637,10 +564,8 @@ const activities: Activity[] = [
   }, [
     "Spell-checking academic prose requires meaning-first mnemonics for high-frequency traps that software ignores. Link 'principle' to 'rule' (both end in -le), 'principal' to 'main' or 'pal' (a person or primary sum), 'complement' to 'complete' (both take 'e'), 'stationary' to 'stand' (not moving) versus 'stationery' to 'letter' (writing paper), and 'elicit' to 'evoke' (both start with 'e', unlike 'illicit'/'illegal'). For non-homophone academic terms ('accommodate', 'occurrence', 'perseverance'), break the word into prefix, root, and suffix so doubled consonants stay visible. Follow the worked example step by step; replay or pause any part before continuing.",
     "Spell-checking academic prose requires meaning-first mnemonics for high-frequency traps that software ignores. Link 'principle' to 'rule' (both end in -le), 'principal' to 'main' or 'pal' (a person or primary sum), 'complement' to 'complete' (both take 'e'), 'stationary' to 'stand' (not moving) versus 'stationery' to 'letter' (writing paper), and 'elicit' to 'evoke' (both start with 'e', unlike 'illicit'/'illegal'). For non-homophone academic terms ('accommodate', 'occurrence', 'perseverance'), break the word into prefix, root, and suffix so doubled consonants stay visible. Listen or read along; use a key word, tap, or card when ready.",
-    "Spell-checking academic prose requires meaning-first mnemonics for high-frequency traps that software ignores. Link 'principle' to 'rule' (both end in -le), 'principal' to 'main' or 'pal' (a person or primary sum), 'complement' to 'complete' (both take 'e'), 'stationary' to 'stand' (not moving) versus 'stationery' to 'letter' (writing paper), and 'elicit' to 'evoke' (both start with 'e', unlike 'illicit'/'illegal'). For non-homophone academic terms ('accommodate', 'occurrence', 'perseverance'), break the word into prefix, root, and suffix so doubled consonants stay visible. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft mirroring the lesson board while reading aloud; no response is required yet. Say: Spell-checking academic prose requires meaning-first mnemonics for high-frequency traps that software ignores. Link 'principle' to 'rule' (both end in -le), 'principal' to 'main' or 'pal' (a person or primary sum), 'complement' to 'complete' (both take 'e'), 'stationary' to 'stand' (not moving) versus 'stationery' to 'letter' (writing paper), and 'elicit' to 'evoke' (both start with 'e', unlike 'illicit'/'illegal'). For non-homophone academic terms ('accommodate', 'occurrence', 'perseverance'), break the word into prefix, root, and suffix so doubled consonants stay visible.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-transfer", title: "Check a draft for spelling traps: psychology lab reflection",
     skillId: S_ccssElaL9102c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -652,10 +577,8 @@ const activities: Activity[] = [
   }, [
     "Spot the spelling trap in this reflection: 'Quiet debriefings kept participant responses discreet, yet the researchers noticed a delayed affect on recall accuracy once lighting dimmed.' Which correction fixes the error? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Spot the spelling trap in this reflection: 'Quiet debriefings kept participant responses discreet, yet the researchers noticed a delayed affect on recall accuracy once lighting dimmed.' Which correction fixes the error? Answer with a single key word, number, tap, or card choice.",
-    "Spot the spelling trap in this reflection: 'Quiet debriefings kept participant responses discreet, yet the researchers noticed a delayed affect on recall accuracy once lighting dimmed.' Which correction fixes the error? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, spot the spelling trap in this reflection: 'Quiet debriefings kept participant responses discreet, yet the researchers noticed a delayed affect on recall accuracy once lighting dimmed.' Which correction fixes the error? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-2c-show", title: "Check a draft for spelling traps: show what you know",
     skillId: S_ccssElaL9102c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-2c","rubric-cards","help-cards"],
@@ -667,10 +590,8 @@ const activities: Activity[] = [
   }, [
     "Which edited sentence from a science-fair abstract avoids every homophone and academic spelling trap? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which edited sentence from a science-fair abstract avoids every homophone and academic spelling trap? Answer with a single key word, number, tap, or card choice.",
-    "Which edited sentence from a science-fair abstract avoids every homophone and academic spelling trap? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful homophone and academic-trap reference matrix (affect/effect, principal/principle, complement/compliment, discrete/discreet), editing markers, and an engineering proposal draft on the desk, which edited sentence from a science-fair abstract avoids every homophone and academic spelling trap? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-instruction", title: "Match language choices to their setting: worked example",
     skillId: S_ccssElaL9103, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3","steps"],
@@ -679,10 +600,8 @@ const activities: Activity[] = [
   }, [
     "Language functions differently across settings: an effective high-school writer shifts syntax, vocabulary, and speaker-audience distance without distorting the core facts. Version A works well for a peer-hosted podcast because conversational second-person ('you'll spot'), contractions, and concrete imagery invite classmates into a familiar scene. Version B misfires because its informal greeting ('Hey everyone'), hyperbolic modifiers ('crazy amounts', 'super wasteful'), and directive slang ('you guys should definitely') clash with the expectations of a district facilities committee evaluating capital spending. Matching register to setting builds credibility while preserving the exact quantitative finding—420 pounds of weekly food waste. Follow the worked example step by step; replay or pause any part before continuing.",
     "Language functions differently across settings: an effective high-school writer shifts syntax, vocabulary, and speaker-audience distance without distorting the core facts. Version A works well for a peer-hosted podcast because conversational second-person ('you'll spot'), contractions, and concrete imagery invite classmates into a familiar scene. Version B misfires because its informal greeting ('Hey everyone'), hyperbolic modifiers ('crazy amounts', 'super wasteful'), and directive slang ('you guys should definitely') clash with the expectations of a district facilities committee evaluating capital spending. Matching register to setting builds credibility while preserving the exact quantitative finding—420 pounds of weekly food waste. Listen or read along; use a key word, tap, or card when ready.",
-    "Language functions differently across settings: an effective high-school writer shifts syntax, vocabulary, and speaker-audience distance without distorting the core facts. Version A works well for a peer-hosted podcast because conversational second-person ('you'll spot'), contractions, and concrete imagery invite classmates into a familiar scene. Version B misfires because its informal greeting ('Hey everyone'), hyperbolic modifiers ('crazy amounts', 'super wasteful'), and directive slang ('you guys should definitely') clash with the expectations of a district facilities committee evaluating capital spending. Matching register to setting builds credibility while preserving the exact quantitative finding—420 pounds of weekly food waste. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts mirroring the lesson board while reading aloud; no response is required yet. Say: Language functions differently across settings: an effective high-school writer shifts syntax, vocabulary, and speaker-audience distance without distorting the core facts. Version A works well for a peer-hosted podcast because conversational second-person ('you'll spot'), contractions, and concrete imagery invite classmates into a familiar scene. Version B misfires because its informal greeting ('Hey everyone'), hyperbolic modifiers ('crazy amounts', 'super wasteful'), and directive slang ('you guys should definitely') clash with the expectations of a district facilities committee evaluating capital spending. Matching register to setting builds credibility while preserving the exact quantitative finding—420 pounds of weekly food waste.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-guided", title: "Match language choices to their setting: guided practice",
     skillId: S_ccssElaL9103, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3","steps"],
@@ -692,10 +611,8 @@ const activities: Activity[] = [
   }, [
     "Which revision transforms Version B into language suited for a formal memo to the District Facilities Committee while retaining the 420-pound finding? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision transforms Version B into language suited for a formal memo to the District Facilities Committee while retaining the 420-pound finding? Answer with a single key word, number, tap, or card choice.",
-    "Which revision transforms Version B into language suited for a formal memo to the District Facilities Committee while retaining the 420-pound finding? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, which revision transforms Version B into language suited for a formal memo to the District Facilities Committee while retaining the 420-pound finding? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-independent", title: "Match language choices to their setting: independent check",
     skillId: S_ccssElaL9103, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3"],
@@ -706,10 +623,8 @@ const activities: Activity[] = [
   }, [
     "Why are contractions and direct address ('you'll spot') effective in Version A even though they would weaken a formal facilities proposal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why are contractions and direct address ('you'll spot') effective in Version A even though they would weaken a formal facilities proposal? Answer with a single key word, number, tap, or card choice.",
-    "Why are contractions and direct address ('you'll spot') effective in Version A even though they would weaken a formal facilities proposal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, why are contractions and direct address ('you'll spot') effective in Version A even though they would weaken a formal facilities proposal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-match", title: "Match language choices to their setting: sort and match",
     skillId: S_ccssElaL9103, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3"],
@@ -725,10 +640,8 @@ const activities: Activity[] = [
   }, [
     "Match each phrasing of the same sustainability finding to the real-world communication context it fits best. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each phrasing of the same sustainability finding to the real-world communication context it fits best. Tap, slide, or name each matching pair.",
-    "Match each phrasing of the same sustainability finding to the real-world communication context it fits best. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, match each phrasing of the same sustainability finding to the real-world communication context it fits best. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-check", title: "Match language choices to their setting: formative check",
     skillId: S_ccssElaL9103, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3","rubric-cards"],
@@ -739,10 +652,8 @@ const activities: Activity[] = [
   }, [
     "A ninth-grader adapts the formal committee memo into a one-sentence announcement for morning homeroom slides. Which revision adjusts tone and syntax effectively for that audience without losing accuracy? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ninth-grader adapts the formal committee memo into a one-sentence announcement for morning homeroom slides. Which revision adjusts tone and syntax effectively for that audience without losing accuracy? Answer with a single key word, number, tap, or card choice.",
-    "A ninth-grader adapts the formal committee memo into a one-sentence announcement for morning homeroom slides. Which revision adjusts tone and syntax effectively for that audience without losing accuracy? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, a ninth-grader adapts the formal committee memo into a one-sentence announcement for morning homeroom slides. Which revision adjusts tone and syntax effectively for that audience without losing accuracy? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-reteach", title: "Match language choices to their setting: another way in",
     skillId: S_ccssElaL9103, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3","steps"],
@@ -751,10 +662,8 @@ const activities: Activity[] = [
   }, [
     "Before revising for context, diagnose three levers of register: distance (first/second person versus institutional third person), diction (everyday idioms versus precise domain terms), and sentence rhythm (short spoken beats versus compact analytical clauses). Never assume 'formal' means bloated or stiff—jargon like 'pursuant to' confuses peers just as slang like 'super wasteful' undermines a grant board. Ask two questions: who holds decision power here, and what tone lets them act on my information with minimal friction? Follow the worked example step by step; replay or pause any part before continuing.",
     "Before revising for context, diagnose three levers of register: distance (first/second person versus institutional third person), diction (everyday idioms versus precise domain terms), and sentence rhythm (short spoken beats versus compact analytical clauses). Never assume 'formal' means bloated or stiff—jargon like 'pursuant to' confuses peers just as slang like 'super wasteful' undermines a grant board. Ask two questions: who holds decision power here, and what tone lets them act on my information with minimal friction? Listen or read along; use a key word, tap, or card when ready.",
-    "Before revising for context, diagnose three levers of register: distance (first/second person versus institutional third person), diction (everyday idioms versus precise domain terms), and sentence rhythm (short spoken beats versus compact analytical clauses). Never assume 'formal' means bloated or stiff—jargon like 'pursuant to' confuses peers just as slang like 'super wasteful' undermines a grant board. Ask two questions: who holds decision power here, and what tone lets them act on my information with minimal friction? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts mirroring the lesson board while reading aloud; no response is required yet. Say: Before revising for context, diagnose three levers of register: distance (first/second person versus institutional third person), diction (everyday idioms versus precise domain terms), and sentence rhythm (short spoken beats versus compact analytical clauses). Never assume 'formal' means bloated or stiff—jargon like 'pursuant to' confuses peers just as slang like 'super wasteful' undermines a grant board. Ask two questions: who holds decision power here, and what tone lets them act on my information with minimal friction?",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-transfer", title: "Match language choices to their setting: local clinic volunteer email",
     skillId: S_ccssElaL9103, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -766,10 +675,8 @@ const activities: Activity[] = [
   }, [
     "A student emailing a clinic volunteer coordinator drafted: 'Yo Ms. Alvarez, I wanna shadow the physical therapists on Tuesdays if you have space, lmk asap!' Which revision calibrates the language cleanly for a professional workplace email? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student emailing a clinic volunteer coordinator drafted: 'Yo Ms. Alvarez, I wanna shadow the physical therapists on Tuesdays if you have space, lmk asap!' Which revision calibrates the language cleanly for a professional workplace email? Answer with a single key word, number, tap, or card choice.",
-    "A student emailing a clinic volunteer coordinator drafted: 'Yo Ms. Alvarez, I wanna shadow the physical therapists on Tuesdays if you have space, lmk asap!' Which revision calibrates the language cleanly for a professional workplace email? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, a student emailing a clinic volunteer coordinator drafted: 'Yo Ms. Alvarez, I wanna shadow the physical therapists on Tuesdays if you have space, lmk asap!' Which revision calibrates the language cleanly for a professional workplace email? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3-show", title: "Match language choices to their setting: show what you know",
     skillId: S_ccssElaL9103, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3","rubric-cards","help-cards"],
@@ -781,10 +688,8 @@ const activities: Activity[] = [
   }, [
     "Which pairing demonstrates deliberate, effective style adaptation of the same core message across two distinct settings? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pairing demonstrates deliberate, effective style adaptation of the same core message across two distinct settings? Answer with a single key word, number, tap, or card choice.",
-    "Which pairing demonstrates deliberate, effective style adaptation of the same core message across two distinct settings? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-register sliding scale (colloquial / journalistic / formal-analytical), diction-swap cards, and paired cafeteria-composting drafts on the desk, which pairing demonstrates deliberate, effective style adaptation of the same core message across two distinct settings? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-instruction", title: "Apply a supplied publication style: worked example",
     skillId: S_ccssElaL9103a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3a","steps"],
@@ -793,10 +698,8 @@ const activities: Activity[] = [
   }, [
     "Academic and professional outlets publish style manuals—such as MLA for literature, APA for psychology and social sciences, and Chicago/Turabian for history—so readers can trace sources and verify genre distinctions instantaneously. Conforming to a supplied manual means following its exact rules rather than blending habits from different classes. In the MLA literature draft above, sentence 1 borrows an APA year-and-page citation and forgets quotation marks around the essay title 'Designing Civic Plazas'. Sentence 2 reverses title formatting by placing a full-length book in quotation marks instead of italics and omits the author's surname—or repeats 'p.'—inside an MLA parenthetical citation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Academic and professional outlets publish style manuals—such as MLA for literature, APA for psychology and social sciences, and Chicago/Turabian for history—so readers can trace sources and verify genre distinctions instantaneously. Conforming to a supplied manual means following its exact rules rather than blending habits from different classes. In the MLA literature draft above, sentence 1 borrows an APA year-and-page citation and forgets quotation marks around the essay title 'Designing Civic Plazas'. Sentence 2 reverses title formatting by placing a full-length book in quotation marks instead of italics and omits the author's surname—or repeats 'p.'—inside an MLA parenthetical citation. Listen or read along; use a key word, tap, or card when ready.",
-    "Academic and professional outlets publish style manuals—such as MLA for literature, APA for psychology and social sciences, and Chicago/Turabian for history—so readers can trace sources and verify genre distinctions instantaneously. Conforming to a supplied manual means following its exact rules rather than blending habits from different classes. In the MLA literature draft above, sentence 1 borrows an APA year-and-page citation and forgets quotation marks around the essay title 'Designing Civic Plazas'. Sentence 2 reverses title formatting by placing a full-length book in quotation marks instead of italics and omits the author's surname—or repeats 'p.'—inside an MLA parenthetical citation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft mirroring the lesson board while reading aloud; no response is required yet. Say: Academic and professional outlets publish style manuals—such as MLA for literature, APA for psychology and social sciences, and Chicago/Turabian for history—so readers can trace sources and verify genre distinctions instantaneously. Conforming to a supplied manual means following its exact rules rather than blending habits from different classes. In the MLA literature draft above, sentence 1 borrows an APA year-and-page citation and forgets quotation marks around the essay title 'Designing Civic Plazas'. Sentence 2 reverses title formatting by placing a full-length book in quotation marks instead of italics and omits the author's surname—or repeats 'p.'—inside an MLA parenthetical citation.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-guided", title: "Apply a supplied publication style: guided practice",
     skillId: S_ccssElaL9103a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3a","steps"],
@@ -806,10 +709,8 @@ const activities: Activity[] = [
   }, [
     "Using the supplied MLA guidelines above, which revision brings sentence 1 of the literature paper into full compliance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using the supplied MLA guidelines above, which revision brings sentence 1 of the literature paper into full compliance? Answer with a single key word, number, tap, or card choice.",
-    "Using the supplied MLA guidelines above, which revision brings sentence 1 of the literature paper into full compliance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, using the supplied MLA guidelines above, which revision brings sentence 1 of the literature paper into full compliance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-independent", title: "Apply a supplied publication style: independent check",
     skillId: S_ccssElaL9103a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3a"],
@@ -820,10 +721,8 @@ const activities: Activity[] = [
   }, [
     "Apply the supplied MLA rules to sentence 2 ('Her book, \"Streets That Gather,\" expands this point by comparing plazas in Oaxaca and Portland (p. 112)'). Which edit fixes both style violations? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Apply the supplied MLA rules to sentence 2 ('Her book, \"Streets That Gather,\" expands this point by comparing plazas in Oaxaca and Portland (p. 112)'). Which edit fixes both style violations? Answer with a single key word, number, tap, or card choice.",
-    "Apply the supplied MLA rules to sentence 2 ('Her book, \"Streets That Gather,\" expands this point by comparing plazas in Oaxaca and Portland (p. 112)'). Which edit fixes both style violations? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, apply the supplied MLA rules to sentence 2 ('Her book, \"Streets That Gather,\" expands this point by comparing plazas in Oaxaca and Portland (p. 112)'). Which edit fixes both style violations? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-match", title: "Apply a supplied publication style: sort and match",
     skillId: S_ccssElaL9103a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3a"],
@@ -839,10 +738,8 @@ const activities: Activity[] = [
   }, [
     "Match each formatted citation or title detail to the style manual rule it obeys from the supplied reference sheet. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each formatted citation or title detail to the style manual rule it obeys from the supplied reference sheet. Tap, slide, or name each matching pair.",
-    "Match each formatted citation or title detail to the style manual rule it obeys from the supplied reference sheet. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, match each formatted citation or title detail to the style manual rule it obeys from the supplied reference sheet. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-check", title: "Apply a supplied publication style: formative check",
     skillId: S_ccssElaL9103a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3a","rubric-cards"],
@@ -853,10 +750,8 @@ const activities: Activity[] = [
   }, [
     "A psychology student prepares an APA 7th-edition Reference entry for Sonia Delgado's 2023 book *Streets That Gather: Urban Seating in Oaxaca and Portland* published by Civic Press. Which reference entry conforms to the supplied APA formatting and sentence-case rules? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A psychology student prepares an APA 7th-edition Reference entry for Sonia Delgado's 2023 book *Streets That Gather: Urban Seating in Oaxaca and Portland* published by Civic Press. Which reference entry conforms to the supplied APA formatting and sentence-case rules? Answer with a single key word, number, tap, or card choice.",
-    "A psychology student prepares an APA 7th-edition Reference entry for Sonia Delgado's 2023 book *Streets That Gather: Urban Seating in Oaxaca and Portland* published by Civic Press. Which reference entry conforms to the supplied APA formatting and sentence-case rules? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, a psychology student prepares an APA 7th-edition Reference entry for Sonia Delgado's 2023 book *Streets That Gather: Urban Seating in Oaxaca and Portland* published by Civic Press. Which reference entry conforms to the supplied APA formatting and sentence-case rules? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-reteach", title: "Apply a supplied publication style: another way in",
     skillId: S_ccssElaL9103a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-l-9-10-3a","steps"],
@@ -865,10 +760,8 @@ const activities: Activity[] = [
   }, [
     "Never memorize style rules in a blur—consult the supplied manual line by line like a blueprint. Check three high-visibility slots in order: first, container formatting (italicize standalone works like books and journals; quote shorter works inside containers like articles, essays, and poems); second, capitalization rule (Title Case for MLA prose and Works Cited versus sentence case for APA reference titles, preserving proper nouns and the first word after a colon); third, parenthetical citation syntax (no comma or 'p.' in MLA; author, year, and 'p.' for quotes in APA). Follow the worked example step by step; replay or pause any part before continuing.",
     "Never memorize style rules in a blur—consult the supplied manual line by line like a blueprint. Check three high-visibility slots in order: first, container formatting (italicize standalone works like books and journals; quote shorter works inside containers like articles, essays, and poems); second, capitalization rule (Title Case for MLA prose and Works Cited versus sentence case for APA reference titles, preserving proper nouns and the first word after a colon); third, parenthetical citation syntax (no comma or 'p.' in MLA; author, year, and 'p.' for quotes in APA). Listen or read along; use a key word, tap, or card when ready.",
-    "Never memorize style rules in a blur—consult the supplied manual line by line like a blueprint. Check three high-visibility slots in order: first, container formatting (italicize standalone works like books and journals; quote shorter works inside containers like articles, essays, and poems); second, capitalization rule (Title Case for MLA prose and Works Cited versus sentence case for APA reference titles, preserving proper nouns and the first word after a colon); third, parenthetical citation syntax (no comma or 'p.' in MLA; author, year, and 'p.' for quotes in APA). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft mirroring the lesson board while reading aloud; no response is required yet. Say: Never memorize style rules in a blur—consult the supplied manual line by line like a blueprint. Check three high-visibility slots in order: first, container formatting (italicize standalone works like books and journals; quote shorter works inside containers like articles, essays, and poems); second, capitalization rule (Title Case for MLA prose and Works Cited versus sentence case for APA reference titles, preserving proper nouns and the first word after a colon); third, parenthetical citation syntax (no comma or 'p.' in MLA; author, year, and 'p.' for quotes in APA).",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-transfer", title: "Apply a supplied publication style: school journalism style check",
     skillId: S_ccssElaL9103a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -880,10 +773,8 @@ const activities: Activity[] = [
   }, [
     "A school newspaper's supplied AP-style excerpt states: 'Spell out numbers one through nine; use numerals for 10 and above, and abbreviate months longer than five letters when paired with a specific date (Oct. 14).' Which lead obeys that house style? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A school newspaper's supplied AP-style excerpt states: 'Spell out numbers one through nine; use numerals for 10 and above, and abbreviate months longer than five letters when paired with a specific date (Oct. 14).' Which lead obeys that house style? Answer with a single key word, number, tap, or card choice.",
-    "A school newspaper's supplied AP-style excerpt states: 'Spell out numbers one through nine; use numerals for 10 and above, and abbreviate months longer than five letters when paired with a specific date (Oct. 14).' Which lead obeys that house style? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, a school newspaper's supplied AP-style excerpt states: 'Spell out numbers one through nine; use numerals for 10 and above, and abbreviate months longer than five letters when paired with a specific date (Oct. 14).' Which lead obeys that house style? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-l-9-10-3a-show", title: "Apply a supplied publication style: show what you know",
     skillId: S_ccssElaL9103a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-l-9-10-3a","rubric-cards","help-cards"],
@@ -895,10 +786,8 @@ const activities: Activity[] = [
   }, [
     "An environmental sociology essay follows the supplied APA rules. Which sentence formats both the source reference and parenthetical citation according to APA conventions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An environmental sociology essay follows the supplied APA rules. Which sentence formats both the source reference and parenthetical citation according to APA conventions? Answer with a single key word, number, tap, or card choice.",
-    "An environmental sociology essay follows the supplied APA rules. Which sentence formats both the source reference and parenthetical citation according to APA conventions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful supplied MLA 9th-edition and APA 7th-edition mini-guides, citation markup cards, and a student humanities draft on the desk, an environmental sociology essay follows the supplied APA rules. Which sentence formats both the source reference and parenthetical citation according to APA conventions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-instruction", title: "Develop a flexible writing routine: worked example",
     skillId: S_ccssElaW91010, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-10","steps"],
@@ -907,10 +796,8 @@ const activities: Activity[] = [
   }, [
     "Writing routinely across high school requires matching your process to the scope, time frame, and disciplinary demands of each task rather than repeating one rigid habit. An extended three-week research essay needs spaced milestones—inquiry framing, source vetting, an architectural outline, a discovery draft, a cooling-off period, and targeted global revision before line editing. A three-day memo compresses research and drafting so day two stays open for audience-focused tightening, while a single-session literary paragraph benefits from five deliberate minutes of claim-and-quote selection before drafting and a calm final clarity pass. Treating all three tasks as a single late-night sprint strips extended pieces of the reflection they need to mature. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing routinely across high school requires matching your process to the scope, time frame, and disciplinary demands of each task rather than repeating one rigid habit. An extended three-week research essay needs spaced milestones—inquiry framing, source vetting, an architectural outline, a discovery draft, a cooling-off period, and targeted global revision before line editing. A three-day memo compresses research and drafting so day two stays open for audience-focused tightening, while a single-session literary paragraph benefits from five deliberate minutes of claim-and-quote selection before drafting and a calm final clarity pass. Treating all three tasks as a single late-night sprint strips extended pieces of the reflection they need to mature. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing routinely across high school requires matching your process to the scope, time frame, and disciplinary demands of each task rather than repeating one rigid habit. An extended three-week research essay needs spaced milestones—inquiry framing, source vetting, an architectural outline, a discovery draft, a cooling-off period, and targeted global revision before line editing. A three-day memo compresses research and drafting so day two stays open for audience-focused tightening, while a single-session literary paragraph benefits from five deliberate minutes of claim-and-quote selection before drafting and a calm final clarity pass. Treating all three tasks as a single late-night sprint strips extended pieces of the reflection they need to mature. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log mirroring the lesson board while reading aloud; no response is required yet. Say: Writing routinely across high school requires matching your process to the scope, time frame, and disciplinary demands of each task rather than repeating one rigid habit. An extended three-week research essay needs spaced milestones—inquiry framing, source vetting, an architectural outline, a discovery draft, a cooling-off period, and targeted global revision before line editing. A three-day memo compresses research and drafting so day two stays open for audience-focused tightening, while a single-session literary paragraph benefits from five deliberate minutes of claim-and-quote selection before drafting and a calm final clarity pass. Treating all three tasks as a single late-night sprint strips extended pieces of the reflection they need to mature.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-guided", title: "Develop a flexible writing routine: guided practice",
     skillId: S_ccssElaW91010, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-10","steps"],
@@ -920,10 +807,8 @@ const activities: Activity[] = [
   }, [
     "Based on the semester writing schedule, which routine adjustment best serves Assignment 1 (the three-week historical research essay)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Based on the semester writing schedule, which routine adjustment best serves Assignment 1 (the three-week historical research essay)? Answer with a single key word, number, tap, or card choice.",
-    "Based on the semester writing schedule, which routine adjustment best serves Assignment 1 (the three-week historical research essay)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, based on the semester writing schedule, which routine adjustment best serves Assignment 1 (the three-week historical research essay)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-independent", title: "Develop a flexible writing routine: independent check",
     skillId: S_ccssElaW91010, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-10"],
@@ -934,10 +819,8 @@ const activities: Activity[] = [
   }, [
     "For Assignment 3 (a single-period 250-word literary analysis paragraph), which writing workflow uses the shorter session most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "For Assignment 3 (a single-period 250-word literary analysis paragraph), which writing workflow uses the shorter session most effectively? Answer with a single key word, number, tap, or card choice.",
-    "For Assignment 3 (a single-period 250-word literary analysis paragraph), which writing workflow uses the shorter session most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, for Assignment 3 (a single-period 250-word literary analysis paragraph), which writing workflow uses the shorter session most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-match", title: "Develop a flexible writing routine: sort and match",
     skillId: S_ccssElaW91010, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-10"],
@@ -953,10 +836,8 @@ const activities: Activity[] = [
   }, [
     "Pair each stage of a flexible high-school writing routine with the time frame and writing purpose it fits most effectively. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each stage of a flexible high-school writing routine with the time frame and writing purpose it fits most effectively. Tap, slide, or name each matching pair.",
-    "Pair each stage of a flexible high-school writing routine with the time frame and writing purpose it fits most effectively. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, pair each stage of a flexible high-school writing routine with the time frame and writing purpose it fits most effectively. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-check", title: "Develop a flexible writing routine: formative check",
     skillId: S_ccssElaW91010, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-10","rubric-cards"],
@@ -967,10 +848,8 @@ const activities: Activity[] = [
   }, [
     "Why does building a brief pause—even twenty-four hours—between drafting and revising strengthen Assignment 2 (the three-day wetland policy memo)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does building a brief pause—even twenty-four hours—between drafting and revising strengthen Assignment 2 (the three-day wetland policy memo)? Answer with a single key word, number, tap, or card choice.",
-    "Why does building a brief pause—even twenty-four hours—between drafting and revising strengthen Assignment 2 (the three-day wetland policy memo)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, why does building a brief pause—even twenty-four hours—between drafting and revising strengthen Assignment 2 (the three-day wetland policy memo)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-reteach", title: "Develop a flexible writing routine: another way in",
     skillId: S_ccssElaW91010, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-10","steps"],
@@ -979,10 +858,8 @@ const activities: Activity[] = [
   }, [
     "Think of a flexible writing routine as adjusting shutter speed on a camera: different tasks call for different exposures. For extended assignments (weeks), map backward from the submission date so source checks, drafting, peer critique, and two distinct revision rounds never collide on the last evening. For multi-day drafts, protect at least one overnight reset before revising. For single-session responses, anchor yourself with a three-line micro-plan (claim, key evidence, closing point) before writing prose, then reread calmly for coherence rather than treating drafting and editing as a panicked blur. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think of a flexible writing routine as adjusting shutter speed on a camera: different tasks call for different exposures. For extended assignments (weeks), map backward from the submission date so source checks, drafting, peer critique, and two distinct revision rounds never collide on the last evening. For multi-day drafts, protect at least one overnight reset before revising. For single-session responses, anchor yourself with a three-line micro-plan (claim, key evidence, closing point) before writing prose, then reread calmly for coherence rather than treating drafting and editing as a panicked blur. Listen or read along; use a key word, tap, or card when ready.",
-    "Think of a flexible writing routine as adjusting shutter speed on a camera: different tasks call for different exposures. For extended assignments (weeks), map backward from the submission date so source checks, drafting, peer critique, and two distinct revision rounds never collide on the last evening. For multi-day drafts, protect at least one overnight reset before revising. For single-session responses, anchor yourself with a three-line micro-plan (claim, key evidence, closing point) before writing prose, then reread calmly for coherence rather than treating drafting and editing as a panicked blur. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log mirroring the lesson board while reading aloud; no response is required yet. Say: Think of a flexible writing routine as adjusting shutter speed on a camera: different tasks call for different exposures. For extended assignments (weeks), map backward from the submission date so source checks, drafting, peer critique, and two distinct revision rounds never collide on the last evening. For multi-day drafts, protect at least one overnight reset before revising. For single-session responses, anchor yourself with a three-line micro-plan (claim, key evidence, closing point) before writing prose, then reread calmly for coherence rather than treating drafting and editing as a panicked blur.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-transfer", title: "Develop a flexible writing routine: dual-enrollment syllabus planning",
     skillId: S_ccssElaW91010, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -994,10 +871,8 @@ const activities: Activity[] = [
   }, [
     "A tenth-grader enrolled in an introductory psychology seminar has both a weekly 300-word reading response and a month-long literature review on sleep research. How should the student structure their semester routine? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tenth-grader enrolled in an introductory psychology seminar has both a weekly 300-word reading response and a month-long literature review on sleep research. How should the student structure their semester routine? Answer with a single key word, number, tap, or card choice.",
-    "A tenth-grader enrolled in an introductory psychology seminar has both a weekly 300-word reading response and a month-long literature review on sleep research. How should the student structure their semester routine? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, a tenth-grader enrolled in an introductory psychology seminar has both a weekly 300-word reading response and a month-long literature review on sleep research. How should the student structure their semester routine? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-10-show", title: "Develop a flexible writing routine: show what you know",
     skillId: S_ccssElaW91010, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-10","rubric-cards","help-cards"],
@@ -1009,10 +884,8 @@ const activities: Activity[] = [
   }, [
     "Which reflection demonstrates mature control of a flexible writing routine across extended and shorter assignments? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which reflection demonstrates mature control of a flexible writing routine across extended and shorter assignments? Answer with a single key word, number, tap, or card choice.",
-    "Which reflection demonstrates mature control of a flexible writing routine across extended and shorter assignments? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-scale workflow planner (Extended Multi-Week vs. Single-Session), milestone tracker cards, and a Grade 9 semester writing log on the desk, which reflection demonstrates mature control of a flexible writing routine across extended and shorter assignments? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-instruction", title: "Give a reader a map of the disagreement: worked example",
     skillId: S_ccssElaW9101a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1a","steps"],
@@ -1021,10 +894,8 @@ const activities: Activity[] = [
   }, [
     "A high-school argument earns a reader's trust in the opening paragraph by mapping the exact disagreement before laying out proof. Notice how sentences 1 and 2 stall on vague throat-clearing ('many different advanced classes'), whereas sentences 3 and 4 execute W.9-10.1a crisply. Sentence 3 articulates a serious opposing view (administrators valuing standardized AP benchmarks), and sentence 4 introduces a precise, qualified claim ('allocate at least half of its next advanced-academics expansion budget to tuition-free dual-enrollment partnerships') that clearly distinguishes itself from that alternative while previewing three organized pillars: guaranteed credit, career-technical reach, and first-generation completion. Follow the worked example step by step; replay or pause any part before continuing.",
     "A high-school argument earns a reader's trust in the opening paragraph by mapping the exact disagreement before laying out proof. Notice how sentences 1 and 2 stall on vague throat-clearing ('many different advanced classes'), whereas sentences 3 and 4 execute W.9-10.1a crisply. Sentence 3 articulates a serious opposing view (administrators valuing standardized AP benchmarks), and sentence 4 introduces a precise, qualified claim ('allocate at least half of its next advanced-academics expansion budget to tuition-free dual-enrollment partnerships') that clearly distinguishes itself from that alternative while previewing three organized pillars: guaranteed credit, career-technical reach, and first-generation completion. Listen or read along; use a key word, tap, or card when ready.",
-    "A high-school argument earns a reader's trust in the opening paragraph by mapping the exact disagreement before laying out proof. Notice how sentences 1 and 2 stall on vague throat-clearing ('many different advanced classes'), whereas sentences 3 and 4 execute W.9-10.1a crisply. Sentence 3 articulates a serious opposing view (administrators valuing standardized AP benchmarks), and sentence 4 introduces a precise, qualified claim ('allocate at least half of its next advanced-academics expansion budget to tuition-free dual-enrollment partnerships') that clearly distinguishes itself from that alternative while previewing three organized pillars: guaranteed credit, career-technical reach, and first-generation completion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft mirroring the lesson board while reading aloud; no response is required yet. Say: A high-school argument earns a reader's trust in the opening paragraph by mapping the exact disagreement before laying out proof. Notice how sentences 1 and 2 stall on vague throat-clearing ('many different advanced classes'), whereas sentences 3 and 4 execute W.9-10.1a crisply. Sentence 3 articulates a serious opposing view (administrators valuing standardized AP benchmarks), and sentence 4 introduces a precise, qualified claim ('allocate at least half of its next advanced-academics expansion budget to tuition-free dual-enrollment partnerships') that clearly distinguishes itself from that alternative while previewing three organized pillars: guaranteed credit, career-technical reach, and first-generation completion.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-guided", title: "Give a reader a map of the disagreement: guided practice",
     skillId: S_ccssElaW9101a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1a","steps"],
@@ -1034,10 +905,8 @@ const activities: Activity[] = [
   }, [
     "Why do sentences 3 and 4 provide a stronger argumentative foundation than sentences 1 and 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why do sentences 3 and 4 provide a stronger argumentative foundation than sentences 1 and 2? Answer with a single key word, number, tap, or card choice.",
-    "Why do sentences 3 and 4 provide a stronger argumentative foundation than sentences 1 and 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, why do sentences 3 and 4 provide a stronger argumentative foundation than sentences 1 and 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-independent", title: "Give a reader a map of the disagreement: independent check",
     skillId: S_ccssElaW9101a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1a"],
@@ -1048,10 +917,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a writer wants to organize the body paragraphs directly from the roadmap inside sentence 4. Which sequence creates the clearest relationship among claim, counterclaims, reasons, and evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a writer wants to organize the body paragraphs directly from the roadmap inside sentence 4. Which sequence creates the clearest relationship among claim, counterclaims, reasons, and evidence? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a writer wants to organize the body paragraphs directly from the roadmap inside sentence 4. Which sequence creates the clearest relationship among claim, counterclaims, reasons, and evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, suppose a writer wants to organize the body paragraphs directly from the roadmap inside sentence 4. Which sequence creates the clearest relationship among claim, counterclaims, reasons, and evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-match", title: "Give a reader a map of the disagreement: sort and match",
     skillId: S_ccssElaW9101a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1a"],
@@ -1067,10 +934,8 @@ const activities: Activity[] = [
   }, [
     "Classify each opening sentence from a student argument portfolio by its exact role in mapping a disagreement. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each opening sentence from a student argument portfolio by its exact role in mapping a disagreement. Tap, slide, or name each matching pair.",
-    "Classify each opening sentence from a student argument portfolio by its exact role in mapping a disagreement. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, classify each opening sentence from a student argument portfolio by its exact role in mapping a disagreement. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-check", title: "Give a reader a map of the disagreement: formative check",
     skillId: S_ccssElaW9101a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1a","rubric-cards"],
@@ -1081,10 +946,8 @@ const activities: Activity[] = [
   }, [
     "A classmate submits this thesis for an essay on municipal youth curfews: 'Youth curfews are a controversial topic that has both good and bad points for teenagers and shop owners.' Which revision turns it into a precise claim distinguished from an opposing view? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate submits this thesis for an essay on municipal youth curfews: 'Youth curfews are a controversial topic that has both good and bad points for teenagers and shop owners.' Which revision turns it into a precise claim distinguished from an opposing view? Answer with a single key word, number, tap, or card choice.",
-    "A classmate submits this thesis for an essay on municipal youth curfews: 'Youth curfews are a controversial topic that has both good and bad points for teenagers and shop owners.' Which revision turns it into a precise claim distinguished from an opposing view? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, a classmate submits this thesis for an essay on municipal youth curfews: 'Youth curfews are a controversial topic that has both good and bad points for teenagers and shop owners.' Which revision turns it into a precise claim distinguished from an opposing view? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-reteach", title: "Give a reader a map of the disagreement: another way in",
     skillId: S_ccssElaW9101a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1a","steps"],
@@ -1093,10 +956,8 @@ const activities: Activity[] = [
   }, [
     "Test every argumentative claim against three high-school criteria: precision, contestability, and architecture. First, trim throat-clearing ('There are many views on...') and sharpen the claim so a reader knows WHO should act, WHAT exact choice you defend, and HOW FAR your claim extends (avoiding 'all' or 'never' absolutes). Second, frame the opposing claim fairly—often using a 'While [opposing reasoning]...' clause—so readers immediately see where the two sides diverge. Third, arrange your body sections so every reason, piece of evidence, and counterclaim rebuttal follows the logical path your opening promised. Follow the worked example step by step; replay or pause any part before continuing.",
     "Test every argumentative claim against three high-school criteria: precision, contestability, and architecture. First, trim throat-clearing ('There are many views on...') and sharpen the claim so a reader knows WHO should act, WHAT exact choice you defend, and HOW FAR your claim extends (avoiding 'all' or 'never' absolutes). Second, frame the opposing claim fairly—often using a 'While [opposing reasoning]...' clause—so readers immediately see where the two sides diverge. Third, arrange your body sections so every reason, piece of evidence, and counterclaim rebuttal follows the logical path your opening promised. Listen or read along; use a key word, tap, or card when ready.",
-    "Test every argumentative claim against three high-school criteria: precision, contestability, and architecture. First, trim throat-clearing ('There are many views on...') and sharpen the claim so a reader knows WHO should act, WHAT exact choice you defend, and HOW FAR your claim extends (avoiding 'all' or 'never' absolutes). Second, frame the opposing claim fairly—often using a 'While [opposing reasoning]...' clause—so readers immediately see where the two sides diverge. Third, arrange your body sections so every reason, piece of evidence, and counterclaim rebuttal follows the logical path your opening promised. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft mirroring the lesson board while reading aloud; no response is required yet. Say: Test every argumentative claim against three high-school criteria: precision, contestability, and architecture. First, trim throat-clearing ('There are many views on...') and sharpen the claim so a reader knows WHO should act, WHAT exact choice you defend, and HOW FAR your claim extends (avoiding 'all' or 'never' absolutes). Second, frame the opposing claim fairly—often using a 'While [opposing reasoning]...' clause—so readers immediately see where the two sides diverge. Third, arrange your body sections so every reason, piece of evidence, and counterclaim rebuttal follows the logical path your opening promised.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-transfer", title: "Give a reader a map of the disagreement: school board public testimony",
     skillId: S_ccssElaW9101a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1108,10 +969,8 @@ const activities: Activity[] = [
   }, [
     "A sophomore preparing three-minute testimony on phone-storage pouches wants to map the disagreement upfront. Which opening establishes a precise claim distinct from an opposing claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sophomore preparing three-minute testimony on phone-storage pouches wants to map the disagreement upfront. Which opening establishes a precise claim distinct from an opposing claim? Answer with a single key word, number, tap, or card choice.",
-    "A sophomore preparing three-minute testimony on phone-storage pouches wants to map the disagreement upfront. Which opening establishes a precise claim distinct from an opposing claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, a sophomore preparing three-minute testimony on phone-storage pouches wants to map the disagreement upfront. Which opening establishes a precise claim distinct from an opposing claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1a-show", title: "Give a reader a map of the disagreement: show what you know",
     skillId: S_ccssElaW9101a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1a","rubric-cards","help-cards"],
@@ -1123,10 +982,8 @@ const activities: Activity[] = [
   }, [
     "Which thesis and organizational plan best executes a nuanced Grades 9–10 argumentative opening? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which thesis and organizational plan best executes a nuanced Grades 9–10 argumentative opening? Answer with a single key word, number, tap, or card choice.",
-    "Which thesis and organizational plan best executes a nuanced Grades 9–10 argumentative opening? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-vs-counterclaim T-chart, argument-architecture flow cards, and a high-school curriculum op-ed draft on the desk, which thesis and organizational plan best executes a nuanced Grades 9–10 argumentative opening? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-instruction", title: "Test both sides against evidence: worked example",
     skillId: S_ccssElaW9101b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1b","steps"],
@@ -1135,10 +992,8 @@ const activities: Activity[] = [
   }, [
     "Fair high-school argumentation refuses to knock down weak caricatures—it tests BOTH the claim and the strongest counterclaim against real evidence. In the Main Street draft, sentence 1 supplies concrete commuter data for the claim, while sentence 2 articulates the merchants' genuine concern for brief-errand and mobility-limited shoppers. Sentence 3 models rare intellectual honesty: it cites peer-city evidence showing a 12 percent rise in foot traffic AND openly notes a limitation—a 6 percent first-quarter dip for quick-pickup shops. By acknowledging what the opposing side gets right before proposing cross-street loading bays in sentence 4, the writer wins credibility with skeptical merchants and council members alike. Follow the worked example step by step; replay or pause any part before continuing.",
     "Fair high-school argumentation refuses to knock down weak caricatures—it tests BOTH the claim and the strongest counterclaim against real evidence. In the Main Street draft, sentence 1 supplies concrete commuter data for the claim, while sentence 2 articulates the merchants' genuine concern for brief-errand and mobility-limited shoppers. Sentence 3 models rare intellectual honesty: it cites peer-city evidence showing a 12 percent rise in foot traffic AND openly notes a limitation—a 6 percent first-quarter dip for quick-pickup shops. By acknowledging what the opposing side gets right before proposing cross-street loading bays in sentence 4, the writer wins credibility with skeptical merchants and council members alike. Listen or read along; use a key word, tap, or card when ready.",
-    "Fair high-school argumentation refuses to knock down weak caricatures—it tests BOTH the claim and the strongest counterclaim against real evidence. In the Main Street draft, sentence 1 supplies concrete commuter data for the claim, while sentence 2 articulates the merchants' genuine concern for brief-errand and mobility-limited shoppers. Sentence 3 models rare intellectual honesty: it cites peer-city evidence showing a 12 percent rise in foot traffic AND openly notes a limitation—a 6 percent first-quarter dip for quick-pickup shops. By acknowledging what the opposing side gets right before proposing cross-street loading bays in sentence 4, the writer wins credibility with skeptical merchants and council members alike. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft mirroring the lesson board while reading aloud; no response is required yet. Say: Fair high-school argumentation refuses to knock down weak caricatures—it tests BOTH the claim and the strongest counterclaim against real evidence. In the Main Street draft, sentence 1 supplies concrete commuter data for the claim, while sentence 2 articulates the merchants' genuine concern for brief-errand and mobility-limited shoppers. Sentence 3 models rare intellectual honesty: it cites peer-city evidence showing a 12 percent rise in foot traffic AND openly notes a limitation—a 6 percent first-quarter dip for quick-pickup shops. By acknowledging what the opposing side gets right before proposing cross-street loading bays in sentence 4, the writer wins credibility with skeptical merchants and council members alike.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-guided", title: "Test both sides against evidence: guided practice",
     skillId: S_ccssElaW9101b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1b","steps"],
@@ -1148,10 +1003,8 @@ const activities: Activity[] = [
   }, [
     "How does sentence 3 ('A 2023 retail survey in four peer cities found that block-level foot traffic rose 12 percent... though hardware and dry-cleaning shops initially reported a 6 percent dip...') strengthen the writer's argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How does sentence 3 ('A 2023 retail survey in four peer cities found that block-level foot traffic rose 12 percent... though hardware and dry-cleaning shops initially reported a 6 percent dip...') strengthen the writer's argument? Answer with a single key word, number, tap, or card choice.",
-    "How does sentence 3 ('A 2023 retail survey in four peer cities found that block-level foot traffic rose 12 percent... though hardware and dry-cleaning shops initially reported a 6 percent dip...') strengthen the writer's argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, how does sentence 3 ('A 2023 retail survey in four peer cities found that block-level foot traffic rose 12 percent... though hardware and dry-cleaning shops initially reported a 6 percent dip...') strengthen the writer's argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-independent", title: "Test both sides against evidence: independent check",
     skillId: S_ccssElaW9101b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1b"],
@@ -1162,10 +1015,8 @@ const activities: Activity[] = [
   }, [
     "Imagine the hearing audience consists mostly of downtown business owners and disability-access advocates. Which additional piece of evidence would best anticipate their specific knowledge and concerns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Imagine the hearing audience consists mostly of downtown business owners and disability-access advocates. Which additional piece of evidence would best anticipate their specific knowledge and concerns? Answer with a single key word, number, tap, or card choice.",
-    "Imagine the hearing audience consists mostly of downtown business owners and disability-access advocates. Which additional piece of evidence would best anticipate their specific knowledge and concerns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, imagine the hearing audience consists mostly of downtown business owners and disability-access advocates. Which additional piece of evidence would best anticipate their specific knowledge and concerns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-match", title: "Test both sides against evidence: sort and match",
     skillId: S_ccssElaW9101b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1b"],
@@ -1181,10 +1032,8 @@ const activities: Activity[] = [
   }, [
     "Classify each sentence a writer might add to the Main Street hearing draft by how it treats evidence and opposing perspectives. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each sentence a writer might add to the Main Street hearing draft by how it treats evidence and opposing perspectives. Tap, slide, or name each matching pair.",
-    "Classify each sentence a writer might add to the Main Street hearing draft by how it treats evidence and opposing perspectives. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, classify each sentence a writer might add to the Main Street hearing draft by how it treats evidence and opposing perspectives. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-check", title: "Test both sides against evidence: formative check",
     skillId: S_ccssElaW9101b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1b","rubric-cards"],
@@ -1195,10 +1044,8 @@ const activities: Activity[] = [
   }, [
     "A classmate writes a draft arguing for year-round school calendars and includes this counterclaim: 'Some people say they like summer break because kids want to watch cartoons all day, which is clearly lazy.' Which revision develops the counterclaim fairly with evidence and anticipates parent concerns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate writes a draft arguing for year-round school calendars and includes this counterclaim: 'Some people say they like summer break because kids want to watch cartoons all day, which is clearly lazy.' Which revision develops the counterclaim fairly with evidence and anticipates parent concerns? Answer with a single key word, number, tap, or card choice.",
-    "A classmate writes a draft arguing for year-round school calendars and includes this counterclaim: 'Some people say they like summer break because kids want to watch cartoons all day, which is clearly lazy.' Which revision develops the counterclaim fairly with evidence and anticipates parent concerns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, a classmate writes a draft arguing for year-round school calendars and includes this counterclaim: 'Some people say they like summer break because kids want to watch cartoons all day, which is clearly lazy.' Which revision develops the counterclaim fairly with evidence and anticipates parent concerns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-reteach", title: "Test both sides against evidence: another way in",
     skillId: S_ccssElaW9101b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1b","steps"],
@@ -1207,10 +1054,8 @@ const activities: Activity[] = [
   }, [
     "Before finalizing an argumentative body section, run the 'strongest opponent' test: ask whether a thoughtful person on the opposite side would recognize their own best evidence in your counterclaim paragraph. Supply at least one concrete fact, statistic, or documented concern for the counterclaim—never reduce opponents to silly motives. Then evaluate BOTH sides' boundaries: state what your evidence proves well AND where its scope is limited (for example, short-term transition costs or local exceptions), showing the exact audience whose concerns you anticipated. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before finalizing an argumentative body section, run the 'strongest opponent' test: ask whether a thoughtful person on the opposite side would recognize their own best evidence in your counterclaim paragraph. Supply at least one concrete fact, statistic, or documented concern for the counterclaim—never reduce opponents to silly motives. Then evaluate BOTH sides' boundaries: state what your evidence proves well AND where its scope is limited (for example, short-term transition costs or local exceptions), showing the exact audience whose concerns you anticipated. Listen or read along; use a key word, tap, or card when ready.",
-    "Before finalizing an argumentative body section, run the 'strongest opponent' test: ask whether a thoughtful person on the opposite side would recognize their own best evidence in your counterclaim paragraph. Supply at least one concrete fact, statistic, or documented concern for the counterclaim—never reduce opponents to silly motives. Then evaluate BOTH sides' boundaries: state what your evidence proves well AND where its scope is limited (for example, short-term transition costs or local exceptions), showing the exact audience whose concerns you anticipated. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft mirroring the lesson board while reading aloud; no response is required yet. Say: Before finalizing an argumentative body section, run the 'strongest opponent' test: ask whether a thoughtful person on the opposite side would recognize their own best evidence in your counterclaim paragraph. Supply at least one concrete fact, statistic, or documented concern for the counterclaim—never reduce opponents to silly motives. Then evaluate BOTH sides' boundaries: state what your evidence proves well AND where its scope is limited (for example, short-term transition costs or local exceptions), showing the exact audience whose concerns you anticipated.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-transfer", title: "Test both sides against evidence: state youth legislative brief",
     skillId: S_ccssElaW9101b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1222,10 +1067,8 @@ const activities: Activity[] = [
   }, [
     "Writing to rural and suburban lawmakers about expanding broadband subsidies via municipal fiber networks, a student wants to evaluate both sides fairly. Which passage balances strengths, limitations, and audience concerns? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Writing to rural and suburban lawmakers about expanding broadband subsidies via municipal fiber networks, a student wants to evaluate both sides fairly. Which passage balances strengths, limitations, and audience concerns? Answer with a single key word, number, tap, or card choice.",
-    "Writing to rural and suburban lawmakers about expanding broadband subsidies via municipal fiber networks, a student wants to evaluate both sides fairly. Which passage balances strengths, limitations, and audience concerns? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, writing to rural and suburban lawmakers about expanding broadband subsidies via municipal fiber networks, a student wants to evaluate both sides fairly. Which passage balances strengths, limitations, and audience concerns? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1b-show", title: "Test both sides against evidence: show what you know",
     skillId: S_ccssElaW9101b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1b","rubric-cards","help-cards"],
@@ -1237,10 +1080,8 @@ const activities: Activity[] = [
   }, [
     "Which body paragraph best demonstrates fair development of both claim and counterclaim, weighing strengths and limitations for a knowledgeable audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which body paragraph best demonstrates fair development of both claim and counterclaim, weighing strengths and limitations for a knowledgeable audience? Answer with a single key word, number, tap, or card choice.",
-    "Which body paragraph best demonstrates fair development of both claim and counterclaim, weighing strengths and limitations for a knowledgeable audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful two-sided evidence ledger (Strengths / Limitations), audience-concerns card deck, and a city planning hearing draft on the desk, which body paragraph best demonstrates fair development of both claim and counterclaim, weighing strengths and limitations for a knowledgeable audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-instruction", title: "Make an argument’s connections visible: worked example",
     skillId: S_ccssElaW9101c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1c","steps"],
@@ -1249,10 +1090,8 @@ const activities: Activity[] = [
   }, [
     "Cohesion in a high-school argument is not cosmetic polish—it exposes the logical wiring between claim, reason, evidence, and counterclaim. Generic signposts like 'First', 'Next', and 'Also' tell the reader sequence without explaining *logic*. In the media-literacy draft, sentence 1 pairs contrasting facts with 'yet', sentence 2 supplies empirical evidence (82 percent struggling to spot sponsored ads), and sentence 3 needs a causal clause ('Because that gap affects...') to bind that evidence directly to the policy claim. Sentence 4 needs a concessive subordinator ('Although critics contend...') so the reader immediately recognizes an objection before encountering the rebuttal in the main clause. Follow the worked example step by step; replay or pause any part before continuing.",
     "Cohesion in a high-school argument is not cosmetic polish—it exposes the logical wiring between claim, reason, evidence, and counterclaim. Generic signposts like 'First', 'Next', and 'Also' tell the reader sequence without explaining *logic*. In the media-literacy draft, sentence 1 pairs contrasting facts with 'yet', sentence 2 supplies empirical evidence (82 percent struggling to spot sponsored ads), and sentence 3 needs a causal clause ('Because that gap affects...') to bind that evidence directly to the policy claim. Sentence 4 needs a concessive subordinator ('Although critics contend...') so the reader immediately recognizes an objection before encountering the rebuttal in the main clause. Listen or read along; use a key word, tap, or card when ready.",
-    "Cohesion in a high-school argument is not cosmetic polish—it exposes the logical wiring between claim, reason, evidence, and counterclaim. Generic signposts like 'First', 'Next', and 'Also' tell the reader sequence without explaining *logic*. In the media-literacy draft, sentence 1 pairs contrasting facts with 'yet', sentence 2 supplies empirical evidence (82 percent struggling to spot sponsored ads), and sentence 3 needs a causal clause ('Because that gap affects...') to bind that evidence directly to the policy claim. Sentence 4 needs a concessive subordinator ('Although critics contend...') so the reader immediately recognizes an objection before encountering the rebuttal in the main clause. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft mirroring the lesson board while reading aloud; no response is required yet. Say: Cohesion in a high-school argument is not cosmetic polish—it exposes the logical wiring between claim, reason, evidence, and counterclaim. Generic signposts like 'First', 'Next', and 'Also' tell the reader sequence without explaining *logic*. In the media-literacy draft, sentence 1 pairs contrasting facts with 'yet', sentence 2 supplies empirical evidence (82 percent struggling to spot sponsored ads), and sentence 3 needs a causal clause ('Because that gap affects...') to bind that evidence directly to the policy claim. Sentence 4 needs a concessive subordinator ('Although critics contend...') so the reader immediately recognizes an objection before encountering the rebuttal in the main clause.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-guided", title: "Make an argument’s connections visible: guided practice",
     skillId: S_ccssElaW9101c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1c","steps"],
@@ -1262,10 +1101,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of linking words or clauses fills the blanks in sentences 3 and 4 so the reader can trace the exact logic from evidence to claim and from counterclaim to rebuttal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of linking words or clauses fills the blanks in sentences 3 and 4 so the reader can trace the exact logic from evidence to claim and from counterclaim to rebuttal? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of linking words or clauses fills the blanks in sentences 3 and 4 so the reader can trace the exact logic from evidence to claim and from counterclaim to rebuttal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, which pair of linking words or clauses fills the blanks in sentences 3 and 4 so the reader can trace the exact logic from evidence to claim and from counterclaim to rebuttal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-independent", title: "Make an argument’s connections visible: independent check",
     skillId: S_ccssElaW9101c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1c"],
@@ -1276,10 +1113,8 @@ const activities: Activity[] = [
   }, [
     "A writer wants to bridge the end of this paragraph into the next major section, which evaluates school-district training costs. Which section-opening transition creates true conceptual cohesion instead of mechanical numbering? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer wants to bridge the end of this paragraph into the next major section, which evaluates school-district training costs. Which section-opening transition creates true conceptual cohesion instead of mechanical numbering? Answer with a single key word, number, tap, or card choice.",
-    "A writer wants to bridge the end of this paragraph into the next major section, which evaluates school-district training costs. Which section-opening transition creates true conceptual cohesion instead of mechanical numbering? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, a writer wants to bridge the end of this paragraph into the next major section, which evaluates school-district training costs. Which section-opening transition creates true conceptual cohesion instead of mechanical numbering? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-match", title: "Make an argument’s connections visible: sort and match",
     skillId: S_ccssElaW9101c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1c"],
@@ -1295,10 +1130,8 @@ const activities: Activity[] = [
   }, [
     "Match each linking phrase or clause from an argumentative essay to the logical relationship it makes visible. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each linking phrase or clause from an argumentative essay to the logical relationship it makes visible. Tap, slide, or name each matching pair.",
-    "Match each linking phrase or clause from an argumentative essay to the logical relationship it makes visible. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, match each linking phrase or clause from an argumentative essay to the logical relationship it makes visible. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-check", title: "Make an argument’s connections visible: formative check",
     skillId: S_ccssElaW9101c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1c","rubric-cards"],
@@ -1309,10 +1142,8 @@ const activities: Activity[] = [
   }, [
     "Read these two sentences from a student draft: 'Fact-checking checklists often ask students to judge a site by its domain extension like .org. Anyone can purchase a .org address for under fifteen dollars.' Which combined revision clarifies the exact argumentative relationship between those two facts? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Read these two sentences from a student draft: 'Fact-checking checklists often ask students to judge a site by its domain extension like .org. Anyone can purchase a .org address for under fifteen dollars.' Which combined revision clarifies the exact argumentative relationship between those two facts? Answer with a single key word, number, tap, or card choice.",
-    "Read these two sentences from a student draft: 'Fact-checking checklists often ask students to judge a site by its domain extension like .org. Anyone can purchase a .org address for under fifteen dollars.' Which combined revision clarifies the exact argumentative relationship between those two facts? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, read these two sentences from a student draft: 'Fact-checking checklists often ask students to judge a site by its domain extension like .org. Anyone can purchase a .org address for under fifteen dollars.' Which combined revision clarifies the exact argumentative relationship between those two facts? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-reteach", title: "Make an argument’s connections visible: another way in",
     skillId: S_ccssElaW9101c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1c","steps"],
@@ -1321,10 +1152,8 @@ const activities: Activity[] = [
   }, [
     "Audit cohesion by writing the logical job of every paragraph and sentence in the margin: CLAIM, REASON, EVIDENCE, WARRANT, COUNTERCLAIM, or REBUTTAL. Whenever two adjacent labels shift—say, from EVIDENCE to CLAIM, or from COUNTERCLAIM to REBUTTAL—inspect the seam between them. Replace vague additive words ('Also', 'And', 'Another thing') with precision connectors: causal clauses ('Because this trend persists...', 'Consequently...') to link proof to claims, and concessive structures ('While proponents rightly observe...', 'Yet that objection overlooks...') to pivot cleanly across opposing perspectives. Follow the worked example step by step; replay or pause any part before continuing.",
     "Audit cohesion by writing the logical job of every paragraph and sentence in the margin: CLAIM, REASON, EVIDENCE, WARRANT, COUNTERCLAIM, or REBUTTAL. Whenever two adjacent labels shift—say, from EVIDENCE to CLAIM, or from COUNTERCLAIM to REBUTTAL—inspect the seam between them. Replace vague additive words ('Also', 'And', 'Another thing') with precision connectors: causal clauses ('Because this trend persists...', 'Consequently...') to link proof to claims, and concessive structures ('While proponents rightly observe...', 'Yet that objection overlooks...') to pivot cleanly across opposing perspectives. Listen or read along; use a key word, tap, or card when ready.",
-    "Audit cohesion by writing the logical job of every paragraph and sentence in the margin: CLAIM, REASON, EVIDENCE, WARRANT, COUNTERCLAIM, or REBUTTAL. Whenever two adjacent labels shift—say, from EVIDENCE to CLAIM, or from COUNTERCLAIM to REBUTTAL—inspect the seam between them. Replace vague additive words ('Also', 'And', 'Another thing') with precision connectors: causal clauses ('Because this trend persists...', 'Consequently...') to link proof to claims, and concessive structures ('While proponents rightly observe...', 'Yet that objection overlooks...') to pivot cleanly across opposing perspectives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft mirroring the lesson board while reading aloud; no response is required yet. Say: Audit cohesion by writing the logical job of every paragraph and sentence in the margin: CLAIM, REASON, EVIDENCE, WARRANT, COUNTERCLAIM, or REBUTTAL. Whenever two adjacent labels shift—say, from EVIDENCE to CLAIM, or from COUNTERCLAIM to REBUTTAL—inspect the seam between them. Replace vague additive words ('Also', 'And', 'Another thing') with precision connectors: causal clauses ('Because this trend persists...', 'Consequently...') to link proof to claims, and concessive structures ('While proponents rightly observe...', 'Yet that objection overlooks...') to pivot cleanly across opposing perspectives.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-transfer", title: "Make an argument’s connections visible: environmental policy op-ed",
     skillId: S_ccssElaW9101c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1336,10 +1165,8 @@ const activities: Activity[] = [
   }, [
     "A student links a watershed pollution statistic to a counterclaim about farm compliance costs: 'Nitrate runoff tripled after autumn storms. Small family farms cannot afford costly sensor grids overnight.' Which linking clause connects both major sections most cohesively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student links a watershed pollution statistic to a counterclaim about farm compliance costs: 'Nitrate runoff tripled after autumn storms. Small family farms cannot afford costly sensor grids overnight.' Which linking clause connects both major sections most cohesively? Answer with a single key word, number, tap, or card choice.",
-    "A student links a watershed pollution statistic to a counterclaim about farm compliance costs: 'Nitrate runoff tripled after autumn storms. Small family farms cannot afford costly sensor grids overnight.' Which linking clause connects both major sections most cohesively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, a student links a watershed pollution statistic to a counterclaim about farm compliance costs: 'Nitrate runoff tripled after autumn storms. Small family farms cannot afford costly sensor grids overnight.' Which linking clause connects both major sections most cohesively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1c-show", title: "Make an argument’s connections visible: show what you know",
     skillId: S_ccssElaW9101c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1c","rubric-cards","help-cards"],
@@ -1351,10 +1178,8 @@ const activities: Activity[] = [
   }, [
     "Which short excerpt most clearly signals the relationships among evidence, claim, counterclaim, and rebuttal using varied cohesive clauses? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short excerpt most clearly signals the relationships among evidence, claim, counterclaim, and rebuttal using varied cohesive clauses? Answer with a single key word, number, tap, or card choice.",
-    "Which short excerpt most clearly signals the relationships among evidence, claim, counterclaim, and rebuttal using varied cohesive clauses? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful logical-connector bridge cards (Concession / Rebuttal / Warrant / Addition), cohesion highlighters, and a media-literacy argument draft on the desk, which short excerpt most clearly signals the relationships among evidence, claim, counterclaim, and rebuttal using varied cohesive clauses? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-instruction", title: "Keep an argument measured: worked example",
     skillId: S_ccssElaW9101d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1d","steps"],
@@ -1363,10 +1188,8 @@ const activities: Activity[] = [
   }, [
     "Maintaining a formal style and objective tone in high-school policy writing does not mean hiding your position—it means letting verified evidence carry the force of your claim rather than substituting emotional outrage. Compare sentences 1 and 3 with sentence 4 in the attendance-software draft. Sentences 1 and 3 lean on loaded adjectives ('obsessed', 'creepy', 'clueless'), mocking absolutes ('blindly', 'guaranteed to ruin trust forever'), and dismissive appeals ('anyone with common sense') that alienate policy readers. Sentence 4 makes an even sharper critique using restrained, verifiable language ('opaque scoring models', 'rarely disclose error rates', 'no formal appeal channel') aligned with public-policy norms. Follow the worked example step by step; replay or pause any part before continuing.",
     "Maintaining a formal style and objective tone in high-school policy writing does not mean hiding your position—it means letting verified evidence carry the force of your claim rather than substituting emotional outrage. Compare sentences 1 and 3 with sentence 4 in the attendance-software draft. Sentences 1 and 3 lean on loaded adjectives ('obsessed', 'creepy', 'clueless'), mocking absolutes ('blindly', 'guaranteed to ruin trust forever'), and dismissive appeals ('anyone with common sense') that alienate policy readers. Sentence 4 makes an even sharper critique using restrained, verifiable language ('opaque scoring models', 'rarely disclose error rates', 'no formal appeal channel') aligned with public-policy norms. Listen or read along; use a key word, tap, or card when ready.",
-    "Maintaining a formal style and objective tone in high-school policy writing does not mean hiding your position—it means letting verified evidence carry the force of your claim rather than substituting emotional outrage. Compare sentences 1 and 3 with sentence 4 in the attendance-software draft. Sentences 1 and 3 lean on loaded adjectives ('obsessed', 'creepy', 'clueless'), mocking absolutes ('blindly', 'guaranteed to ruin trust forever'), and dismissive appeals ('anyone with common sense') that alienate policy readers. Sentence 4 makes an even sharper critique using restrained, verifiable language ('opaque scoring models', 'rarely disclose error rates', 'no formal appeal channel') aligned with public-policy norms. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft mirroring the lesson board while reading aloud; no response is required yet. Say: Maintaining a formal style and objective tone in high-school policy writing does not mean hiding your position—it means letting verified evidence carry the force of your claim rather than substituting emotional outrage. Compare sentences 1 and 3 with sentence 4 in the attendance-software draft. Sentences 1 and 3 lean on loaded adjectives ('obsessed', 'creepy', 'clueless'), mocking absolutes ('blindly', 'guaranteed to ruin trust forever'), and dismissive appeals ('anyone with common sense') that alienate policy readers. Sentence 4 makes an even sharper critique using restrained, verifiable language ('opaque scoring models', 'rarely disclose error rates', 'no formal appeal channel') aligned with public-policy norms.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-guided", title: "Keep an argument measured: guided practice",
     skillId: S_ccssElaW9101d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1d","steps"],
@@ -1376,10 +1199,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of sentence 1 preserves the writer's skeptical position while establishing a formal style and objective policy tone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of sentence 1 preserves the writer's skeptical position while establishing a formal style and objective policy tone? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of sentence 1 preserves the writer's skeptical position while establishing a formal style and objective policy tone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, which revision of sentence 1 preserves the writer's skeptical position while establishing a formal style and objective policy tone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-independent", title: "Keep an argument measured: independent check",
     skillId: S_ccssElaW9101d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1d"],
@@ -1390,10 +1211,8 @@ const activities: Activity[] = [
   }, [
     "Why does sentence 4 ('Independent civil-rights audits, by contrast, note that opaque scoring models rarely disclose error rates...') persuade a school-board committee more reliably than sentence 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does sentence 4 ('Independent civil-rights audits, by contrast, note that opaque scoring models rarely disclose error rates...') persuade a school-board committee more reliably than sentence 3? Answer with a single key word, number, tap, or card choice.",
-    "Why does sentence 4 ('Independent civil-rights audits, by contrast, note that opaque scoring models rarely disclose error rates...') persuade a school-board committee more reliably than sentence 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, why does sentence 4 ('Independent civil-rights audits, by contrast, note that opaque scoring models rarely disclose error rates...') persuade a school-board committee more reliably than sentence 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-match", title: "Keep an argument measured: sort and match",
     skillId: S_ccssElaW9101d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1d"],
@@ -1409,10 +1228,8 @@ const activities: Activity[] = [
   }, [
     "Classify each argumentative phrasing from a student policy packet by the tone quality it exemplifies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each argumentative phrasing from a student policy packet by the tone quality it exemplifies. Tap, slide, or name each matching pair.",
-    "Classify each argumentative phrasing from a student policy packet by the tone quality it exemplifies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, classify each argumentative phrasing from a student policy packet by the tone quality it exemplifies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-check", title: "Keep an argument measured: formative check",
     skillId: S_ccssElaW9101d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1d","rubric-cards"],
@@ -1423,10 +1240,8 @@ const activities: Activity[] = [
   }, [
     "A writer revises sentence 3 ('Obviously, anyone with common sense can see that letting clueless code judge real teenagers is totally irresponsible...'). Which version removes loaded wording while keeping the core concern sharp? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer revises sentence 3 ('Obviously, anyone with common sense can see that letting clueless code judge real teenagers is totally irresponsible...'). Which version removes loaded wording while keeping the core concern sharp? Answer with a single key word, number, tap, or card choice.",
-    "A writer revises sentence 3 ('Obviously, anyone with common sense can see that letting clueless code judge real teenagers is totally irresponsible...'). Which version removes loaded wording while keeping the core concern sharp? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, a writer revises sentence 3 ('Obviously, anyone with common sense can see that letting clueless code judge real teenagers is totally irresponsible...'). Which version removes loaded wording while keeping the core concern sharp? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-reteach", title: "Keep an argument measured: another way in",
     skillId: S_ccssElaW9101d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1d","steps"],
@@ -1435,10 +1250,8 @@ const activities: Activity[] = [
   }, [
     "When toning down an impassioned first draft, perform a 'loaded-word audit' before submitting. Circle three categories of tone breakers: insulting labels ('clueless', 'lazy', 'greedy'), conversation fillers ('obviously', 'literally', 'you guys'), and absolute exaggerations ('always', 'never', 'ruin forever'). Replace each circled phrase with the concrete evidence or mechanism behind your objection: instead of calling a software contract 'creepy and irresponsible', specify that it 'collects geolocation logs without parental opt-out or published accuracy audits'. Calm precision hits harder than volume. Follow the worked example step by step; replay or pause any part before continuing.",
     "When toning down an impassioned first draft, perform a 'loaded-word audit' before submitting. Circle three categories of tone breakers: insulting labels ('clueless', 'lazy', 'greedy'), conversation fillers ('obviously', 'literally', 'you guys'), and absolute exaggerations ('always', 'never', 'ruin forever'). Replace each circled phrase with the concrete evidence or mechanism behind your objection: instead of calling a software contract 'creepy and irresponsible', specify that it 'collects geolocation logs without parental opt-out or published accuracy audits'. Calm precision hits harder than volume. Listen or read along; use a key word, tap, or card when ready.",
-    "When toning down an impassioned first draft, perform a 'loaded-word audit' before submitting. Circle three categories of tone breakers: insulting labels ('clueless', 'lazy', 'greedy'), conversation fillers ('obviously', 'literally', 'you guys'), and absolute exaggerations ('always', 'never', 'ruin forever'). Replace each circled phrase with the concrete evidence or mechanism behind your objection: instead of calling a software contract 'creepy and irresponsible', specify that it 'collects geolocation logs without parental opt-out or published accuracy audits'. Calm precision hits harder than volume. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft mirroring the lesson board while reading aloud; no response is required yet. Say: When toning down an impassioned first draft, perform a 'loaded-word audit' before submitting. Circle three categories of tone breakers: insulting labels ('clueless', 'lazy', 'greedy'), conversation fillers ('obviously', 'literally', 'you guys'), and absolute exaggerations ('always', 'never', 'ruin forever'). Replace each circled phrase with the concrete evidence or mechanism behind your objection: instead of calling a software contract 'creepy and irresponsible', specify that it 'collects geolocation logs without parental opt-out or published accuracy audits'. Calm precision hits harder than volume.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-transfer", title: "Keep an argument measured: state health-committee testimony",
     skillId: S_ccssElaW9101d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1450,10 +1263,8 @@ const activities: Activity[] = [
   }, [
     "A student testifying on energy-drink marketing near high schools drafted: 'Greedy beverage corporations shamelessly hook exhausted teens on toxic caffeine bombs just to pad profits.' Which revision maintains formal style and objective tone for legislative testimony? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student testifying on energy-drink marketing near high schools drafted: 'Greedy beverage corporations shamelessly hook exhausted teens on toxic caffeine bombs just to pad profits.' Which revision maintains formal style and objective tone for legislative testimony? Answer with a single key word, number, tap, or card choice.",
-    "A student testifying on energy-drink marketing near high schools drafted: 'Greedy beverage corporations shamelessly hook exhausted teens on toxic caffeine bombs just to pad profits.' Which revision maintains formal style and objective tone for legislative testimony? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, a student testifying on energy-drink marketing near high schools drafted: 'Greedy beverage corporations shamelessly hook exhausted teens on toxic caffeine bombs just to pad profits.' Which revision maintains formal style and objective tone for legislative testimony? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1d-show", title: "Keep an argument measured: show what you know",
     skillId: S_ccssElaW9101d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1d","rubric-cards","help-cards"],
@@ -1465,10 +1276,8 @@ const activities: Activity[] = [
   }, [
     "Which concluding policy recommendation demonstrates disciplined formal style and objective tone without sacrificing argumentative clarity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which concluding policy recommendation demonstrates disciplined formal style and objective tone without sacrificing argumentative clarity? Answer with a single key word, number, tap, or card choice.",
-    "Which concluding policy recommendation demonstrates disciplined formal style and objective tone without sacrificing argumentative clarity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful tone-calibration strips (Loaded vs. Measured), discipline-norm checklist, and an attendance-software policy draft on the desk, which concluding policy recommendation demonstrates disciplined formal style and objective tone without sacrificing argumentative clarity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-instruction", title: "End an argument with a warranted judgment: worked example",
     skillId: S_ccssElaW9101e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1e","steps"],
@@ -1477,10 +1286,8 @@ const activities: Activity[] = [
   }, [
     "An argumentative conclusion earns authority when it states only what the preceding evidence actually warrants—nothing narrower than a wooden copy-paste of the thesis, and nothing wilder than the body proved. The draft conclusion above breaks three rules of W.9-10.1e at once: it begins with a mechanical filler ('In conclusion') repeating the thesis flatly, inflates its modest documented sleep and attendance gains into sweeping unproved miracles ('eliminate teen depression nationwide', 'double college acceptance rates'), and bolts on a brand-new unargued policy ('four-day school weeks'). A warranted closing synthesizes the verified sleep and attendance trade-offs and shows why the mitigated bus plan makes 8:30 a.m. the soundest choice. Follow the worked example step by step; replay or pause any part before continuing.",
     "An argumentative conclusion earns authority when it states only what the preceding evidence actually warrants—nothing narrower than a wooden copy-paste of the thesis, and nothing wilder than the body proved. The draft conclusion above breaks three rules of W.9-10.1e at once: it begins with a mechanical filler ('In conclusion') repeating the thesis flatly, inflates its modest documented sleep and attendance gains into sweeping unproved miracles ('eliminate teen depression nationwide', 'double college acceptance rates'), and bolts on a brand-new unargued policy ('four-day school weeks'). A warranted closing synthesizes the verified sleep and attendance trade-offs and shows why the mitigated bus plan makes 8:30 a.m. the soundest choice. Listen or read along; use a key word, tap, or card when ready.",
-    "An argumentative conclusion earns authority when it states only what the preceding evidence actually warrants—nothing narrower than a wooden copy-paste of the thesis, and nothing wilder than the body proved. The draft conclusion above breaks three rules of W.9-10.1e at once: it begins with a mechanical filler ('In conclusion') repeating the thesis flatly, inflates its modest documented sleep and attendance gains into sweeping unproved miracles ('eliminate teen depression nationwide', 'double college acceptance rates'), and bolts on a brand-new unargued policy ('four-day school weeks'). A warranted closing synthesizes the verified sleep and attendance trade-offs and shows why the mitigated bus plan makes 8:30 a.m. the soundest choice. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft mirroring the lesson board while reading aloud; no response is required yet. Say: An argumentative conclusion earns authority when it states only what the preceding evidence actually warrants—nothing narrower than a wooden copy-paste of the thesis, and nothing wilder than the body proved. The draft conclusion above breaks three rules of W.9-10.1e at once: it begins with a mechanical filler ('In conclusion') repeating the thesis flatly, inflates its modest documented sleep and attendance gains into sweeping unproved miracles ('eliminate teen depression nationwide', 'double college acceptance rates'), and bolts on a brand-new unargued policy ('four-day school weeks'). A warranted closing synthesizes the verified sleep and attendance trade-offs and shows why the mitigated bus plan makes 8:30 a.m. the soundest choice.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-guided", title: "End an argument with a warranted judgment: guided practice",
     skillId: S_ccssElaW9101e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1e","steps"],
@@ -1490,10 +1297,8 @@ const activities: Activity[] = [
   }, [
     "Which revision replaces the flawed draft conclusion with a warranted closing that follows directly from the body evidence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision replaces the flawed draft conclusion with a warranted closing that follows directly from the body evidence? Answer with a single key word, number, tap, or card choice.",
-    "Which revision replaces the flawed draft conclusion with a warranted closing that follows directly from the body evidence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, which revision replaces the flawed draft conclusion with a warranted closing that follows directly from the body evidence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-independent", title: "End an argument with a warranted judgment: independent check",
     skillId: S_ccssElaW9101e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1e"],
@@ -1504,10 +1309,8 @@ const activities: Activity[] = [
   }, [
     "What specific flaw makes the phrase 'plus, schools should shorten the school week to four days next' harmful at the end of this argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What specific flaw makes the phrase 'plus, schools should shorten the school week to four days next' harmful at the end of this argument? Answer with a single key word, number, tap, or card choice.",
-    "What specific flaw makes the phrase 'plus, schools should shorten the school week to four days next' harmful at the end of this argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, what specific flaw makes the phrase 'plus, schools should shorten the school week to four days next' harmful at the end of this argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-match", title: "End an argument with a warranted judgment: sort and match",
     skillId: S_ccssElaW9101e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1e"],
@@ -1523,10 +1326,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each candidate closing sentence for the 8:30 a.m. start-time argument by matching it to the conclusion quality it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each candidate closing sentence for the 8:30 a.m. start-time argument by matching it to the conclusion quality it demonstrates. Tap, slide, or name each matching pair.",
-    "Evaluate each candidate closing sentence for the 8:30 a.m. start-time argument by matching it to the conclusion quality it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, evaluate each candidate closing sentence for the 8:30 a.m. start-time argument by matching it to the conclusion quality it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-check", title: "End an argument with a warranted judgment: formative check",
     skillId: S_ccssElaW9101e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1e","rubric-cards"],
@@ -1537,10 +1338,8 @@ const activities: Activity[] = [
   }, [
     "A writer arguing for municipal compost pickup has defended two body points—landfill methane reduction and lowered hauling fees—and addressed odor concerns via sealed bins. Which concluding sentence follows from and supports that exact argument? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer arguing for municipal compost pickup has defended two body points—landfill methane reduction and lowered hauling fees—and addressed odor concerns via sealed bins. Which concluding sentence follows from and supports that exact argument? Answer with a single key word, number, tap, or card choice.",
-    "A writer arguing for municipal compost pickup has defended two body points—landfill methane reduction and lowered hauling fees—and addressed odor concerns via sealed bins. Which concluding sentence follows from and supports that exact argument? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, a writer arguing for municipal compost pickup has defended two body points—landfill methane reduction and lowered hauling fees—and addressed odor concerns via sealed bins. Which concluding sentence follows from and supports that exact argument? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-reteach", title: "End an argument with a warranted judgment: another way in",
     skillId: S_ccssElaW9101e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-1e","steps"],
@@ -1549,10 +1348,8 @@ const activities: Activity[] = [
   }, [
     "Check every argumentative conclusion with a three-point warrant filter. First, scan for 'smuggled claims'—any brand-new policy, statistic, or villain that never appeared in the body must be cut or moved earlier. Second, test proportionality: verify that your verb strength matches your proof ('reduces tardiness' and 'aligns with circadian findings' rather than 'eliminates failure forever'). Third, elevate beyond mere repetition by answering 'So what now?': show how weighing your evidence against the addressed counterclaim leads naturally to the decision you ask the audience to adopt. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check every argumentative conclusion with a three-point warrant filter. First, scan for 'smuggled claims'—any brand-new policy, statistic, or villain that never appeared in the body must be cut or moved earlier. Second, test proportionality: verify that your verb strength matches your proof ('reduces tardiness' and 'aligns with circadian findings' rather than 'eliminates failure forever'). Third, elevate beyond mere repetition by answering 'So what now?': show how weighing your evidence against the addressed counterclaim leads naturally to the decision you ask the audience to adopt. Listen or read along; use a key word, tap, or card when ready.",
-    "Check every argumentative conclusion with a three-point warrant filter. First, scan for 'smuggled claims'—any brand-new policy, statistic, or villain that never appeared in the body must be cut or moved earlier. Second, test proportionality: verify that your verb strength matches your proof ('reduces tardiness' and 'aligns with circadian findings' rather than 'eliminates failure forever'). Third, elevate beyond mere repetition by answering 'So what now?': show how weighing your evidence against the addressed counterclaim leads naturally to the decision you ask the audience to adopt. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft mirroring the lesson board while reading aloud; no response is required yet. Say: Check every argumentative conclusion with a three-point warrant filter. First, scan for 'smuggled claims'—any brand-new policy, statistic, or villain that never appeared in the body must be cut or moved earlier. Second, test proportionality: verify that your verb strength matches your proof ('reduces tardiness' and 'aligns with circadian findings' rather than 'eliminates failure forever'). Third, elevate beyond mere repetition by answering 'So what now?': show how weighing your evidence against the addressed counterclaim leads naturally to the decision you ask the audience to adopt.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-transfer", title: "End an argument with a warranted judgment: student council budget report",
     skillId: S_ccssElaW9101e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1564,10 +1361,8 @@ const activities: Activity[] = [
   }, [
     "After arguing across three paragraphs that funding an after-school peer writing center improves essay revision rates and relieves teacher grading load—while noting tutor training hours—which closing statement is best warranted? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After arguing across three paragraphs that funding an after-school peer writing center improves essay revision rates and relieves teacher grading load—while noting tutor training hours—which closing statement is best warranted? Answer with a single key word, number, tap, or card choice.",
-    "After arguing across three paragraphs that funding an after-school peer writing center improves essay revision rates and relieves teacher grading load—while noting tutor training hours—which closing statement is best warranted? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, after arguing across three paragraphs that funding an after-school peer writing center improves essay revision rates and relieves teacher grading load—while noting tutor training hours—which closing statement is best warranted? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-1e-show", title: "End an argument with a warranted judgment: show what you know",
     skillId: S_ccssElaW9101e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-1e","rubric-cards","help-cards"],
@@ -1579,10 +1374,8 @@ const activities: Activity[] = [
   }, [
     "Which closing paragraph for an argument on expanding public-library evening hours models a warranted, evidence-grounded conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which closing paragraph for an argument on expanding public-library evening hours models a warranted, evidence-grounded conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Which closing paragraph for an argument on expanding public-library evening hours models a warranted, evidence-grounded conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful warranted-conclusion diagnostic cards (Scope Check / Synthesis Check / No-New-Claims Check) and a school-start-time argument draft on the desk, which closing paragraph for an argument on expanding public-library evening hours models a warranted, evidence-grounded conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-instruction", title: "Build a navigable explanation: worked example",
     skillId: S_ccssElaW9102a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2a","steps"],
@@ -1591,10 +1384,8 @@ const activities: Activity[] = [
   }, [
     "Complex high-school explanations become navigable when the introduction frames the conceptual relationship upfront and the body organizes details into visible categories, headings, and graphics. The wall-of-text draft above holds strong technical facts, yet it bundles shared purpose, engineering mechanics, response time, storage duration, and siting constraints into one undifferentiated block. Reorganizing it under purposeful headings—first establishing the shared grid-balancing goal, then contrasting Lithium-Ion Batteries and Pumped-Storage Hydropower across matching criteria (response speed, duration, footprint), and pairing a side-by-side comparison table—lets a reader grasp both connections and distinctions at a glance. Follow the worked example step by step; replay or pause any part before continuing.",
     "Complex high-school explanations become navigable when the introduction frames the conceptual relationship upfront and the body organizes details into visible categories, headings, and graphics. The wall-of-text draft above holds strong technical facts, yet it bundles shared purpose, engineering mechanics, response time, storage duration, and siting constraints into one undifferentiated block. Reorganizing it under purposeful headings—first establishing the shared grid-balancing goal, then contrasting Lithium-Ion Batteries and Pumped-Storage Hydropower across matching criteria (response speed, duration, footprint), and pairing a side-by-side comparison table—lets a reader grasp both connections and distinctions at a glance. Listen or read along; use a key word, tap, or card when ready.",
-    "Complex high-school explanations become navigable when the introduction frames the conceptual relationship upfront and the body organizes details into visible categories, headings, and graphics. The wall-of-text draft above holds strong technical facts, yet it bundles shared purpose, engineering mechanics, response time, storage duration, and siting constraints into one undifferentiated block. Reorganizing it under purposeful headings—first establishing the shared grid-balancing goal, then contrasting Lithium-Ion Batteries and Pumped-Storage Hydropower across matching criteria (response speed, duration, footprint), and pairing a side-by-side comparison table—lets a reader grasp both connections and distinctions at a glance. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: Complex high-school explanations become navigable when the introduction frames the conceptual relationship upfront and the body organizes details into visible categories, headings, and graphics. The wall-of-text draft above holds strong technical facts, yet it bundles shared purpose, engineering mechanics, response time, storage duration, and siting constraints into one undifferentiated block. Reorganizing it under purposeful headings—first establishing the shared grid-balancing goal, then contrasting Lithium-Ion Batteries and Pumped-Storage Hydropower across matching criteria (response speed, duration, footprint), and pairing a side-by-side comparison table—lets a reader grasp both connections and distinctions at a glance.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-guided", title: "Build a navigable explanation: guided practice",
     skillId: S_ccssElaW9102a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2a","steps"],
@@ -1604,10 +1395,8 @@ const activities: Activity[] = [
   }, [
     "Which organizational structure best turns the energy-storage wall of text into a navigable explanation highlighting both connections and distinctions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which organizational structure best turns the energy-storage wall of text into a navigable explanation highlighting both connections and distinctions? Answer with a single key word, number, tap, or card choice.",
-    "Which organizational structure best turns the energy-storage wall of text into a navigable explanation highlighting both connections and distinctions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, which organizational structure best turns the energy-storage wall of text into a navigable explanation highlighting both connections and distinctions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-independent", title: "Build a navigable explanation: independent check",
     skillId: S_ccssElaW9102a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2a"],
@@ -1618,10 +1407,8 @@ const activities: Activity[] = [
   }, [
     "Which graphic or formatting aid would genuinely enhance comprehension of this energy-storage explainer rather than decorating the page? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which graphic or formatting aid would genuinely enhance comprehension of this energy-storage explainer rather than decorating the page? Answer with a single key word, number, tap, or card choice.",
-    "Which graphic or formatting aid would genuinely enhance comprehension of this energy-storage explainer rather than decorating the page? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, which graphic or formatting aid would genuinely enhance comprehension of this energy-storage explainer rather than decorating the page? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-match", title: "Build a navigable explanation: sort and match",
     skillId: S_ccssElaW9102a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2a"],
@@ -1637,10 +1424,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural element in a complex technical explainer to the comprehension problem it solves for the reader. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural element in a complex technical explainer to the comprehension problem it solves for the reader. Tap, slide, or name each matching pair.",
-    "Match each structural element in a complex technical explainer to the comprehension problem it solves for the reader. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, match each structural element in a complex technical explainer to the comprehension problem it solves for the reader. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-check", title: "Build a navigable explanation: formative check",
     skillId: S_ccssElaW9102a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2a","rubric-cards"],
@@ -1651,10 +1436,8 @@ const activities: Activity[] = [
   }, [
     "A writer drafts three candidate section headings for a biology explainer comparing mitosis and meiosis. Which set of headings creates the clearest conceptual organization? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer drafts three candidate section headings for a biology explainer comparing mitosis and meiosis. Which set of headings creates the clearest conceptual organization? Answer with a single key word, number, tap, or card choice.",
-    "A writer drafts three candidate section headings for a biology explainer comparing mitosis and meiosis. Which set of headings creates the clearest conceptual organization? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, a writer drafts three candidate section headings for a biology explainer comparing mitosis and meiosis. Which set of headings creates the clearest conceptual organization? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-reteach", title: "Build a navigable explanation: another way in",
     skillId: S_ccssElaW9102a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2a","steps"],
@@ -1663,10 +1446,8 @@ const activities: Activity[] = [
   }, [
     "When an informative draft feels dense, step back and draw its skeleton before rewriting a single sentence. First, check your introduction: does it name the unifying concept AND preview the main categories or distinctions ahead? Second, group related facts under matching criteria so the reader never hunts back and forth across paragraphs to compare Feature A with Feature B. Third, choose formatting purposefully: use informative subheadings that announce concepts (not generic 'Section 1'), reserve bulleted lists for parallel items, and include a table or labeled diagram whenever spatial or quantitative comparisons beat dense prose. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an informative draft feels dense, step back and draw its skeleton before rewriting a single sentence. First, check your introduction: does it name the unifying concept AND preview the main categories or distinctions ahead? Second, group related facts under matching criteria so the reader never hunts back and forth across paragraphs to compare Feature A with Feature B. Third, choose formatting purposefully: use informative subheadings that announce concepts (not generic 'Section 1'), reserve bulleted lists for parallel items, and include a table or labeled diagram whenever spatial or quantitative comparisons beat dense prose. Listen or read along; use a key word, tap, or card when ready.",
-    "When an informative draft feels dense, step back and draw its skeleton before rewriting a single sentence. First, check your introduction: does it name the unifying concept AND preview the main categories or distinctions ahead? Second, group related facts under matching criteria so the reader never hunts back and forth across paragraphs to compare Feature A with Feature B. Third, choose formatting purposefully: use informative subheadings that announce concepts (not generic 'Section 1'), reserve bulleted lists for parallel items, and include a table or labeled diagram whenever spatial or quantitative comparisons beat dense prose. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: When an informative draft feels dense, step back and draw its skeleton before rewriting a single sentence. First, check your introduction: does it name the unifying concept AND preview the main categories or distinctions ahead? Second, group related facts under matching criteria so the reader never hunts back and forth across paragraphs to compare Feature A with Feature B. Third, choose formatting purposefully: use informative subheadings that announce concepts (not generic 'Section 1'), reserve bulleted lists for parallel items, and include a table or labeled diagram whenever spatial or quantitative comparisons beat dense prose.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-transfer", title: "Build a navigable explanation: civic budget handbook",
     skillId: S_ccssElaW9102a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1678,10 +1459,8 @@ const activities: Activity[] = [
   }, [
     "A student team writing a municipal voter handbook must explain the differences between general-obligation bonds and revenue bonds for public infrastructure. Which layout plan makes the distinction clearest? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student team writing a municipal voter handbook must explain the differences between general-obligation bonds and revenue bonds for public infrastructure. Which layout plan makes the distinction clearest? Answer with a single key word, number, tap, or card choice.",
-    "A student team writing a municipal voter handbook must explain the differences between general-obligation bonds and revenue bonds for public infrastructure. Which layout plan makes the distinction clearest? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, a student team writing a municipal voter handbook must explain the differences between general-obligation bonds and revenue bonds for public infrastructure. Which layout plan makes the distinction clearest? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2a-show", title: "Build a navigable explanation: show what you know",
     skillId: S_ccssElaW9102a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2a","rubric-cards","help-cards"],
@@ -1693,10 +1472,8 @@ const activities: Activity[] = [
   }, [
     "Which explanatory outline and multimedia pairing best organizes a complex Grades 9–10 topic so connections and distinctions stand out clearly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which explanatory outline and multimedia pairing best organizes a complex Grades 9–10 topic so connections and distinctions stand out clearly? Answer with a single key word, number, tap, or card choice.",
-    "Which explanatory outline and multimedia pairing best organizes a complex Grades 9–10 topic so connections and distinctions stand out clearly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful comparison-matrix template, structural subheading strips, diagram-pairing cards, and an energy-storage explainer draft on the desk, which explanatory outline and multimedia pairing best organizes a complex Grades 9–10 topic so connections and distinctions stand out clearly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-instruction", title: "Choose enough detail for the reader: worked example",
     skillId: S_ccssElaW9102b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2b","steps"],
@@ -1705,10 +1482,8 @@ const activities: Activity[] = [
   }, [
     "Developing an informative topic thoroughly means selecting details that genuinely close your specific audience's knowledge gaps rather than padding with vague filler or irrelevant trivia. Look at why the draft brief leaves neighborhood readers empty-handed: 'tiny bits of plastic' omits a concrete scale definition (particles under 5 millimeters, down to microscopic synthetic fibers shed from laundry and tire wear), 'special steps that work well' hides the actual mechanism (coagulation-flocculation and sand filtration capturing roughly 80–90 percent of larger microplastics), and 'new membranes' never explains what ultrafiltration does or cites a water engineer's exact explanation. Follow the worked example step by step; replay or pause any part before continuing.",
     "Developing an informative topic thoroughly means selecting details that genuinely close your specific audience's knowledge gaps rather than padding with vague filler or irrelevant trivia. Look at why the draft brief leaves neighborhood readers empty-handed: 'tiny bits of plastic' omits a concrete scale definition (particles under 5 millimeters, down to microscopic synthetic fibers shed from laundry and tire wear), 'special steps that work well' hides the actual mechanism (coagulation-flocculation and sand filtration capturing roughly 80–90 percent of larger microplastics), and 'new membranes' never explains what ultrafiltration does or cites a water engineer's exact explanation. Listen or read along; use a key word, tap, or card when ready.",
-    "Developing an informative topic thoroughly means selecting details that genuinely close your specific audience's knowledge gaps rather than padding with vague filler or irrelevant trivia. Look at why the draft brief leaves neighborhood readers empty-handed: 'tiny bits of plastic' omits a concrete scale definition (particles under 5 millimeters, down to microscopic synthetic fibers shed from laundry and tire wear), 'special steps that work well' hides the actual mechanism (coagulation-flocculation and sand filtration capturing roughly 80–90 percent of larger microplastics), and 'new membranes' never explains what ultrafiltration does or cites a water engineer's exact explanation. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief mirroring the lesson board while reading aloud; no response is required yet. Say: Developing an informative topic thoroughly means selecting details that genuinely close your specific audience's knowledge gaps rather than padding with vague filler or irrelevant trivia. Look at why the draft brief leaves neighborhood readers empty-handed: 'tiny bits of plastic' omits a concrete scale definition (particles under 5 millimeters, down to microscopic synthetic fibers shed from laundry and tire wear), 'special steps that work well' hides the actual mechanism (coagulation-flocculation and sand filtration capturing roughly 80–90 percent of larger microplastics), and 'new membranes' never explains what ultrafiltration does or cites a water engineer's exact explanation.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-guided", title: "Choose enough detail for the reader: guided practice",
     skillId: S_ccssElaW9102b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2b","steps"],
@@ -1718,10 +1493,8 @@ const activities: Activity[] = [
   }, [
     "Which expansion best develops the opening line of the draft for neighborhood families using an extended definition and concrete examples? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which expansion best develops the opening line of the draft for neighborhood families using an extended definition and concrete examples? Answer with a single key word, number, tap, or card choice.",
-    "Which expansion best develops the opening line of the draft for neighborhood families using an extended definition and concrete examples? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, which expansion best develops the opening line of the draft for neighborhood families using an extended definition and concrete examples? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-independent", title: "Choose enough detail for the reader: independent check",
     skillId: S_ccssElaW9102b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2b"],
@@ -1732,10 +1505,8 @@ const activities: Activity[] = [
   }, [
     "Which added evidence most effectively fills the knowledge gap left by the vague claim 'Water treatment plants clean water pretty thoroughly using special steps'? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which added evidence most effectively fills the knowledge gap left by the vague claim 'Water treatment plants clean water pretty thoroughly using special steps'? Answer with a single key word, number, tap, or card choice.",
-    "Which added evidence most effectively fills the knowledge gap left by the vague claim 'Water treatment plants clean water pretty thoroughly using special steps'? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, which added evidence most effectively fills the knowledge gap left by the vague claim 'Water treatment plants clean water pretty thoroughly using special steps'? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-match", title: "Choose enough detail for the reader: sort and match",
     skillId: S_ccssElaW9102b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2b"],
@@ -1751,10 +1522,8 @@ const activities: Activity[] = [
   }, [
     "Match each candidate detail for the drinking-water explainer to its development function (or identify it as off-target padding). Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each candidate detail for the drinking-water explainer to its development function (or identify it as off-target padding). Tap, slide, or name each matching pair.",
-    "Match each candidate detail for the drinking-water explainer to its development function (or identify it as off-target padding). Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, match each candidate detail for the drinking-water explainer to its development function (or identify it as off-target padding). Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-check", title: "Choose enough detail for the reader: formative check",
     skillId: S_ccssElaW9102b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2b","rubric-cards"],
@@ -1765,10 +1534,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the same writer adapts this microplastics explainer for a ninth-grade chemistry symposium instead of general neighborhood families. How should the choice of supporting details adjust? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the same writer adapts this microplastics explainer for a ninth-grade chemistry symposium instead of general neighborhood families. How should the choice of supporting details adjust? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the same writer adapts this microplastics explainer for a ninth-grade chemistry symposium instead of general neighborhood families. How should the choice of supporting details adjust? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, suppose the same writer adapts this microplastics explainer for a ninth-grade chemistry symposium instead of general neighborhood families. How should the choice of supporting details adjust? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-reteach", title: "Choose enough detail for the reader: another way in",
     skillId: S_ccssElaW9102b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2b","steps"],
@@ -1777,10 +1544,8 @@ const activities: Activity[] = [
   }, [
     "To move an explanation past thin generalities, run every body paragraph through the 'FOUR-PILLAR DETAIL CHECK': (1) Have I defined unfamiliar terms in language my exact audience grasps? (2) Have I supplied verifiable facts or numbers rather than words like 'lots' or 'most'? (3) Have I illustrated abstract processes with a concrete mechanism or recognizable real-world example? (4) Does every quotation or detail directly illuminate my central explanation rather than drifting into side trivia? Cut filler aggressively and deepen the specifics that answer a reader's natural 'how?' and 'how much?' questions. Follow the worked example step by step; replay or pause any part before continuing.",
     "To move an explanation past thin generalities, run every body paragraph through the 'FOUR-PILLAR DETAIL CHECK': (1) Have I defined unfamiliar terms in language my exact audience grasps? (2) Have I supplied verifiable facts or numbers rather than words like 'lots' or 'most'? (3) Have I illustrated abstract processes with a concrete mechanism or recognizable real-world example? (4) Does every quotation or detail directly illuminate my central explanation rather than drifting into side trivia? Cut filler aggressively and deepen the specifics that answer a reader's natural 'how?' and 'how much?' questions. Listen or read along; use a key word, tap, or card when ready.",
-    "To move an explanation past thin generalities, run every body paragraph through the 'FOUR-PILLAR DETAIL CHECK': (1) Have I defined unfamiliar terms in language my exact audience grasps? (2) Have I supplied verifiable facts or numbers rather than words like 'lots' or 'most'? (3) Have I illustrated abstract processes with a concrete mechanism or recognizable real-world example? (4) Does every quotation or detail directly illuminate my central explanation rather than drifting into side trivia? Cut filler aggressively and deepen the specifics that answer a reader's natural 'how?' and 'how much?' questions. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief mirroring the lesson board while reading aloud; no response is required yet. Say: To move an explanation past thin generalities, run every body paragraph through the 'FOUR-PILLAR DETAIL CHECK': (1) Have I defined unfamiliar terms in language my exact audience grasps? (2) Have I supplied verifiable facts or numbers rather than words like 'lots' or 'most'? (3) Have I illustrated abstract processes with a concrete mechanism or recognizable real-world example? (4) Does every quotation or detail directly illuminate my central explanation rather than drifting into side trivia? Cut filler aggressively and deepen the specifics that answer a reader's natural 'how?' and 'how much?' questions.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-transfer", title: "Choose enough detail for the reader: high school astronomy exhibit",
     skillId: S_ccssElaW9102b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1792,10 +1557,8 @@ const activities: Activity[] = [
   }, [
     "Writing a museum placard for ninth-grade visitors on how the James Webb Space Telescope detects distant galaxies, which detail choice best develops the explanation for that audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Writing a museum placard for ninth-grade visitors on how the James Webb Space Telescope detects distant galaxies, which detail choice best develops the explanation for that audience? Answer with a single key word, number, tap, or card choice.",
-    "Writing a museum placard for ninth-grade visitors on how the James Webb Space Telescope detects distant galaxies, which detail choice best develops the explanation for that audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, writing a museum placard for ninth-grade visitors on how the James Webb Space Telescope detects distant galaxies, which detail choice best develops the explanation for that audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2b-show", title: "Choose enough detail for the reader: show what you know",
     skillId: S_ccssElaW9102b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2b","rubric-cards","help-cards"],
@@ -1807,10 +1570,8 @@ const activities: Activity[] = [
   }, [
     "Which informative paragraph on urban permeable pavement demonstrates well-chosen, sufficient, audience-appropriate development? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which informative paragraph on urban permeable pavement demonstrates well-chosen, sufficient, audience-appropriate development? Answer with a single key word, number, tap, or card choice.",
-    "Which informative paragraph on urban permeable pavement demonstrates well-chosen, sufficient, audience-appropriate development? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful audience-knowledge filter cards, detail-type matrix (Extended Definition / Quantitative Fact / Specialist Quotation / Concrete Example), and a drinking-water brief on the desk, which informative paragraph on urban permeable pavement demonstrates well-chosen, sufficient, audience-appropriate development? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-instruction", title: "Carry an explanation across sections: worked example",
     skillId: S_ccssElaW9102c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2c","steps"],
@@ -1819,10 +1580,8 @@ const activities: Activity[] = [
   }, [
     "In a multi-section high-school explanation, transitions do far heavier lifting than single words like 'Next' or 'Also'—they carry the reader's understanding from one complex mechanism straight into the next. A backward-and-forward bridge names the key concept just established in the previous section and links it causally or conceptually to the new section's focus. For Transition A, referencing the completed 83-lock waterway shows *why* shipping costs collapsed. For Transition B, pointing directly to ten-dollar barge freight explains *how* cheaper transport triggered both Rochester's boom and New England's agricultural pivot. Follow the worked example step by step; replay or pause any part before continuing.",
     "In a multi-section high-school explanation, transitions do far heavier lifting than single words like 'Next' or 'Also'—they carry the reader's understanding from one complex mechanism straight into the next. A backward-and-forward bridge names the key concept just established in the previous section and links it causally or conceptually to the new section's focus. For Transition A, referencing the completed 83-lock waterway shows *why* shipping costs collapsed. For Transition B, pointing directly to ten-dollar barge freight explains *how* cheaper transport triggered both Rochester's boom and New England's agricultural pivot. Listen or read along; use a key word, tap, or card when ready.",
-    "In a multi-section high-school explanation, transitions do far heavier lifting than single words like 'Next' or 'Also'—they carry the reader's understanding from one complex mechanism straight into the next. A backward-and-forward bridge names the key concept just established in the previous section and links it causally or conceptually to the new section's focus. For Transition A, referencing the completed 83-lock waterway shows *why* shipping costs collapsed. For Transition B, pointing directly to ten-dollar barge freight explains *how* cheaper transport triggered both Rochester's boom and New England's agricultural pivot. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: In a multi-section high-school explanation, transitions do far heavier lifting than single words like 'Next' or 'Also'—they carry the reader's understanding from one complex mechanism straight into the next. A backward-and-forward bridge names the key concept just established in the previous section and links it causally or conceptually to the new section's focus. For Transition A, referencing the completed 83-lock waterway shows *why* shipping costs collapsed. For Transition B, pointing directly to ten-dollar barge freight explains *how* cheaper transport triggered both Rochester's boom and New England's agricultural pivot.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-guided", title: "Carry an explanation across sections: guided practice",
     skillId: S_ccssElaW9102c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2c","steps"],
@@ -1832,10 +1591,8 @@ const activities: Activity[] = [
   }, [
     "Which sentence at [TRANSITION A] best links Section 1 (the completed 363-mile lock network) to Section 2 (falling freight costs)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sentence at [TRANSITION A] best links Section 1 (the completed 363-mile lock network) to Section 2 (falling freight costs)? Answer with a single key word, number, tap, or card choice.",
-    "Which sentence at [TRANSITION A] best links Section 1 (the completed 363-mile lock network) to Section 2 (falling freight costs)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, which sentence at [TRANSITION A] best links Section 1 (the completed 363-mile lock network) to Section 2 (falling freight costs)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-independent", title: "Carry an explanation across sections: independent check",
     skillId: S_ccssElaW9102c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2c"],
@@ -1846,10 +1603,8 @@ const activities: Activity[] = [
   }, [
     "Which clause at [TRANSITION B] most clearly clarifies how Section 2's freight-cost plunge reshaped inland cities and regional farming in Section 3? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which clause at [TRANSITION B] most clearly clarifies how Section 2's freight-cost plunge reshaped inland cities and regional farming in Section 3? Answer with a single key word, number, tap, or card choice.",
-    "Which clause at [TRANSITION B] most clearly clarifies how Section 2's freight-cost plunge reshaped inland cities and regional farming in Section 3? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, which clause at [TRANSITION B] most clearly clarifies how Section 2's freight-cost plunge reshaped inland cities and regional farming in Section 3? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-match", title: "Carry an explanation across sections: sort and match",
     skillId: S_ccssElaW9102c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2c"],
@@ -1865,10 +1620,8 @@ const activities: Activity[] = [
   }, [
     "Match each multi-section transition to the exact conceptual relationship it establishes between two sections of an informative essay. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each multi-section transition to the exact conceptual relationship it establishes between two sections of an informative essay. Tap, slide, or name each matching pair.",
-    "Match each multi-section transition to the exact conceptual relationship it establishes between two sections of an informative essay. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, match each multi-section transition to the exact conceptual relationship it establishes between two sections of an informative essay. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-check", title: "Carry an explanation across sections: formative check",
     skillId: S_ccssElaW9102c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2c","rubric-cards"],
@@ -1879,10 +1632,8 @@ const activities: Activity[] = [
   }, [
     "A student wants to transition from Section 3 (economic growth along the canal) into a Section 4 examining displacement of Haudenosaunee (Iroquois) homelands and wetland alteration. Which opening sentence handles that shift with precision and cohesion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants to transition from Section 3 (economic growth along the canal) into a Section 4 examining displacement of Haudenosaunee (Iroquois) homelands and wetland alteration. Which opening sentence handles that shift with precision and cohesion? Answer with a single key word, number, tap, or card choice.",
-    "A student wants to transition from Section 3 (economic growth along the canal) into a Section 4 examining displacement of Haudenosaunee (Iroquois) homelands and wetland alteration. Which opening sentence handles that shift with precision and cohesion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, a student wants to transition from Section 3 (economic growth along the canal) into a Section 4 examining displacement of Haudenosaunee (Iroquois) homelands and wetland alteration. Which opening sentence handles that shift with precision and cohesion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-reteach", title: "Carry an explanation across sections: another way in",
     skillId: S_ccssElaW9102c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2c","steps"],
@@ -1891,10 +1642,8 @@ const activities: Activity[] = [
   }, [
     "When sections feel bolted together like separate index cards, build 'echo bridges' at the first sentence of each new section. Highlight the last big concept from Section 1 in blue and the opening concept of Section 2 in green. Draft one opening sentence that places a short blue echo in an introductory phrase or subordinate clause ('Armed with that ten-fold freight savings...', 'Even as canal cities boomed...') before introducing the green idea in the main clause. Vary your bridge syntax across the essay—alternating causal clauses, concessive pivots, and scale shifts—so your prose flows logically without sounding repetitive. Follow the worked example step by step; replay or pause any part before continuing.",
     "When sections feel bolted together like separate index cards, build 'echo bridges' at the first sentence of each new section. Highlight the last big concept from Section 1 in blue and the opening concept of Section 2 in green. Draft one opening sentence that places a short blue echo in an introductory phrase or subordinate clause ('Armed with that ten-fold freight savings...', 'Even as canal cities boomed...') before introducing the green idea in the main clause. Vary your bridge syntax across the essay—alternating causal clauses, concessive pivots, and scale shifts—so your prose flows logically without sounding repetitive. Listen or read along; use a key word, tap, or card when ready.",
-    "When sections feel bolted together like separate index cards, build 'echo bridges' at the first sentence of each new section. Highlight the last big concept from Section 1 in blue and the opening concept of Section 2 in green. Draft one opening sentence that places a short blue echo in an introductory phrase or subordinate clause ('Armed with that ten-fold freight savings...', 'Even as canal cities boomed...') before introducing the green idea in the main clause. Vary your bridge syntax across the essay—alternating causal clauses, concessive pivots, and scale shifts—so your prose flows logically without sounding repetitive. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: When sections feel bolted together like separate index cards, build 'echo bridges' at the first sentence of each new section. Highlight the last big concept from Section 1 in blue and the opening concept of Section 2 in green. Draft one opening sentence that places a short blue echo in an introductory phrase or subordinate clause ('Armed with that ten-fold freight savings...', 'Even as canal cities boomed...') before introducing the green idea in the main clause. Vary your bridge syntax across the essay—alternating causal clauses, concessive pivots, and scale shifts—so your prose flows logically without sounding repetitive.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-transfer", title: "Carry an explanation across sections: earth-science article",
     skillId: S_ccssElaW9102c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -1906,10 +1655,8 @@ const activities: Activity[] = [
   }, [
     "An informative science article moves from Section 1 (how rising ocean temperatures trigger coral bleaching) to Section 2 (how bleached reefs reduce coastal storm-surge protection). Which transition creates the strongest conceptual link? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An informative science article moves from Section 1 (how rising ocean temperatures trigger coral bleaching) to Section 2 (how bleached reefs reduce coastal storm-surge protection). Which transition creates the strongest conceptual link? Answer with a single key word, number, tap, or card choice.",
-    "An informative science article moves from Section 1 (how rising ocean temperatures trigger coral bleaching) to Section 2 (how bleached reefs reduce coastal storm-surge protection). Which transition creates the strongest conceptual link? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, an informative science article moves from Section 1 (how rising ocean temperatures trigger coral bleaching) to Section 2 (how bleached reefs reduce coastal storm-surge protection). Which transition creates the strongest conceptual link? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2c-show", title: "Carry an explanation across sections: show what you know",
     skillId: S_ccssElaW9102c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2c","rubric-cards","help-cards"],
@@ -1921,10 +1668,8 @@ const activities: Activity[] = [
   }, [
     "Which pair of section transitions best sustains cohesion across a three-part explanation of how lithium-ion recycling works (1. Collection & Discharge → 2. Mechanical Shredding into Black Mass → 3. Hydrometallurgical Metal Recovery)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which pair of section transitions best sustains cohesion across a three-part explanation of how lithium-ion recycling works (1. Collection & Discharge → 2. Mechanical Shredding into Black Mass → 3. Hydrometallurgical Metal Recovery)? Answer with a single key word, number, tap, or card choice.",
-    "Which pair of section transitions best sustains cohesion across a three-part explanation of how lithium-ion recycling works (1. Collection & Discharge → 2. Mechanical Shredding into Black Mass → 3. Hydrometallurgical Metal Recovery)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful backward-forward transition bridge strips, causal-chain mapping cards, and an Erie Canal historical explainer draft on the desk, which pair of section transitions best sustains cohesion across a three-part explanation of how lithium-ion recycling works (1. Collection & Discharge → 2. Mechanical Shredding into Black Mass → 3. Hydrometallurgical Metal Recovery)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-instruction", title: "Name technical ideas precisely: worked example",
     skillId: S_ccssElaW9102d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2d","steps"],
@@ -1933,10 +1678,8 @@ const activities: Activity[] = [
   }, [
     "Managing a complex academic topic requires precise verbs and domain-specific vocabulary—not to sound pompous, but because vague phrases like 'trapped air-warming gas' and 'wet dirt' blur the exact mechanism readers need to understand. Compare sentence 2's loose wording ('salty ocean water floods the muddy flats and keeps oxygen out of the wet dirt') with accurate ecology terms paired with brief context: 'twice-daily tidal inundation saturates the marsh's anaerobic sediment—oxygen-poor mud where decay slows dramatically'. Precise naming compacts wordy approximations into exact concepts while keeping the explanation crystal clear for a high-school audience. Follow the worked example step by step; replay or pause any part before continuing.",
     "Managing a complex academic topic requires precise verbs and domain-specific vocabulary—not to sound pompous, but because vague phrases like 'trapped air-warming gas' and 'wet dirt' blur the exact mechanism readers need to understand. Compare sentence 2's loose wording ('salty ocean water floods the muddy flats and keeps oxygen out of the wet dirt') with accurate ecology terms paired with brief context: 'twice-daily tidal inundation saturates the marsh's anaerobic sediment—oxygen-poor mud where decay slows dramatically'. Precise naming compacts wordy approximations into exact concepts while keeping the explanation crystal clear for a high-school audience. Listen or read along; use a key word, tap, or card when ready.",
-    "Managing a complex academic topic requires precise verbs and domain-specific vocabulary—not to sound pompous, but because vague phrases like 'trapped air-warming gas' and 'wet dirt' blur the exact mechanism readers need to understand. Compare sentence 2's loose wording ('salty ocean water floods the muddy flats and keeps oxygen out of the wet dirt') with accurate ecology terms paired with brief context: 'twice-daily tidal inundation saturates the marsh's anaerobic sediment—oxygen-poor mud where decay slows dramatically'. Precise naming compacts wordy approximations into exact concepts while keeping the explanation crystal clear for a high-school audience. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: Managing a complex academic topic requires precise verbs and domain-specific vocabulary—not to sound pompous, but because vague phrases like 'trapped air-warming gas' and 'wet dirt' blur the exact mechanism readers need to understand. Compare sentence 2's loose wording ('salty ocean water floods the muddy flats and keeps oxygen out of the wet dirt') with accurate ecology terms paired with brief context: 'twice-daily tidal inundation saturates the marsh's anaerobic sediment—oxygen-poor mud where decay slows dramatically'. Precise naming compacts wordy approximations into exact concepts while keeping the explanation crystal clear for a high-school audience.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-guided", title: "Name technical ideas precisely: guided practice",
     skillId: S_ccssElaW9102d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2d","steps"],
@@ -1946,10 +1689,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of sentences 1 and 2 replaces vague expressions with precise domain-specific vocabulary while staying clear to high-school readers? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of sentences 1 and 2 replaces vague expressions with precise domain-specific vocabulary while staying clear to high-school readers? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of sentences 1 and 2 replaces vague expressions with precise domain-specific vocabulary while staying clear to high-school readers? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, which revision of sentences 1 and 2 replaces vague expressions with precise domain-specific vocabulary while staying clear to high-school readers? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-independent", title: "Name technical ideas precisely: independent check",
     skillId: S_ccssElaW9102d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2d"],
@@ -1960,10 +1701,8 @@ const activities: Activity[] = [
   }, [
     "Look at sentence 3 ('Because the soaked dirt has almost no air, dead marsh grass breaks down super slowly instead of rotting right away and letting bad gas escape back up'). Which edit upgrades the phrasing with exact scientific precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Look at sentence 3 ('Because the soaked dirt has almost no air, dead marsh grass breaks down super slowly instead of rotting right away and letting bad gas escape back up'). Which edit upgrades the phrasing with exact scientific precision? Answer with a single key word, number, tap, or card choice.",
-    "Look at sentence 3 ('Because the soaked dirt has almost no air, dead marsh grass breaks down super slowly instead of rotting right away and letting bad gas escape back up'). Which edit upgrades the phrasing with exact scientific precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, look at sentence 3 ('Because the soaked dirt has almost no air, dead marsh grass breaks down super slowly instead of rotting right away and letting bad gas escape back up'). Which edit upgrades the phrasing with exact scientific precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-match", title: "Name technical ideas precisely: sort and match",
     skillId: S_ccssElaW9102d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2d"],
@@ -1979,10 +1718,8 @@ const activities: Activity[] = [
   }, [
     "Pair each loose everyday phrase from a first draft with the exact domain-specific replacement suited to a high-school science or social-studies explanation. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Pair each loose everyday phrase from a first draft with the exact domain-specific replacement suited to a high-school science or social-studies explanation. Tap, slide, or name each matching pair.",
-    "Pair each loose everyday phrase from a first draft with the exact domain-specific replacement suited to a high-school science or social-studies explanation. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, pair each loose everyday phrase from a first draft with the exact domain-specific replacement suited to a high-school science or social-studies explanation. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-check", title: "Name technical ideas precisely: formative check",
     skillId: S_ccssElaW9102d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2d","rubric-cards"],
@@ -1993,10 +1730,8 @@ const activities: Activity[] = [
   }, [
     "A writer adds a closing sentence about marsh loss: 'When bulldozers drain a salt marsh for condos, oxygen rushes into the mud and undoes centuries of storage.' Which verb upgrade makes the scientific process most exact? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer adds a closing sentence about marsh loss: 'When bulldozers drain a salt marsh for condos, oxygen rushes into the mud and undoes centuries of storage.' Which verb upgrade makes the scientific process most exact? Answer with a single key word, number, tap, or card choice.",
-    "A writer adds a closing sentence about marsh loss: 'When bulldozers drain a salt marsh for condos, oxygen rushes into the mud and undoes centuries of storage.' Which verb upgrade makes the scientific process most exact? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, a writer adds a closing sentence about marsh loss: 'When bulldozers drain a salt marsh for condos, oxygen rushes into the mud and undoes centuries of storage.' Which verb upgrade makes the scientific process most exact? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-reteach", title: "Name technical ideas precisely: another way in",
     skillId: S_ccssElaW9102d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2d","steps"],
@@ -2005,10 +1740,8 @@ const activities: Activity[] = [
   }, [
     "Upgrading precision does NOT mean running a thesaurus over every ordinary word—it means swapping fuzzy placeholders ('stuff', 'thing', 'gets bigger', 'bad gas', 'special part') for the exact disciplinary concept AND making sure any unfamiliar technical term earns a brief contextual gloss. Highlight every noun or verb that feels stretched or informal in your draft. Ask: 'What exact term would a biologist, economist, or historian use here?' Then pair that exact term with a crisp appositive or plain verb—like 'anaerobic (oxygen-poor) sediment'—so precision boosts clarity rather than creating a wall of jargon. Follow the worked example step by step; replay or pause any part before continuing.",
     "Upgrading precision does NOT mean running a thesaurus over every ordinary word—it means swapping fuzzy placeholders ('stuff', 'thing', 'gets bigger', 'bad gas', 'special part') for the exact disciplinary concept AND making sure any unfamiliar technical term earns a brief contextual gloss. Highlight every noun or verb that feels stretched or informal in your draft. Ask: 'What exact term would a biologist, economist, or historian use here?' Then pair that exact term with a crisp appositive or plain verb—like 'anaerobic (oxygen-poor) sediment'—so precision boosts clarity rather than creating a wall of jargon. Listen or read along; use a key word, tap, or card when ready.",
-    "Upgrading precision does NOT mean running a thesaurus over every ordinary word—it means swapping fuzzy placeholders ('stuff', 'thing', 'gets bigger', 'bad gas', 'special part') for the exact disciplinary concept AND making sure any unfamiliar technical term earns a brief contextual gloss. Highlight every noun or verb that feels stretched or informal in your draft. Ask: 'What exact term would a biologist, economist, or historian use here?' Then pair that exact term with a crisp appositive or plain verb—like 'anaerobic (oxygen-poor) sediment'—so precision boosts clarity rather than creating a wall of jargon. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: Upgrading precision does NOT mean running a thesaurus over every ordinary word—it means swapping fuzzy placeholders ('stuff', 'thing', 'gets bigger', 'bad gas', 'special part') for the exact disciplinary concept AND making sure any unfamiliar technical term earns a brief contextual gloss. Highlight every noun or verb that feels stretched or informal in your draft. Ask: 'What exact term would a biologist, economist, or historian use here?' Then pair that exact term with a crisp appositive or plain verb—like 'anaerobic (oxygen-poor) sediment'—so precision boosts clarity rather than creating a wall of jargon.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-transfer", title: "Name technical ideas precisely: economics briefing note",
     skillId: S_ccssElaW9102d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2020,10 +1753,8 @@ const activities: Activity[] = [
   }, [
     "Revise this imprecise sentence from a student economics explainer: 'When a city limits how many apartments can be built while lots of new workers move in, rent prices shoot up way higher.' Which edit deploys accurate domain vocabulary cleanly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Revise this imprecise sentence from a student economics explainer: 'When a city limits how many apartments can be built while lots of new workers move in, rent prices shoot up way higher.' Which edit deploys accurate domain vocabulary cleanly? Answer with a single key word, number, tap, or card choice.",
-    "Revise this imprecise sentence from a student economics explainer: 'When a city limits how many apartments can be built while lots of new workers move in, rent prices shoot up way higher.' Which edit deploys accurate domain vocabulary cleanly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, revise this imprecise sentence from a student economics explainer: 'When a city limits how many apartments can be built while lots of new workers move in, rent prices shoot up way higher.' Which edit deploys accurate domain vocabulary cleanly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2d-show", title: "Name technical ideas precisely: show what you know",
     skillId: S_ccssElaW9102d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2d","rubric-cards","help-cards"],
@@ -2035,10 +1766,8 @@ const activities: Activity[] = [
   }, [
     "Which short technical explanation manages topic complexity with precise domain language while remaining accessible to a Grades 9–10 reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short technical explanation manages topic complexity with precise domain language while remaining accessible to a Grades 9–10 reader? Answer with a single key word, number, tap, or card choice.",
-    "Which short technical explanation manages topic complexity with precise domain language while remaining accessible to a Grades 9–10 reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-upgrade strips (Vague Phrase -> Domain Term), context-clue framing cards, and a coastal-ecology explainer draft on the desk, which short technical explanation manages topic complexity with precise domain language while remaining accessible to a Grades 9–10 reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-instruction", title: "Keep explanation distinct from personal reaction: worked example",
     skillId: S_ccssElaW9102e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2e","steps"],
@@ -2047,10 +1776,8 @@ const activities: Activity[] = [
   }, [
     "An informative essay earns trust when its voice remains steady, formal, and objective—letting documented mechanisms speak without personal commentary intruding. Notice how sentences 1 and 3 in the economics draft maintain textbook-clear explanatory authority, whereas sentences 2 and 4 break that voice with exclamation marks, emotional reaction ('super stressful and unfair'), chatty second-person engagement ('Wait until you see'), and unsolicited financial advice ('everyone really ought to open one immediately'). Keeping explanation distinct from personal reaction lets readers weigh both borrowing costs and savings yields objectively. Follow the worked example step by step; replay or pause any part before continuing.",
     "An informative essay earns trust when its voice remains steady, formal, and objective—letting documented mechanisms speak without personal commentary intruding. Notice how sentences 1 and 3 in the economics draft maintain textbook-clear explanatory authority, whereas sentences 2 and 4 break that voice with exclamation marks, emotional reaction ('super stressful and unfair'), chatty second-person engagement ('Wait until you see'), and unsolicited financial advice ('everyone really ought to open one immediately'). Keeping explanation distinct from personal reaction lets readers weigh both borrowing costs and savings yields objectively. Listen or read along; use a key word, tap, or card when ready.",
-    "An informative essay earns trust when its voice remains steady, formal, and objective—letting documented mechanisms speak without personal commentary intruding. Notice how sentences 1 and 3 in the economics draft maintain textbook-clear explanatory authority, whereas sentences 2 and 4 break that voice with exclamation marks, emotional reaction ('super stressful and unfair'), chatty second-person engagement ('Wait until you see'), and unsolicited financial advice ('everyone really ought to open one immediately'). Keeping explanation distinct from personal reaction lets readers weigh both borrowing costs and savings yields objectively. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: An informative essay earns trust when its voice remains steady, formal, and objective—letting documented mechanisms speak without personal commentary intruding. Notice how sentences 1 and 3 in the economics draft maintain textbook-clear explanatory authority, whereas sentences 2 and 4 break that voice with exclamation marks, emotional reaction ('super stressful and unfair'), chatty second-person engagement ('Wait until you see'), and unsolicited financial advice ('everyone really ought to open one immediately'). Keeping explanation distinct from personal reaction lets readers weigh both borrowing costs and savings yields objectively.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-guided", title: "Keep explanation distinct from personal reaction: guided practice",
     skillId: S_ccssElaW9102e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2e","steps"],
@@ -2060,10 +1787,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of sentence 4 preserves the economic fact about savers while restoring a formal style and objective explanatory tone? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of sentence 4 preserves the economic fact about savers while restoring a formal style and objective explanatory tone? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of sentence 4 preserves the economic fact about savers while restoring a formal style and objective explanatory tone? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, which revision of sentence 4 preserves the economic fact about savers while restoring a formal style and objective explanatory tone? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-independent", title: "Keep explanation distinct from personal reaction: independent check",
     skillId: S_ccssElaW9102e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2e"],
@@ -2074,10 +1799,8 @@ const activities: Activity[] = [
   }, [
     "What makes sentence 2 ('Honestly, higher borrowing costs can feel super stressful and unfair when you just want to buy a used car or start college!') clash with the disciplinary conventions of an economics explainer? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "What makes sentence 2 ('Honestly, higher borrowing costs can feel super stressful and unfair when you just want to buy a used car or start college!') clash with the disciplinary conventions of an economics explainer? Answer with a single key word, number, tap, or card choice.",
-    "What makes sentence 2 ('Honestly, higher borrowing costs can feel super stressful and unfair when you just want to buy a used car or start college!') clash with the disciplinary conventions of an economics explainer? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, what makes sentence 2 ('Honestly, higher borrowing costs can feel super stressful and unfair when you just want to buy a used car or start college!') clash with the disciplinary conventions of an economics explainer? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-match", title: "Keep explanation distinct from personal reaction: sort and match",
     skillId: S_ccssElaW9102e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2e"],
@@ -2093,10 +1816,8 @@ const activities: Activity[] = [
   }, [
     "Classify each sentence from a student social-studies explainer as maintaining objective analytical voice or breaking into personal reaction / editorializing. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each sentence from a student social-studies explainer as maintaining objective analytical voice or breaking into personal reaction / editorializing. Tap, slide, or name each matching pair.",
-    "Classify each sentence from a student social-studies explainer as maintaining objective analytical voice or breaking into personal reaction / editorializing. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, classify each sentence from a student social-studies explainer as maintaining objective analytical voice or breaking into personal reaction / editorializing. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-check", title: "Keep explanation distinct from personal reaction: formative check",
     skillId: S_ccssElaW9102e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2e","rubric-cards"],
@@ -2107,10 +1828,8 @@ const activities: Activity[] = [
   }, [
     "A writer wants to explain the exact household pressure hinted at in sentence 2 without losing objective tone. Which sentence replaces sentence 2 most effectively? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer wants to explain the exact household pressure hinted at in sentence 2 without losing objective tone. Which sentence replaces sentence 2 most effectively? Answer with a single key word, number, tap, or card choice.",
-    "A writer wants to explain the exact household pressure hinted at in sentence 2 without losing objective tone. Which sentence replaces sentence 2 most effectively? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, a writer wants to explain the exact household pressure hinted at in sentence 2 without losing objective tone. Which sentence replaces sentence 2 most effectively? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-reteach", title: "Keep explanation distinct from personal reaction: another way in",
     skillId: S_ccssElaW9102e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2e","steps"],
@@ -2119,10 +1838,8 @@ const activities: Activity[] = [
   }, [
     "When revising an informative text for objective tone, scan for four telltale intrusions: exclamation points, direct reader coaching ('you should', 'wait until you see'), personal emotion words ('honestly', 'awesome', 'unfair', 'crazy'), and prescriptive commands ('everyone ought to'). You do NOT need to ignore human impacts—an objective explainer can examine financial hardship, environmental damage, or ethical debate rigorously—just attribute value judgments to documented groups ('consumer advocates note...', 'household budget surveys show...') rather than speaking as an excited commentator. Follow the worked example step by step; replay or pause any part before continuing.",
     "When revising an informative text for objective tone, scan for four telltale intrusions: exclamation points, direct reader coaching ('you should', 'wait until you see'), personal emotion words ('honestly', 'awesome', 'unfair', 'crazy'), and prescriptive commands ('everyone ought to'). You do NOT need to ignore human impacts—an objective explainer can examine financial hardship, environmental damage, or ethical debate rigorously—just attribute value judgments to documented groups ('consumer advocates note...', 'household budget surveys show...') rather than speaking as an excited commentator. Listen or read along; use a key word, tap, or card when ready.",
-    "When revising an informative text for objective tone, scan for four telltale intrusions: exclamation points, direct reader coaching ('you should', 'wait until you see'), personal emotion words ('honestly', 'awesome', 'unfair', 'crazy'), and prescriptive commands ('everyone ought to'). You do NOT need to ignore human impacts—an objective explainer can examine financial hardship, environmental damage, or ethical debate rigorously—just attribute value judgments to documented groups ('consumer advocates note...', 'household budget surveys show...') rather than speaking as an excited commentator. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: When revising an informative text for objective tone, scan for four telltale intrusions: exclamation points, direct reader coaching ('you should', 'wait until you see'), personal emotion words ('honestly', 'awesome', 'unfair', 'crazy'), and prescriptive commands ('everyone ought to'). You do NOT need to ignore human impacts—an objective explainer can examine financial hardship, environmental damage, or ethical debate rigorously—just attribute value judgments to documented groups ('consumer advocates note...', 'household budget surveys show...') rather than speaking as an excited commentator.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-transfer", title: "Keep explanation distinct from personal reaction: aP World History encyclopedia entry",
     skillId: S_ccssElaW9102e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2134,10 +1851,8 @@ const activities: Activity[] = [
   }, [
     "A student editing a reference entry on the 14th-century Silk Road trade networks spots this draft line: 'Caravanserai inns were seriously the coolest ancient hotels ever, and travelers must have felt super relieved after riding camels all day!' Which revision fits historical reference conventions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student editing a reference entry on the 14th-century Silk Road trade networks spots this draft line: 'Caravanserai inns were seriously the coolest ancient hotels ever, and travelers must have felt super relieved after riding camels all day!' Which revision fits historical reference conventions? Answer with a single key word, number, tap, or card choice.",
-    "A student editing a reference entry on the 14th-century Silk Road trade networks spots this draft line: 'Caravanserai inns were seriously the coolest ancient hotels ever, and travelers must have felt super relieved after riding camels all day!' Which revision fits historical reference conventions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, a student editing a reference entry on the 14th-century Silk Road trade networks spots this draft line: 'Caravanserai inns were seriously the coolest ancient hotels ever, and travelers must have felt super relieved after riding camels all day!' Which revision fits historical reference conventions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2e-show", title: "Keep explanation distinct from personal reaction: show what you know",
     skillId: S_ccssElaW9102e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2e","rubric-cards","help-cards"],
@@ -2149,10 +1864,8 @@ const activities: Activity[] = [
   }, [
     "Which short explanatory excerpt maintains formal style and objective tone consistently across every sentence? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short explanatory excerpt maintains formal style and objective tone consistently across every sentence? Answer with a single key word, number, tap, or card choice.",
-    "Which short explanatory excerpt maintains formal style and objective tone consistently across every sentence? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful voice-audit highlighter set (Analytical Facts vs. Personal Editorializing), discipline-style guide cards, and an economics explainer draft on the desk, which short explanatory excerpt maintains formal style and objective tone consistently across every sentence? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-instruction", title: "Show why an explanation matters: worked example",
     skillId: S_ccssElaW9102f, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2f","steps"],
@@ -2161,10 +1874,8 @@ const activities: Activity[] = [
   }, [
     "An informative conclusion does a different job from an argumentative closing: rather than launching a sudden political indictment or mechanically copying earlier topic sentences, it synthesizes the explanation to show *why this knowledge matters*—its practical implications, real-world significance, or key questions planners must weigh. The weak draft above first recites a flat three-item list and then jolts into an ungrounded attack on mayors, contradicting Section 3's nuance about cold-winter climates. A strong explanatory ending helps readers see how thermal mapping and climate-specific trade-offs guide smarter municipal cooling strategies. Follow the worked example step by step; replay or pause any part before continuing.",
     "An informative conclusion does a different job from an argumentative closing: rather than launching a sudden political indictment or mechanically copying earlier topic sentences, it synthesizes the explanation to show *why this knowledge matters*—its practical implications, real-world significance, or key questions planners must weigh. The weak draft above first recites a flat three-item list and then jolts into an ungrounded attack on mayors, contradicting Section 3's nuance about cold-winter climates. A strong explanatory ending helps readers see how thermal mapping and climate-specific trade-offs guide smarter municipal cooling strategies. Listen or read along; use a key word, tap, or card when ready.",
-    "An informative conclusion does a different job from an argumentative closing: rather than launching a sudden political indictment or mechanically copying earlier topic sentences, it synthesizes the explanation to show *why this knowledge matters*—its practical implications, real-world significance, or key questions planners must weigh. The weak draft above first recites a flat three-item list and then jolts into an ungrounded attack on mayors, contradicting Section 3's nuance about cold-winter climates. A strong explanatory ending helps readers see how thermal mapping and climate-specific trade-offs guide smarter municipal cooling strategies. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: An informative conclusion does a different job from an argumentative closing: rather than launching a sudden political indictment or mechanically copying earlier topic sentences, it synthesizes the explanation to show *why this knowledge matters*—its practical implications, real-world significance, or key questions planners must weigh. The weak draft above first recites a flat three-item list and then jolts into an ungrounded attack on mayors, contradicting Section 3's nuance about cold-winter climates. A strong explanatory ending helps readers see how thermal mapping and climate-specific trade-offs guide smarter municipal cooling strategies.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-guided", title: "Show why an explanation matters: guided practice",
     skillId: S_ccssElaW9102f, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2f","steps"],
@@ -2174,10 +1885,8 @@ const activities: Activity[] = [
   }, [
     "Which revision best replaces the weak draft conclusion by articulating the significance and practical implications of the preceding explanation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision best replaces the weak draft conclusion by articulating the significance and practical implications of the preceding explanation? Answer with a single key word, number, tap, or card choice.",
-    "Which revision best replaces the weak draft conclusion by articulating the significance and practical implications of the preceding explanation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, which revision best replaces the weak draft conclusion by articulating the significance and practical implications of the preceding explanation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-independent", title: "Show why an explanation matters: independent check",
     skillId: S_ccssElaW9102f, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2f"],
@@ -2188,10 +1897,8 @@ const activities: Activity[] = [
   }, [
     "Why does the second sentence of the weak draft ('Therefore, every mayor who refuses to outlaw dark shingles tomorrow is ignoring basic science') undermine the purpose of an informative conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the second sentence of the weak draft ('Therefore, every mayor who refuses to outlaw dark shingles tomorrow is ignoring basic science') undermine the purpose of an informative conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Why does the second sentence of the weak draft ('Therefore, every mayor who refuses to outlaw dark shingles tomorrow is ignoring basic science') undermine the purpose of an informative conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, why does the second sentence of the weak draft ('Therefore, every mayor who refuses to outlaw dark shingles tomorrow is ignoring basic science') undermine the purpose of an informative conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-match", title: "Show why an explanation matters: sort and match",
     skillId: S_ccssElaW9102f, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2f"],
@@ -2207,10 +1914,8 @@ const activities: Activity[] = [
   }, [
     "Classify each candidate closing line for a science or history explainer by how well it fulfills W.9-10.2f. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each candidate closing line for a science or history explainer by how well it fulfills W.9-10.2f. Tap, slide, or name each matching pair.",
-    "Classify each candidate closing line for a science or history explainer by how well it fulfills W.9-10.2f. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, classify each candidate closing line for a science or history explainer by how well it fulfills W.9-10.2f. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-check", title: "Show why an explanation matters: formative check",
     skillId: S_ccssElaW9102f, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2f","rubric-cards"],
@@ -2221,10 +1926,8 @@ const activities: Activity[] = [
   }, [
     "An informative essay explains how antibiotic overuse in livestock and clinics accelerates bacterial resistance, and how rapid diagnostic swabs reduce unnecessary prescriptions. Which concluding statement best articulates the explanation's significance? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "An informative essay explains how antibiotic overuse in livestock and clinics accelerates bacterial resistance, and how rapid diagnostic swabs reduce unnecessary prescriptions. Which concluding statement best articulates the explanation's significance? Answer with a single key word, number, tap, or card choice.",
-    "An informative essay explains how antibiotic overuse in livestock and clinics accelerates bacterial resistance, and how rapid diagnostic swabs reduce unnecessary prescriptions. Which concluding statement best articulates the explanation's significance? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, an informative essay explains how antibiotic overuse in livestock and clinics accelerates bacterial resistance, and how rapid diagnostic swabs reduce unnecessary prescriptions. Which concluding statement best articulates the explanation's significance? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-reteach", title: "Show why an explanation matters: another way in",
     skillId: S_ccssElaW9102f, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-2f","steps"],
@@ -2233,10 +1936,8 @@ const activities: Activity[] = [
   }, [
     "When an informative conclusion stalls at 'In conclusion, [list of three facts]', push yourself one step higher by answering two synthesis questions: (1) *What bigger pattern emerges when all sections are viewed together?* and (2) *What can a reader, citizen, scientist, or planner now recognize or decide differently because of this explanation?* Keep your tone steady and grounded strictly in the body's evidence—do not bolt on a sudden persuasive tirade or drop brand-new facts at the finish line. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an informative conclusion stalls at 'In conclusion, [list of three facts]', push yourself one step higher by answering two synthesis questions: (1) *What bigger pattern emerges when all sections are viewed together?* and (2) *What can a reader, citizen, scientist, or planner now recognize or decide differently because of this explanation?* Keep your tone steady and grounded strictly in the body's evidence—do not bolt on a sudden persuasive tirade or drop brand-new facts at the finish line. Listen or read along; use a key word, tap, or card when ready.",
-    "When an informative conclusion stalls at 'In conclusion, [list of three facts]', push yourself one step higher by answering two synthesis questions: (1) *What bigger pattern emerges when all sections are viewed together?* and (2) *What can a reader, citizen, scientist, or planner now recognize or decide differently because of this explanation?* Keep your tone steady and grounded strictly in the body's evidence—do not bolt on a sudden persuasive tirade or drop brand-new facts at the finish line. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft mirroring the lesson board while reading aloud; no response is required yet. Say: When an informative conclusion stalls at 'In conclusion, [list of three facts]', push yourself one step higher by answering two synthesis questions: (1) *What bigger pattern emerges when all sections are viewed together?* and (2) *What can a reader, citizen, scientist, or planner now recognize or decide differently because of this explanation?* Keep your tone steady and grounded strictly in the body's evidence—do not bolt on a sudden persuasive tirade or drop brand-new facts at the finish line.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-transfer", title: "Show why an explanation matters: aP Human Geography explainer",
     skillId: S_ccssElaW9102f, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2248,10 +1949,8 @@ const activities: Activity[] = [
   }, [
     "After explaining how coastal desalination plants supply fresh water to arid cities while requiring high electricity inputs and careful brine-discharge management, which concluding sentence best conveys why the explanation matters? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "After explaining how coastal desalination plants supply fresh water to arid cities while requiring high electricity inputs and careful brine-discharge management, which concluding sentence best conveys why the explanation matters? Answer with a single key word, number, tap, or card choice.",
-    "After explaining how coastal desalination plants supply fresh water to arid cities while requiring high electricity inputs and careful brine-discharge management, which concluding sentence best conveys why the explanation matters? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, after explaining how coastal desalination plants supply fresh water to arid cities while requiring high electricity inputs and careful brine-discharge management, which concluding sentence best conveys why the explanation matters? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-2f-show", title: "Show why an explanation matters: show what you know",
     skillId: S_ccssElaW9102f, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-2f","rubric-cards","help-cards"],
@@ -2263,10 +1962,8 @@ const activities: Activity[] = [
   }, [
     "Which closing paragraph for an explainer on pollinator-friendly highway medians demonstrates a grounded, significance-driven informative conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which closing paragraph for an explainer on pollinator-friendly highway medians demonstrates a grounded, significance-driven informative conclusion? Answer with a single key word, number, tap, or card choice.",
-    "Which closing paragraph for an explainer on pollinator-friendly highway medians demonstrates a grounded, significance-driven informative conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful explanatory-conclusion rubric cards (Implications / Significance / Grounded Scope) and an urban-heat-island explainer draft on the desk, which closing paragraph for an explainer on pollinator-friendly highway medians demonstrates a grounded, significance-driven informative conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-instruction", title: "Bring a narrative together: worked example",
     skillId: S_ccssElaW9103, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3","steps"],
@@ -2275,10 +1972,8 @@ const activities: Activity[] = [
   }, [
     "A strong high-school narrative works like a calibrated instrument: opening conflict, scene choices, sensory motifs, pacing, and resolution all reinforce one unified human experience. Look at the memoir draft above: the opening and closing scenes already echo each other powerfully through the brass composing stick and the quiet ritual of finishing one final neighborhood order. The middle section breaks that unity by dropping an encyclopedia list of German press models and an unrelated soccer match into the emotional center of the piece. Bringing a narrative together means replacing those digressions with a developed scene—dialogue, physical rhythm, and private reflection—that deepens what the shop's closing means to both narrator and uncle. Follow the worked example step by step; replay or pause any part before continuing.",
     "A strong high-school narrative works like a calibrated instrument: opening conflict, scene choices, sensory motifs, pacing, and resolution all reinforce one unified human experience. Look at the memoir draft above: the opening and closing scenes already echo each other powerfully through the brass composing stick and the quiet ritual of finishing one final neighborhood order. The middle section breaks that unity by dropping an encyclopedia list of German press models and an unrelated soccer match into the emotional center of the piece. Bringing a narrative together means replacing those digressions with a developed scene—dialogue, physical rhythm, and private reflection—that deepens what the shop's closing means to both narrator and uncle. Listen or read along; use a key word, tap, or card when ready.",
-    "A strong high-school narrative works like a calibrated instrument: opening conflict, scene choices, sensory motifs, pacing, and resolution all reinforce one unified human experience. Look at the memoir draft above: the opening and closing scenes already echo each other powerfully through the brass composing stick and the quiet ritual of finishing one final neighborhood order. The middle section breaks that unity by dropping an encyclopedia list of German press models and an unrelated soccer match into the emotional center of the piece. Bringing a narrative together means replacing those digressions with a developed scene—dialogue, physical rhythm, and private reflection—that deepens what the shop's closing means to both narrator and uncle. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft mirroring the lesson board while reading aloud; no response is required yet. Say: A strong high-school narrative works like a calibrated instrument: opening conflict, scene choices, sensory motifs, pacing, and resolution all reinforce one unified human experience. Look at the memoir draft above: the opening and closing scenes already echo each other powerfully through the brass composing stick and the quiet ritual of finishing one final neighborhood order. The middle section breaks that unity by dropping an encyclopedia list of German press models and an unrelated soccer match into the emotional center of the piece. Bringing a narrative together means replacing those digressions with a developed scene—dialogue, physical rhythm, and private reflection—that deepens what the shop's closing means to both narrator and uncle.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-guided", title: "Bring a narrative together: guided practice",
     skillId: S_ccssElaW9103, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3","steps"],
@@ -2288,10 +1983,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of the middle section best brings the print-shop memoir into a cohesive, unified whole? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of the middle section best brings the print-shop memoir into a cohesive, unified whole? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of the middle section best brings the print-shop memoir into a cohesive, unified whole? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, which revision of the middle section best brings the print-shop memoir into a cohesive, unified whole? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-independent", title: "Bring a narrative together: independent check",
     skillId: S_ccssElaW9103, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3"],
@@ -2302,10 +1995,8 @@ const activities: Activity[] = [
   }, [
     "Why does returning to the brass composing stick in both the opening and closing scenes strengthen the narrative's overall architecture? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does returning to the brass composing stick in both the opening and closing scenes strengthen the narrative's overall architecture? Answer with a single key word, number, tap, or card choice.",
-    "Why does returning to the brass composing stick in both the opening and closing scenes strengthen the narrative's overall architecture? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, why does returning to the brass composing stick in both the opening and closing scenes strengthen the narrative's overall architecture? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-match", title: "Bring a narrative together: sort and match",
     skillId: S_ccssElaW9103, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3"],
@@ -2321,10 +2012,8 @@ const activities: Activity[] = [
   }, [
     "Match each structural decision in a complete Grades 9–10 narrative to the craft purpose it serves. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each structural decision in a complete Grades 9–10 narrative to the craft purpose it serves. Tap, slide, or name each matching pair.",
-    "Match each structural decision in a complete Grades 9–10 narrative to the craft purpose it serves. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, match each structural decision in a complete Grades 9–10 narrative to the craft purpose it serves. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-check", title: "Bring a narrative together: formative check",
     skillId: S_ccssElaW9103, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3","rubric-cards"],
@@ -2335,10 +2024,8 @@ const activities: Activity[] = [
   }, [
     "Before submitting a finished personal narrative about learning to repair a grandparent's sewing machine, a tenth-grader checks whole-piece unity. Which diagnostic question best tests whether all narrative elements work together? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Before submitting a finished personal narrative about learning to repair a grandparent's sewing machine, a tenth-grader checks whole-piece unity. Which diagnostic question best tests whether all narrative elements work together? Answer with a single key word, number, tap, or card choice.",
-    "Before submitting a finished personal narrative about learning to repair a grandparent's sewing machine, a tenth-grader checks whole-piece unity. Which diagnostic question best tests whether all narrative elements work together? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, before submitting a finished personal narrative about learning to repair a grandparent's sewing machine, a tenth-grader checks whole-piece unity. Which diagnostic question best tests whether all narrative elements work together? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-reteach", title: "Bring a narrative together: another way in",
     skillId: S_ccssElaW9103, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3","steps"],
@@ -2347,10 +2034,8 @@ const activities: Activity[] = [
   }, [
     "Treat a complete narrative as a single chord where four strings must vibrate in tune: (1) an orienting opening situation with clear stakes, (2) developed middle scenes where dialogue, pacing, and sensory detail advance character change, (3) clear event sequencing where each moment causes or complicates the next, and (4) an ending that echoes and reflects on what actually unfolded. During revision, read your outline from first beat to last beat and cut any detour—no matter how lively on its own—that pulls attention away from the story's core experience. Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat a complete narrative as a single chord where four strings must vibrate in tune: (1) an orienting opening situation with clear stakes, (2) developed middle scenes where dialogue, pacing, and sensory detail advance character change, (3) clear event sequencing where each moment causes or complicates the next, and (4) an ending that echoes and reflects on what actually unfolded. During revision, read your outline from first beat to last beat and cut any detour—no matter how lively on its own—that pulls attention away from the story's core experience. Listen or read along; use a key word, tap, or card when ready.",
-    "Treat a complete narrative as a single chord where four strings must vibrate in tune: (1) an orienting opening situation with clear stakes, (2) developed middle scenes where dialogue, pacing, and sensory detail advance character change, (3) clear event sequencing where each moment causes or complicates the next, and (4) an ending that echoes and reflects on what actually unfolded. During revision, read your outline from first beat to last beat and cut any detour—no matter how lively on its own—that pulls attention away from the story's core experience. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft mirroring the lesson board while reading aloud; no response is required yet. Say: Treat a complete narrative as a single chord where four strings must vibrate in tune: (1) an orienting opening situation with clear stakes, (2) developed middle scenes where dialogue, pacing, and sensory detail advance character change, (3) clear event sequencing where each moment causes or complicates the next, and (4) an ending that echoes and reflects on what actually unfolded. During revision, read your outline from first beat to last beat and cut any detour—no matter how lively on its own—that pulls attention away from the story's core experience.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-transfer", title: "Bring a narrative together: literary magazine revision workshop",
     skillId: S_ccssElaW9103, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2362,10 +2047,8 @@ const activities: Activity[] = [
   }, [
     "A fellow student brings a short story about two estranged sisters sorting their late grandmother's greenhouse. Halfway through, a three-page subplot introduces a neighbor's lost dog that never affects the sisters' conversation. What holistic craft feedback helps most? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A fellow student brings a short story about two estranged sisters sorting their late grandmother's greenhouse. Halfway through, a three-page subplot introduces a neighbor's lost dog that never affects the sisters' conversation. What holistic craft feedback helps most? Answer with a single key word, number, tap, or card choice.",
-    "A fellow student brings a short story about two estranged sisters sorting their late grandmother's greenhouse. Halfway through, a three-page subplot introduces a neighbor's lost dog that never affects the sisters' conversation. What holistic craft feedback helps most? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, a fellow student brings a short story about two estranged sisters sorting their late grandmother's greenhouse. Halfway through, a three-page subplot introduces a neighbor's lost dog that never affects the sisters' conversation. What holistic craft feedback helps most? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3-show", title: "Bring a narrative together: show what you know",
     skillId: S_ccssElaW9103, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3","rubric-cards","help-cards"],
@@ -2377,10 +2060,8 @@ const activities: Activity[] = [
   }, [
     "Which narrative blueprint demonstrates strong whole-story integration across opening, scene craft, sequencing, sensory detail, and reflection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which narrative blueprint demonstrates strong whole-story integration across opening, scene craft, sequencing, sensory detail, and reflection? Answer with a single key word, number, tap, or card choice.",
-    "Which narrative blueprint demonstrates strong whole-story integration across opening, scene craft, sequencing, sensory detail, and reflection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful narrative-coherence arc board (Situation / Developing Scenes / Motif Thread / Earned Reflection), revision strips, and a memoir draft on the desk, which narrative blueprint demonstrates strong whole-story integration across opening, scene craft, sequencing, sensory detail, and reflection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-instruction", title: "Open a story around a clear situation: worked example",
     skillId: S_ccssElaW9103a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3a","steps"],
@@ -2389,10 +2070,8 @@ const activities: Activity[] = [
   }, [
     "An effective narrative opening does two jobs simultaneously: it draws the reader straight into a concrete problem or observation AND quietly orients them to point of view, narrator, setting, and stakes. Draft 1 reads like a stiff five-paragraph essay thesis, announcing the story from the outside instead of entering it. Draft 2 plunges into action without orientation—unanchored pronouns ('He', 'her', 'it', 'they', 'the other one') leave the reader stranded. Draft 3 succeeds because within two sentences it establishes first-person perspective ('I counted'), physical place ('folding chair outside Room B'), auditory tension (a stumbling audition behind frosted glass), and an immediate personal complication (hand-copied music replacing a lost binder). Follow the worked example step by step; replay or pause any part before continuing.",
     "An effective narrative opening does two jobs simultaneously: it draws the reader straight into a concrete problem or observation AND quietly orients them to point of view, narrator, setting, and stakes. Draft 1 reads like a stiff five-paragraph essay thesis, announcing the story from the outside instead of entering it. Draft 2 plunges into action without orientation—unanchored pronouns ('He', 'her', 'it', 'they', 'the other one') leave the reader stranded. Draft 3 succeeds because within two sentences it establishes first-person perspective ('I counted'), physical place ('folding chair outside Room B'), auditory tension (a stumbling audition behind frosted glass), and an immediate personal complication (hand-copied music replacing a lost binder). Listen or read along; use a key word, tap, or card when ready.",
-    "An effective narrative opening does two jobs simultaneously: it draws the reader straight into a concrete problem or observation AND quietly orients them to point of view, narrator, setting, and stakes. Draft 1 reads like a stiff five-paragraph essay thesis, announcing the story from the outside instead of entering it. Draft 2 plunges into action without orientation—unanchored pronouns ('He', 'her', 'it', 'they', 'the other one') leave the reader stranded. Draft 3 succeeds because within two sentences it establishes first-person perspective ('I counted'), physical place ('folding chair outside Room B'), auditory tension (a stumbling audition behind frosted glass), and an immediate personal complication (hand-copied music replacing a lost binder). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft mirroring the lesson board while reading aloud; no response is required yet. Say: An effective narrative opening does two jobs simultaneously: it draws the reader straight into a concrete problem or observation AND quietly orients them to point of view, narrator, setting, and stakes. Draft 1 reads like a stiff five-paragraph essay thesis, announcing the story from the outside instead of entering it. Draft 2 plunges into action without orientation—unanchored pronouns ('He', 'her', 'it', 'they', 'the other one') leave the reader stranded. Draft 3 succeeds because within two sentences it establishes first-person perspective ('I counted'), physical place ('folding chair outside Room B'), auditory tension (a stumbling audition behind frosted glass), and an immediate personal complication (hand-copied music replacing a lost binder).",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-guided", title: "Open a story around a clear situation: guided practice",
     skillId: S_ccssElaW9103a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3a","steps"],
@@ -2402,10 +2081,8 @@ const activities: Activity[] = [
   }, [
     "Which specific orientation elements make Draft 3 work far better than Draft 1 and Draft 2? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which specific orientation elements make Draft 3 work far better than Draft 1 and Draft 2? Answer with a single key word, number, tap, or card choice.",
-    "Which specific orientation elements make Draft 3 work far better than Draft 1 and Draft 2? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, which specific orientation elements make Draft 3 work far better than Draft 1 and Draft 2? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-independent", title: "Open a story around a clear situation: independent check",
     skillId: S_ccssElaW9103a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3a"],
@@ -2416,10 +2093,8 @@ const activities: Activity[] = [
   }, [
     "Suppose a writer chooses third-person limited point of view instead of first-person for Draft 3. Which opening preserves smooth reader orientation while shifting to third-person limited? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose a writer chooses third-person limited point of view instead of first-person for Draft 3. Which opening preserves smooth reader orientation while shifting to third-person limited? Answer with a single key word, number, tap, or card choice.",
-    "Suppose a writer chooses third-person limited point of view instead of first-person for Draft 3. Which opening preserves smooth reader orientation while shifting to third-person limited? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, suppose a writer chooses third-person limited point of view instead of first-person for Draft 3. Which opening preserves smooth reader orientation while shifting to third-person limited? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-match", title: "Open a story around a clear situation: sort and match",
     skillId: S_ccssElaW9103a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3a"],
@@ -2435,10 +2110,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each narrative opening line by matching it to the craft strength or orientation flaw it demonstrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each narrative opening line by matching it to the craft strength or orientation flaw it demonstrates. Tap, slide, or name each matching pair.",
-    "Evaluate each narrative opening line by matching it to the craft strength or orientation flaw it demonstrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, evaluate each narrative opening line by matching it to the craft strength or orientation flaw it demonstrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-check", title: "Open a story around a clear situation: formative check",
     skillId: S_ccssElaW9103a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3a","rubric-cards"],
@@ -2449,10 +2122,8 @@ const activities: Activity[] = [
   }, [
     "How should the writer of Draft 3 smoothly progress from the opening waiting-room moment into the audition itself without an abrupt jump? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should the writer of Draft 3 smoothly progress from the opening waiting-room moment into the audition itself without an abrupt jump? Answer with a single key word, number, tap, or card choice.",
-    "How should the writer of Draft 3 smoothly progress from the opening waiting-room moment into the audition itself without an abrupt jump? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, how should the writer of Draft 3 smoothly progress from the opening waiting-room moment into the audition itself without an abrupt jump? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-reteach", title: "Open a story around a clear situation: another way in",
     skillId: S_ccssElaW9103a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3a","steps"],
@@ -2461,10 +2132,8 @@ const activities: Activity[] = [
   }, [
     "When an opening feels either stiff or confusing, run the 'FOUR-CORNER ORIENTATION CHECK' on your first paragraph: (1) Whose eyes are we looking through (clear POV)? (2) Where are their feet planted right now (concrete space)? (3) What immediate situation, tension, or sharp observation sets the story in motion? (4) Could a first-time reader name who 'he/she/they' refers to without guessing? Replace essay-like summaries ('In this story I will tell...') with a live sensory moment that pulls the reader seamlessly onto the first step of the event sequence. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an opening feels either stiff or confusing, run the 'FOUR-CORNER ORIENTATION CHECK' on your first paragraph: (1) Whose eyes are we looking through (clear POV)? (2) Where are their feet planted right now (concrete space)? (3) What immediate situation, tension, or sharp observation sets the story in motion? (4) Could a first-time reader name who 'he/she/they' refers to without guessing? Replace essay-like summaries ('In this story I will tell...') with a live sensory moment that pulls the reader seamlessly onto the first step of the event sequence. Listen or read along; use a key word, tap, or card when ready.",
-    "When an opening feels either stiff or confusing, run the 'FOUR-CORNER ORIENTATION CHECK' on your first paragraph: (1) Whose eyes are we looking through (clear POV)? (2) Where are their feet planted right now (concrete space)? (3) What immediate situation, tension, or sharp observation sets the story in motion? (4) Could a first-time reader name who 'he/she/they' refers to without guessing? Replace essay-like summaries ('In this story I will tell...') with a live sensory moment that pulls the reader seamlessly onto the first step of the event sequence. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft mirroring the lesson board while reading aloud; no response is required yet. Say: When an opening feels either stiff or confusing, run the 'FOUR-CORNER ORIENTATION CHECK' on your first paragraph: (1) Whose eyes are we looking through (clear POV)? (2) Where are their feet planted right now (concrete space)? (3) What immediate situation, tension, or sharp observation sets the story in motion? (4) Could a first-time reader name who 'he/she/they' refers to without guessing? Replace essay-like summaries ('In this story I will tell...') with a live sensory moment that pulls the reader seamlessly onto the first step of the event sequence.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-transfer", title: "Open a story around a clear situation: creative-writing anthology contest",
     skillId: S_ccssElaW9103a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2476,10 +2145,8 @@ const activities: Activity[] = [
   }, [
     "A classmate's short-story opening begins: 'Change is hard for teenagers who move to a new city. This story is about Jonas moving to Tacoma and trying to make friends at a community darkroom.' Which revision opens around a clear situation and point of view? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A classmate's short-story opening begins: 'Change is hard for teenagers who move to a new city. This story is about Jonas moving to Tacoma and trying to make friends at a community darkroom.' Which revision opens around a clear situation and point of view? Answer with a single key word, number, tap, or card choice.",
-    "A classmate's short-story opening begins: 'Change is hard for teenagers who move to a new city. This story is about Jonas moving to Tacoma and trying to make friends at a community darkroom.' Which revision opens around a clear situation and point of view? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, a classmate's short-story opening begins: 'Change is hard for teenagers who move to a new city. This story is about Jonas moving to Tacoma and trying to make friends at a community darkroom.' Which revision opens around a clear situation and point of view? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3a-show", title: "Open a story around a clear situation: show what you know",
     skillId: S_ccssElaW9103a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3a","rubric-cards","help-cards"],
@@ -2491,10 +2158,8 @@ const activities: Activity[] = [
   }, [
     "Which opening paragraph engages and orients the reader cleanly by establishing situation, point of view, character, and smooth forward progression? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which opening paragraph engages and orients the reader cleanly by establishing situation, point of view, character, and smooth forward progression? Answer with a single key word, number, tap, or card choice.",
-    "Which opening paragraph engages and orients the reader cleanly by establishing situation, point of view, character, and smooth forward progression? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful opening-hook comparison strips (Situation / POV Anchor / Stakes), orientation checklist, and a short-fiction opening draft on the desk, which opening paragraph engages and orients the reader cleanly by establishing situation, point of view, character, and smooth forward progression? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-instruction", title: "Develop a scene through narrative choices: worked example",
     skillId: S_ccssElaW9103b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3b","steps"],
@@ -2503,10 +2168,8 @@ const activities: Activity[] = [
   }, [
     "Developing a scene in high-school fiction means replacing flat summary ('Caleb was mad... They argued... Caleb realized') with active narrative techniques that let the reader *experience* tension unfolding. Notice four deliberate choices in the expanded excerpt: sentence 1 weaves a parallel plot thread downstairs (actors prepping Act Two) against the confined booth tension; sentence 2 uses subtextual dialogue paired with restless physical gesture (rolling neon tape) to reveal Tessa's defensiveness without saying 'she felt defensive'; sentence 3 slows the pacing to a close-up beat on the misdrawn arrow, opening space for honest interior reflection as Caleb recognizes his own share of the error. Follow the worked example step by step; replay or pause any part before continuing.",
     "Developing a scene in high-school fiction means replacing flat summary ('Caleb was mad... They argued... Caleb realized') with active narrative techniques that let the reader *experience* tension unfolding. Notice four deliberate choices in the expanded excerpt: sentence 1 weaves a parallel plot thread downstairs (actors prepping Act Two) against the confined booth tension; sentence 2 uses subtextual dialogue paired with restless physical gesture (rolling neon tape) to reveal Tessa's defensiveness without saying 'she felt defensive'; sentence 3 slows the pacing to a close-up beat on the misdrawn arrow, opening space for honest interior reflection as Caleb recognizes his own share of the error. Listen or read along; use a key word, tap, or card when ready.",
-    "Developing a scene in high-school fiction means replacing flat summary ('Caleb was mad... They argued... Caleb realized') with active narrative techniques that let the reader *experience* tension unfolding. Notice four deliberate choices in the expanded excerpt: sentence 1 weaves a parallel plot thread downstairs (actors prepping Act Two) against the confined booth tension; sentence 2 uses subtextual dialogue paired with restless physical gesture (rolling neon tape) to reveal Tessa's defensiveness without saying 'she felt defensive'; sentence 3 slows the pacing to a close-up beat on the misdrawn arrow, opening space for honest interior reflection as Caleb recognizes his own share of the error. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene mirroring the lesson board while reading aloud; no response is required yet. Say: Developing a scene in high-school fiction means replacing flat summary ('Caleb was mad... They argued... Caleb realized') with active narrative techniques that let the reader *experience* tension unfolding. Notice four deliberate choices in the expanded excerpt: sentence 1 weaves a parallel plot thread downstairs (actors prepping Act Two) against the confined booth tension; sentence 2 uses subtextual dialogue paired with restless physical gesture (rolling neon tape) to reveal Tessa's defensiveness without saying 'she felt defensive'; sentence 3 slows the pacing to a close-up beat on the misdrawn arrow, opening space for honest interior reflection as Caleb recognizes his own share of the error.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-guided", title: "Develop a scene through narrative choices: guided practice",
     skillId: S_ccssElaW9103b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3b","steps"],
@@ -2516,10 +2179,8 @@ const activities: Activity[] = [
   }, [
     "How do sentences 2 and 3 improve on the flat summary version through specific narrative techniques? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How do sentences 2 and 3 improve on the flat summary version through specific narrative techniques? Answer with a single key word, number, tap, or card choice.",
-    "How do sentences 2 and 3 improve on the flat summary version through specific narrative techniques? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, how do sentences 2 and 3 improve on the flat summary version through specific narrative techniques? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-independent", title: "Develop a scene through narrative choices: independent check",
     skillId: S_ccssElaW9103b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3b"],
@@ -2530,10 +2191,8 @@ const activities: Activity[] = [
   }, [
     "Which follow-up line of dialogue and action best sustains subtext and pacing rather than slipping back into flat summary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which follow-up line of dialogue and action best sustains subtext and pacing rather than slipping back into flat summary? Answer with a single key word, number, tap, or card choice.",
-    "Which follow-up line of dialogue and action best sustains subtext and pacing rather than slipping back into flat summary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, which follow-up line of dialogue and action best sustains subtext and pacing rather than slipping back into flat summary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-match", title: "Develop a scene through narrative choices: sort and match",
     skillId: S_ccssElaW9103b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3b"],
@@ -2549,10 +2208,8 @@ const activities: Activity[] = [
   }, [
     "Match each craft move from the sound-booth excerpt to the narrative technique it executes. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each craft move from the sound-booth excerpt to the narrative technique it executes. Tap, slide, or name each matching pair.",
-    "Match each craft move from the sound-booth excerpt to the narrative technique it executes. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, match each craft move from the sound-booth excerpt to the narrative technique it executes. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-check", title: "Develop a scene through narrative choices: formative check",
     skillId: S_ccssElaW9103b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3b","rubric-cards"],
@@ -2563,10 +2220,8 @@ const activities: Activity[] = [
   }, [
     "When revising a draft where an entire crucial conversation happens in one rushed sentence ('We fought about college plans at dinner and I walked out'), which craft adjustment uses pacing most purposefully? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When revising a draft where an entire crucial conversation happens in one rushed sentence ('We fought about college plans at dinner and I walked out'), which craft adjustment uses pacing most purposefully? Answer with a single key word, number, tap, or card choice.",
-    "When revising a draft where an entire crucial conversation happens in one rushed sentence ('We fought about college plans at dinner and I walked out'), which craft adjustment uses pacing most purposefully? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, when revising a draft where an entire crucial conversation happens in one rushed sentence ('We fought about college plans at dinner and I walked out'), which craft adjustment uses pacing most purposefully? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-reteach", title: "Develop a scene through narrative choices: another way in",
     skillId: S_ccssElaW9103b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3b","steps"],
@@ -2575,10 +2230,8 @@ const activities: Activity[] = [
   }, [
     "Think like a film editor balancing summary and scene. Compress routine travel or hours of waiting into one clean sentence, then *zoom in* whenever two characters want conflicting things or a narrator's understanding shifts. Inside a zoomed-in scene, layer four tools: (1) dialogue that sounds spoken and carries unspoken tension, (2) small physical actions revealing nerves or hesitation, (3) momentary interior reflection showing how the narrator processes what just happened, and (4) background movement or a parallel thread (like dimming house lights) that puts a real clock under the moment. Follow the worked example step by step; replay or pause any part before continuing.",
     "Think like a film editor balancing summary and scene. Compress routine travel or hours of waiting into one clean sentence, then *zoom in* whenever two characters want conflicting things or a narrator's understanding shifts. Inside a zoomed-in scene, layer four tools: (1) dialogue that sounds spoken and carries unspoken tension, (2) small physical actions revealing nerves or hesitation, (3) momentary interior reflection showing how the narrator processes what just happened, and (4) background movement or a parallel thread (like dimming house lights) that puts a real clock under the moment. Listen or read along; use a key word, tap, or card when ready.",
-    "Think like a film editor balancing summary and scene. Compress routine travel or hours of waiting into one clean sentence, then *zoom in* whenever two characters want conflicting things or a narrator's understanding shifts. Inside a zoomed-in scene, layer four tools: (1) dialogue that sounds spoken and carries unspoken tension, (2) small physical actions revealing nerves or hesitation, (3) momentary interior reflection showing how the narrator processes what just happened, and (4) background movement or a parallel thread (like dimming house lights) that puts a real clock under the moment. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene mirroring the lesson board while reading aloud; no response is required yet. Say: Think like a film editor balancing summary and scene. Compress routine travel or hours of waiting into one clean sentence, then *zoom in* whenever two characters want conflicting things or a narrator's understanding shifts. Inside a zoomed-in scene, layer four tools: (1) dialogue that sounds spoken and carries unspoken tension, (2) small physical actions revealing nerves or hesitation, (3) momentary interior reflection showing how the narrator processes what just happened, and (4) background movement or a parallel thread (like dimming house lights) that puts a real clock under the moment.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-transfer", title: "Develop a scene through narrative choices: historical fiction workshop",
     skillId: S_ccssElaW9103b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2590,10 +2243,8 @@ const activities: Activity[] = [
   }, [
     "A student drafting a historical scene set in a 1943 shipyard writes: 'Hannah was scared of the welding torch at first, and her supervisor Mara encouraged her until she felt confident.' Which revision develops the moment through dialogue, pacing, and reflection? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student drafting a historical scene set in a 1943 shipyard writes: 'Hannah was scared of the welding torch at first, and her supervisor Mara encouraged her until she felt confident.' Which revision develops the moment through dialogue, pacing, and reflection? Answer with a single key word, number, tap, or card choice.",
-    "A student drafting a historical scene set in a 1943 shipyard writes: 'Hannah was scared of the welding torch at first, and her supervisor Mara encouraged her until she felt confident.' Which revision develops the moment through dialogue, pacing, and reflection? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, a student drafting a historical scene set in a 1943 shipyard writes: 'Hannah was scared of the welding torch at first, and her supervisor Mara encouraged her until she felt confident.' Which revision develops the moment through dialogue, pacing, and reflection? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3b-show", title: "Develop a scene through narrative choices: show what you know",
     skillId: S_ccssElaW9103b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3b","rubric-cards","help-cards"],
@@ -2605,10 +2256,8 @@ const activities: Activity[] = [
   }, [
     "Which short scene excerpt uses dialogue, deliberate pacing, description, and reflection together to develop character complexity? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short scene excerpt uses dialogue, deliberate pacing, description, and reflection together to develop character complexity? Answer with a single key word, number, tap, or card choice.",
-    "Which short scene excerpt uses dialogue, deliberate pacing, description, and reflection together to develop character complexity? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful scene-craft toolkit cards (Subtextual Dialogue / Pacing Zoom / Interior Reflection / Parallel Threads) and a backstage fiction scene on the desk, which short scene excerpt uses dialogue, deliberate pacing, description, and reflection together to develop character complexity? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-instruction", title: "Arrange events so the reader can follow: worked example",
     skillId: S_ccssElaW9103c, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3c","steps"],
@@ -2617,10 +2266,8 @@ const activities: Activity[] = [
   }, [
     "Effective narrative sequencing does not have to stay strictly chronological—high-school writers use flashbacks, foreshadowing, and time bridges deliberately so every scene builds directly on the one before it. In the draft above, the four beats feel jumbled because Beat A floats unanchored at the start before the storm even happens, and Beat B spoils Sunday's triumphant finish before Saturday's crisis and problem-solving unfold. Arranging them so the storm hits first (C), then letting the snapped cedar trigger a clearly anchored flashback to grandfather's clamping lesson (D + A), and finally moving through clear temporal transitions to Sunday's completion (B) turns scattered scenes into a rising, coherent arc. Follow the worked example step by step; replay or pause any part before continuing.",
     "Effective narrative sequencing does not have to stay strictly chronological—high-school writers use flashbacks, foreshadowing, and time bridges deliberately so every scene builds directly on the one before it. In the draft above, the four beats feel jumbled because Beat A floats unanchored at the start before the storm even happens, and Beat B spoils Sunday's triumphant finish before Saturday's crisis and problem-solving unfold. Arranging them so the storm hits first (C), then letting the snapped cedar trigger a clearly anchored flashback to grandfather's clamping lesson (D + A), and finally moving through clear temporal transitions to Sunday's completion (B) turns scattered scenes into a rising, coherent arc. Listen or read along; use a key word, tap, or card when ready.",
-    "Effective narrative sequencing does not have to stay strictly chronological—high-school writers use flashbacks, foreshadowing, and time bridges deliberately so every scene builds directly on the one before it. In the draft above, the four beats feel jumbled because Beat A floats unanchored at the start before the storm even happens, and Beat B spoils Sunday's triumphant finish before Saturday's crisis and problem-solving unfold. Arranging them so the storm hits first (C), then letting the snapped cedar trigger a clearly anchored flashback to grandfather's clamping lesson (D + A), and finally moving through clear temporal transitions to Sunday's completion (B) turns scattered scenes into a rising, coherent arc. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft mirroring the lesson board while reading aloud; no response is required yet. Say: Effective narrative sequencing does not have to stay strictly chronological—high-school writers use flashbacks, foreshadowing, and time bridges deliberately so every scene builds directly on the one before it. In the draft above, the four beats feel jumbled because Beat A floats unanchored at the start before the storm even happens, and Beat B spoils Sunday's triumphant finish before Saturday's crisis and problem-solving unfold. Arranging them so the storm hits first (C), then letting the snapped cedar trigger a clearly anchored flashback to grandfather's clamping lesson (D + A), and finally moving through clear temporal transitions to Sunday's completion (B) turns scattered scenes into a rising, coherent arc.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-guided", title: "Arrange events so the reader can follow: guided practice",
     skillId: S_ccssElaW9103c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3c","steps"],
@@ -2630,10 +2277,8 @@ const activities: Activity[] = [
   }, [
     "Which sequence arranges Beats A–D so the flashback feels causally motivated and every event builds cleanly toward the ending? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which sequence arranges Beats A–D so the flashback feels causally motivated and every event builds cleanly toward the ending? Answer with a single key word, number, tap, or card choice.",
-    "Which sequence arranges Beats A–D so the flashback feels causally motivated and every event builds cleanly toward the ending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, which sequence arranges Beats A–D so the flashback feels causally motivated and every event builds cleanly toward the ending? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-independent", title: "Arrange events so the reader can follow: independent check",
     skillId: S_ccssElaW9103c, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3c"],
@@ -2644,10 +2289,8 @@ const activities: Activity[] = [
   }, [
     "When transitioning out of the two-year-earlier flashback (Beat A) back into Saturday afternoon's repair, which sentence creates a seamless time bridge without jarring the reader? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When transitioning out of the two-year-earlier flashback (Beat A) back into Saturday afternoon's repair, which sentence creates a seamless time bridge without jarring the reader? Answer with a single key word, number, tap, or card choice.",
-    "When transitioning out of the two-year-earlier flashback (Beat A) back into Saturday afternoon's repair, which sentence creates a seamless time bridge without jarring the reader? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, when transitioning out of the two-year-earlier flashback (Beat A) back into Saturday afternoon's repair, which sentence creates a seamless time bridge without jarring the reader? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-match", title: "Arrange events so the reader can follow: sort and match",
     skillId: S_ccssElaW9103c, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3c"],
@@ -2663,10 +2306,8 @@ const activities: Activity[] = [
   }, [
     "Match each narrative sequencing technique to the structural job it performs in a multi-scene high-school story. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each narrative sequencing technique to the structural job it performs in a multi-scene high-school story. Tap, slide, or name each matching pair.",
-    "Match each narrative sequencing technique to the structural job it performs in a multi-scene high-school story. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, match each narrative sequencing technique to the structural job it performs in a multi-scene high-school story. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-check", title: "Arrange events so the reader can follow: formative check",
     skillId: S_ccssElaW9103c, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3c","rubric-cards"],
@@ -2677,10 +2318,8 @@ const activities: Activity[] = [
   }, [
     "A writer uses a frame structure—opening briefly with Sunday evening's completed greenhouse (Beat B) before rewinding to Saturday morning's storm. What cue is essential so readers follow that non-linear sequence effortlessly? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A writer uses a frame structure—opening briefly with Sunday evening's completed greenhouse (Beat B) before rewinding to Saturday morning's storm. What cue is essential so readers follow that non-linear sequence effortlessly? Answer with a single key word, number, tap, or card choice.",
-    "A writer uses a frame structure—opening briefly with Sunday evening's completed greenhouse (Beat B) before rewinding to Saturday morning's storm. What cue is essential so readers follow that non-linear sequence effortlessly? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, a writer uses a frame structure—opening briefly with Sunday evening's completed greenhouse (Beat B) before rewinding to Saturday morning's storm. What cue is essential so readers follow that non-linear sequence effortlessly? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-reteach", title: "Arrange events so the reader can follow: another way in",
     skillId: S_ccssElaW9103c, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3c","steps"],
@@ -2689,10 +2328,8 @@ const activities: Activity[] = [
   }, [
     "Check event sequencing by laying your scenes on four index cards and testing the hinge between each pair with the words 'BECAUSE OF THIS' or 'MEANWHILE'. If two adjacent scenes connect only with 'and then', tighten their causal link or reorder them. Whenever you step backward into a flashback or leap forward across days, place a clear sensory or temporal anchor at BOTH doors—the door stepping into the shift ('Two winters earlier...') and the door stepping back ('Shaking rain from my sleeves, I tightened the strap...')—so readers never lose their footing. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check event sequencing by laying your scenes on four index cards and testing the hinge between each pair with the words 'BECAUSE OF THIS' or 'MEANWHILE'. If two adjacent scenes connect only with 'and then', tighten their causal link or reorder them. Whenever you step backward into a flashback or leap forward across days, place a clear sensory or temporal anchor at BOTH doors—the door stepping into the shift ('Two winters earlier...') and the door stepping back ('Shaking rain from my sleeves, I tightened the strap...')—so readers never lose their footing. Listen or read along; use a key word, tap, or card when ready.",
-    "Check event sequencing by laying your scenes on four index cards and testing the hinge between each pair with the words 'BECAUSE OF THIS' or 'MEANWHILE'. If two adjacent scenes connect only with 'and then', tighten their causal link or reorder them. Whenever you step backward into a flashback or leap forward across days, place a clear sensory or temporal anchor at BOTH doors—the door stepping into the shift ('Two winters earlier...') and the door stepping back ('Shaking rain from my sleeves, I tightened the strap...')—so readers never lose their footing. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft mirroring the lesson board while reading aloud; no response is required yet. Say: Check event sequencing by laying your scenes on four index cards and testing the hinge between each pair with the words 'BECAUSE OF THIS' or 'MEANWHILE'. If two adjacent scenes connect only with 'and then', tighten their causal link or reorder them. Whenever you step backward into a flashback or leap forward across days, place a clear sensory or temporal anchor at BOTH doors—the door stepping into the shift ('Two winters earlier...') and the door stepping back ('Shaking rain from my sleeves, I tightened the strap...')—so readers never lose their footing.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-transfer", title: "Arrange events so the reader can follow: audio-documentary memoir script",
     skillId: S_ccssElaW9103c, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2704,10 +2341,8 @@ const activities: Activity[] = [
   }, [
     "A student scripting a personal memoir about competing in a state debate final opens with the silent thirty seconds before the judges enter, then wants to trace how three months of library prep led to that silence. Which sequencing choice keeps listeners oriented? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student scripting a personal memoir about competing in a state debate final opens with the silent thirty seconds before the judges enter, then wants to trace how three months of library prep led to that silence. Which sequencing choice keeps listeners oriented? Answer with a single key word, number, tap, or card choice.",
-    "A student scripting a personal memoir about competing in a state debate final opens with the silent thirty seconds before the judges enter, then wants to trace how three months of library prep led to that silence. Which sequencing choice keeps listeners oriented? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, a student scripting a personal memoir about competing in a state debate final opens with the silent thirty seconds before the judges enter, then wants to trace how three months of library prep led to that silence. Which sequencing choice keeps listeners oriented? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3c-show", title: "Arrange events so the reader can follow: show what you know",
     skillId: S_ccssElaW9103c, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3c","rubric-cards","help-cards"],
@@ -2719,10 +2354,8 @@ const activities: Activity[] = [
   }, [
     "Which short sequence of three connected beats demonstrates deliberate event progression and seamless temporal transitions? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short sequence of three connected beats demonstrates deliberate event progression and seamless temporal transitions? Answer with a single key word, number, tap, or card choice.",
-    "Which short sequence of three connected beats demonstrates deliberate event progression and seamless temporal transitions? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful event-sequence timeline cards (Linear / Flashback Anchor / Foreshadowing / Time Bridge) and a personal-narrative draft on the desk, which short sequence of three connected beats demonstrates deliberate event progression and seamless temporal transitions? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-instruction", title: "Choose details a reader can picture: worked example",
     skillId: S_ccssElaW9103d, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3d","steps"],
@@ -2731,10 +2364,8 @@ const activities: Activity[] = [
   }, [
     "Vivid high-school prose relies on *telling details*—a few sharp nouns, exact verbs, and mood-aligned sensory impressions—rather than piling up generic intensifiers ('really messy', 'super cold') or redundant adjective strings ('interesting, cool, shimmering, shiny'). Look at how the draft blurs the scene: 'birds making loud noises' hides what kind of bird and what sound, while 'an old broken wooden thing' erases the history of the shoreline. Replacing vague clusters with one crisp image—'marsh wrens rattling through the cordgrass' or 'a translucent moon jellyfish pulsing inside a tide-scoured puddle beside splintered pier pilings'—lets the reader build the scene instantly. Follow the worked example step by step; replay or pause any part before continuing.",
     "Vivid high-school prose relies on *telling details*—a few sharp nouns, exact verbs, and mood-aligned sensory impressions—rather than piling up generic intensifiers ('really messy', 'super cold') or redundant adjective strings ('interesting, cool, shimmering, shiny'). Look at how the draft blurs the scene: 'birds making loud noises' hides what kind of bird and what sound, while 'an old broken wooden thing' erases the history of the shoreline. Replacing vague clusters with one crisp image—'marsh wrens rattling through the cordgrass' or 'a translucent moon jellyfish pulsing inside a tide-scoured puddle beside splintered pier pilings'—lets the reader build the scene instantly. Listen or read along; use a key word, tap, or card when ready.",
-    "Vivid high-school prose relies on *telling details*—a few sharp nouns, exact verbs, and mood-aligned sensory impressions—rather than piling up generic intensifiers ('really messy', 'super cold') or redundant adjective strings ('interesting, cool, shimmering, shiny'). Look at how the draft blurs the scene: 'birds making loud noises' hides what kind of bird and what sound, while 'an old broken wooden thing' erases the history of the shoreline. Replacing vague clusters with one crisp image—'marsh wrens rattling through the cordgrass' or 'a translucent moon jellyfish pulsing inside a tide-scoured puddle beside splintered pier pilings'—lets the reader build the scene instantly. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft mirroring the lesson board while reading aloud; no response is required yet. Say: Vivid high-school prose relies on *telling details*—a few sharp nouns, exact verbs, and mood-aligned sensory impressions—rather than piling up generic intensifiers ('really messy', 'super cold') or redundant adjective strings ('interesting, cool, shimmering, shiny'). Look at how the draft blurs the scene: 'birds making loud noises' hides what kind of bird and what sound, while 'an old broken wooden thing' erases the history of the shoreline. Replacing vague clusters with one crisp image—'marsh wrens rattling through the cordgrass' or 'a translucent moon jellyfish pulsing inside a tide-scoured puddle beside splintered pier pilings'—lets the reader build the scene instantly.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-guided", title: "Choose details a reader can picture: guided practice",
     skillId: S_ccssElaW9103d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3d","steps"],
@@ -2744,10 +2375,8 @@ const activities: Activity[] = [
   }, [
     "Which revision of the final sentence replaces redundant adjectives and vague nouns with precise words and telling sensory details? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision of the final sentence replaces redundant adjectives and vague nouns with precise words and telling sensory details? Answer with a single key word, number, tap, or card choice.",
-    "Which revision of the final sentence replaces redundant adjectives and vague nouns with precise words and telling sensory details? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, which revision of the final sentence replaces redundant adjectives and vague nouns with precise words and telling sensory details? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-independent", title: "Choose details a reader can picture: independent check",
     skillId: S_ccssElaW9103d, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3d"],
@@ -2758,10 +2387,8 @@ const activities: Activity[] = [
   }, [
     "How could the writer revise 'The ground was really messy and smelled bad, and the air felt super cold on our faces' so every sensory detail serves a crisp dawn mood? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How could the writer revise 'The ground was really messy and smelled bad, and the air felt super cold on our faces' so every sensory detail serves a crisp dawn mood? Answer with a single key word, number, tap, or card choice.",
-    "How could the writer revise 'The ground was really messy and smelled bad, and the air felt super cold on our faces' so every sensory detail serves a crisp dawn mood? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, how could the writer revise 'The ground was really messy and smelled bad, and the air felt super cold on our faces' so every sensory detail serves a crisp dawn mood? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-match", title: "Choose details a reader can picture: sort and match",
     skillId: S_ccssElaW9103d, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3d"],
@@ -2777,10 +2404,8 @@ const activities: Activity[] = [
   }, [
     "Classify each descriptive phrase from a student creative-writing notebook by the craft quality it illustrates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each descriptive phrase from a student creative-writing notebook by the craft quality it illustrates. Tap, slide, or name each matching pair.",
-    "Classify each descriptive phrase from a student creative-writing notebook by the craft quality it illustrates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, classify each descriptive phrase from a student creative-writing notebook by the craft quality it illustrates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-check", title: "Choose details a reader can picture: formative check",
     skillId: S_ccssElaW9103d, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3d","rubric-cards"],
@@ -2791,10 +2416,8 @@ const activities: Activity[] = [
   }, [
     "A student wants the salt-flats morning to feel tense and foreboding rather than peaceful as an incoming squall approaches. Which sensory detail fits that exact mood best? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student wants the salt-flats morning to feel tense and foreboding rather than peaceful as an incoming squall approaches. Which sensory detail fits that exact mood best? Answer with a single key word, number, tap, or card choice.",
-    "A student wants the salt-flats morning to feel tense and foreboding rather than peaceful as an incoming squall approaches. Which sensory detail fits that exact mood best? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, a student wants the salt-flats morning to feel tense and foreboding rather than peaceful as an incoming squall approaches. Which sensory detail fits that exact mood best? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-reteach", title: "Choose details a reader can picture: another way in",
     skillId: S_ccssElaW9103d, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3d","steps"],
@@ -2803,10 +2426,8 @@ const activities: Activity[] = [
   }, [
     "When descriptive writing falls flat, resist the urge to add more adjectives—instead, upgrade your NOUNS and VERBS first. Circle every vague noun ('thing', 'stuff', 'bird', 'noise', 'water') and substitute the exact object ('cedar piling', 'curlew', 'kettle-whistle', 'brackish channel'). Next, circle weak 'was + intensifier' pairings ('was really loud', 'was very shiny') and trade them for one active sensory verb ('rattled', 'glinted', 'sucked at our heels'). Finally, engage more than sight alone—one exact sound, smell, or tactile sensation matched to the scene's emotional mood outshines ten generic adjectives. Follow the worked example step by step; replay or pause any part before continuing.",
     "When descriptive writing falls flat, resist the urge to add more adjectives—instead, upgrade your NOUNS and VERBS first. Circle every vague noun ('thing', 'stuff', 'bird', 'noise', 'water') and substitute the exact object ('cedar piling', 'curlew', 'kettle-whistle', 'brackish channel'). Next, circle weak 'was + intensifier' pairings ('was really loud', 'was very shiny') and trade them for one active sensory verb ('rattled', 'glinted', 'sucked at our heels'). Finally, engage more than sight alone—one exact sound, smell, or tactile sensation matched to the scene's emotional mood outshines ten generic adjectives. Listen or read along; use a key word, tap, or card when ready.",
-    "When descriptive writing falls flat, resist the urge to add more adjectives—instead, upgrade your NOUNS and VERBS first. Circle every vague noun ('thing', 'stuff', 'bird', 'noise', 'water') and substitute the exact object ('cedar piling', 'curlew', 'kettle-whistle', 'brackish channel'). Next, circle weak 'was + intensifier' pairings ('was really loud', 'was very shiny') and trade them for one active sensory verb ('rattled', 'glinted', 'sucked at our heels'). Finally, engage more than sight alone—one exact sound, smell, or tactile sensation matched to the scene's emotional mood outshines ten generic adjectives. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft mirroring the lesson board while reading aloud; no response is required yet. Say: When descriptive writing falls flat, resist the urge to add more adjectives—instead, upgrade your NOUNS and VERBS first. Circle every vague noun ('thing', 'stuff', 'bird', 'noise', 'water') and substitute the exact object ('cedar piling', 'curlew', 'kettle-whistle', 'brackish channel'). Next, circle weak 'was + intensifier' pairings ('was really loud', 'was very shiny') and trade them for one active sensory verb ('rattled', 'glinted', 'sucked at our heels'). Finally, engage more than sight alone—one exact sound, smell, or tactile sensation matched to the scene's emotional mood outshines ten generic adjectives.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-transfer", title: "Choose details a reader can picture: place-based feature essay",
     skillId: S_ccssElaW9103d, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2818,10 +2439,8 @@ const activities: Activity[] = [
   }, [
     "A sophomore writing a feature profile of a bustling neighborhood auto-repair garage wants to replace 'The garage was loud, oily, and crowded with busy mechanics working on cars.' Which revision delivers telling, vivid sensory precision? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A sophomore writing a feature profile of a bustling neighborhood auto-repair garage wants to replace 'The garage was loud, oily, and crowded with busy mechanics working on cars.' Which revision delivers telling, vivid sensory precision? Answer with a single key word, number, tap, or card choice.",
-    "A sophomore writing a feature profile of a bustling neighborhood auto-repair garage wants to replace 'The garage was loud, oily, and crowded with busy mechanics working on cars.' Which revision delivers telling, vivid sensory precision? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, a sophomore writing a feature profile of a bustling neighborhood auto-repair garage wants to replace 'The garage was loud, oily, and crowded with busy mechanics working on cars.' Which revision delivers telling, vivid sensory precision? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3d-show", title: "Choose details a reader can picture: show what you know",
     skillId: S_ccssElaW9103d, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3d","rubric-cards","help-cards"],
@@ -2833,10 +2452,8 @@ const activities: Activity[] = [
   }, [
     "Which short descriptive passage demonstrates high-school mastery of precise vocabulary, telling details, and mood-aligned sensory language? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short descriptive passage demonstrates high-school mastery of precise vocabulary, telling details, and mood-aligned sensory language? Answer with a single key word, number, tap, or card choice.",
-    "Which short descriptive passage demonstrates high-school mastery of precise vocabulary, telling details, and mood-aligned sensory language? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful precision-and-sensory revision strips (Generic vs. Telling Detail), mood-alignment cards, and a coastal descriptive draft on the desk, which short descriptive passage demonstrates high-school mastery of precise vocabulary, telling details, and mood-aligned sensory language? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-instruction", title: "Let a story’s ending grow from its events: worked example",
     skillId: S_ccssElaW9103e, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3e","steps"],
@@ -2845,10 +2462,8 @@ const activities: Activity[] = [
   }, [
     "A narrative conclusion resonates when it grows organically out of what the narrator actually experienced, observed, or resolved—showing *how* the moment altered their perspective rather than slapping on a fable moral or a fairy-tale miracle. The weak draft above commits both classic ending errors: it preaches a Hallmark slogan ('And that is why we should all always be brave...') and invents an implausible triumph (a free lifetime permit and a clapping waiting room) that erases the real dignity of the scene. An earned ending stays faithful to the county counter's quiet reality—perhaps returning to Mateo's father checking off the revised box in pencil as Mateo realizes his embarrassment has given way to steady partnership. Follow the worked example step by step; replay or pause any part before continuing.",
     "A narrative conclusion resonates when it grows organically out of what the narrator actually experienced, observed, or resolved—showing *how* the moment altered their perspective rather than slapping on a fable moral or a fairy-tale miracle. The weak draft above commits both classic ending errors: it preaches a Hallmark slogan ('And that is why we should all always be brave...') and invents an implausible triumph (a free lifetime permit and a clapping waiting room) that erases the real dignity of the scene. An earned ending stays faithful to the county counter's quiet reality—perhaps returning to Mateo's father checking off the revised box in pencil as Mateo realizes his embarrassment has given way to steady partnership. Listen or read along; use a key word, tap, or card when ready.",
-    "A narrative conclusion resonates when it grows organically out of what the narrator actually experienced, observed, or resolved—showing *how* the moment altered their perspective rather than slapping on a fable moral or a fairy-tale miracle. The weak draft above commits both classic ending errors: it preaches a Hallmark slogan ('And that is why we should all always be brave...') and invents an implausible triumph (a free lifetime permit and a clapping waiting room) that erases the real dignity of the scene. An earned ending stays faithful to the county counter's quiet reality—perhaps returning to Mateo's father checking off the revised box in pencil as Mateo realizes his embarrassment has given way to steady partnership. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft mirroring the lesson board while reading aloud; no response is required yet. Say: A narrative conclusion resonates when it grows organically out of what the narrator actually experienced, observed, or resolved—showing *how* the moment altered their perspective rather than slapping on a fable moral or a fairy-tale miracle. The weak draft above commits both classic ending errors: it preaches a Hallmark slogan ('And that is why we should all always be brave...') and invents an implausible triumph (a free lifetime permit and a clapping waiting room) that erases the real dignity of the scene. An earned ending stays faithful to the county counter's quiet reality—perhaps returning to Mateo's father checking off the revised box in pencil as Mateo realizes his embarrassment has given way to steady partnership.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-guided", title: "Let a story’s ending grow from its events: guided practice",
     skillId: S_ccssElaW9103e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3e","steps"],
@@ -2858,10 +2473,8 @@ const activities: Activity[] = [
   }, [
     "Which revision best replaces the weak ending so it follows directly from and reflects authentically on what happened at the permit counter? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision best replaces the weak ending so it follows directly from and reflects authentically on what happened at the permit counter? Answer with a single key word, number, tap, or card choice.",
-    "Which revision best replaces the weak ending so it follows directly from and reflects authentically on what happened at the permit counter? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, which revision best replaces the weak ending so it follows directly from and reflects authentically on what happened at the permit counter? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-independent", title: "Let a story’s ending grow from its events: independent check",
     skillId: S_ccssElaW9103e, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3e"],
@@ -2872,10 +2485,8 @@ const activities: Activity[] = [
   }, [
     "Why does the sentence 'And that is why we should all always be brave and respectful to our parents no matter what happens in life!' weaken the closing of this memoir? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the sentence 'And that is why we should all always be brave and respectful to our parents no matter what happens in life!' weaken the closing of this memoir? Answer with a single key word, number, tap, or card choice.",
-    "Why does the sentence 'And that is why we should all always be brave and respectful to our parents no matter what happens in life!' weaken the closing of this memoir? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, why does the sentence 'And that is why we should all always be brave and respectful to our parents no matter what happens in life!' weaken the closing of this memoir? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-match", title: "Let a story’s ending grow from its events: sort and match",
     skillId: S_ccssElaW9103e, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3e"],
@@ -2891,10 +2502,8 @@ const activities: Activity[] = [
   }, [
     "Evaluate each narrative ending choice by matching it to the conclusion pattern it represents. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Evaluate each narrative ending choice by matching it to the conclusion pattern it represents. Tap, slide, or name each matching pair.",
-    "Evaluate each narrative ending choice by matching it to the conclusion pattern it represents. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, evaluate each narrative ending choice by matching it to the conclusion pattern it represents. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-check", title: "Let a story’s ending grow from its events: formative check",
     skillId: S_ccssElaW9103e, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3e","rubric-cards"],
@@ -2905,10 +2514,8 @@ const activities: Activity[] = [
   }, [
     "In a short story where two lifelong friends disagree bitterly over splitting a shared music studio—and do not fully reconcile by the final scene—how can the writer still craft a satisfying W.9-10.3e conclusion? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "In a short story where two lifelong friends disagree bitterly over splitting a shared music studio—and do not fully reconcile by the final scene—how can the writer still craft a satisfying W.9-10.3e conclusion? Answer with a single key word, number, tap, or card choice.",
-    "In a short story where two lifelong friends disagree bitterly over splitting a shared music studio—and do not fully reconcile by the final scene—how can the writer still craft a satisfying W.9-10.3e conclusion? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, in a short story where two lifelong friends disagree bitterly over splitting a shared music studio—and do not fully reconcile by the final scene—how can the writer still craft a satisfying W.9-10.3e conclusion? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-reteach", title: "Let a story’s ending grow from its events: another way in",
     skillId: S_ccssElaW9103e, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-3e","steps"],
@@ -2917,10 +2524,8 @@ const activities: Activity[] = [
   }, [
     "When an ending feels preachy or tacked on, cross out any line that begins with 'And that is why...', 'I learned that everyone should...', or 'In conclusion'. Look back at paragraphs one and two for a concrete object, sound, or gesture you introduced earlier (a clipboard, a brass tool, an unlatched case). Bring that detail back in the final beat and ask: *What looks, sounds, or feels subtly different to the narrator now compared to the opening?* Let that quiet contrast carry the reflection—readers trust an insight they watch the narrator earn. Follow the worked example step by step; replay or pause any part before continuing.",
     "When an ending feels preachy or tacked on, cross out any line that begins with 'And that is why...', 'I learned that everyone should...', or 'In conclusion'. Look back at paragraphs one and two for a concrete object, sound, or gesture you introduced earlier (a clipboard, a brass tool, an unlatched case). Bring that detail back in the final beat and ask: *What looks, sounds, or feels subtly different to the narrator now compared to the opening?* Let that quiet contrast carry the reflection—readers trust an insight they watch the narrator earn. Listen or read along; use a key word, tap, or card when ready.",
-    "When an ending feels preachy or tacked on, cross out any line that begins with 'And that is why...', 'I learned that everyone should...', or 'In conclusion'. Look back at paragraphs one and two for a concrete object, sound, or gesture you introduced earlier (a clipboard, a brass tool, an unlatched case). Bring that detail back in the final beat and ask: *What looks, sounds, or feels subtly different to the narrator now compared to the opening?* Let that quiet contrast carry the reflection—readers trust an insight they watch the narrator earn. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft mirroring the lesson board while reading aloud; no response is required yet. Say: When an ending feels preachy or tacked on, cross out any line that begins with 'And that is why...', 'I learned that everyone should...', or 'In conclusion'. Look back at paragraphs one and two for a concrete object, sound, or gesture you introduced earlier (a clipboard, a brass tool, an unlatched case). Bring that detail back in the final beat and ask: *What looks, sounds, or feels subtly different to the narrator now compared to the opening?* Let that quiet contrast carry the reflection—readers trust an insight they watch the narrator earn.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-transfer", title: "Let a story’s ending grow from its events: college-readiness personal essay",
     skillId: S_ccssElaW9103e, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -2932,10 +2537,8 @@ const activities: Activity[] = [
   }, [
     "A tenth-grader drafting a personal narrative about restoring a rusted neighborhood bicycle that still squeaks slightly in third gear wants an authentic closing. Which final sentence grows organically from the experience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tenth-grader drafting a personal narrative about restoring a rusted neighborhood bicycle that still squeaks slightly in third gear wants an authentic closing. Which final sentence grows organically from the experience? Answer with a single key word, number, tap, or card choice.",
-    "A tenth-grader drafting a personal narrative about restoring a rusted neighborhood bicycle that still squeaks slightly in third gear wants an authentic closing. Which final sentence grows organically from the experience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, a tenth-grader drafting a personal narrative about restoring a rusted neighborhood bicycle that still squeaks slightly in third gear wants an authentic closing. Which final sentence grows organically from the experience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-3e-show", title: "Let a story’s ending grow from its events: show what you know",
     skillId: S_ccssElaW9103e, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-3e","rubric-cards","help-cards"],
@@ -2947,10 +2550,8 @@ const activities: Activity[] = [
   }, [
     "Which concluding passage for a memoir about spending a first summer working on a grandmother's orchard crew demonstrates an earned, reflective narrative ending? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which concluding passage for a memoir about spending a first summer working on a grandmother's orchard crew demonstrates an earned, reflective narrative ending? Answer with a single key word, number, tap, or card choice.",
-    "Which concluding passage for a memoir about spending a first summer working on a grandmother's orchard crew demonstrates an earned, reflective narrative ending? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful ending-craft diagnostic cards (Earned Reflection / Callback Image / Moralizing Trap / Sudden Fix) and a personal-narrative ending draft on the desk, which concluding passage for a memoir about spending a first summer working on a grandmother's orchard crew demonstrates an earned, reflective narrative ending? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-instruction", title: "Check a draft against its job: worked example",
     skillId: S_ccssElaW9104, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-4","steps"],
@@ -2959,10 +2560,8 @@ const activities: Activity[] = [
   }, [
     "Clear, coherent writing starts with checking whether your development, organization, and style actually perform the job set by the task, purpose, and audience. In the grant excerpt above, every sentence wanders away from the job: the opening memoir about a seventh-grade mug fits a personal essay, the detour into Ancient Greek amphorae belongs in a world-history report, and the closing ('any funds you might be able to spare someday') omits the exact $1,800 budget request, itemized shelving and glaze needs, and teen participation metrics that five busy foundation trustees need in order to approve funding. Follow the worked example step by step; replay or pause any part before continuing.",
     "Clear, coherent writing starts with checking whether your development, organization, and style actually perform the job set by the task, purpose, and audience. In the grant excerpt above, every sentence wanders away from the job: the opening memoir about a seventh-grade mug fits a personal essay, the detour into Ancient Greek amphorae belongs in a world-history report, and the closing ('any funds you might be able to spare someday') omits the exact $1,800 budget request, itemized shelving and glaze needs, and teen participation metrics that five busy foundation trustees need in order to approve funding. Listen or read along; use a key word, tap, or card when ready.",
-    "Clear, coherent writing starts with checking whether your development, organization, and style actually perform the job set by the task, purpose, and audience. In the grant excerpt above, every sentence wanders away from the job: the opening memoir about a seventh-grade mug fits a personal essay, the detour into Ancient Greek amphorae belongs in a world-history report, and the closing ('any funds you might be able to spare someday') omits the exact $1,800 budget request, itemized shelving and glaze needs, and teen participation metrics that five busy foundation trustees need in order to approve funding. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft mirroring the lesson board while reading aloud; no response is required yet. Say: Clear, coherent writing starts with checking whether your development, organization, and style actually perform the job set by the task, purpose, and audience. In the grant excerpt above, every sentence wanders away from the job: the opening memoir about a seventh-grade mug fits a personal essay, the detour into Ancient Greek amphorae belongs in a world-history report, and the closing ('any funds you might be able to spare someday') omits the exact $1,800 budget request, itemized shelving and glaze needs, and teen participation metrics that five busy foundation trustees need in order to approve funding.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-guided", title: "Check a draft against its job: guided practice",
     skillId: S_ccssElaW9104, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-4","steps"],
@@ -2972,10 +2571,8 @@ const activities: Activity[] = [
   }, [
     "Which diagnosis pinpoints why the student's draft falls short of its assigned task, purpose, and audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which diagnosis pinpoints why the student's draft falls short of its assigned task, purpose, and audience? Answer with a single key word, number, tap, or card choice.",
-    "Which diagnosis pinpoints why the student's draft falls short of its assigned task, purpose, and audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, which diagnosis pinpoints why the student's draft falls short of its assigned task, purpose, and audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-independent", title: "Check a draft against its job: independent check",
     skillId: S_ccssElaW9104, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-4"],
@@ -2986,10 +2583,8 @@ const activities: Activity[] = [
   }, [
     "Which opening sentence immediately aligns development, organization, and style with the Harbor Youth Arts Foundation grant brief? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which opening sentence immediately aligns development, organization, and style with the Harbor Youth Arts Foundation grant brief? Answer with a single key word, number, tap, or card choice.",
-    "Which opening sentence immediately aligns development, organization, and style with the Harbor Youth Arts Foundation grant brief? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, which opening sentence immediately aligns development, organization, and style with the Harbor Youth Arts Foundation grant brief? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-match", title: "Check a draft against its job: sort and match",
     skillId: S_ccssElaW9104, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-4"],
@@ -3005,10 +2600,8 @@ const activities: Activity[] = [
   }, [
     "Match each writing choice to the task-purpose-audience alignment check it passes or misses. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each writing choice to the task-purpose-audience alignment check it passes or misses. Tap, slide, or name each matching pair.",
-    "Match each writing choice to the task-purpose-audience alignment check it passes or misses. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, match each writing choice to the task-purpose-audience alignment check it passes or misses. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-check", title: "Check a draft against its job: formative check",
     skillId: S_ccssElaW9104, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-4","rubric-cards"],
@@ -3019,10 +2612,8 @@ const activities: Activity[] = [
   }, [
     "Suppose the same ceramics student is next asked to write a 300-word feature column for the school newspaper celebrating the studio's spring showcase. How should task, purpose, and audience reshape the piece compared to the grant request? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Suppose the same ceramics student is next asked to write a 300-word feature column for the school newspaper celebrating the studio's spring showcase. How should task, purpose, and audience reshape the piece compared to the grant request? Answer with a single key word, number, tap, or card choice.",
-    "Suppose the same ceramics student is next asked to write a 300-word feature column for the school newspaper celebrating the studio's spring showcase. How should task, purpose, and audience reshape the piece compared to the grant request? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, suppose the same ceramics student is next asked to write a 300-word feature column for the school newspaper celebrating the studio's spring showcase. How should task, purpose, and audience reshape the piece compared to the grant request? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-reteach", title: "Check a draft against its job: another way in",
     skillId: S_ccssElaW9104, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-4","steps"],
@@ -3031,10 +2622,8 @@ const activities: Activity[] = [
   }, [
     "Before finalizing any draft, run the three-question TPA audit in the top margin: (1) TASK—does my piece deliver the exact genre, scope, and required components asked for? (2) PURPOSE—does every paragraph actually advance what the piece is trying to do (persuade, explain, instruct, reflect), or did interesting side facts hijack the middle? (3) AUDIENCE—what does this specific reader already know, care about, and need to act on? Cut well-written sentences ruthlessly whenever they belong to a different job than the one in front of you. Follow the worked example step by step; replay or pause any part before continuing.",
     "Before finalizing any draft, run the three-question TPA audit in the top margin: (1) TASK—does my piece deliver the exact genre, scope, and required components asked for? (2) PURPOSE—does every paragraph actually advance what the piece is trying to do (persuade, explain, instruct, reflect), or did interesting side facts hijack the middle? (3) AUDIENCE—what does this specific reader already know, care about, and need to act on? Cut well-written sentences ruthlessly whenever they belong to a different job than the one in front of you. Listen or read along; use a key word, tap, or card when ready.",
-    "Before finalizing any draft, run the three-question TPA audit in the top margin: (1) TASK—does my piece deliver the exact genre, scope, and required components asked for? (2) PURPOSE—does every paragraph actually advance what the piece is trying to do (persuade, explain, instruct, reflect), or did interesting side facts hijack the middle? (3) AUDIENCE—what does this specific reader already know, care about, and need to act on? Cut well-written sentences ruthlessly whenever they belong to a different job than the one in front of you. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft mirroring the lesson board while reading aloud; no response is required yet. Say: Before finalizing any draft, run the three-question TPA audit in the top margin: (1) TASK—does my piece deliver the exact genre, scope, and required components asked for? (2) PURPOSE—does every paragraph actually advance what the piece is trying to do (persuade, explain, instruct, reflect), or did interesting side facts hijack the middle? (3) AUDIENCE—what does this specific reader already know, care about, and need to act on? Cut well-written sentences ruthlessly whenever they belong to a different job than the one in front of you.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-transfer", title: "Check a draft against its job: municipal parks public comment",
     skillId: S_ccssElaW9104, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3046,10 +2635,8 @@ const activities: Activity[] = [
   }, [
     "A tenth-grader writes a public comment letter to the Parks Commission asking them to repair cracked tennis courts at Lincoln Park before summer camps open. Which structural plan best matches task, purpose, and audience? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tenth-grader writes a public comment letter to the Parks Commission asking them to repair cracked tennis courts at Lincoln Park before summer camps open. Which structural plan best matches task, purpose, and audience? Answer with a single key word, number, tap, or card choice.",
-    "A tenth-grader writes a public comment letter to the Parks Commission asking them to repair cracked tennis courts at Lincoln Park before summer camps open. Which structural plan best matches task, purpose, and audience? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, a tenth-grader writes a public comment letter to the Parks Commission asking them to repair cracked tennis courts at Lincoln Park before summer camps open. Which structural plan best matches task, purpose, and audience? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-4-show", title: "Check a draft against its job: show what you know",
     skillId: S_ccssElaW9104, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-4","rubric-cards","help-cards"],
@@ -3061,10 +2648,8 @@ const activities: Activity[] = [
   }, [
     "Which draft excerpt demonstrates full alignment of development, organization, and style to its stated task (an internship cover email to a neighborhood architectural studio)? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which draft excerpt demonstrates full alignment of development, organization, and style to its stated task (an internship cover email to a neighborhood architectural studio)? Answer with a single key word, number, tap, or card choice.",
-    "Which draft excerpt demonstrates full alignment of development, organization, and style to its stated task (an internship cover email to a neighborhood architectural studio)? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful TPA (Task / Purpose / Audience) alignment rubric cards, red/green diagnostic tabs, and a youth arts grant draft on the desk, which draft excerpt demonstrates full alignment of development, organization, and style to its stated task (an internship cover email to a neighborhood architectural studio)? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-instruction", title: "Choose the revision that matters most: worked example",
     skillId: S_ccssElaW9105, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-5","steps"],
@@ -3073,10 +2658,8 @@ const activities: Activity[] = [
   }, [
     "Skilled high-school writers separate *revision* (re-seeing what matters most for purpose and audience) from *copyediting* (polishing commas and spelling). Looking at the peer-tutoring draft above, spending twenty minutes fixing two commas and 'seperate' while leaving an absent proposal, unsupported claims, missing supervision details, and a snack paragraph would polish the surface of a broken plan. Effective revision tackles global priorities first—defining an operational model for Principal Alvarez, replacing the snack paragraph with faculty-oversight and training specifics, adding credible achievement evidence, or even trying a completely new opening approach before touching sentence-level mechanics. Follow the worked example step by step; replay or pause any part before continuing.",
     "Skilled high-school writers separate *revision* (re-seeing what matters most for purpose and audience) from *copyediting* (polishing commas and spelling). Looking at the peer-tutoring draft above, spending twenty minutes fixing two commas and 'seperate' while leaving an absent proposal, unsupported claims, missing supervision details, and a snack paragraph would polish the surface of a broken plan. Effective revision tackles global priorities first—defining an operational model for Principal Alvarez, replacing the snack paragraph with faculty-oversight and training specifics, adding credible achievement evidence, or even trying a completely new opening approach before touching sentence-level mechanics. Listen or read along; use a key word, tap, or card when ready.",
-    "Skilled high-school writers separate *revision* (re-seeing what matters most for purpose and audience) from *copyediting* (polishing commas and spelling). Looking at the peer-tutoring draft above, spending twenty minutes fixing two commas and 'seperate' while leaving an absent proposal, unsupported claims, missing supervision details, and a snack paragraph would polish the surface of a broken plan. Effective revision tackles global priorities first—defining an operational model for Principal Alvarez, replacing the snack paragraph with faculty-oversight and training specifics, adding credible achievement evidence, or even trying a completely new opening approach before touching sentence-level mechanics. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft mirroring the lesson board while reading aloud; no response is required yet. Say: Skilled high-school writers separate *revision* (re-seeing what matters most for purpose and audience) from *copyediting* (polishing commas and spelling). Looking at the peer-tutoring draft above, spending twenty minutes fixing two commas and 'seperate' while leaving an absent proposal, unsupported claims, missing supervision details, and a snack paragraph would polish the surface of a broken plan. Effective revision tackles global priorities first—defining an operational model for Principal Alvarez, replacing the snack paragraph with faculty-oversight and training specifics, adding credible achievement evidence, or even trying a completely new opening approach before touching sentence-level mechanics.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-guided", title: "Choose the revision that matters most: guided practice",
     skillId: S_ccssElaW9105, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-5","steps"],
@@ -3086,10 +2669,8 @@ const activities: Activity[] = [
   }, [
     "Applying a high-impact revision plan for Principal Alvarez and Department Chairs, which step should the writer prioritize FIRST? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Applying a high-impact revision plan for Principal Alvarez and Department Chairs, which step should the writer prioritize FIRST? Answer with a single key word, number, tap, or card choice.",
-    "Applying a high-impact revision plan for Principal Alvarez and Department Chairs, which step should the writer prioritize FIRST? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, applying a high-impact revision plan for Principal Alvarez and Department Chairs, which step should the writer prioritize FIRST? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-independent", title: "Choose the revision that matters most: independent check",
     skillId: S_ccssElaW9105, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-5"],
@@ -3100,10 +2681,8 @@ const activities: Activity[] = [
   }, [
     "When is 'trying a new approach' (rather than tweaking individual sentences) the smartest revision move on this tutoring proposal? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "When is 'trying a new approach' (rather than tweaking individual sentences) the smartest revision move on this tutoring proposal? Answer with a single key word, number, tap, or card choice.",
-    "When is 'trying a new approach' (rather than tweaking individual sentences) the smartest revision move on this tutoring proposal? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, when is 'trying a new approach' (rather than tweaking individual sentences) the smartest revision move on this tutoring proposal? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-match", title: "Choose the revision that matters most: sort and match",
     skillId: S_ccssElaW9105, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-5"],
@@ -3119,10 +2698,8 @@ const activities: Activity[] = [
   }, [
     "Rank or categorize each revision action on the peer-tutoring draft as a high-priority global revision or a final-stage surface edit. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Rank or categorize each revision action on the peer-tutoring draft as a high-priority global revision or a final-stage surface edit. Tap, slide, or name each matching pair.",
-    "Rank or categorize each revision action on the peer-tutoring draft as a high-priority global revision or a final-stage surface edit. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, rank or categorize each revision action on the peer-tutoring draft as a high-priority global revision or a final-stage surface edit. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-check", title: "Choose the revision that matters most: formative check",
     skillId: S_ccssElaW9105, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-5","rubric-cards"],
@@ -3133,10 +2710,8 @@ const activities: Activity[] = [
   }, [
     "A student receives three peer comments on a history essay draft: (1) 'Your thesis claims railroads unified the West, yet your body paragraphs only describe steamboat canals,' (2) 'Paragraph 4 repeats Paragraph 2's main point,' and (3) 'Missing semicolon on page 3.' Which revision sequence shows the strongest judgment? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student receives three peer comments on a history essay draft: (1) 'Your thesis claims railroads unified the West, yet your body paragraphs only describe steamboat canals,' (2) 'Paragraph 4 repeats Paragraph 2's main point,' and (3) 'Missing semicolon on page 3.' Which revision sequence shows the strongest judgment? Answer with a single key word, number, tap, or card choice.",
-    "A student receives three peer comments on a history essay draft: (1) 'Your thesis claims railroads unified the West, yet your body paragraphs only describe steamboat canals,' (2) 'Paragraph 4 repeats Paragraph 2's main point,' and (3) 'Missing semicolon on page 3.' Which revision sequence shows the strongest judgment? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, a student receives three peer comments on a history essay draft: (1) 'Your thesis claims railroads unified the West, yet your body paragraphs only describe steamboat canals,' (2) 'Paragraph 4 repeats Paragraph 2's main point,' and (3) 'Missing semicolon on page 3.' Which revision sequence shows the strongest judgment? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-reteach", title: "Choose the revision that matters most: another way in",
     skillId: S_ccssElaW9105, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-5","steps"],
@@ -3145,10 +2720,8 @@ const activities: Activity[] = [
   }, [
     "Never polish sentences you may need to cut! Follow the inverted-pyramid revision protocol on every serious high-school draft: Tier 1 (Purpose & Audience Fit)—does the draft answer the reader's biggest doubts, or do I need a fresh organizational approach? Tier 2 (Evidence & Reasoning)—where are unsupported assertions, missing counterarguments, or filler paragraphs? Tier 3 (Cohesion & Clarity)—do transitions and paragraph order carry the logic smoothly? Tier 4 (Copyediting)—ONLY after Tiers 1–3 hold firm, proofread commas, semicolons, citations, and spelling. Follow the worked example step by step; replay or pause any part before continuing.",
     "Never polish sentences you may need to cut! Follow the inverted-pyramid revision protocol on every serious high-school draft: Tier 1 (Purpose & Audience Fit)—does the draft answer the reader's biggest doubts, or do I need a fresh organizational approach? Tier 2 (Evidence & Reasoning)—where are unsupported assertions, missing counterarguments, or filler paragraphs? Tier 3 (Cohesion & Clarity)—do transitions and paragraph order carry the logic smoothly? Tier 4 (Copyediting)—ONLY after Tiers 1–3 hold firm, proofread commas, semicolons, citations, and spelling. Listen or read along; use a key word, tap, or card when ready.",
-    "Never polish sentences you may need to cut! Follow the inverted-pyramid revision protocol on every serious high-school draft: Tier 1 (Purpose & Audience Fit)—does the draft answer the reader's biggest doubts, or do I need a fresh organizational approach? Tier 2 (Evidence & Reasoning)—where are unsupported assertions, missing counterarguments, or filler paragraphs? Tier 3 (Cohesion & Clarity)—do transitions and paragraph order carry the logic smoothly? Tier 4 (Copyediting)—ONLY after Tiers 1–3 hold firm, proofread commas, semicolons, citations, and spelling. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft mirroring the lesson board while reading aloud; no response is required yet. Say: Never polish sentences you may need to cut! Follow the inverted-pyramid revision protocol on every serious high-school draft: Tier 1 (Purpose & Audience Fit)—does the draft answer the reader's biggest doubts, or do I need a fresh organizational approach? Tier 2 (Evidence & Reasoning)—where are unsupported assertions, missing counterarguments, or filler paragraphs? Tier 3 (Cohesion & Clarity)—do transitions and paragraph order carry the logic smoothly? Tier 4 (Copyediting)—ONLY after Tiers 1–3 hold firm, proofread commas, semicolons, citations, and spelling.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-transfer", title: "Choose the revision that matters most: science fair research report",
     skillId: S_ccssElaW9105, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3160,10 +2733,8 @@ const activities: Activity[] = [
   }, [
     "Two days before a regional science fair, a student's adviser flags that the Discussion section merely repeats raw temperature numbers without explaining *why* Trial 3 diverged from the hypothesis—while also circling two minor hyphen typos. Which revision choice addresses what matters most? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two days before a regional science fair, a student's adviser flags that the Discussion section merely repeats raw temperature numbers without explaining *why* Trial 3 diverged from the hypothesis—while also circling two minor hyphen typos. Which revision choice addresses what matters most? Answer with a single key word, number, tap, or card choice.",
-    "Two days before a regional science fair, a student's adviser flags that the Discussion section merely repeats raw temperature numbers without explaining *why* Trial 3 diverged from the hypothesis—while also circling two minor hyphen typos. Which revision choice addresses what matters most? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, two days before a regional science fair, a student's adviser flags that the Discussion section merely repeats raw temperature numbers without explaining *why* Trial 3 diverged from the hypothesis—while also circling two minor hyphen typos. Which revision choice addresses what matters most? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-5-show", title: "Choose the revision that matters most: show what you know",
     skillId: S_ccssElaW9105, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-5","rubric-cards","help-cards"],
@@ -3175,10 +2746,8 @@ const activities: Activity[] = [
   }, [
     "Which revision log best illustrates purposeful planning, global revision, willingness to try a new approach, and disciplined late-stage editing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision log best illustrates purposeful planning, global revision, willingness to try a new approach, and disciplined late-stage editing? Answer with a single key word, number, tap, or card choice.",
-    "Which revision log best illustrates purposeful planning, global revision, willingness to try a new approach, and disciplined late-stage editing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful revision-priority triage ladder (Global Purpose/Structure -> Evidence/Counterclaim -> Paragraph Flow -> Line Editing) and a tutoring-center proposal draft on the desk, which revision log best illustrates purposeful planning, global revision, willingness to try a new approach, and disciplined late-stage editing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-instruction", title: "Make a digital explanation easier to navigate: worked example",
     skillId: S_ccssElaW9106, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-6","steps"],
@@ -3187,10 +2756,8 @@ const activities: Activity[] = [
   }, [
     "Publishing writing digitally means exploiting what the web does uniquely well—flexible navigation, meaningful hyperlinking, accessible visual framing, and transparent live updates—rather than pasting a static print essay onto a screen. The uploaded civic guide wastes every digital affordance: raw URLs and vague 'click here' links confuse both sighted scanners and screen-reader users, a 1,400-word wall of text buries urgent deadlines, an unlabeled 'IMG_4821.jpg' locks out non-visual readers, and 'sometime last year' leaves civic voters unsure whether deadlines are still current. Upgrading it with descriptive anchor text, an in-page jump menu, clean modular sections, concise alt text, and a dated changelog turns static prose into a living public tool. Follow the worked example step by step; replay or pause any part before continuing.",
     "Publishing writing digitally means exploiting what the web does uniquely well—flexible navigation, meaningful hyperlinking, accessible visual framing, and transparent live updates—rather than pasting a static print essay onto a screen. The uploaded civic guide wastes every digital affordance: raw URLs and vague 'click here' links confuse both sighted scanners and screen-reader users, a 1,400-word wall of text buries urgent deadlines, an unlabeled 'IMG_4821.jpg' locks out non-visual readers, and 'sometime last year' leaves civic voters unsure whether deadlines are still current. Upgrading it with descriptive anchor text, an in-page jump menu, clean modular sections, concise alt text, and a dated changelog turns static prose into a living public tool. Listen or read along; use a key word, tap, or card when ready.",
-    "Publishing writing digitally means exploiting what the web does uniquely well—flexible navigation, meaningful hyperlinking, accessible visual framing, and transparent live updates—rather than pasting a static print essay onto a screen. The uploaded civic guide wastes every digital affordance: raw URLs and vague 'click here' links confuse both sighted scanners and screen-reader users, a 1,400-word wall of text buries urgent deadlines, an unlabeled 'IMG_4821.jpg' locks out non-visual readers, and 'sometime last year' leaves civic voters unsure whether deadlines are still current. Upgrading it with descriptive anchor text, an in-page jump menu, clean modular sections, concise alt text, and a dated changelog turns static prose into a living public tool. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft mirroring the lesson board while reading aloud; no response is required yet. Say: Publishing writing digitally means exploiting what the web does uniquely well—flexible navigation, meaningful hyperlinking, accessible visual framing, and transparent live updates—rather than pasting a static print essay onto a screen. The uploaded civic guide wastes every digital affordance: raw URLs and vague 'click here' links confuse both sighted scanners and screen-reader users, a 1,400-word wall of text buries urgent deadlines, an unlabeled 'IMG_4821.jpg' locks out non-visual readers, and 'sometime last year' leaves civic voters unsure whether deadlines are still current. Upgrading it with descriptive anchor text, an in-page jump menu, clean modular sections, concise alt text, and a dated changelog turns static prose into a living public tool.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-guided", title: "Make a digital explanation easier to navigate: guided practice",
     skillId: S_ccssElaW9106, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-6","steps"],
@@ -3200,10 +2767,8 @@ const activities: Activity[] = [
   }, [
     "Which hyperlink revision best replaces the raw URL and repeated 'click here' phrases for both sighted readers and screen-reader accessibility? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which hyperlink revision best replaces the raw URL and repeated 'click here' phrases for both sighted readers and screen-reader accessibility? Answer with a single key word, number, tap, or card choice.",
-    "Which hyperlink revision best replaces the raw URL and repeated 'click here' phrases for both sighted readers and screen-reader accessibility? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, which hyperlink revision best replaces the raw URL and repeated 'click here' phrases for both sighted readers and screen-reader accessibility? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-independent", title: "Make a digital explanation easier to navigate: independent check",
     skillId: S_ccssElaW9106, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-6"],
@@ -3214,10 +2779,8 @@ const activities: Activity[] = [
   }, [
     "How should the team restructure the 1,400-word unbroken paragraph so busy high-school students and families can jump straight to what they need on phones or laptops? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should the team restructure the 1,400-word unbroken paragraph so busy high-school students and families can jump straight to what they need on phones or laptops? Answer with a single key word, number, tap, or card choice.",
-    "How should the team restructure the 1,400-word unbroken paragraph so busy high-school students and families can jump straight to what they need on phones or laptops? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, how should the team restructure the 1,400-word unbroken paragraph so busy high-school students and families can jump straight to what they need on phones or laptops? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-match", title: "Make a digital explanation easier to navigate: sort and match",
     skillId: S_ccssElaW9106, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-6"],
@@ -3233,10 +2796,8 @@ const activities: Activity[] = [
   }, [
     "Match each digital publishing improvement to the exact user need or technology capability it leverages. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each digital publishing improvement to the exact user need or technology capability it leverages. Tap, slide, or name each matching pair.",
-    "Match each digital publishing improvement to the exact user need or technology capability it leverages. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, match each digital publishing improvement to the exact user need or technology capability it leverages. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-check", title: "Make a digital explanation easier to navigate: formative check",
     skillId: S_ccssElaW9106, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-6","rubric-cards"],
@@ -3247,10 +2808,8 @@ const activities: Activity[] = [
   }, [
     "Two weeks after publishing the digital guide, the county board moves its public-comment deadline from 48 hours to 24 hours before each meeting. Which update practice models responsible W.9-10.6 publishing? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Two weeks after publishing the digital guide, the county board moves its public-comment deadline from 48 hours to 24 hours before each meeting. Which update practice models responsible W.9-10.6 publishing? Answer with a single key word, number, tap, or card choice.",
-    "Two weeks after publishing the digital guide, the county board moves its public-comment deadline from 48 hours to 24 hours before each meeting. Which update practice models responsible W.9-10.6 publishing? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, two weeks after publishing the digital guide, the county board moves its public-comment deadline from 48 hours to 24 hours before each meeting. Which update practice models responsible W.9-10.6 publishing? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-reteach", title: "Make a digital explanation easier to navigate: another way in",
     skillId: S_ccssElaW9106, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-6","steps"],
@@ -3259,10 +2818,8 @@ const activities: Activity[] = [
   }, [
     "Treat digital publishing as interactive information design rather than putting ink on glass. Run a five-part web-readiness check before hitting publish: (1) Links—does every link use meaningful anchor text naming its exact destination (zero bare URLs, zero 'click here')? (2) Navigation—can a reader jump directly to subtopics through headings, anchor menus, or expandable panels? (3) Visuals—does every chart or photo carry accurate alt text and a clear caption? (4) Formatting—is key text real selectable HTML/text rather than locked inside flat images? (5) Maintenance—does the page display a visible 'Last updated' date and brief revision note when facts change? Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat digital publishing as interactive information design rather than putting ink on glass. Run a five-part web-readiness check before hitting publish: (1) Links—does every link use meaningful anchor text naming its exact destination (zero bare URLs, zero 'click here')? (2) Navigation—can a reader jump directly to subtopics through headings, anchor menus, or expandable panels? (3) Visuals—does every chart or photo carry accurate alt text and a clear caption? (4) Formatting—is key text real selectable HTML/text rather than locked inside flat images? (5) Maintenance—does the page display a visible 'Last updated' date and brief revision note when facts change? Listen or read along; use a key word, tap, or card when ready.",
-    "Treat digital publishing as interactive information design rather than putting ink on glass. Run a five-part web-readiness check before hitting publish: (1) Links—does every link use meaningful anchor text naming its exact destination (zero bare URLs, zero 'click here')? (2) Navigation—can a reader jump directly to subtopics through headings, anchor menus, or expandable panels? (3) Visuals—does every chart or photo carry accurate alt text and a clear caption? (4) Formatting—is key text real selectable HTML/text rather than locked inside flat images? (5) Maintenance—does the page display a visible 'Last updated' date and brief revision note when facts change? Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft mirroring the lesson board while reading aloud; no response is required yet. Say: Treat digital publishing as interactive information design rather than putting ink on glass. Run a five-part web-readiness check before hitting publish: (1) Links—does every link use meaningful anchor text naming its exact destination (zero bare URLs, zero 'click here')? (2) Navigation—can a reader jump directly to subtopics through headings, anchor menus, or expandable panels? (3) Visuals—does every chart or photo carry accurate alt text and a clear caption? (4) Formatting—is key text real selectable HTML/text rather than locked inside flat images? (5) Maintenance—does the page display a visible 'Last updated' date and brief revision note when facts change?",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-transfer", title: "Make a digital explanation easier to navigate: shared STEM lab wiki",
     skillId: S_ccssElaW9106, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3274,10 +2831,8 @@ const activities: Activity[] = [
   }, [
     "A biology class co-authors an online watershed-monitoring wiki that receives new nitrate readings every month. Which publishing workflow best leverages digital collaboration and dynamic display? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A biology class co-authors an online watershed-monitoring wiki that receives new nitrate readings every month. Which publishing workflow best leverages digital collaboration and dynamic display? Answer with a single key word, number, tap, or card choice.",
-    "A biology class co-authors an online watershed-monitoring wiki that receives new nitrate readings every month. Which publishing workflow best leverages digital collaboration and dynamic display? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, a biology class co-authors an online watershed-monitoring wiki that receives new nitrate readings every month. Which publishing workflow best leverages digital collaboration and dynamic display? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-6-show", title: "Make a digital explanation easier to navigate: show what you know",
     skillId: S_ccssElaW9106, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-6","rubric-cards","help-cards"],
@@ -3289,10 +2844,8 @@ const activities: Activity[] = [
   }, [
     "Which digital-publishing plan for a school club's online Career & Internship Handbook best demonstrates W.9-10.6 mastery? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which digital-publishing plan for a school club's online Career & Internship Handbook best demonstrates W.9-10.6 mastery? Answer with a single key word, number, tap, or card choice.",
-    "Which digital-publishing plan for a school club's online Career & Internship Handbook best demonstrates W.9-10.6 mastery? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful digital-layout wireframe cards (Anchor Links / Scannable Headings / Alt Text / Version Log) and a civic web-guide draft on the desk, which digital-publishing plan for a school club's online Career & Internship Handbook best demonstrates W.9-10.6 mastery? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-instruction", title: "Keep a longer inquiry focused: worked example",
     skillId: S_ccssElaW9107Sustained, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained","steps"],
@@ -3301,10 +2854,8 @@ const activities: Activity[] = [
   }, [
     "Sustained high-school research is an iterative loop—not a straight line from a frozen topic to three isolated book reports. Look at the inquiry log above: Week 1's opening question ('trains around the world') is far too broad for a focused investigation, while the second attempt ('blue passenger seats on May 3, 1962') narrows into a single trivia fact with no room for analysis. Week 2's emerging evidence points toward a strong, researchable question—such as evaluating how midwestern counties pair feeder buses with regional rail to restore commuter access despite winter maintenance and startup-cost hurdles. In Week 3, true synthesis means reorganizing paragraphs around shared themes (funding models, ridership trade-offs, weather reliability) where Sources A, B, and C corroborate or complicate one another. Follow the worked example step by step; replay or pause any part before continuing.",
     "Sustained high-school research is an iterative loop—not a straight line from a frozen topic to three isolated book reports. Look at the inquiry log above: Week 1's opening question ('trains around the world') is far too broad for a focused investigation, while the second attempt ('blue passenger seats on May 3, 1962') narrows into a single trivia fact with no room for analysis. Week 2's emerging evidence points toward a strong, researchable question—such as evaluating how midwestern counties pair feeder buses with regional rail to restore commuter access despite winter maintenance and startup-cost hurdles. In Week 3, true synthesis means reorganizing paragraphs around shared themes (funding models, ridership trade-offs, weather reliability) where Sources A, B, and C corroborate or complicate one another. Listen or read along; use a key word, tap, or card when ready.",
-    "Sustained high-school research is an iterative loop—not a straight line from a frozen topic to three isolated book reports. Look at the inquiry log above: Week 1's opening question ('trains around the world') is far too broad for a focused investigation, while the second attempt ('blue passenger seats on May 3, 1962') narrows into a single trivia fact with no room for analysis. Week 2's emerging evidence points toward a strong, researchable question—such as evaluating how midwestern counties pair feeder buses with regional rail to restore commuter access despite winter maintenance and startup-cost hurdles. In Week 3, true synthesis means reorganizing paragraphs around shared themes (funding models, ridership trade-offs, weather reliability) where Sources A, B, and C corroborate or complicate one another. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log mirroring the lesson board while reading aloud; no response is required yet. Say: Sustained high-school research is an iterative loop—not a straight line from a frozen topic to three isolated book reports. Look at the inquiry log above: Week 1's opening question ('trains around the world') is far too broad for a focused investigation, while the second attempt ('blue passenger seats on May 3, 1962') narrows into a single trivia fact with no room for analysis. Week 2's emerging evidence points toward a strong, researchable question—such as evaluating how midwestern counties pair feeder buses with regional rail to restore commuter access despite winter maintenance and startup-cost hurdles. In Week 3, true synthesis means reorganizing paragraphs around shared themes (funding models, ridership trade-offs, weather reliability) where Sources A, B, and C corroborate or complicate one another.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-guided", title: "Keep a longer inquiry focused: guided practice",
     skillId: S_ccssElaW9107Sustained, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained","steps"],
@@ -3314,10 +2865,8 @@ const activities: Activity[] = [
   }, [
     "Using Week 2's emerging findings, which reshaped research question strikes the right sustained-inquiry focus—neither overly broad nor dead-end narrow? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Using Week 2's emerging findings, which reshaped research question strikes the right sustained-inquiry focus—neither overly broad nor dead-end narrow? Answer with a single key word, number, tap, or card choice.",
-    "Using Week 2's emerging findings, which reshaped research question strikes the right sustained-inquiry focus—neither overly broad nor dead-end narrow? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, using Week 2's emerging findings, which reshaped research question strikes the right sustained-inquiry focus—neither overly broad nor dead-end narrow? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-independent", title: "Keep a longer inquiry focused: independent check",
     skillId: S_ccssElaW9107Sustained, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained"],
@@ -3328,10 +2877,8 @@ const activities: Activity[] = [
   }, [
     "How should the student fix the Week 3 outline problem where Paragraph 1 summarizes Source A, Paragraph 2 summarizes Source B, and Paragraph 3 summarizes Source C separately? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should the student fix the Week 3 outline problem where Paragraph 1 summarizes Source A, Paragraph 2 summarizes Source B, and Paragraph 3 summarizes Source C separately? Answer with a single key word, number, tap, or card choice.",
-    "How should the student fix the Week 3 outline problem where Paragraph 1 summarizes Source A, Paragraph 2 summarizes Source B, and Paragraph 3 summarizes Source C separately? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, how should the student fix the Week 3 outline problem where Paragraph 1 summarizes Source A, Paragraph 2 summarizes Source B, and Paragraph 3 summarizes Source C separately? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-match", title: "Keep a longer inquiry focused: sort and match",
     skillId: S_ccssElaW9107Sustained, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained"],
@@ -3347,10 +2894,8 @@ const activities: Activity[] = [
   }, [
     "Classify each mid-project research adjustment by how it reshapes or synthesizes a sustained inquiry. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each mid-project research adjustment by how it reshapes or synthesizes a sustained inquiry. Tap, slide, or name each matching pair.",
-    "Classify each mid-project research adjustment by how it reshapes or synthesizes a sustained inquiry. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, classify each mid-project research adjustment by how it reshapes or synthesizes a sustained inquiry. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-check", title: "Keep a longer inquiry focused: formative check",
     skillId: S_ccssElaW9107Sustained, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained","rubric-cards"],
@@ -3361,10 +2906,8 @@ const activities: Activity[] = [
   }, [
     "Midway through researching how local school districts finance electric school buses, a ninth-grader discovers only one short news clipping on their own town's single pilot bus, leaving too little evidence for a multi-source report. Which adjustment demonstrates skilled W.9-10.7 inquiry control? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Midway through researching how local school districts finance electric school buses, a ninth-grader discovers only one short news clipping on their own town's single pilot bus, leaving too little evidence for a multi-source report. Which adjustment demonstrates skilled W.9-10.7 inquiry control? Answer with a single key word, number, tap, or card choice.",
-    "Midway through researching how local school districts finance electric school buses, a ninth-grader discovers only one short news clipping on their own town's single pilot bus, leaving too little evidence for a multi-source report. Which adjustment demonstrates skilled W.9-10.7 inquiry control? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, midway through researching how local school districts finance electric school buses, a ninth-grader discovers only one short news clipping on their own town's single pilot bus, leaving too little evidence for a multi-source report. Which adjustment demonstrates skilled W.9-10.7 inquiry control? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-reteach", title: "Keep a longer inquiry focused: another way in",
     skillId: S_ccssElaW9107Sustained, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained","steps"],
@@ -3373,10 +2916,8 @@ const activities: Activity[] = [
   }, [
     "Treat your research question as a living hypothesis that evolves through three checkpoints. Checkpoint 1 (Scope): if your search returns ten million hits, narrow by region, decade, policy mechanism, or comparison group; if it returns one isolated fact, broaden to the surrounding pattern or comparable cases. Checkpoint 2 (Gap Pivot): after reading your first three authoritative sources, list one unexpected complication they revealed and fold it directly into a revised sub-question. Checkpoint 3 (Synthesis Grid): build a table with themes across the rows and sources across the columns—then draft by ROW (theme), never by COLUMN (one source per paragraph). Follow the worked example step by step; replay or pause any part before continuing.",
     "Treat your research question as a living hypothesis that evolves through three checkpoints. Checkpoint 1 (Scope): if your search returns ten million hits, narrow by region, decade, policy mechanism, or comparison group; if it returns one isolated fact, broaden to the surrounding pattern or comparable cases. Checkpoint 2 (Gap Pivot): after reading your first three authoritative sources, list one unexpected complication they revealed and fold it directly into a revised sub-question. Checkpoint 3 (Synthesis Grid): build a table with themes across the rows and sources across the columns—then draft by ROW (theme), never by COLUMN (one source per paragraph). Listen or read along; use a key word, tap, or card when ready.",
-    "Treat your research question as a living hypothesis that evolves through three checkpoints. Checkpoint 1 (Scope): if your search returns ten million hits, narrow by region, decade, policy mechanism, or comparison group; if it returns one isolated fact, broaden to the surrounding pattern or comparable cases. Checkpoint 2 (Gap Pivot): after reading your first three authoritative sources, list one unexpected complication they revealed and fold it directly into a revised sub-question. Checkpoint 3 (Synthesis Grid): build a table with themes across the rows and sources across the columns—then draft by ROW (theme), never by COLUMN (one source per paragraph). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log mirroring the lesson board while reading aloud; no response is required yet. Say: Treat your research question as a living hypothesis that evolves through three checkpoints. Checkpoint 1 (Scope): if your search returns ten million hits, narrow by region, decade, policy mechanism, or comparison group; if it returns one isolated fact, broaden to the surrounding pattern or comparable cases. Checkpoint 2 (Gap Pivot): after reading your first three authoritative sources, list one unexpected complication they revealed and fold it directly into a revised sub-question. Checkpoint 3 (Synthesis Grid): build a table with themes across the rows and sources across the columns—then draft by ROW (theme), never by COLUMN (one source per paragraph).",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-transfer", title: "Keep a longer inquiry focused: aP Environmental Science project",
     skillId: S_ccssElaW9107Sustained, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3388,10 +2929,8 @@ const activities: Activity[] = [
   }, [
     "A student researching 'ocean plastic pollution' realizes the topic is unmanageably huge, yet their backup question ('how many plastic forks washed onto Cove Beach on July 4?') yields only one volunteer tally. Which inquiry revision creates a strong sustained project? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A student researching 'ocean plastic pollution' realizes the topic is unmanageably huge, yet their backup question ('how many plastic forks washed onto Cove Beach on July 4?') yields only one volunteer tally. Which inquiry revision creates a strong sustained project? Answer with a single key word, number, tap, or card choice.",
-    "A student researching 'ocean plastic pollution' realizes the topic is unmanageably huge, yet their backup question ('how many plastic forks washed onto Cove Beach on July 4?') yields only one volunteer tally. Which inquiry revision creates a strong sustained project? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, a student researching 'ocean plastic pollution' realizes the topic is unmanageably huge, yet their backup question ('how many plastic forks washed onto Cove Beach on July 4?') yields only one volunteer tally. Which inquiry revision creates a strong sustained project? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-7-sustained-show", title: "Keep a longer inquiry focused: show what you know",
     skillId: S_ccssElaW9107Sustained, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-7-sustained","rubric-cards","help-cards"],
@@ -3403,10 +2942,8 @@ const activities: Activity[] = [
   }, [
     "Which short research-report excerpt demonstrates true multi-source synthesis around a focused inquiry rather than one-source-at-a-time summary? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short research-report excerpt demonstrates true multi-source synthesis around a focused inquiry rather than one-source-at-a-time summary? Answer with a single key word, number, tap, or card choice.",
-    "Which short research-report excerpt demonstrates true multi-source synthesis around a focused inquiry rather than one-source-at-a-time summary? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful inquiry-scope slider (Too Broad / Focused / Too Narrow), multi-source synthesis matrix, and a regional-transit research log on the desk, which short research-report excerpt demonstrates true multi-source synthesis around a focused inquiry rather than one-source-at-a-time summary? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-instruction", title: "Find and credit useful information: worked example",
     skillId: S_ccssElaW9108, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-8","steps"],
@@ -3415,10 +2952,8 @@ const activities: Activity[] = [
   }, [
     "Responsible high-school research integrates four connected habits: precision searching, critical source vetting, selective integration, and plagiarism-free attribution. First, advanced search operators—exact phrases (`\"lights out\"`), domain filters (`site:.gov` or `site:.edu`), and exclusions (`-hotel`)—surface authoritative studies like Sources 1 and 3 over commercial blogs like Source 2. Second, notice why Student Paraphrase Attempt A still counts as *patchwriting plagiarism*: even though it swaps a few synonyms ('orient' → 'navigate', 'overcast' → 'cloudy') and drops a citation, it copies Dr. Chen's exact sentence architecture and clause order without credit. Genuine paraphrasing recasts the core mechanism in original syntax AND cites Dr. Chen transparently. Follow the worked example step by step; replay or pause any part before continuing.",
     "Responsible high-school research integrates four connected habits: precision searching, critical source vetting, selective integration, and plagiarism-free attribution. First, advanced search operators—exact phrases (`\"lights out\"`), domain filters (`site:.gov` or `site:.edu`), and exclusions (`-hotel`)—surface authoritative studies like Sources 1 and 3 over commercial blogs like Source 2. Second, notice why Student Paraphrase Attempt A still counts as *patchwriting plagiarism*: even though it swaps a few synonyms ('orient' → 'navigate', 'overcast' → 'cloudy') and drops a citation, it copies Dr. Chen's exact sentence architecture and clause order without credit. Genuine paraphrasing recasts the core mechanism in original syntax AND cites Dr. Chen transparently. Listen or read along; use a key word, tap, or card when ready.",
-    "Responsible high-school research integrates four connected habits: precision searching, critical source vetting, selective integration, and plagiarism-free attribution. First, advanced search operators—exact phrases (`\"lights out\"`), domain filters (`site:.gov` or `site:.edu`), and exclusions (`-hotel`)—surface authoritative studies like Sources 1 and 3 over commercial blogs like Source 2. Second, notice why Student Paraphrase Attempt A still counts as *patchwriting plagiarism*: even though it swaps a few synonyms ('orient' → 'navigate', 'overcast' → 'cloudy') and drops a citation, it copies Dr. Chen's exact sentence architecture and clause order without credit. Genuine paraphrasing recasts the core mechanism in original syntax AND cites Dr. Chen transparently. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet mirroring the lesson board while reading aloud; no response is required yet. Say: Responsible high-school research integrates four connected habits: precision searching, critical source vetting, selective integration, and plagiarism-free attribution. First, advanced search operators—exact phrases (`\"lights out\"`), domain filters (`site:.gov` or `site:.edu`), and exclusions (`-hotel`)—surface authoritative studies like Sources 1 and 3 over commercial blogs like Source 2. Second, notice why Student Paraphrase Attempt A still counts as *patchwriting plagiarism*: even though it swaps a few synonyms ('orient' → 'navigate', 'overcast' → 'cloudy') and drops a citation, it copies Dr. Chen's exact sentence architecture and clause order without credit. Genuine paraphrasing recasts the core mechanism in original syntax AND cites Dr. Chen transparently.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-guided", title: "Find and credit useful information: guided practice",
     skillId: S_ccssElaW9108, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-8","steps"],
@@ -3428,10 +2963,8 @@ const activities: Activity[] = [
   }, [
     "Which search query most effectively uses advanced search operators to locate authoritative municipal or academic data on city lights-out bird programs while filtering out unrelated hotel or tourism pages? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which search query most effectively uses advanced search operators to locate authoritative municipal or academic data on city lights-out bird programs while filtering out unrelated hotel or tourism pages? Answer with a single key word, number, tap, or card choice.",
-    "Which search query most effectively uses advanced search operators to locate authoritative municipal or academic data on city lights-out bird programs while filtering out unrelated hotel or tourism pages? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, which search query most effectively uses advanced search operators to locate authoritative municipal or academic data on city lights-out bird programs while filtering out unrelated hotel or tourism pages? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-independent", title: "Find and credit useful information: independent check",
     skillId: S_ccssElaW9108, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-8"],
@@ -3442,10 +2975,8 @@ const activities: Activity[] = [
   }, [
     "Why does Student Paraphrase Attempt A fail academic integrity standards even though several individual words were swapped for synonyms? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does Student Paraphrase Attempt A fail academic integrity standards even though several individual words were swapped for synonyms? Answer with a single key word, number, tap, or card choice.",
-    "Why does Student Paraphrase Attempt A fail academic integrity standards even though several individual words were swapped for synonyms? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, why does Student Paraphrase Attempt A fail academic integrity standards even though several individual words were swapped for synonyms? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-match", title: "Find and credit useful information: sort and match",
     skillId: S_ccssElaW9108, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-8"],
@@ -3461,10 +2992,8 @@ const activities: Activity[] = [
   }, [
     "Classify each research or integration move from the migratory-bird packet by the W.9-10.8 standard it fulfills or violates. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each research or integration move from the migratory-bird packet by the W.9-10.8 standard it fulfills or violates. Tap, slide, or name each matching pair.",
-    "Classify each research or integration move from the migratory-bird packet by the W.9-10.8 standard it fulfills or violates. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, classify each research or integration move from the migratory-bird packet by the W.9-10.8 standard it fulfills or violates. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-check", title: "Find and credit useful information: formative check",
     skillId: S_ccssElaW9108, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-8","rubric-cards"],
@@ -3475,10 +3004,8 @@ const activities: Activity[] = [
   }, [
     "Which integration of Dr. Chen's 2024 finding (page 19) avoids plagiarism, maintains smooth essay flow, and follows standard MLA citation format? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which integration of Dr. Chen's 2024 finding (page 19) avoids plagiarism, maintains smooth essay flow, and follows standard MLA citation format? Answer with a single key word, number, tap, or card choice.",
-    "Which integration of Dr. Chen's 2024 finding (page 19) avoids plagiarism, maintains smooth essay flow, and follows standard MLA citation format? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, which integration of Dr. Chen's 2024 finding (page 19) avoids plagiarism, maintains smooth essay flow, and follows standard MLA citation format? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-reteach", title: "Find and credit useful information: another way in",
     skillId: S_ccssElaW9108, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-8","steps"],
@@ -3487,10 +3014,8 @@ const activities: Activity[] = [
   }, [
     "Prevent accidental plagiarism with the 'Close-the-Tab Paraphrase Routine'. Read a short authoritative passage until you grasp its logic, then close or cover the source before writing the idea in your own sentence structure—starting from a different clause angle than the original author used. Reopen the source to verify numerical accuracy, enclose any distinctive retained phrasing of three or more words inside quotation marks, and attach a standard in-text citation matching your Works Cited or References list immediately—even for paraphrases and statistics, never just direct quotes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Prevent accidental plagiarism with the 'Close-the-Tab Paraphrase Routine'. Read a short authoritative passage until you grasp its logic, then close or cover the source before writing the idea in your own sentence structure—starting from a different clause angle than the original author used. Reopen the source to verify numerical accuracy, enclose any distinctive retained phrasing of three or more words inside quotation marks, and attach a standard in-text citation matching your Works Cited or References list immediately—even for paraphrases and statistics, never just direct quotes. Listen or read along; use a key word, tap, or card when ready.",
-    "Prevent accidental plagiarism with the 'Close-the-Tab Paraphrase Routine'. Read a short authoritative passage until you grasp its logic, then close or cover the source before writing the idea in your own sentence structure—starting from a different clause angle than the original author used. Reopen the source to verify numerical accuracy, enclose any distinctive retained phrasing of three or more words inside quotation marks, and attach a standard in-text citation matching your Works Cited or References list immediately—even for paraphrases and statistics, never just direct quotes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet mirroring the lesson board while reading aloud; no response is required yet. Say: Prevent accidental plagiarism with the 'Close-the-Tab Paraphrase Routine'. Read a short authoritative passage until you grasp its logic, then close or cover the source before writing the idea in your own sentence structure—starting from a different clause angle than the original author used. Reopen the source to verify numerical accuracy, enclose any distinctive retained phrasing of three or more words inside quotation marks, and attach a standard in-text citation matching your Works Cited or References list immediately—even for paraphrases and statistics, never just direct quotes.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-transfer", title: "Find and credit useful information: history capstone source check",
     skillId: S_ccssElaW9108, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3502,10 +3027,8 @@ const activities: Activity[] = [
   }, [
     "A tenth-grader researching the 1930s Civilian Conservation Corps finds three web results: a National Park Service archival brief with primary payroll records, a commercial outdoor-gear store blog repeating unsourced anecdotes, and a university historian's journal article. How should the writer use these sources? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A tenth-grader researching the 1930s Civilian Conservation Corps finds three web results: a National Park Service archival brief with primary payroll records, a commercial outdoor-gear store blog repeating unsourced anecdotes, and a university historian's journal article. How should the writer use these sources? Answer with a single key word, number, tap, or card choice.",
-    "A tenth-grader researching the 1930s Civilian Conservation Corps finds three web results: a National Park Service archival brief with primary payroll records, a commercial outdoor-gear store blog repeating unsourced anecdotes, and a university historian's journal article. How should the writer use these sources? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, a tenth-grader researching the 1930s Civilian Conservation Corps finds three web results: a National Park Service archival brief with primary payroll records, a commercial outdoor-gear store blog repeating unsourced anecdotes, and a university historian's journal article. How should the writer use these sources? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-8-show", title: "Find and credit useful information: show what you know",
     skillId: S_ccssElaW9108, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-8","rubric-cards","help-cards"],
@@ -3517,10 +3040,8 @@ const activities: Activity[] = [
   }, [
     "Which draft excerpt best demonstrates authoritative source selection, selective integration that preserves prose flow, authentic paraphrasing, and accurate citation? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which draft excerpt best demonstrates authoritative source selection, selective integration that preserves prose flow, authentic paraphrasing, and accurate citation? Answer with a single key word, number, tap, or card choice.",
-    "Which draft excerpt best demonstrates authoritative source selection, selective integration that preserves prose flow, authentic paraphrasing, and accurate citation? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful advanced-search operator guide (quotes, site:, minus, date filter), source-vetting rubric, paraphrase-vs-patchwriting cards, and a songbird-migration packet on the desk, which draft excerpt best demonstrates authoritative source selection, selective integration that preserves prose flow, authentic paraphrasing, and accurate citation? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-instruction", title: "Turn close reading into a supported piece: worked example",
     skillId: S_ccssElaW9109, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9","steps"],
@@ -3529,10 +3050,8 @@ const activities: Activity[] = [
   }, [
     "Drawing textual evidence into analytical writing requires three disciplined moves: *selecting* exact phrasing that earns its keep, *embedding* it syntactically into your own prose rather than dropping a standalone 'island quote', and *unpacking* how the text's specific words justify your interpretation without twisting the source's meaning. In the student draft above, the quotation from Text A floats detached followed by a circular caption ('This quote shows they were mad'), and the final sentence misreads Text B directly—Benton explicitly argues that buyouts stemmed from practical health and fire-safety coalitions *rather than* anti-business ideology. Follow the worked example step by step; replay or pause any part before continuing.",
     "Drawing textual evidence into analytical writing requires three disciplined moves: *selecting* exact phrasing that earns its keep, *embedding* it syntactically into your own prose rather than dropping a standalone 'island quote', and *unpacking* how the text's specific words justify your interpretation without twisting the source's meaning. In the student draft above, the quotation from Text A floats detached followed by a circular caption ('This quote shows they were mad'), and the final sentence misreads Text B directly—Benton explicitly argues that buyouts stemmed from practical health and fire-safety coalitions *rather than* anti-business ideology. Listen or read along; use a key word, tap, or card when ready.",
-    "Drawing textual evidence into analytical writing requires three disciplined moves: *selecting* exact phrasing that earns its keep, *embedding* it syntactically into your own prose rather than dropping a standalone 'island quote', and *unpacking* how the text's specific words justify your interpretation without twisting the source's meaning. In the student draft above, the quotation from Text A floats detached followed by a circular caption ('This quote shows they were mad'), and the final sentence misreads Text B directly—Benton explicitly argues that buyouts stemmed from practical health and fire-safety coalitions *rather than* anti-business ideology. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Drawing textual evidence into analytical writing requires three disciplined moves: *selecting* exact phrasing that earns its keep, *embedding* it syntactically into your own prose rather than dropping a standalone 'island quote', and *unpacking* how the text's specific words justify your interpretation without twisting the source's meaning. In the student draft above, the quotation from Text A floats detached followed by a circular caption ('This quote shows they were mad'), and the final sentence misreads Text B directly—Benton explicitly argues that buyouts stemmed from practical health and fire-safety coalitions *rather than* anti-business ideology.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-guided", title: "Turn close reading into a supported piece: guided practice",
     skillId: S_ccssElaW9109, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9","steps"],
@@ -3542,10 +3061,8 @@ const activities: Activity[] = [
   }, [
     "Which revision cleanly embeds Text A's concrete details and unpacks *how* the editorial builds its case for municipal water ownership? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which revision cleanly embeds Text A's concrete details and unpacks *how* the editorial builds its case for municipal water ownership? Answer with a single key word, number, tap, or card choice.",
-    "Which revision cleanly embeds Text A's concrete details and unpacks *how* the editorial builds its case for municipal water ownership? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, which revision cleanly embeds Text A's concrete details and unpacks *how* the editorial builds its case for municipal water ownership? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-independent", title: "Turn close reading into a supported piece: independent check",
     skillId: S_ccssElaW9109, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9"],
@@ -3556,10 +3073,8 @@ const activities: Activity[] = [
   }, [
     "Why does the student draft's final sentence ('Historian Clara Benton also proves that everyone in 1898 wanted to outlaw private businesses completely') fail W.9-10.9 textual-evidence standards? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does the student draft's final sentence ('Historian Clara Benton also proves that everyone in 1898 wanted to outlaw private businesses completely') fail W.9-10.9 textual-evidence standards? Answer with a single key word, number, tap, or card choice.",
-    "Why does the student draft's final sentence ('Historian Clara Benton also proves that everyone in 1898 wanted to outlaw private businesses completely') fail W.9-10.9 textual-evidence standards? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, why does the student draft's final sentence ('Historian Clara Benton also proves that everyone in 1898 wanted to outlaw private businesses completely') fail W.9-10.9 textual-evidence standards? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-match", title: "Turn close reading into a supported piece: sort and match",
     skillId: S_ccssElaW9109, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9"],
@@ -3575,10 +3090,8 @@ const activities: Activity[] = [
   }, [
     "Classify each student evidence move from a text-analysis workshop by the analytical strength or error it exhibits. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Classify each student evidence move from a text-analysis workshop by the analytical strength or error it exhibits. Tap, slide, or name each matching pair.",
-    "Classify each student evidence move from a text-analysis workshop by the analytical strength or error it exhibits. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, classify each student evidence move from a text-analysis workshop by the analytical strength or error it exhibits. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-check", title: "Turn close reading into a supported piece: formative check",
     skillId: S_ccssElaW9109, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9","rubric-cards"],
@@ -3589,10 +3102,8 @@ const activities: Activity[] = [
   }, [
     "How can a writer put Text A and Text B to work *together* inside one analytical sentence supporting the claim that municipal buyouts appealed across social classes? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How can a writer put Text A and Text B to work *together* inside one analytical sentence supporting the claim that municipal buyouts appealed across social classes? Answer with a single key word, number, tap, or card choice.",
-    "How can a writer put Text A and Text B to work *together* inside one analytical sentence supporting the claim that municipal buyouts appealed across social classes? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, how can a writer put Text A and Text B to work *together* inside one analytical sentence supporting the claim that municipal buyouts appealed across social classes? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-reteach", title: "Turn close reading into a supported piece: another way in",
     skillId: S_ccssElaW9109, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9","steps"],
@@ -3601,10 +3112,8 @@ const activities: Activity[] = [
   }, [
     "Check every analytical paragraph with the 'WEAVE → UNPACK → VERIFY' rule. First, WEAVE: trim quotations to the sharpest four-to-ten words and anchor them grammatically inside your own sentence rather than dropping standalone quote islands. Second, UNPACK: follow every piece of evidence with analysis naming *how* a specific image, contrast, or causal link proves your claim—never settle for 'This quote proves my point.' Third, VERIFY: reread the original source sentence beside your claim to make certain you haven't stretched a nuanced point ('less from anti-business ideology') into an exaggerated claim the text never makes. Follow the worked example step by step; replay or pause any part before continuing.",
     "Check every analytical paragraph with the 'WEAVE → UNPACK → VERIFY' rule. First, WEAVE: trim quotations to the sharpest four-to-ten words and anchor them grammatically inside your own sentence rather than dropping standalone quote islands. Second, UNPACK: follow every piece of evidence with analysis naming *how* a specific image, contrast, or causal link proves your claim—never settle for 'This quote proves my point.' Third, VERIFY: reread the original source sentence beside your claim to make certain you haven't stretched a nuanced point ('less from anti-business ideology') into an exaggerated claim the text never makes. Listen or read along; use a key word, tap, or card when ready.",
-    "Check every analytical paragraph with the 'WEAVE → UNPACK → VERIFY' rule. First, WEAVE: trim quotations to the sharpest four-to-ten words and anchor them grammatically inside your own sentence rather than dropping standalone quote islands. Second, UNPACK: follow every piece of evidence with analysis naming *how* a specific image, contrast, or causal link proves your claim—never settle for 'This quote proves my point.' Third, VERIFY: reread the original source sentence beside your claim to make certain you haven't stretched a nuanced point ('less from anti-business ideology') into an exaggerated claim the text never makes. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Check every analytical paragraph with the 'WEAVE → UNPACK → VERIFY' rule. First, WEAVE: trim quotations to the sharpest four-to-ten words and anchor them grammatically inside your own sentence rather than dropping standalone quote islands. Second, UNPACK: follow every piece of evidence with analysis naming *how* a specific image, contrast, or causal link proves your claim—never settle for 'This quote proves my point.' Third, VERIFY: reread the original source sentence beside your claim to make certain you haven't stretched a nuanced point ('less from anti-business ideology') into an exaggerated claim the text never makes.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-transfer", title: "Turn close reading into a supported piece: literary character-analysis essay",
     skillId: S_ccssElaW9109, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3616,10 +3125,8 @@ const activities: Activity[] = [
   }, [
     "Analyzing a novel passage where a nervous witness 'folded the subpoena into quarters until its creases turned white, yet answered each question in a flat, measured tone,' which analytical sentence makes the textual evidence do real interpretive work? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Analyzing a novel passage where a nervous witness 'folded the subpoena into quarters until its creases turned white, yet answered each question in a flat, measured tone,' which analytical sentence makes the textual evidence do real interpretive work? Answer with a single key word, number, tap, or card choice.",
-    "Analyzing a novel passage where a nervous witness 'folded the subpoena into quarters until its creases turned white, yet answered each question in a flat, measured tone,' which analytical sentence makes the textual evidence do real interpretive work? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, analyzing a novel passage where a nervous witness 'folded the subpoena into quarters until its creases turned white, yet answered each question in a flat, measured tone,' which analytical sentence makes the textual evidence do real interpretive work? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9-show", title: "Turn close reading into a supported piece: show what you know",
     skillId: S_ccssElaW9109, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9","rubric-cards","help-cards"],
@@ -3631,10 +3138,8 @@ const activities: Activity[] = [
   }, [
     "Which short analytical paragraph draws textual evidence cleanly from both Text A and Text B to support an accurate, well-unpacked claim? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which short analytical paragraph draws textual evidence cleanly from both Text A and Text B to support an accurate, well-unpacked claim? Answer with a single key word, number, tap, or card choice.",
-    "Which short analytical paragraph draws textual evidence cleanly from both Text A and Text B to support an accurate, well-unpacked claim? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful claim-evidence-unpacking frame cards (Quote Integration / Analytical Warrant / Inference Check) and paired 1898 waterworks excerpts on the desk, which short analytical paragraph draws textual evidence cleanly from both Text A and Text B to support an accurate, well-unpacked claim? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-instruction", title: "Write about a literary transformation: worked example",
     skillId: S_ccssElaW9109a, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9a","steps"],
@@ -3643,10 +3148,8 @@ const activities: Activity[] = [
   }, [
     "Writing about a literary transformation (applying RL.9-10.9 inside literary analysis) means moving beyond spot-the-difference lists ('Ovid has wings; Osei has blueprints') to interpret *why* the later author altered specific elements and *what new meaning* those shifts generate. Compare the two texts above: Ovid tells the tale through an external narrator focused on a father's warning and a boy's reckless thrill, making hubris the moral warning. Nadia Osei shifts directly into first-person perspective inside the apprentice's voice, relocates feathers and wax into an architect's 'blueprint' and 'locked tower,' and reframes the upward climb—not as foolish pride ('rival any sun'), but as resistance against suffocating control ('cautious margin' leaving no room to create). Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing about a literary transformation (applying RL.9-10.9 inside literary analysis) means moving beyond spot-the-difference lists ('Ovid has wings; Osei has blueprints') to interpret *why* the later author altered specific elements and *what new meaning* those shifts generate. Compare the two texts above: Ovid tells the tale through an external narrator focused on a father's warning and a boy's reckless thrill, making hubris the moral warning. Nadia Osei shifts directly into first-person perspective inside the apprentice's voice, relocates feathers and wax into an architect's 'blueprint' and 'locked tower,' and reframes the upward climb—not as foolish pride ('rival any sun'), but as resistance against suffocating control ('cautious margin' leaving no room to create). Listen or read along; use a key word, tap, or card when ready.",
-    "Writing about a literary transformation (applying RL.9-10.9 inside literary analysis) means moving beyond spot-the-difference lists ('Ovid has wings; Osei has blueprints') to interpret *why* the later author altered specific elements and *what new meaning* those shifts generate. Compare the two texts above: Ovid tells the tale through an external narrator focused on a father's warning and a boy's reckless thrill, making hubris the moral warning. Nadia Osei shifts directly into first-person perspective inside the apprentice's voice, relocates feathers and wax into an architect's 'blueprint' and 'locked tower,' and reframes the upward climb—not as foolish pride ('rival any sun'), but as resistance against suffocating control ('cautious margin' leaving no room to create). Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: Writing about a literary transformation (applying RL.9-10.9 inside literary analysis) means moving beyond spot-the-difference lists ('Ovid has wings; Osei has blueprints') to interpret *why* the later author altered specific elements and *what new meaning* those shifts generate. Compare the two texts above: Ovid tells the tale through an external narrator focused on a father's warning and a boy's reckless thrill, making hubris the moral warning. Nadia Osei shifts directly into first-person perspective inside the apprentice's voice, relocates feathers and wax into an architect's 'blueprint' and 'locked tower,' and reframes the upward climb—not as foolish pride ('rival any sun'), but as resistance against suffocating control ('cautious margin' leaving no room to create).",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-guided", title: "Write about a literary transformation: guided practice",
     skillId: S_ccssElaW9109a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9a","steps"],
@@ -3656,10 +3159,8 @@ const activities: Activity[] = [
   }, [
     "Which interpretive claim best explains how Nadia Osei transforms Ovid's Icarus myth rather than merely listing surface differences? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which interpretive claim best explains how Nadia Osei transforms Ovid's Icarus myth rather than merely listing surface differences? Answer with a single key word, number, tap, or card choice.",
-    "Which interpretive claim best explains how Nadia Osei transforms Ovid's Icarus myth rather than merely listing surface differences? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, which interpretive claim best explains how Nadia Osei transforms Ovid's Icarus myth rather than merely listing surface differences? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-independent", title: "Write about a literary transformation: independent check",
     skillId: S_ccssElaW9109a, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9a"],
@@ -3670,10 +3171,8 @@ const activities: Activity[] = [
   }, [
     "Which paired textual evidence best supports an essay paragraph analyzing how Osei complicates the father/mentor figure from Ovid's myth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which paired textual evidence best supports an essay paragraph analyzing how Osei complicates the father/mentor figure from Ovid's myth? Answer with a single key word, number, tap, or card choice.",
-    "Which paired textual evidence best supports an essay paragraph analyzing how Osei complicates the father/mentor figure from Ovid's myth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, which paired textual evidence best supports an essay paragraph analyzing how Osei complicates the father/mentor figure from Ovid's myth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-match", title: "Write about a literary transformation: sort and match",
     skillId: S_ccssElaW9109a, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9a"],
@@ -3689,10 +3188,8 @@ const activities: Activity[] = [
   }, [
     "Match each analytical observation about 'Wax and Steel' and Ovid's myth to the literary-transformation dimension it examines. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each analytical observation about 'Wax and Steel' and Ovid's myth to the literary-transformation dimension it examines. Tap, slide, or name each matching pair.",
-    "Match each analytical observation about 'Wax and Steel' and Ovid's myth to the literary-transformation dimension it examines. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, match each analytical observation about 'Wax and Steel' and Ovid's myth to the literary-transformation dimension it examines. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-check", title: "Write about a literary transformation: formative check",
     skillId: S_ccssElaW9109a, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9a","rubric-cards"],
@@ -3703,10 +3200,8 @@ const activities: Activity[] = [
   }, [
     "A ninth-grader writes this draft thesis about a modern short story that reimagines *Romeo and Juliet* from the perspective of Juliet's Nurse: 'Both texts have Juliet and the Nurse, and one is a play from the 1590s while the other is a short story.' Which revision turns it into a genuine W.9-10.9a literary-transformation thesis? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A ninth-grader writes this draft thesis about a modern short story that reimagines *Romeo and Juliet* from the perspective of Juliet's Nurse: 'Both texts have Juliet and the Nurse, and one is a play from the 1590s while the other is a short story.' Which revision turns it into a genuine W.9-10.9a literary-transformation thesis? Answer with a single key word, number, tap, or card choice.",
-    "A ninth-grader writes this draft thesis about a modern short story that reimagines *Romeo and Juliet* from the perspective of Juliet's Nurse: 'Both texts have Juliet and the Nurse, and one is a play from the 1590s while the other is a short story.' Which revision turns it into a genuine W.9-10.9a literary-transformation thesis? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, a ninth-grader writes this draft thesis about a modern short story that reimagines *Romeo and Juliet* from the perspective of Juliet's Nurse: 'Both texts have Juliet and the Nurse, and one is a play from the 1590s while the other is a short story.' Which revision turns it into a genuine W.9-10.9a literary-transformation thesis? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-reteach", title: "Write about a literary transformation: another way in",
     skillId: S_ccssElaW9109a, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9a","steps"],
@@ -3715,10 +3210,8 @@ const activities: Activity[] = [
   }, [
     "When writing an analysis of how a newer work draws on and transforms an earlier literary source, organize your reasoning around the 'KEEP → CHANGE → MEANING' triangle. First, identify one unmistakable anchor the later author KEEPS (an image like the 'middle course', a character pairing, or a pivotal dilemma) so readers see the deliberate allusion. Second, pinpoint what the later author CHANGES (whose voice speaks, what drives the action, what setting reframes the stakes). Third, prove what NEW MEANING that shift unlocks using tight side-by-side quotations from both works—never stopping at a surface list of differences. Follow the worked example step by step; replay or pause any part before continuing.",
     "When writing an analysis of how a newer work draws on and transforms an earlier literary source, organize your reasoning around the 'KEEP → CHANGE → MEANING' triangle. First, identify one unmistakable anchor the later author KEEPS (an image like the 'middle course', a character pairing, or a pivotal dilemma) so readers see the deliberate allusion. Second, pinpoint what the later author CHANGES (whose voice speaks, what drives the action, what setting reframes the stakes). Third, prove what NEW MEANING that shift unlocks using tight side-by-side quotations from both works—never stopping at a surface list of differences. Listen or read along; use a key word, tap, or card when ready.",
-    "When writing an analysis of how a newer work draws on and transforms an earlier literary source, organize your reasoning around the 'KEEP → CHANGE → MEANING' triangle. First, identify one unmistakable anchor the later author KEEPS (an image like the 'middle course', a character pairing, or a pivotal dilemma) so readers see the deliberate allusion. Second, pinpoint what the later author CHANGES (whose voice speaks, what drives the action, what setting reframes the stakes). Third, prove what NEW MEANING that shift unlocks using tight side-by-side quotations from both works—never stopping at a surface list of differences. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts mirroring the lesson board while reading aloud; no response is required yet. Say: When writing an analysis of how a newer work draws on and transforms an earlier literary source, organize your reasoning around the 'KEEP → CHANGE → MEANING' triangle. First, identify one unmistakable anchor the later author KEEPS (an image like the 'middle course', a character pairing, or a pivotal dilemma) so readers see the deliberate allusion. Second, pinpoint what the later author CHANGES (whose voice speaks, what drives the action, what setting reframes the stakes). Third, prove what NEW MEANING that shift unlocks using tight side-by-side quotations from both works—never stopping at a surface list of differences.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-transfer", title: "Write about a literary transformation: comparative literature seminar paper",
     skillId: S_ccssElaW9109a, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3730,10 +3223,8 @@ const activities: Activity[] = [
   }, [
     "A modern novelist retells the Greek myth of Penelope weaving at Ithaca—not as passive fidelity while waiting for Odysseus, but as a shrewd diplomatic strategy stalling power-hungry nobles so she can govern the island's grain stores herself. Which body-paragraph topic sentence frames that transformation analytically? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A modern novelist retells the Greek myth of Penelope weaving at Ithaca—not as passive fidelity while waiting for Odysseus, but as a shrewd diplomatic strategy stalling power-hungry nobles so she can govern the island's grain stores herself. Which body-paragraph topic sentence frames that transformation analytically? Answer with a single key word, number, tap, or card choice.",
-    "A modern novelist retells the Greek myth of Penelope weaving at Ithaca—not as passive fidelity while waiting for Odysseus, but as a shrewd diplomatic strategy stalling power-hungry nobles so she can govern the island's grain stores herself. Which body-paragraph topic sentence frames that transformation analytically? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, a modern novelist retells the Greek myth of Penelope weaving at Ithaca—not as passive fidelity while waiting for Odysseus, but as a shrewd diplomatic strategy stalling power-hungry nobles so she can govern the island's grain stores herself. Which body-paragraph topic sentence frames that transformation analytically? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9a-show", title: "Write about a literary transformation: show what you know",
     skillId: S_ccssElaW9109a, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9a","rubric-cards","help-cards"],
@@ -3745,10 +3236,8 @@ const activities: Activity[] = [
   }, [
     "Which literary-analysis paragraph best integrates dual-text evidence to interpret how 'Wax and Steel' draws on and transforms Ovid's Icarus myth? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which literary-analysis paragraph best integrates dual-text evidence to interpret how 'Wax and Steel' draws on and transforms Ovid's Icarus myth? Answer with a single key word, number, tap, or card choice.",
-    "Which literary-analysis paragraph best integrates dual-text evidence to interpret how 'Wax and Steel' draws on and transforms Ovid's Icarus myth? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful source-vs-transformation comparison grid (Perspective / Setting / Imagery / Theme), literary-evidence highlighters, and paired Icarus excerpts on the desk, which literary-analysis paragraph best integrates dual-text evidence to interpret how 'Wax and Steel' draws on and transforms Ovid's Icarus myth? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-instruction", title: "Write an evidence-based critique of nonfiction: worked example",
     skillId: S_ccssElaW9109b, type: "narration", phase: "instruction", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9b","steps"],
@@ -3757,10 +3246,8 @@ const activities: Activity[] = [
   }, [
     "Writing an evidence-based critique of literary nonfiction (applying RI.9-10.8 inside analytical writing) does NOT mean ranting about whether you personally like libraries—it means testing the author's claims, logical validity, and evidentiary sufficiency fairly sentence by sentence. In Councilman Vance's op-ed, sentence 3 offers one genuinely relevant, reasonable operational point (lower heating costs and late-night pickup access for shift workers). However, sentence 1 commits a *false dilemma* by pretending only two extreme fiscal choices exist while ignoring phased maintenance or regional grants, and sentence 2 commits a *hasty generalization*—treating a single Tuesday-morning headcount of paperback browsers as sufficient proof that no one under forty uses libraries, while omitting after-school study rooms, broadband terminals, and weekend turnout. Follow the worked example step by step; replay or pause any part before continuing.",
     "Writing an evidence-based critique of literary nonfiction (applying RI.9-10.8 inside analytical writing) does NOT mean ranting about whether you personally like libraries—it means testing the author's claims, logical validity, and evidentiary sufficiency fairly sentence by sentence. In Councilman Vance's op-ed, sentence 3 offers one genuinely relevant, reasonable operational point (lower heating costs and late-night pickup access for shift workers). However, sentence 1 commits a *false dilemma* by pretending only two extreme fiscal choices exist while ignoring phased maintenance or regional grants, and sentence 2 commits a *hasty generalization*—treating a single Tuesday-morning headcount of paperback browsers as sufficient proof that no one under forty uses libraries, while omitting after-school study rooms, broadband terminals, and weekend turnout. Listen or read along; use a key word, tap, or card when ready.",
-    "Writing an evidence-based critique of literary nonfiction (applying RI.9-10.8 inside analytical writing) does NOT mean ranting about whether you personally like libraries—it means testing the author's claims, logical validity, and evidentiary sufficiency fairly sentence by sentence. In Councilman Vance's op-ed, sentence 3 offers one genuinely relevant, reasonable operational point (lower heating costs and late-night pickup access for shift workers). However, sentence 1 commits a *false dilemma* by pretending only two extreme fiscal choices exist while ignoring phased maintenance or regional grants, and sentence 2 commits a *hasty generalization*—treating a single Tuesday-morning headcount of paperback browsers as sufficient proof that no one under forty uses libraries, while omitting after-school study rooms, broadband terminals, and weekend turnout. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Writing an evidence-based critique of literary nonfiction (applying RI.9-10.8 inside analytical writing) does NOT mean ranting about whether you personally like libraries—it means testing the author's claims, logical validity, and evidentiary sufficiency fairly sentence by sentence. In Councilman Vance's op-ed, sentence 3 offers one genuinely relevant, reasonable operational point (lower heating costs and late-night pickup access for shift workers). However, sentence 1 commits a *false dilemma* by pretending only two extreme fiscal choices exist while ignoring phased maintenance or regional grants, and sentence 2 commits a *hasty generalization*—treating a single Tuesday-morning headcount of paperback browsers as sufficient proof that no one under forty uses libraries, while omitting after-school study rooms, broadband terminals, and weekend turnout.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-guided", title: "Write an evidence-based critique of nonfiction: guided practice",
     skillId: S_ccssElaW9109b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9b","steps"],
@@ -3770,10 +3257,8 @@ const activities: Activity[] = [
   }, [
     "Which critique accurately identifies the reasoning flaw and evidentiary gap in sentence 2 ('Last Tuesday morning at 10:00 a.m., I visited the Cedar Street branch and counted only nine patrons browsing paperback shelves—proving that brick-and-mortar libraries are obsolete relics...')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which critique accurately identifies the reasoning flaw and evidentiary gap in sentence 2 ('Last Tuesday morning at 10:00 a.m., I visited the Cedar Street branch and counted only nine patrons browsing paperback shelves—proving that brick-and-mortar libraries are obsolete relics...')? Answer with a single key word, number, tap, or card choice.",
-    "Which critique accurately identifies the reasoning flaw and evidentiary gap in sentence 2 ('Last Tuesday morning at 10:00 a.m., I visited the Cedar Street branch and counted only nine patrons browsing paperback shelves—proving that brick-and-mortar libraries are obsolete relics...')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, which critique accurately identifies the reasoning flaw and evidentiary gap in sentence 2 ('Last Tuesday morning at 10:00 a.m., I visited the Cedar Street branch and counted only nine patrons browsing paperback shelves—proving that brick-and-mortar libraries are obsolete relics...')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-independent", title: "Write an evidence-based critique of nonfiction: independent check",
     skillId: S_ccssElaW9109b, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9b"],
@@ -3784,10 +3269,8 @@ const activities: Activity[] = [
   }, [
     "How should a fair, evidence-based critique evaluate sentence 1 ('either close five aging neighborhood library branches... or watch municipal property taxes spiral out of control by autumn')? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "How should a fair, evidence-based critique evaluate sentence 1 ('either close five aging neighborhood library branches... or watch municipal property taxes spiral out of control by autumn')? Answer with a single key word, number, tap, or card choice.",
-    "How should a fair, evidence-based critique evaluate sentence 1 ('either close five aging neighborhood library branches... or watch municipal property taxes spiral out of control by autumn')? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, how should a fair, evidence-based critique evaluate sentence 1 ('either close five aging neighborhood library branches... or watch municipal property taxes spiral out of control by autumn')? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-match", title: "Write an evidence-based critique of nonfiction: sort and match",
     skillId: S_ccssElaW9109b, type: "match", phase: "independent_practice", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9b"],
@@ -3803,10 +3286,8 @@ const activities: Activity[] = [
   }, [
     "Match each analytical judgment about Councilman Vance's op-ed to the RI.9-10.8 evaluation criterion it applies. Pair one card at a time; read-aloud audio and highlighted anchor terms stay available.",
     "Match each analytical judgment about Councilman Vance's op-ed to the RI.9-10.8 evaluation criterion it applies. Tap, slide, or name each matching pair.",
-    "Match each analytical judgment about Councilman Vance's op-ed to the RI.9-10.8 evaluation criterion it applies. Pair items via tap, pointing, eye gaze, switch scan, or AAC symbol; cards stay in fixed places.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, match each analytical judgment about Councilman Vance's op-ed to the RI.9-10.8 evaluation criterion it applies. Placing, reaching, or switch-selecting a matching pair counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-check", title: "Write an evidence-based critique of nonfiction: formative check",
     skillId: S_ccssElaW9109b, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9b","rubric-cards"],
@@ -3817,10 +3298,8 @@ const activities: Activity[] = [
   }, [
     "Why does acknowledging the partial merit of sentence 3 (lower heating costs and late-night pickup access) actually make a student's critical essay MORE persuasive? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Why does acknowledging the partial merit of sentence 3 (lower heating costs and late-night pickup access) actually make a student's critical essay MORE persuasive? Answer with a single key word, number, tap, or card choice.",
-    "Why does acknowledging the partial merit of sentence 3 (lower heating costs and late-night pickup access) actually make a student's critical essay MORE persuasive? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, why does acknowledging the partial merit of sentence 3 (lower heating costs and late-night pickup access) actually make a student's critical essay MORE persuasive? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-reteach", title: "Write an evidence-based critique of nonfiction: another way in",
     skillId: S_ccssElaW9109b, type: "narration", phase: "reteach", difficulty: "intro",
     assetRefs: ["board-ccss-ela-w-9-10-9b","steps"],
@@ -3829,10 +3308,8 @@ const activities: Activity[] = [
   }, [
     "Build every nonfiction argument critique around three objective questions rather than gut agreement or disagreement: (1) DELINEATE—what exact claim and premises does the author put forward? (2) TEST EVIDENCE—are the facts relevant to the claim, verifiable, and sufficient (not a single cherry-picked Tuesday morning)? (3) TEST REASONING—does the conclusion logically follow, or does the author lean on a fallacy like false dilemma ('only two choices'), hasty generalization (one anecdote standing for a whole city), or straw-man distortion? Credit any solid premise honestly, then show precisely where the reasoning stops earning the conclusion. Follow the worked example step by step; replay or pause any part before continuing.",
     "Build every nonfiction argument critique around three objective questions rather than gut agreement or disagreement: (1) DELINEATE—what exact claim and premises does the author put forward? (2) TEST EVIDENCE—are the facts relevant to the claim, verifiable, and sufficient (not a single cherry-picked Tuesday morning)? (3) TEST REASONING—does the conclusion logically follow, or does the author lean on a fallacy like false dilemma ('only two choices'), hasty generalization (one anecdote standing for a whole city), or straw-man distortion? Credit any solid premise honestly, then show precisely where the reasoning stops earning the conclusion. Listen or read along; use a key word, tap, or card when ready.",
-    "Build every nonfiction argument critique around three objective questions rather than gut agreement or disagreement: (1) DELINEATE—what exact claim and premises does the author put forward? (2) TEST EVIDENCE—are the facts relevant to the claim, verifiable, and sufficient (not a single cherry-picked Tuesday morning)? (3) TEST REASONING—does the conclusion logically follow, or does the author lean on a fallacy like false dilemma ('only two choices'), hasty generalization (one anecdote standing for a whole city), or straw-man distortion? Credit any solid premise honestly, then show precisely where the reasoning stops earning the conclusion. Review the visual board; respond via tap, pointing, switch scan, or AAC symbol when prompted.",
-    "present concrete, age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt mirroring the lesson board while reading aloud; no response is required yet. Say: Build every nonfiction argument critique around three objective questions rather than gut agreement or disagreement: (1) DELINEATE—what exact claim and premises does the author put forward? (2) TEST EVIDENCE—are the facts relevant to the claim, verifiable, and sufficient (not a single cherry-picked Tuesday morning)? (3) TEST REASONING—does the conclusion logically follow, or does the author lean on a fallacy like false dilemma ('only two choices'), hasty generalization (one anecdote standing for a whole city), or straw-man distortion? Credit any solid premise honestly, then show precisely where the reasoning stops earning the conclusion.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-transfer", title: "Write an evidence-based critique of nonfiction: civic speech analysis essay",
     skillId: S_ccssElaW9109b, type: "tap", phase: "transfer", difficulty: "stretch",
     tags: ["context:ela-g9-transfer","band:9-12"],
@@ -3844,10 +3321,8 @@ const activities: Activity[] = [
   }, [
     "A guest speaker argues that high schools should drop all laboratory science classes in favor of online simulations, citing one software vendor's promotional brochure and claiming, 'Either schools switch exclusively to virtual labs or students fall permanently behind the modern economy.' Which critical thesis evaluates the speech rigorously? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "A guest speaker argues that high schools should drop all laboratory science classes in favor of online simulations, citing one software vendor's promotional brochure and claiming, 'Either schools switch exclusively to virtual labs or students fall permanently behind the modern economy.' Which critical thesis evaluates the speech rigorously? Answer with a single key word, number, tap, or card choice.",
-    "A guest speaker argues that high schools should drop all laboratory science classes in favor of online simulations, citing one software vendor's promotional brochure and claiming, 'Either schools switch exclusively to virtual labs or students fall permanently behind the modern economy.' Which critical thesis evaluates the speech rigorously? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, a guest speaker argues that high schools should drop all laboratory science classes in favor of online simulations, citing one software vendor's promotional brochure and claiming, 'Either schools switch exclusively to virtual labs or students fall permanently behind the modern economy.' Which critical thesis evaluates the speech rigorously? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
-  remActivity({
+  ], "9-12", "ela-g9", unclaimedLevels),
+  remWaveActivity({
     id: "ela-g9-ccss-ela-w-9-10-9b-show", title: "Write an evidence-based critique of nonfiction: show what you know",
     skillId: S_ccssElaW9109b, type: "multiple_choice", phase: "summative", difficulty: "core",
     assetRefs: ["board-ccss-ela-w-9-10-9b","rubric-cards","help-cards"],
@@ -3859,9 +3334,7 @@ const activities: Activity[] = [
   }, [
     "Which critique paragraph most effectively evaluates Councilman Vance's op-ed by delineating its claims, testing reasoning validity and evidence sufficiency, and maintaining analytical fairness? Work one step at a time with read-aloud audio and the worked anchor visible.",
     "Which critique paragraph most effectively evaluates Councilman Vance's op-ed by delineating its claims, testing reasoning validity and evidence sufficiency, and maintaining analytical fairness? Answer with a single key word, number, tap, or card choice.",
-    "Which critique paragraph most effectively evaluates Councilman Vance's op-ed by delineating its claims, testing reasoning validity and evidence sufficiency, and maintaining analytical fairness? Select by tap, pointing, eye gaze, switch scan, or AAC symbol; choices stay in fixed positions.",
-    "with age-respectful argument-evaluation checklist (Claim / Valid Reasoning / Relevant & Sufficient Evidence / Logical Fallacies) and a library-kiosk op-ed excerpt on the desk, which critique paragraph most effectively evaluates Councilman Vance's op-ed by delineating its claims, testing reasoning validity and evidence sufficiency, and maintaining analytical fairness? Independent reach, placement, gaze, or switch choice counts as the response.",
-  ], "9-12", "ela-g9"),
+  ], "9-12", "ela-g9", unclaimedLevels),
 ];
 
 const draft: Omit<ContentPack, "review"> = {
@@ -3881,7 +3354,8 @@ const draft: Omit<ContentPack, "review"> = {
     forceSubtitles: true,
     reducedMotion: true,
   },
-  levelAdaptations: remLevelAdaptations("Writing · Grade 9 · Skill Lessons · Fall 2026", "9-12", "parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft; copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft; independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft"),
+  levelAdaptations: remWaveLevelAdaptations("Writing · Grade 9 · Skill Lessons · Fall 2026", "9-12", "parallel-structure alignment strips, phrase-and-clause function cards (participial, absolute, relative, adverbial), and a Grade 9 op-ed draft; copyediting checklist (capitalization, internal punctuation, spelling), colored editing pens, and a literary magazine foreword draft; independent-clause test strips, conjunctive-adverb cards (however, consequently, moreover, nevertheless), and an urban-forestry memo draft", unclaimedLevels),
+  unclaimedLevels,
   assets,
   activities,
 };

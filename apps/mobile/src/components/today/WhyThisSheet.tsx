@@ -4,7 +4,10 @@ import { Text } from "../ApprovedType";
 import type { EvidenceChipVM, TodayPlanItemVM } from "@aivo/adaptive-states";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorBadge } from "./TutorBadge";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export interface WhyThisSheetProps {
   item: TodayPlanItemVM | null;
@@ -36,6 +39,7 @@ const EVIDENCE_FG: Record<EvidenceChipVM["tone"], string> = {
 export function WhyThisSheet({ item, onClose, onStart, onChoose }: WhyThisSheetProps) {
   const t = useTranslations("learner.whyThis");
   const tt = useTranslations("learner.today");
+  const { a11y } = useLearnerProfile();
   const why = item?.whyThis ?? null;
 
   React.useEffect(() => {
@@ -49,78 +53,86 @@ export function WhyThisSheet({ item, onClose, onStart, onChoose }: WhyThisSheetP
   const isChoice = item.kind === "choice";
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={s.wrap}>
-        <Pressable
-          style={{ flex: 1 }}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("close")}
-        />
-        <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("title")} testID="why-this-sheet">
-          <View style={s.handle} />
-          <View style={s.header}>
-            <TutorBadge tutor={item.tutor} size={40} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.kicker}>{t("title")}</Text>
-              <Text style={s.headTitle} numberOfLines={1}>
-                {title}
-              </Text>
-            </View>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} style={s.closeBtn}>
-              <Text style={s.closeBtnText}>✕</Text>
-            </Pressable>
-          </View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={s.body}>
-            {why.sections.map((section) => (
-              <View key={section.headingKey} style={{ gap: 4 }}>
-                <Text style={s.sectionHead}>{t(section.headingKey)}</Text>
-                <Text style={s.sectionBody}>
-                  {section.body ??
-                    (section.bodyKey ? t("bodies." + section.bodyKey, section.params ?? {}) : "")}
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
+      <ScanModalScope>
+        <View style={s.wrap}>
+          <Pressable
+            style={{ flex: 1 }}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t("close")}
+          />
+          <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("title")} testID="why-this-sheet">
+            <View style={s.handle} />
+            <View style={s.header}>
+              <TutorBadge tutor={item.tutor} size={40} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.kicker}>{t("title")}</Text>
+                <Text style={s.headTitle} numberOfLines={1}>
+                  {title}
                 </Text>
               </View>
-            ))}
-            {why.evidence.length > 0 ? (
-              <View style={s.chipRow}>
-                {why.evidence.map((chip) => (
-                  <View key={chip.label} style={[s.evidenceChip, { backgroundColor: EVIDENCE_BG[chip.tone] }]}>
-                    <Text style={[s.evidenceChipText, { color: EVIDENCE_FG[chip.tone] }]}>{chip.label}</Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            {why.choices.length > 0 ? (
-              <View style={{ gap: 8 }}>
-                <Text style={s.sectionHead}>{t("chooseHow")}</Text>
-                {why.choices.map((choice) => (
-                  <Pressable
-                    key={choice.id}
-                    onPress={() => onChoose(item, choice.id)}
-                    accessibilityRole="button"
-                    style={s.choiceRow}
-                  >
-                    <Text style={s.choiceEmoji}>{choice.emoji}</Text>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.choiceTitle}>{choice.title}</Text>
-                      <Text style={s.choiceSubtitle}>{choice.subtitle}</Text>
+              <ScanTarget onActivate={onClose} label={t("close")} radius={TARGET.min / 2}>
+                <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} style={s.closeBtn}>
+                  <Text style={s.closeBtnText}>✕</Text>
+                </Pressable>
+              </ScanTarget>
+            </View>
+            <ScrollView style={{ flex: 1 }} contentContainerStyle={s.body}>
+              {why.sections.map((section) => (
+                <View key={section.headingKey} style={{ gap: 4 }}>
+                  <Text style={s.sectionHead}>{t(section.headingKey)}</Text>
+                  <Text style={s.sectionBody}>
+                    {section.body ??
+                      (section.bodyKey ? t("bodies." + section.bodyKey, section.params ?? {}) : "")}
+                  </Text>
+                </View>
+              ))}
+              {why.evidence.length > 0 ? (
+                <View style={s.chipRow}>
+                  {why.evidence.map((chip) => (
+                    <View key={chip.label} style={[s.evidenceChip, { backgroundColor: EVIDENCE_BG[chip.tone] }]}>
+                      <Text style={[s.evidenceChipText, { color: EVIDENCE_FG[chip.tone] }]}>{chip.label}</Text>
                     </View>
-                    <Text style={s.choiceArrow}>→</Text>
+                  ))}
+                </View>
+              ) : null}
+              {why.choices.length > 0 ? (
+                <View style={{ gap: 8 }}>
+                  <Text style={s.sectionHead}>{t("chooseHow")}</Text>
+                  {why.choices.map((choice) => (
+                    <ScanTarget key={choice.id} onActivate={() => onChoose(item, choice.id)} label={choice.title} radius={RADIUS.lg}>
+                      <Pressable
+                        onPress={() => onChoose(item, choice.id)}
+                        accessibilityRole="button"
+                        style={s.choiceRow}
+                      >
+                        <Text style={s.choiceEmoji}>{choice.emoji}</Text>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={s.choiceTitle}>{choice.title}</Text>
+                          <Text style={s.choiceSubtitle}>{choice.subtitle}</Text>
+                        </View>
+                        <Text style={s.choiceArrow}><DirArrow dir="forward" /></Text>
+                      </Pressable>
+                    </ScanTarget>
+                  ))}
+                </View>
+              ) : null}
+            </ScrollView>
+            <View style={s.footer}>
+              <Text style={s.footerText}>{t("footers." + why.footerKey)}</Text>
+              {isChoice ? null : (
+                <ScanTarget onActivate={() => onStart(item)} label={t(why.ctaLabelKey)} radius={RADIUS.pill}>
+                  <Pressable onPress={() => onStart(item)} accessibilityRole="button" style={s.cta}>
+                    <Text style={s.ctaText}>{t(why.ctaLabelKey)}</Text>
                   </Pressable>
-                ))}
-              </View>
-            ) : null}
-          </ScrollView>
-          <View style={s.footer}>
-            <Text style={s.footerText}>{t("footers." + why.footerKey)}</Text>
-            {isChoice ? null : (
-              <Pressable onPress={() => onStart(item)} accessibilityRole="button" style={s.cta}>
-                <Text style={s.ctaText}>{t(why.ctaLabelKey)}</Text>
-              </Pressable>
-            )}
+                </ScanTarget>
+              )}
+            </View>
+            <ScanControlBar inline />
           </View>
         </View>
-      </View>
+      </ScanModalScope>
     </Modal>
   );
 }

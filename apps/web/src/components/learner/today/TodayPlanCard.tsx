@@ -36,6 +36,7 @@ import { useTranslations } from "next-intl";
 import { TutorAvatar } from "@aivo/learner-ui";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import type { LearnerHomeDensity } from "@/components/home/contract";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 // Every eyebrow tone must clear WCAG AA 4.5:1 on the white card (the
 // 10.5px chips are small text — axe scans /learner in CI).
@@ -134,6 +135,19 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density, primary = fal
       ? "action-primary bg-primary text-white focus-visible:ring-primary"
       : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300");
 
+  const whyAccess = useLearnerAccessTarget(
+    `today-why-${item.id}`,
+    `${title} — ${t("whyThis")}`,
+    () => onWhyThis(item),
+    Boolean(item.whyThis),
+  );
+  const startAccess = useLearnerAccessTarget(
+    `today-start-${item.id}`,
+    `${t(ctaKey)} ${title}`,
+    () => onStart(item),
+    !unavailable,
+  );
+
   return (
     <div
       className={
@@ -192,12 +206,16 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density, primary = fal
             // A DISCLOSURE under the meta line, not squeezed metadata in the
             // row. Labelled, so it is not a bare "?" to a screen reader.
             <button
+              ref={whyAccess.ref}
               type="button"
               onClick={() => onWhyThis(item)}
               style={{ minHeight: d.hitTarget }}
+              data-aac-highlighted={whyAccess.isHighlighted ? "true" : undefined}
+              data-dwell-active={whyAccess.isDwelling ? "true" : undefined}
               className={
                 "mt-1 inline-flex items-center gap-1 rounded-full px-2 text-xs font-extrabold text-ink hover:bg-surface focus-visible:ring-[3px] focus-visible:ring-forest focus-visible:ring-offset-2 " +
-                lift
+                lift +
+                (whyAccess.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : "")
               }
             >
               {t("whyThis")}
@@ -211,23 +229,33 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density, primary = fal
         // primary mission CTA stays keyboard-reachable as an anchor); the
         // click handler only layers best-effort start telemetry on top.
         <a
+          ref={startAccess.ref}
           href={item.href}
           onClick={(event) => {
             event.preventDefault();
             onStart(item);
           }}
           style={{ minHeight: ctaMinHeight }}
-          className={ctaClass}
+          className={
+            ctaClass + (startAccess.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : "")
+          }
+          data-aac-highlighted={startAccess.isHighlighted ? "true" : undefined}
+          data-dwell-active={startAccess.isDwelling ? "true" : undefined}
           data-primary-action={primary ? "" : undefined}
         >
           {t(ctaKey)}
         </a>
       ) : (
         <button
+          ref={startAccess.ref}
           type="button"
           onClick={() => onStart(item)}
           style={{ minHeight: ctaMinHeight }}
-          className={ctaClass}
+          className={
+            ctaClass + (startAccess.isHighlighted ? " ring-[3px] ring-primary ring-offset-2" : "")
+          }
+          data-aac-highlighted={startAccess.isHighlighted ? "true" : undefined}
+          data-dwell-active={startAccess.isDwelling ? "true" : undefined}
           data-primary-action={primary ? "" : undefined}
         >
           {t(ctaKey)}

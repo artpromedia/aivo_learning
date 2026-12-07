@@ -67,6 +67,26 @@ test("every grade and every subject meets every rotating scenario and every resp
   for (const c of set.cases.filter((x) => x.scenario === "nonverbal_aac")) assert.ok(AAC_FAMILY_MODES.includes(c.responseMode), c.caseId);
 });
 
+test("CX8 adds distinct tasks for non-speaking and early-learning access", () => {
+  const nonverbal = set.cases.filter((row) => row.functioningLevel === "NON_VERBAL");
+  const early = set.cases.filter((row) => row.functioningLevel === "PRE_SYMBOLIC");
+  assert.ok(nonverbal.length >= 100);
+  assert.ok(early.length >= 100);
+  const newGradeTasks = nonverbal.filter((row) => row.caseId.includes("-grade-skill-"));
+  const newEarlyTasks = early.filter((row) => /-(cause-and-effect|visual-attention|object-choice|request-help|participation)-\d+$/.test(row.caseId));
+  const newTasks = [...newGradeTasks, ...newEarlyTasks];
+  assert.equal(newGradeTasks.length, 80);
+  assert.equal(newEarlyTasks.length, 100);
+  assert.equal(new Set(newTasks.map((row) => row.item.problem)).size, 180);
+  for (const rows of [newGradeTasks, newEarlyTasks]) {
+    assert.deepEqual([...new Set(rows.map((row) => row.responseMode))].sort(), [...AAC_FAMILY_MODES].sort());
+    assert.deepEqual([...new Set(rows.map((row) => row.entryRoute))].sort(), [...ENTRY_ROUTES].sort());
+  }
+  assert.ok(newGradeTasks.every((row) => row.item.choices.length === 3));
+  assert.ok(newEarlyTasks.every((row) => row.item.choices.length === 2));
+  assert.ok(newEarlyTasks.some((row) => Number(row.grade) >= 9));
+});
+
 test("matched-card and open-response cases exist where they apply, and every other grade is listed as inapplicable with a reason", () => {
   for (const subject of ["math", "science"]) {
     const matched = set.cases.filter((c) => c.scenario === "matched_card" && c.subject === subject);

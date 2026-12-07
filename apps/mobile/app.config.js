@@ -7,6 +7,17 @@ const MICROPHONE_PURPOSE =
   "Aivo uses the microphone only when you press Record on a speaking question, so your spoken answer can be checked. Recordings are sent for that answer only and are not kept on this device.";
 
 module.exports = ({ config }) => {
+  // Account entry v2 and activation v2 ship only in a new store binary (docs/auth/account-entry-v2-release.md
+  // step 5). The fingerprint runtime version hashes `extra` but not environment variables, so recording both
+  // flags here keeps an update built with them on from reaching a binary built with them off, and the reverse.
+  config = {
+    ...config,
+    extra: {
+      ...config.extra,
+      accountEntryV2: process.env.EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2 === "true",
+      activationV2: process.env.EXPO_PUBLIC_ACTIVATION_V2 === "true",
+    },
+  };
   if (process.env.EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2 === "true") {
     const authDomain = process.env.EXPO_PUBLIC_CLERK_PASSKEY_DOMAIN?.trim().toLowerCase();
     if (authDomain && !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/.test(authDomain)) {

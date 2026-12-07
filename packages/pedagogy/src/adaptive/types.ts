@@ -16,6 +16,8 @@
  * or interactively — these contracts are how the platform says that in data.
  */
 
+import type { DomainPlacement, SupportResponseMode } from "@aivo/aivo-intelligence-contracts";
+
 /** Where a piece of profile evidence came from. */
 export interface EvidenceSource {
   source: "baseline" | "lesson" | "parent" | "teacher" | "therapist" | "iep" | "system";
@@ -24,36 +26,18 @@ export interface EvidenceSource {
 }
 
 /**
- * Placement in ONE academic domain. Instructional level sits between what
- * the learner does alone and what they do with support (the ZPD reading).
+ * Placement in ONE academic domain. The one definition lives in
+ * @aivo/aivo-intelligence-contracts (learner-support), so the learner
+ * support profile and this package share it; it is re-exported here.
  */
-export interface DomainPlacement {
-  targetGrade: string;
-  /** Band the learner engages best at during instruction. */
-  currentInstructionalLevel: string;
-  /** Band demonstrated WITHOUT support (independent theta). */
-  currentIndependentLevel: string;
-  /** Band reached WITH support in the dynamic (teach-prompt-retest) pass. */
-  currentSupportedLevel: string;
-  /**
-   * @deprecated An item-count ramp (0.25 → 1.0 by 8 items), not an
-   * uncertainty (review B5). Null on new rows once the writer stops
-   * producing it; read the subject's evidence sufficiency instead
-   * (@aivo/scoring `assessEvidenceSufficiency`, contract §5.7).
-   */
-  confidence: number | null;
-  evidenceSources: string[];
-  lastUpdatedAt: string;
-}
+export type { DomainPlacement } from "@aivo/aivo-intelligence-contracts";
 
-export type ResponseMode =
-  | "typing"
-  | "speech"
-  | "touch"
-  | "switch"
-  | "eye_gaze"
-  | "aac"
-  | "partner_assisted";
+/**
+ * The access-plan response modes. Defined from the learner-support contract's
+ * SUPPORT_RESPONSE_MODES, so presentationFor and the access plan speak one
+ * vocabulary.
+ */
+export type ResponseMode = SupportResponseMode;
 
 /**
  * Response modes through which a learner reaches AAC: the AAC mode itself

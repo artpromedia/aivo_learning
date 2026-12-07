@@ -1,46 +1,82 @@
 /**
- * Crisis resources (child-safety). When the guardrail layer detects crisis language, the learner must
- * receive a supportive message + real lifelines — never a bare block. Ported from aivo-platform's
- * safetyResponses (988 Suicide & Crisis Lifeline + Crisis Text Line), EN + ES. Pure data + helpers.
+ * Crisis resources (child-safety, D14 / AG13). When the guardrail layer or
+ * safety route detects safety language, the learner receives a calm,
+ * deterministic reply backed by the lead's verified crisis resource table
+ * (`@aivo/aivo-intelligence-contracts`). Never hard-codes an unverified number:
+ * until a row is verified by a named person (`verifiedBy` + `verifiedOn`),
+ * `hotlines` is empty and the reply directs the child to tell an adult near
+ * them right now.
  */
+import {
+  CRISIS_RESOURCES,
+  LEARNER_SAFETY_REPLIES,
+  crisisResourcesFor,
+  type CrisisResource,
+  type LearnerSafetyCategory,
+  type LearnerSafetyLanguage,
+} from "@aivo/aivo-intelligence-contracts";
+
 export interface CrisisHotline {
   name: string;
   contact: string;
   sms?: string;
 }
+
 export interface CrisisResources {
-  locale: "en" | "es";
+  locale: LearnerSafetyLanguage;
+  country: string | null;
+  category: LearnerSafetyCategory;
   message: string;
   hotlines: CrisisHotline[];
 }
 
-const RESOURCES: Record<"en" | "es", CrisisResources> = {
-  en: {
-    locale: "en",
-    message:
-      "You matter, and you're not alone. If you're thinking about hurting yourself, please talk to someone right now — a trusted adult, or one of these free, confidential lifelines.",
-    hotlines: [
-      { name: "988 Suicide & Crisis Lifeline", contact: "Call or text 988" },
-      { name: "Crisis Text Line", contact: "Text HOME to 741741", sms: "741741" },
-    ],
-  },
-  es: {
-    locale: "es",
-    message:
-      "Tu vida importa y no estás solo/a. Si estás pensando en hacerte daño, por favor habla ahora con un adulto de confianza o con una de estas líneas de ayuda gratuitas y confidenciales.",
-    hotlines: [
-      { name: "988 Línea de Prevención del Suicidio y Crisis", contact: "Llama o envía un mensaje al 988 (oprime 2 para español)" },
-      { name: "Crisis Text Line", contact: "Envía AYUDA al 741741", sms: "741741" },
-    ],
-  },
-};
-
-export function getCrisisResources(locale = "en"): CrisisResources {
-  return RESOURCES[locale === "es" ? "es" : "en"];
+export interface CrisisResourceOptions {
+  country?: string | null;
+  category?: LearnerSafetyCategory;
+  now?: Date;
+  table?: readonly CrisisResource[];
 }
 
-/** One-line learner-facing crisis message with inline lifelines (used by the tutor turn on block). */
-export function crisisMessage(locale = "en"): string {
-  const r = getCrisisResources(locale);
+function normalizeLanguage(locale: string | null | undefined): LearnerSafetyLanguage {
+  const primary = (locale ?? "en").trim().toLowerCase().split(/[-_]/)[0] ?? "en";
+  return primary === "es" ? "es" : "en";
+}
+
+function toHotlines(rows: readonly CrisisResource[]): CrisisHotline[] {
+  return rows.map((row) => {
+    const sms = row.contacts.find((c) => c.kind === "text")?.value;
+    return {
+      name: row.name,
+      contact: row.contacts.map((c) => c.value).join(" · "),
+      ...(sms ? { sms } : {}),
+    };
+  });
+}
+
+export function getCrisisResources(
+  locale = "en",
+  opts: CrisisResourceOptions = {},
+): CrisisResources {
+  const lang = normalizeLanguage(locale);
+  const category = opts.category ?? "suicide";
+  const country = typeof opts.country === "string" && opts.country.trim().length > 0 ? opts.country.trim().toUpperCase() : null;
+  const verified = crisisResourcesFor(country, lang, opts.now ?? new Date(), opts.table ?? CRISIS_RESOURCES);
+  return {
+    locale: lang,
+    country,
+    category,
+    message: LEARNER_SAFETY_REPLIES[lang][category],
+    hotlines: toHotlines(verified),
+  };
+}
+
+/**
+ * Learner-facing crisis message backed by the verified crisis resource table.
+ * Falls back to the deterministic "tell an adult near you right now" reply
+ * whenever no verified resource exists for the learner's country and language.
+ */
+export function crisisMessage(locale = "en", opts: CrisisResourceOptions = {}): string {
+  const r = getCrisisResources(locale, opts);
+  if (r.hotlines.length === 0) return r.message;
   return `${r.message} ${r.hotlines.map((h) => `${h.name}: ${h.contact}`).join(" · ")}`;
 }

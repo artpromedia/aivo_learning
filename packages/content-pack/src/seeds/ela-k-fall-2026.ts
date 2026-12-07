@@ -15,7 +15,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const LETTER_CARDS_MST_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 80'><g fill='#fff' stroke='#358'><rect x='5' y='5' width='60' height='70' rx='8'/><rect x='80' y='5' width='60' height='70' rx='8'/><rect x='155' y='5' width='60' height='70' rx='8'/></g><g font-size='44' font-family='sans-serif' fill='#246' text-anchor='middle'><text x='35' y='56'>M</text><text x='110' y='56'>S</text><text x='185' y='56'>T</text></g></svg>`;
 const LETTER_B_CARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 80'><rect x='5' y='5' width='100' height='70' rx='8' fill='#fff' stroke='#358'/><text x='38' y='58' font-size='44' font-family='sans-serif' fill='#246' text-anchor='middle'>B</text><text x='76' y='58' font-size='36' font-family='sans-serif' fill='#822' text-anchor='middle'>b</text></svg>`;
@@ -840,7 +840,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const elaKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const elaKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

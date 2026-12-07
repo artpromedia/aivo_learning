@@ -20,6 +20,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { learnerPlanTaskOccurrences, lessonReserveItems, lessonStudioAssignments, plusDaysIso, withTenantContext } from "@aivo/db";
+import { stableStringify } from "@aivo/lesson-shell";
 import { getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
 import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import { compileLesson, LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
@@ -32,6 +33,7 @@ import {
   publishStudioReserve,
   studioServingRefusal,
 } from "./lesson-studio-generation.js";
+import { queuePublishedStudioOverview } from "./lesson-studio-overview-prewarm.js";
 import {
   ensureStudioAssignmentForOccurrence,
   studioScopeOf,
@@ -289,7 +291,7 @@ export async function fillStudioReserve(
         // enforced gate makes a row count as gated.
         safetyGateResult: { passed: gate.receipts.allPassed === true && gate.receipts.status === "passed", status: gate.receipts.status, mode: decision.state },
         groundingReceipt: null,
-        activityPlan: null,
+        activityPlan: { deliveryLevel: resolvedPlan.server.deliveryLevel },
         script: stored,
         model: stored.modelVersion,
         metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state, assignmentRowId: assignment.id },
@@ -471,6 +473,9 @@ export async function serveStudioReserve(
       if ((item.script as StoredGeneratedLesson | null)?.scope !== match.groundingKey) return false;
       const stored = (item.qualityGateResult as { provenance?: { classGrounding?: unknown } } | null)?.provenance?.classGrounding;
       if (!studioReserveGroundingMatches(stored, grounding)) return "curriculum_changed";
+      const snapshot = (item.qualityGateResult as { resolvedPlan?: ResolvedStudioPlan } | null)?.resolvedPlan;
+      if (stableStringify(snapshot?.server?.learnerHistory ?? null) !==
+          stableStringify(input.resolved.server.learnerHistory ?? null)) return "plan_changed";
       return !input.accept || input.accept(item);
     },
   });
@@ -501,5 +506,13 @@ export async function serveStudioReserve(
     return null;
   }
   if (publication.lessonSessionId && !claimed.joined) await bindReserveSession(db, item.id, publication.lessonSessionId, tenantId);
+  if (publication.published) {
+    queuePublishedStudioOverview(db, {
+      tenantId,
+      tutorSlug: input.assignment.tutorSlug,
+      stored: publication.row.record as StoredGeneratedLesson,
+      provenance: publication.row.provenance,
+    });
+  }
   return { item, publication };
 }

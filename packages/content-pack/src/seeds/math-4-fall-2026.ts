@@ -8,7 +8,7 @@
  * PR is the review of record for this AI-authored content.
  */
 import type { Activity, ContentPack, RubricCriterion } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const NBT = "ccss-math.4.NBT.B.4";
 const OA = "ccss-math.4.OA.A.3";
@@ -761,7 +761,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const math4Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math4Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: "2026-11-06T00:00:00Z",

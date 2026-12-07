@@ -104,6 +104,7 @@ from aivo_ml.acquisition.upstream_recheck import (  # noqa: E402
     recheck_block_for_record,
     recheck_candidate,
 )
+from aivo_ml.acquisition.video_layout import video_layout_for_record  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
 
 CANDIDATES_DIR = ML_ROOT / "acquisition-candidates"
@@ -188,6 +189,10 @@ def cmd_acquire(args: argparse.Namespace) -> int:
         if record is not None and record.get("candidateSlug")
         else None
     )
+    layout = video_layout_for_record(record)
+    base_snapshot = None
+    if layout is not None and layout.base_slug:
+        base_snapshot = load_snapshot_document(layout.base_slug, approvals_dir)
     try:
         snapshot, _receipt = acquire(
             candidate,
@@ -201,6 +206,7 @@ def cmd_acquire(args: argparse.Namespace) -> int:
             operator=args.operator,
             registry_issues=registry_issues,
             prior_snapshot=prior_snapshot,
+            base_snapshot=base_snapshot,
         )
     except AcquisitionRefused as exc:
         print(json.dumps({"outcome": "failed", "issues": exc.issues}, indent=2))
@@ -299,9 +305,23 @@ def cmd_recheck_upstream(args: argparse.Namespace) -> int:
         slug = str(record.get("candidateSlug") or path.stem)
         snapshot = load_snapshot_document(slug, approvals_dir)
         result = recheck_candidate(record, client, now=now, snapshot=snapshot)
-        out = Path(args.out) / f"{slug}.recheck.json"
+        output = Path(args.out)
+        out = (
+            output
+            if args.candidate and output.suffix == ".json"
+            else output / f"{slug}.recheck.json"
+        )
         write_json(out, result)
-        if args.write:
+        layout = video_layout_for_record(record)
+        write_record = args.write and (layout is None or result["status"] == "PASS")
+        if write_record:
+            if layout is not None and record.get("revision") is None:
+                record["revision"] = result["pinnedRevision"]
+                record["revisionProvenance"] = {
+                    "resolvedFrom": f"https://huggingface.co/api/models/{layout.repo}",
+                    "resolvedAt": result["recheckedAtUtc"],
+                    "method": "HEAD commit sha reported by the Hugging Face model API",
+                }
             record["upstreamRecheck"] = recheck_block_for_record(result)
             path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         summary[slug] = {
@@ -311,7 +331,7 @@ def cmd_recheck_upstream(args: argparse.Namespace) -> int:
             "issues": result["issues"],
             "driftFindings": result["driftFindings"],
             "out": str(out),
-            "written": bool(args.write),
+            "written": bool(write_record),
         }
         if result["status"] != "PASS":
             worst = 1

@@ -20,6 +20,11 @@ import type {
   MetricType,
   ObservationChannel,
 } from "@aivo/iep-contracts";
+import {
+  DECISION_RULE_KINDS,
+  LEGACY_DECISION_RULE_ALIASES,
+  LEGACY_DECISION_RULES_NEEDING_CHOICE,
+} from "@aivo/iep-contracts";
 
 export interface ChannelLevel {
   value: number;
@@ -44,6 +49,11 @@ export interface ProgressComputation {
   excludedObservationIds: string[];
   dataFreshAsOf?: string;
   decisionTrace: { rule: string; fired: string[] };
+  /**
+   * Set when a signed plan holds a legacy rule name with no faithful
+   * canonical equivalent: the case manager must choose one of `options`.
+   */
+  decisionRuleChoiceRequired?: { legacyKind: string; options: readonly string[] };
 }
 
 /**
@@ -304,6 +314,27 @@ export interface ComputeInput {
   asOf: string;
   /** Marks a goal already `mastered` in a prior period (maintenance mode). */
   previouslyMastered?: boolean;
+  /** Internal: the legacy rule name a signed plan stored, when read through an alias. */
+  legacyKind?: string;
+}
+
+/**
+ * Signed versions keep the rule name they were signed with. A legacy name
+ * with a faithful canonical equivalent is evaluated as that rule; the
+ * team's own params win over the alias defaults.
+ */
+export function resolveLegacyDecisionRule(
+  plan: IepGoalMeasurementPlan,
+): { plan: IepGoalMeasurementPlan } | null {
+  const kind = plan.decisionRule?.kind ?? "";
+  if (!Object.prototype.hasOwnProperty.call(LEGACY_DECISION_RULE_ALIASES, kind)) return null;
+  const alias = LEGACY_DECISION_RULE_ALIASES[kind as keyof typeof LEGACY_DECISION_RULE_ALIASES];
+  return {
+    plan: {
+      ...plan,
+      decisionRule: { kind: alias.kind, params: { ...alias.params, ...plan.decisionRule.params } },
+    },
+  };
 }
 
 /**
@@ -331,6 +362,19 @@ export function computeGoalProgress(input: ComputeInput): ProgressComputation {
   );
   const excludedRows = linked.filter((o) => o.excluded);
   const included = linked.filter((o) => !o.excluded);
+
+  if ((LEGACY_DECISION_RULES_NEEDING_CHOICE as readonly string[]).includes(ruleKind)) {
+    fired.push(`legacy-decision-rule-needs-choice:${ruleKind}`);
+    return trace("measurement_plan_invalid", {
+      includedObservationIds: included.map((o) => o.id),
+      excludedObservationIds: excludedRows.map((o) => o.id),
+      decisionRuleChoiceRequired: { legacyKind: ruleKind, options: DECISION_RULE_KINDS },
+    });
+  }
+  const alias = resolveLegacyDecisionRule(plan);
+  if (alias) {
+    return computeGoalProgress({ ...input, plan: alias.plan, legacyKind: ruleKind });
+  }
 
   const evaluator = DECISION_RULES[ruleKind];
   if (!evaluator) {
@@ -477,7 +521,10 @@ function finalize(
     observationCount: 0,
     includedObservationIds: [],
     excludedObservationIds: [],
-    decisionTrace: { rule: input.plan.decisionRule?.kind ?? "", fired },
+    decisionTrace: {
+      rule: input.plan.decisionRule?.kind ?? "",
+      fired: input.legacyKind ? [`legacy-decision-rule-alias:${input.legacyKind}`, ...fired] : fired,
+    },
     ...extra,
   };
 }
@@ -490,6 +537,9 @@ function sufficiencyWording(
 ): string {
   const n = extra?.observationCount ?? 0;
   const min = input.plan.minimumObservations;
+  if (status === "measurement_plan_invalid" && extra?.decisionRuleChoiceRequired) {
+    return `This plan was signed with the decision rule "${extra.decisionRuleChoiceRequired.legacyKind}", which has no exact equivalent the calculator can apply. The case manager needs to choose one of: ${extra.decisionRuleChoiceRequired.options.join(", ")}.`;
+  }
   if (status === "measurement_plan_invalid") {
     return "The measurement plan is invalid or its decision rule is not recognized; progress cannot be computed until the team corrects the plan.";
   }

@@ -650,7 +650,7 @@ def record_verified_scorecard(session: Session, row: Mapping[str, Any]) -> str:
 #: its latest ledger row (LEFT JOIN — a missing row is an explicit refusal).
 TRAFFIC_BINDING_SQL = """
     SELECT b.deployment_id, b.model_id, b.model_version, b.artifact_digest, b.stage,
-           b.receipt_status, b.receipt_digest, b.scorecard,
+           b.receipt_status, b.receipt_digest, b.scorecard, b.gateway_route,
            COALESCE(b.receipt ->> 'identityKind', 'aivo_derivative') AS identity_kind,
            s.verification_state AS sc_state, s.data_origin AS sc_origin,
            s.artifact_digest AS sc_artifact, s.model_id AS sc_model,

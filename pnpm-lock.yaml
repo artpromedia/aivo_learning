@@ -727,6 +727,9 @@ importers:
 
   packages/content-pack:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../i18n-contract
@@ -1106,6 +1109,9 @@ importers:
 
   packages/lesson-media:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       zod:
         specifier: ^3.24.1
         version: 3.25.76
@@ -1184,6 +1190,9 @@ importers:
 
   packages/lesson-studio:
     dependencies:
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../lesson-media
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../lesson-shell
@@ -2329,6 +2338,9 @@ importers:
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../../packages/i18n-contract
+      '@aivo/iep-contracts':
+        specifier: workspace:*
+        version: link:../../packages/iep-contracts
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -2615,6 +2627,9 @@ importers:
 
   services/iep-svc:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client
@@ -2743,6 +2758,9 @@ importers:
 
   services/learning-svc:
     dependencies:
+      '@aivo/accessibility-contract':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-contract
       '@aivo/aivo-intelligence-contracts':
         specifier: workspace:*
         version: link:../../packages/aivo-intelligence-contracts

@@ -88,7 +88,7 @@ export const lessons = {
     guided: {
       prompt: "Look at this rhythm mat from left to right: box 1 has ta, box 2 has ti-ti, box 3 has a quarter rest, and box 4 has ta. What happens when your finger reaches box 3?",
       choices: [
-        "You keep one full silent beat with quiet hands before playing box 4",
+        "You keep one full silent beat before playing box 4",
         "You tap two extra short sounds to fill the empty space",
         "You skip box 3 and jump straight from box 2 to box 4 without pausing",
       ],

@@ -1,5 +1,5 @@
 /** Muse Grades 3–5. Original studio examples, pending curriculum-owner review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 const IDEAS = "ncas.ca.cr1.3";
@@ -444,7 +444,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const creativeArts35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const creativeArts35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

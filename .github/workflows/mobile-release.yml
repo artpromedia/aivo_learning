@@ -407,6 +407,7 @@ jobs:
         env:
           EXPO_PUBLIC_FOCUS_ENABLED: "false"
           AIVO_FOCUS_IOS: ""
+          AIVO_LESSON_LOCK_ANDROID: ""
         run: |
           set -euo pipefail
           # Proves the SUBMITTED ARTIFACT excludes AIVO Focus, not just that the

@@ -19,9 +19,26 @@
  * words that are the same in every locale we ship (OK, AIVO), and files under
  * __tests__ (fixtures are meant to be literal).
  *
- * Usage:  node scripts/audit-hardcoded-copy.mjs [--json]
+ * Ratcheted rules (RT-63, RT-64 in
+ * docs/agent-handoff/mobile-launch-redteam-2026-12-05/README.md). The rules
+ * above passed while learners read English from places they never looked:
+ *   • object-literal copy fields in .ts and .tsx (`title: "…"`, `message:
+ *     "…"`, `accessibilityLabel: "…"`), which is how auth.ts PIN errors and
+ *     TutorStage's safe-error card shipped English in every locale;
+ *   • copy props set from an expression (`accessibilityLabel={on ? "Pause" :
+ *     "Play"}`), which the literal-only prop rule skipped;
+ *   • catalog values under `mobile.*` that name a demo persona ("Great work,
+ *     Jordan!", "Sarah invited you to support Liam"). A live one shows a
+ *     stranger's name to a real family; a dead one is one refactor away from
+ *     doing so.
+ * Findings that existed when the rules landed are listed in
+ * audit-hardcoded-copy.baseline.json. A finding not in the baseline fails, and
+ * so does a baseline entry that no longer matches anything, so the list can
+ * only shrink. After fixing entries, run with --update-baseline.
+ *
+ * Usage:  node scripts/audit-hardcoded-copy.mjs [--json] [--update-baseline]
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -291,16 +308,201 @@ for (const file of sources()) {
   }
 }
 
-if (process.argv.includes("--json")) {
-  console.log(JSON.stringify(findings, null, 2));
-} else if (findings.length) {
-  console.error(`✗ ${findings.length} hardcoded user-visible string(s) in apps/mobile:\n`);
-  for (const f of findings) {
-    console.error(`  ${f.file}:${f.line}  [${f.kind}]  ${JSON.stringify(f.text)}`);
+// ─────────────────────────────────────────────────────────────────────────────
+// Ratcheted rules (RT-63, RT-64)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Object-literal fields whose string value is shown or read aloud. */
+const OBJECT_COPY_FIELDS = [
+  "title", "body", "message", "label", "subtitle", "description", "hint",
+  "accessibilityLabel", "accessibilityHint", "placeholder",
+];
+const OBJECT_FIELD_START = new RegExp(
+  `(?:^|[{,\\s])(${OBJECT_COPY_FIELDS.join("|")})\\s*:\\s*(["'\`])`, "gm",
+);
+/** JSX copy props whose value is an expression rather than a literal. */
+const PROP_EXPR_START = new RegExp(`\\b(${COPY_PROPS.join("|")})=\\{`, "g");
+
+/** Source of the `{…}` expression whose open brace is at `open`. */
+function readBraced(source, open) {
+  let depth = 0;
+  let quote = null;
+  for (let i = open; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === "\\") i++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") quote = ch;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return source.slice(open + 1, i);
   }
-  console.error("\nMove each to a message key in apps/web/messages/*.json and render it with useTranslations().");
-} else {
-  console.log("✓ no hardcoded user-visible copy in apps/mobile");
+  return null;
 }
 
-process.exit(findings.length ? 1 : 0);
+/** Text with sentence shape: a space and a lowercase letter. Stricter than
+ *  isCopy, because object fields also carry ids, enum values and log text. */
+const looksLikeSentence = (raw) => {
+  const text = stripHoles(raw).trim();
+  return isCopy(raw) && /\s/.test(text) && /[a-z]/.test(text);
+};
+
+const ratchetFindings = [];
+for (const file of sources()) {
+  const source = readFileSync(file, "utf8");
+  const lines = source.split("\n");
+  const lineOf = (index) => source.slice(0, index).split("\n").length;
+  const rel = relative(ROOT, file);
+  const isCommentLine = (line) => /^\s*(\/\/|\*|\/\*)/.test(lines[line - 1] ?? "");
+
+  for (const m of source.matchAll(OBJECT_FIELD_START)) {
+    const quoteAt = m.index + m[0].length - 1;
+    const literal = readLiteral(source, quoteAt, m[2]);
+    if (!literal || !looksLikeSentence(literal.text)) continue;
+    const line = lineOf(quoteAt);
+    if (isCommentLine(line)) continue;
+    ratchetFindings.push({ file: rel, line, kind: `object:${m[1]}`, text: literal.text.trim() });
+  }
+
+  for (const m of source.matchAll(PROP_EXPR_START)) {
+    const braceAt = m.index + m[0].length - 1;
+    const expr = readBraced(source, braceAt);
+    if (expr == null) continue;
+    // `prop={"literal"}` is already the strict prop rule's finding.
+    if (/^\s*(["'`])(?:[^\\]|\\.)*\1\s*$/.test(expr)) continue;
+    const line = lineOf(m.index);
+    if (isCommentLine(line)) continue;
+    for (const literal of literalsIn(expr)) {
+      if (!isCopy(literal)) continue;
+      ratchetFindings.push({ file: rel, line, kind: `prop-expr:${m[1]}`, text: literal.trim() });
+    }
+  }
+}
+
+// RT-63: demo personas in the mobile catalog. The names are the ones the
+// design mocks used; a real learner or parent is never called this by the app.
+const DEMO_NAMES = ["Jordan", "Sarah", "Liam", "Ms. Alvarez", "Grandma Lee", "David Reyes", "Maya Chen"];
+const DEMO_NAME_RE = new RegExp(`\\b(${DEMO_NAMES.map((n) => n.replace(/\./g, "\\.")).join("|")})\\b`);
+/** Values that use a name as an example of what to type, not as a person the
+ *  screen talks about. */
+const DEMO_NAME_ALLOWED = /^(e\.g\.|z\.\s?B\.|p\.\s?ej\.|ex\.|por ex)/i;
+
+const CATALOG = join(ROOT, "..", "web", "messages", "en.json");
+
+/** Every string literal and template prefix in the app sources, per file. */
+function referenceIndex() {
+  const index = [];
+  for (const file of sources()) {
+    const source = readFileSync(file, "utf8");
+    const literals = new Set();
+    const prefixes = new Set();
+    for (const m of source.matchAll(/(["'])([A-Za-z][\w-]*(?:\.[\w-]+)*)\1/g)) literals.add(m[2]);
+    // Only a dotted prefix is a key: `roleName.${r}`, not an SVG path `M${x}`.
+    for (const m of source.matchAll(/`([A-Za-z][\w-]*(?:\.[\w-]+)*\.)\$\{/g)) prefixes.add(m[1]);
+    index.push({ literals, prefixes });
+  }
+  return index;
+}
+
+/**
+ * Whether app code can reach catalog key `key`. Over-approximates on purpose:
+ * a key counts as reached when one file holds a literal equal to the key or
+ * to an ancestor (t.raw subtrees), or a namespace literal and a key literal
+ * that join to it, or a template prefix (`roleName.${r}`) under either. So
+ * "dead" is a claim this check only makes when no file could plausibly read
+ * the key.
+ */
+function isReferenced(key, index) {
+  // Array items are read with their array (`t.raw("recap")`), so drop index
+  // segments first.
+  const parts = key.split(".").filter((seg) => !/^\d+$/.test(seg));
+  // The key itself or its parent: `t.raw("perms")` reads an array,
+  // `t.raw("roles")` a small subtree. A bare namespace ("mobile") is not a
+  // read of everything under it.
+  const near = (segs) => segs.map((_, i) => segs.slice(0, i + 1).join(".")).filter((_, i) => i >= segs.length - 2);
+  const ancestors = near(parts).filter((a) => a.includes("."));
+  for (const { literals, prefixes } of index) {
+    if (ancestors.some((a) => literals.has(a))) return true;
+    for (let i = 1; i < parts.length; i++) {
+      const ns = parts.slice(0, i).join(".");
+      if (!literals.has(ns)) continue;
+      const rest = parts.slice(i);
+      if (near(rest).some((r) => literals.has(r))) return true;
+      const tail = rest.join(".");
+      for (const p of prefixes) if (tail.startsWith(p)) return true;
+    }
+    for (const p of prefixes) if (key.startsWith(p)) return true;
+  }
+  return false;
+}
+
+if (existsSync(CATALOG)) {
+  const en = JSON.parse(readFileSync(CATALOG, "utf8"));
+  const index = referenceIndex();
+  const visit = (node, path) => {
+    if (node && typeof node === "object") {
+      for (const [k, v] of Object.entries(node)) visit(v, path ? `${path}.${k}` : k);
+      return;
+    }
+    const text = String(node);
+    if (!DEMO_NAME_RE.test(text) || DEMO_NAME_ALLOWED.test(text.trim())) return;
+    // An input's example value ("Jordan Rivera" in a name field) is not a
+    // claim about who is using the app.
+    if (/Placeholder$/.test(path)) return;
+    const live = isReferenced(path, index);
+    ratchetFindings.push({
+      file: "../web/messages/en.json",
+      line: 0,
+      kind: live ? "catalog:demo-name" : "catalog:dead-demo-key",
+      text: `${path} = ${text.replace(/\s+/g, " ")}`,
+    });
+  };
+  visit(en.mobile ?? {}, "mobile");
+}
+
+const BASELINE = join(ROOT, "scripts", "audit-hardcoded-copy.baseline.json");
+const ratchetId = (f) => `${f.file} | ${f.kind} | ${f.text}`;
+
+if (process.argv.includes("--update-baseline")) {
+  const ids = [...new Set(ratchetFindings.map(ratchetId))].sort();
+  writeFileSync(BASELINE, `${JSON.stringify({
+    $comment: "Findings of the ratcheted audit:copy rules (RT-63, RT-64) that predate them. Fix entries, then run `node scripts/audit-hardcoded-copy.mjs --update-baseline`. Never add to this list by hand.",
+    findings: ids,
+  }, null, 2)}\n`);
+  console.log(`wrote ${ids.length} baseline entr${ids.length === 1 ? "y" : "ies"} to ${relative(ROOT, BASELINE)}`);
+  process.exit(findings.length ? 1 : 0);
+}
+
+const baseline = new Set(existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")).findings : []);
+const seen = new Set(ratchetFindings.map(ratchetId));
+const fresh = ratchetFindings.filter((f) => !baseline.has(ratchetId(f)));
+const stale = [...baseline].filter((id) => !seen.has(id));
+
+if (process.argv.includes("--json")) {
+  console.log(JSON.stringify({ findings, ratchet: { fresh, stale, baselined: baseline.size } }, null, 2));
+} else {
+  if (findings.length) {
+    console.error(`✗ ${findings.length} hardcoded user-visible string(s) in apps/mobile:\n`);
+    for (const f of findings) {
+      console.error(`  ${f.file}:${f.line}  [${f.kind}]  ${JSON.stringify(f.text)}`);
+    }
+    console.error("\nMove each to a message key in apps/web/messages/*.json and render it with useTranslations().");
+  }
+  if (fresh.length) {
+    console.error(`✗ ${fresh.length} new finding(s) from the ratcheted rules (object fields, prop expressions, demo names):\n`);
+    for (const f of fresh) {
+      console.error(`  ${f.file}:${f.line}  [${f.kind}]  ${JSON.stringify(f.text)}`);
+    }
+    console.error("\nMove copy to the catalog; replace demo names with the real person's name or remove the dead key.");
+  }
+  if (stale.length) {
+    console.error(`✗ ${stale.length} baseline entr${stale.length === 1 ? "y is" : "ies are"} fixed; shrink the baseline with --update-baseline:\n`);
+    for (const id of stale) console.error(`  ${id}`);
+  }
+  if (!findings.length && !fresh.length && !stale.length) {
+    console.log(`✓ no hardcoded user-visible copy in apps/mobile (${baseline.size} older finding(s) baselined for RT-63/RT-64)`);
+  }
+}
+
+process.exit(findings.length || fresh.length || stale.length ? 1 : 0);

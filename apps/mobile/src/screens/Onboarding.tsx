@@ -50,8 +50,12 @@ import {
   type DistrictChoice,
 } from "@/lib/onboarding/zip";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { rememberDeviceFamily } from "@mobile/familyDevice";
+import { PinGate } from "@mobile/screens/PinGate";
+import { learnerPinErrorCopy } from "@mobile/lib/learnerPinErrorCopy";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
+import { useArrow } from "@mobile/components/DirArrow";
 
 const CLOUD = require("@assets/cloud-coach.png");
 /** FX05 parity: the exact enrolled grade, never a band rounded to its middle grade. */
@@ -92,6 +96,7 @@ export function Onboarding({
   initialName?: string;
   startAt?: "consent";
 }) {
+  const arrow = useArrow();
   const t = useTranslations("mobile.pages.onboarding");
   // FX10/AG5 (web parity): the ZIP sets the curriculum; outside the US, the country and optional region/province.
   const tz = useTranslations("onboarding.addLearner");
@@ -274,6 +279,8 @@ export function Onboarding({
       }),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
+    // RT-02: the new child joins the device's learner picker straight away.
+    if (res.status === "success" && role === "parent") void rememberDeviceFamily(userId);
     void savePendingLearnerCreate(secureKeyValueStore, userId, pending ? serializePendingLearnerCreate(pending) : null);
     if (res.status === "success" && res.data && unappliedCorrections?.length) {
       setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
@@ -422,11 +429,12 @@ export function Onboarding({
         learnerId={learnerId}
         stationStages={stationStages}
         who={who}
-        onDone={() => {
+        onSaved={() => {
           // Onboarding is complete — the durable cursor has served its purpose.
           void clearStoredProgress(secureKeyValueStore, userId, learnerId);
-          onDone();
+          if (role === "parent") void rememberDeviceFamily(userId);
         }}
+        onDone={onDone}
         onBack={() => setPhase("review")}
       />
     );
@@ -525,7 +533,7 @@ export function Onboarding({
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!canCreate || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  ${arrow("forward")}`} disabled={!canCreate || busy} onPress={createLearner} />
       </View>
       )}
     </KeyboardAwareScrollView>
@@ -613,20 +621,77 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
 }
 
 /** Create PIN — persists the learner's stage PIN, then completes onboarding. */
-function PinStep({ learnerId, stationStages, who, onDone, onBack }: { learnerId: string; stationStages: OnboardingStage[] | null; who: string; onDone: () => void; onBack: () => void }) {
+function PinStep({ learnerId, stationStages, who, onSaved, onDone, onBack }: { learnerId: string; stationStages: OnboardingStage[] | null; who: string; onSaved: () => void; onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.onboarding");
+  const te = useTranslations("mobile.accountEntry");
+  const { currentUser, signInLearner, navigate } = useApp();
+  // RT-02: after the PIN is saved, the parent can hand the device straight to the child.
+  const [saved, setSaved] = React.useState(false);
+  const [handoff, setHandoff] = React.useState(false);
+  const [handoffError, setHandoffError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
+  // RT-03: the PIN is entered twice; a mismatch never reaches setLearnerPin.
+  const [first, setFirst] = React.useState<string | null>(null);
+  const [mismatch, setMismatch] = React.useState(false);
 
-  const savePin = async (pin: string) => {
+  const savePin = async (pin: string): Promise<boolean | void> => {
     if (busy) return;
+    if (first === null) {
+      setFirst(pin);
+      setMismatch(false);
+      setErr(false);
+      return;
+    }
+    if (pin !== first) {
+      setFirst(null);
+      setMismatch(true);
+      return false;
+    }
     setBusy(true);
     setErr(false);
+    setMismatch(false);
     const res = await api.setLearnerPin(learnerId, pin);
     setBusy(false);
-    if (res.status === "success") onDone();
-    else setErr(true);
+    if (res.status === "success") { setSaved(true); onSaved(); return; }
+    setFirst(null);
+    setErr(true);
+    return false;
   };
+
+  if (saved && handoff) {
+    return (
+      <PinGate
+        name={who}
+        learnerId={learnerId}
+        bg={C.bg}
+        error={handoffError ?? undefined}
+        onExit={() => { setHandoff(false); setHandoffError(null); }}
+        onUnlock={async (pin) => {
+          if (!currentUser) return false;
+          setHandoffError(null);
+          const r = await signInLearner(currentUser.userId, learnerId, pin);
+          if (r.ok) { navigate("home", { mode: "reset" }); return true; }
+          const copy = learnerPinErrorCopy(r);
+          setHandoffError(te(copy.key, copy.values));
+          return false;
+        }}
+      />
+    );
+  }
+  if (saved) {
+    return (
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <View style={s.card} testID="onboarding-pin-saved">
+          <Text style={[s.title, { textAlign: "center" }]}>{t("pinSaved", { who })}</Text>
+          <View testID="onboarding-handoff"><Cta label={t("handOff", { who })} onPress={() => setHandoff(true)} /></View>
+          <Pressable onPress={onDone} accessibilityRole="button" testID="onboarding-back-home" style={[s.backWrap, { minHeight: 48, justifyContent: "center" }]}>
+            <Text style={s.backText}>{t("backHome")}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -634,8 +699,9 @@ function PinStep({ learnerId, stationStages, who, onDone, onBack }: { learnerId:
       <View style={s.card}>
         <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
         <Text style={[s.title, { textAlign: "center" }]}>{t("createPin", { who })}</Text>
-        <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]}>{t("pinSub", { who })}</Text>
+        <Text style={[s.sub, { textAlign: "center", marginBottom: 18 }]} testID={first === null ? "onboarding-pin-first" : "onboarding-pin-confirm"}>{first === null ? t("pinSub", { who }) : t("pinConfirm", { who })}</Text>
         <PinPad onComplete={savePin} />
+        {mismatch ? <Text style={s.error} testID="onboarding-pin-mismatch" accessibilityLiveRegion="polite">{t("pinMismatch")}</Text> : null}
         {busy ? <View style={{ marginTop: 12 }}><ActivityIndicator color={C.primary} /></View> : null}
         {err ? <Text style={s.error}>{t("pinError")}</Text> : null}
         <Back onPress={onBack} />

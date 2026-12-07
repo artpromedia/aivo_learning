@@ -26,6 +26,7 @@ jest.mock("@mobile/auth", () => ({
   acceptInviteWithPassword: jest.fn(async () => ({ ok: false, status: 400, message: "nope" })),
   setActiveRole: jest.fn(async () => true),
   currentActiveRole: jest.fn(() => null),
+  accessTokenExpiresAt: () => null,
   ensureFreshToken: jest.fn(async () => "ok"),
   restoreSession: jest.fn(async () => null),
 }));
@@ -33,7 +34,7 @@ jest.mock("@mobile/familyDevice", () => ({
   rememberDeviceFamily: jest.fn(async () => undefined),
 }));
 jest.mock("@mobile/push", () => ({
-  resetPushRegistration: jest.fn(),
+  resetPushRegistration: jest.fn(() => Promise.resolve()),
 }));
 jest.mock("@mobile/crashReport", () => ({
   noteScreenContext: jest.fn(),
@@ -418,4 +419,66 @@ test("G: a routed intent parked while Focus recovery is pending is replayed once
   act(() => { app.replayParkedRoutedIntent(); });
   expectScreen("home");
   unregister();
+});
+
+describe("RT-12: one confirmLeave for back, tabs, sign-out and role switch", () => {
+  const signInParent = async () => {
+    (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+    (currentActiveRole as jest.Mock).mockReturnValue("parent");
+    renderShell();
+    await waitFor(() => expect(app.currentUser?.userId).toBe("dana"));
+    await flush();
+  };
+
+  test("with a guard registered, goBack, a tab navigate, logout and switchRole all route to the confirm handler", async () => {
+    await signInParent();
+    act(() => { app.navigate("reports"); });
+    act(() => { app.navigate("learner-detail", { detail: { kind: "learner", id: "l-1", title: "Ada" } }); });
+    const confirm = jest.fn();
+    act(() => { app.setNavConfirm(confirm); });
+    let release!: () => void;
+    act(() => { release = app.registerNavGuard("draft", () => "Unsaved draft"); });
+
+    act(() => { app.goBack(); });
+    act(() => { app.navigate("home"); });
+    act(() => { app.setScreen("home"); });
+    act(() => { app.logout(); });
+    await act(async () => { await app.switchRole("teacher"); });
+    expect(confirm).toHaveBeenCalledTimes(5);
+    expect(confirm.mock.calls.every(([m]) => m === "Unsaved draft")).toBe(true);
+    expectScreen("learner-detail");
+    expect(app.currentUser?.userId).toBe("dana");
+    expect(app.role).toBe("parent");
+
+    // Confirming proceeds exactly once, without re-prompting.
+    act(() => { (confirm.mock.calls[1][1] as () => void)(); });
+    expectScreen("home");
+    expect(confirm).toHaveBeenCalledTimes(5);
+    release();
+  });
+
+  test("a guard's own onBlocked replaces the shared confirm sheet", async () => {
+    await signInParent();
+    act(() => { app.navigate("reports"); });
+    const confirm = jest.fn();
+    const onBlocked = jest.fn();
+    act(() => { app.setNavConfirm(confirm); });
+    act(() => { app.registerNavGuard("lesson", () => "lesson", onBlocked); });
+    act(() => { app.navigate("home"); });
+    expect(onBlocked).toHaveBeenCalledTimes(1);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  test("with no guard, back, tabs, logout and switchRole proceed", async () => {
+    await signInParent();
+    const confirm = jest.fn();
+    act(() => { app.setNavConfirm(confirm); });
+    act(() => { app.navigate("reports"); });
+    expectScreen("reports");
+    await act(async () => { await app.switchRole("teacher"); });
+    expect(app.role).toBe("teacher");
+    act(() => { app.logout(); });
+    await waitFor(() => expect(app.currentUser).toBeNull());
+    expect(confirm).not.toHaveBeenCalled();
+  });
 });

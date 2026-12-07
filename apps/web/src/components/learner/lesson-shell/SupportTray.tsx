@@ -39,6 +39,13 @@ import type {
   SupportRepresentationId,
 } from "@/components/home/contract";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
+import {
+  formatDeliveredToNames,
+  notifyMyAdult,
+  type AdultNotifyDelivery,
+  type AdultNotifyOutcome,
+  type AdultNotifyRecipient,
+} from "@/lib/api/learner-notify";
 import { FOCUS_RING } from "./identity";
 
 /**
@@ -79,6 +86,8 @@ export const FLOOR_TO_TRAY_ID: Readonly<Record<SupportFloorId, SupportRepresenta
 
 export interface SupportTrayProps {
   externalTriggerId?: string;
+  /** Learner id for low-urgency "too hard" / "too loud" adult alerts (AG4). */
+  learnerId?: string | null;
   tutor: TutorShellIdentity;
   presentation: LessonShellPresentation;
   open: boolean;
@@ -109,6 +118,8 @@ export interface SupportTrayProps {
   onSaveExit: () => void;
   /** Pinned emergency row. Never gated, never asks why. */
   onEmergencyAssist: () => void;
+  /** Optional override for "too hard" / "too loud" adult alert dispatch. */
+  onAdultAlert?: (reason: "too_hard" | "too_loud") => Promise<AdultNotifyOutcome> | void;
 }
 
 interface TrayItem {
@@ -119,8 +130,11 @@ interface TrayItem {
   onPress: () => void;
 }
 
+type TrayAlertState = "idle" | "sending" | AdultNotifyDelivery;
+
 export function SupportTray({
   externalTriggerId,
+  learnerId,
   tutor,
   presentation,
   open,
@@ -140,9 +154,46 @@ export function SupportTray({
   onAacInput,
   onSaveExit,
   onEmergencyAssist,
+  onAdultAlert,
 }: SupportTrayProps) {
   const t = useTranslations("learner.lesson.support");
   const tFocus = useTranslations("learner.focus");
+  const tCalm = useTranslations("learner.calm");
+  const [alertState, setAlertState] = React.useState<TrayAlertState>("idle");
+  const [alertDeliveredTo, setAlertDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
+  const alertSeqRef = React.useRef(0);
+
+  const sendQuickAlert = React.useCallback(
+    (reason: "too_hard" | "too_loud") => {
+      alertSeqRef.current += 1;
+      const seq = alertSeqRef.current;
+      setAlertState("sending");
+      setAlertDeliveredTo([]);
+
+      const promise = onAdultAlert
+        ? Promise.resolve(onAdultAlert(reason))
+        : learnerId
+          ? notifyMyAdult({ learnerId, reason })
+          : Promise.resolve(null);
+
+      void promise
+        .then((outcome) => {
+          if (alertSeqRef.current !== seq) return;
+          if (!outcome) {
+            setAlertState("failed");
+            return;
+          }
+          setAlertDeliveredTo(outcome.deliveredTo ?? []);
+          setAlertState(outcome.delivery);
+        })
+        .catch(() => {
+          if (alertSeqRef.current !== seq) return;
+          setAlertDeliveredTo([]);
+          setAlertState("failed");
+        });
+    },
+    [learnerId, onAdultAlert],
+  );
 
   const fabRef = React.useRef<HTMLButtonElement | null>(null);
   // Set whenever the tray closes itself (Escape, the close button, an item
@@ -343,6 +394,69 @@ export function SupportTray({
     </p>
   ) : null;
 
+  const alertRecipientNames =
+    alertDeliveredTo.length > 0
+      ? formatDeliveredToNames(alertDeliveredTo, (role) => tCalm(`adult.roles.${role}`))
+      : "";
+
+  const quickAlerts = (
+    <div className="grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        data-testid="support-alert-too_hard"
+        onClick={() => sendQuickAlert("too_hard")}
+        className={cn(
+          "flex flex-col items-center justify-center gap-1 rounded-lg bg-white px-2.5 py-2 text-center text-xs font-bold text-ink hover:border-violet-300 hover:bg-[#FBFAFF]",
+          FOCUS_RING,
+        )}
+        style={{
+          border: "1.5px solid var(--learner-warm-card-border)",
+          minHeight: Math.max(52, floorTarget),
+        }}
+      >
+        <LearnerUiIcon name="hand" className="size-4 shrink-0" />
+        <span className="break-words">{t("tooHard")}</span>
+      </button>
+      <button
+        type="button"
+        data-testid="support-alert-too_loud"
+        onClick={() => sendQuickAlert("too_loud")}
+        className={cn(
+          "flex flex-col items-center justify-center gap-1 rounded-lg bg-white px-2.5 py-2 text-center text-xs font-bold text-ink hover:border-violet-300 hover:bg-[#FBFAFF]",
+          FOCUS_RING,
+        )}
+        style={{
+          border: "1.5px solid var(--learner-warm-card-border)",
+          minHeight: Math.max(52, floorTarget),
+        }}
+      >
+        <LearnerUiIcon name="volume" className="size-4 shrink-0" />
+        <span className="break-words">{t("tooLoud")}</span>
+      </button>
+    </div>
+  );
+
+  const alertStatusLine =
+    alertState !== "idle" ? (
+      <p
+        role="status"
+        aria-live="polite"
+        data-testid="support-alert-status"
+        data-state={alertState}
+        className="rounded-lg bg-surface px-3 py-2 text-xs font-bold text-ink"
+      >
+        {alertState === "sending" ? t("alertSending") : null}
+        {alertState === "sent"
+          ? alertRecipientNames
+            ? t("alertSentTo", { recipients: alertRecipientNames })
+            : t("alertSent")
+          : null}
+        {alertState === "queued" ? t("alertQueued") : null}
+        {alertState === "no_adult" ? tCalm("adult.noAdult") : null}
+        {alertState === "failed" ? t("alertFailed") : null}
+      </p>
+    ) : null;
+
   // Pinned emergency help. It is not part of the representation ladder: it is
   // the same size and the same words at every mode, it is never gated behind
   // a reason, and it never asks why.
@@ -397,6 +511,8 @@ export function SupportTray({
         >
           {header}
           {list}
+          {quickAlerts}
+          {alertStatusLine}
           {emergency}
           {hintBox}
           {supportNoticeLine}
@@ -416,6 +532,8 @@ export function SupportTray({
         <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border)" }} aria-hidden />
         <div className="mb-2">{header}</div>
         {list}
+        <div className="mt-2">{quickAlerts}</div>
+        {alertStatusLine && <div className="mt-2">{alertStatusLine}</div>}
         {emergency}
         {hintBox && <div className="mt-3">{hintBox}</div>}
         {supportNoticeLine && <div className="mt-3">{supportNoticeLine}</div>}

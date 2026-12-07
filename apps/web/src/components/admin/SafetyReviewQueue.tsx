@@ -29,6 +29,7 @@ import { Loading } from "@/components/states/Loading";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
 import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { SafetyRetentionBadge } from "@/components/admin/SafetyRetentionBadge";
 import { Pill } from "@/components/iep-canonical/Pill";
 import type { StateVisual } from "@/components/iep-canonical/tokens";
 import { Button } from "@/components/primitives/Button";
@@ -644,6 +645,7 @@ export function SafetyReviewQueue() {
                     </div>
                   </div>
                   <DeliveryEvidence item={item} />
+                  <SafetyRetentionBadge retention={item.retention} />
                 </div>
               );
             })

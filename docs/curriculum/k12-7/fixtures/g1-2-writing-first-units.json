@@ -37,7 +37,7 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
@@ -206,7 +206,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -379,7 +379,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -552,7 +552,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -684,7 +684,8 @@
          "w1-caps-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -711,7 +712,8 @@
          "w1-caps-summ-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -812,7 +814,7 @@
        "id": "writing-k-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "K",
-       "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+       "contentDigest": "cdbf7112a77efb7f86ac4f623554a5f100bbd16c3c3cb4ba251a3a6c8b59110f",
        "source": "default:writing-k-lessons-fall-2026",
        "draftContent": false
       },
@@ -1026,7 +1028,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -1202,7 +1204,7 @@
          "id": "writing-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+         "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
          "source": "default:writing-2-fall-2026",
          "draftContent": false
         },
@@ -1404,7 +1406,7 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
@@ -1572,7 +1574,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -1743,7 +1745,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -1914,7 +1916,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -2028,10 +2030,12 @@
         "skillId": "ccss-writing.1.L.2b",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "w1-marks-ind-01"
+         "w1-marks-ind-01",
+         "w1-marks-ind-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -2058,7 +2062,8 @@
          "w1-marks-trans-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": false
        },
@@ -2071,7 +2076,10 @@
          "w1-marks-summ-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": true
        }
@@ -2172,7 +2180,7 @@
        "id": "writing-k-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "K",
-       "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+       "contentDigest": "cdbf7112a77efb7f86ac4f623554a5f100bbd16c3c3cb4ba251a3a6c8b59110f",
        "source": "default:writing-k-lessons-fall-2026",
        "draftContent": false
       },
@@ -2386,7 +2394,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -2586,7 +2594,7 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
@@ -2754,7 +2762,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -2924,7 +2932,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -3094,7 +3102,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -3208,10 +3216,12 @@
         "skillId": "ccss-writing.1.W.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "w1-opin-ind-01"
+         "w1-opin-ind-01",
+         "w1-opin-ind-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -3224,7 +3234,10 @@
          "w1-opin-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": true
        },
@@ -3237,7 +3250,10 @@
          "w1-opin-trans-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": true
        },
@@ -3250,7 +3266,10 @@
          "w1-opin-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": true
        }
@@ -3354,7 +3373,7 @@
          "id": "writing-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+         "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
          "source": "default:writing-2-fall-2026",
          "draftContent": false
         },
@@ -3555,7 +3574,7 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
@@ -3724,7 +3743,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -3897,7 +3916,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -4070,7 +4089,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -4202,7 +4221,8 @@
          "w1-topic-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -4229,7 +4249,8 @@
          "w1-topic-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -4330,7 +4351,7 @@
        "id": "writing-k-lessons-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "K",
-       "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+       "contentDigest": "cdbf7112a77efb7f86ac4f623554a5f100bbd16c3c3cb4ba251a3a6c8b59110f",
        "source": "default:writing-k-lessons-fall-2026",
        "draftContent": false
       },
@@ -4544,7 +4565,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -4747,7 +4768,7 @@
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+      "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
       "source": "default:writing-2-fall-2026",
       "draftContent": false
      },
@@ -4915,7 +4936,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -5085,7 +5106,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -5425,7 +5446,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -5644,7 +5665,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -5846,7 +5867,7 @@
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+      "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
       "source": "default:writing-2-fall-2026",
       "draftContent": false
      },
@@ -6015,7 +6036,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -6189,7 +6210,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -6363,7 +6384,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
@@ -6495,7 +6516,8 @@
          "w2-caps-summ-01"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        },
@@ -6624,7 +6646,7 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+       "contentDigest": "ea225d3beadd8467eca7fbfdbd97dff1670c11326c8d007e1cf2600047e366ea",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
@@ -6844,7 +6866,7 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+       "contentDigest": "2750676ba0c482d8ce2d8264152ab0ad521ae532805af1af7eea8c4359d9c0f3",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },

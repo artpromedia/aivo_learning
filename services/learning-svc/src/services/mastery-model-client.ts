@@ -37,6 +37,7 @@ export async function resolveModelDelivery(input: {
   learnerId: string;
   subject: string;
   enrolledBand: string;
+  signal?: AbortSignal;
 }): Promise<ModelDelivery | null> {
   if (!masteryModelEnabled()) return null;
   const subjectKey = canonicalSubjectKey(input.subject);
@@ -47,6 +48,7 @@ export async function resolveModelDelivery(input: {
     const res = await fetch(
       `${MASTERY_SVC_URL}/api/mastery/${encodeURIComponent(input.learnerId)}?subject=${encodeURIComponent(subjectKey)}`,
       {
+        signal: input.signal,
         headers: {
           accept: "application/json",
           "x-internal-service": "learning-svc",

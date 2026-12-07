@@ -9,6 +9,7 @@ import type { BrainTask, MainBrainFinding, TaskCenter } from "@/lib/api/main-bra
 import { listAdaptationExplainability, type AdaptationExplainabilityEvent } from "@/lib/api/adaptive-learning";
 import { getAdaptiveOnboardingProjection, type AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { storeDeviceFamily } from "@mobile/familyDevice";
 import type { DetailRef } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
@@ -80,6 +81,10 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   const tTutors = useTranslations("tutors");
   const parentId = useSessionUserId();
   const r = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
+  // RT-02: every successful roster read refreshes the learner picker's memory.
+  React.useEffect(() => {
+    if (r.status === "success" && Array.isArray(r.data)) void storeDeviceFamily(parentId, r.data);
+  }, [r.status, r.data, parentId]);
   const rosterView = screen === "learners";
   const { activeLearnerId: selectedId, setActiveLearnerId } = useApp();
   const list = r.data ?? [];

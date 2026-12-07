@@ -19,6 +19,7 @@ jest.mock("@mobile/auth", () => ({
   acceptInviteWithPassword: jest.fn(async () => ({ ok: false })),
   setActiveRole: jest.fn(),
   currentActiveRole: jest.fn(() => "caregiver"),
+  accessTokenExpiresAt: () => null,
   ensureFreshToken: jest.fn(async () => "ok"),
   restoreSession: jest.fn(async () => ({
     userId: "cg-1",

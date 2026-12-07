@@ -66,6 +66,20 @@ describe("deriveSensoryAdaptations", () => {
     const a = deriveSensoryAdaptations(profile({ vestibular: "hyper" }), { motionScale: 0.5 });
     expect(a.animationSpeed).toBe(0.25);
   });
+
+  it("photosensitive and lowStimulation disable pulseAttention and zero motion even on hypo visual", () => {
+    const photo = deriveSensoryAdaptations(profile({ visual: "hypo" }), { photosensitive: true });
+    expect(photo.pulseAttention).toBe(false);
+    expect(photo.animationSpeed).toBe(0);
+    expect(photo.motionReduced).toBe(true);
+    expect(photo.colorSaturation).toBeLessThanOrEqual(75);
+
+    const lowStim = deriveSensoryAdaptations(profile({ visual: "hypo", auditory: "hypo" }), { lowStimulation: true });
+    expect(lowStim.pulseAttention).toBe(false);
+    expect(lowStim.animationSpeed).toBe(0);
+    expect(lowStim.motionReduced).toBe(true);
+    expect(lowStim.volumeLevel).toBeLessThanOrEqual(0.4);
+  });
 });
 
 describe("sensoryCSSVars", () => {

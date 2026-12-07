@@ -1,5 +1,5 @@
 /** Pixel Grades 9–12. Synthetic examples, pending curriculum-owner review. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const DATA = "csta.3A-AP-15";
@@ -522,7 +522,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

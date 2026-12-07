@@ -41,6 +41,7 @@ import {
 import { brainCorrectionOutbox, flushBrainCorrections, startOutboxAutoFlush } from "@mobile/lib/offline";
 import type { QueuedBrainCorrection, BrainCorrectionDeadLetter } from "@mobile/lib/brainCorrectionOutbox";
 import { RejectedQueuedWriteBanner, AccessEndedGate, RoleLensBadge, FieldCapabilityList, useBrainLens } from "@mobile/components/brainLens";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * ParentBrainProfile — the mobile Virtual Brain Control Center (design
@@ -416,7 +417,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   return (
     <ScrollView contentContainerStyle={st.scroll}>
       <Pressable onPress={() => setScreen("brain")} accessibilityRole="button" style={st.back}>
-        <Text style={st.backText}>‹ {tb("back")}</Text>
+        <Text style={st.backText}><DirArrow dir="back" variant="chevron" />{" "}{tb("back")}</Text>
       </Pressable>
 
       <View style={st.header}>

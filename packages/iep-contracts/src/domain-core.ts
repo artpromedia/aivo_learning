@@ -133,6 +133,8 @@ export interface IepObjective extends CanonicalRecord, IepScope {
   statement: string;
   sequence: number;
   criterion: string;
+  standardRefs?: IepGoal["standardRefs"];
+  skillRefs?: IepGoal["skillRefs"];
   targetDate?: IsoDate;
   migration?: MigrationProvenance;
 }
@@ -158,7 +160,7 @@ export interface IepGoalMeasurementPlan extends CanonicalRecord, IepScope {
   /** Expected trajectory checkpoints between baseline and target. */
   expectedTrajectory: { at: IsoDate; value: number }[];
   decisionRule: {
-    /** e.g. "three_consecutive_below_aimline", "four_point_trend", "gas_scale" */
+    /** A `DECISION_RULE_KINDS` name; stored signed plans may hold a legacy alias. */
     kind: string;
     /** Rule parameters (window sizes, consecutive counts, bands) — validated per kind. */
     params: Record<string, number | string | boolean>;

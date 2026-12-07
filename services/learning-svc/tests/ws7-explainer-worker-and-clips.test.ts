@@ -10,8 +10,10 @@ import {
   runRenderWorkerOnce,
   type ExplainerDeadLetterEntry,
   type ExplainerQueueDepthSnapshot,
+  type RenderWorkerOptions,
 } from "../src/workers/explainer-render-worker.js";
 import type { ExplainerMediaStorage } from "../src/services/explainer-media-storage.js";
+import { scaledRenderJobTimeoutMs } from "../src/services/explainer-render-jobs.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -58,6 +60,7 @@ describe("WS7 §1 explainer render worker staging Helm values, timeout, dead-let
     assert.match(yaml, /path:\s*\/health/);
     assert.match(yaml, /EXPLAINER_MEDIA_S3_BUCKET:/);
     assert.match(yaml, /EXPLAINER_RENDER_JOB_TIMEOUT_MS:/);
+    assert.match(yaml, /EXPLAINER_RENDER_JOB_TIMEOUT_CAP_MS:\s*"1200000"/);
     assert.match(yaml, /EXPLAINER_RENDER_MAX_ATTEMPTS:/);
     assert.match(yaml, /EXPLAINER_RENDER_DEAD_LETTER_ENABLED:/);
     assert.match(yaml, /EXPLAINER_RENDER_MAX_QUEUE_DEPTH:/);
@@ -67,18 +70,28 @@ describe("WS7 §1 explainer render worker staging Helm values, timeout, dead-let
     assert.doesNotMatch(yaml, /^\s*AIVO_LESSON_SCRIPT_MODE:/m);
   });
 
-  it("aborts timed-out jobs, records queue depth, and routes to dead_lettered so pending never lasts forever", async () => {
+  it("scales the timeout up to the cap while keeping a minimum for short scripts", () => {
+    assert.equal(scaledRenderJobTimeoutMs(75_000), 300_000);
+    assert.equal(scaledRenderJobTimeoutMs(240_000), 720_000);
+    assert.equal(scaledRenderJobTimeoutMs(240_000, 300_000, 600_000), 600_000);
+    assert.equal(scaledRenderJobTimeoutMs(600_000), 1_200_000);
+  });
+
+  it("aborts a timed-out attempt, requeues it once and dead-letters a second timeout", async () => {
     const storyboard = makeStoryboard();
     const depthSnapshots: ExplainerQueueDepthSnapshot[] = [];
     const deadLetters: ExplainerDeadLetterEntry[] = [];
     const failCalls: Array<{ jobId: string; error: string; retryable: boolean }> = [];
-    let observedAbort = false;
+    let abortedAttempts = 0;
+    let attempts = 0;
+    let lastError: string | null = null;
 
-    const outcome = await runRenderWorkerOnce({} as never, {
+    const options: RenderWorkerOptions = {
       workerId: "worker-test-1",
       storage: makeFakeStorage(),
       leaseMs: 10_000,
       jobTimeoutMs: 60,
+      jobTimeoutCapMs: 60,
       maxAttempts: 3,
       deadLetterEnabled: true,
       maxQueueDepth: 50,
@@ -100,32 +113,38 @@ describe("WS7 §1 explainer render worker staging Helm values, timeout, dead-let
         ({
           id: "job-timeout-1",
           assetId: "asset-1",
-          attempts: 1,
+          attempts: ++attempts,
           maxAttempts: 3,
           status: "running",
+          lastError,
         }) as never,
       loadAsset: async () => ({ id: "asset-1", status: "active", storyboard }),
       heartbeatJob: async () => true,
       failJob: async (_db, args) => {
         failCalls.push({ jobId: args.jobId, error: args.error, retryable: args.retryable });
+        lastError = args.error;
         return args.retryable ? "requeued" : "failed";
       },
       render: async (_script, opts) =>
         new Promise((_resolve, reject) => {
           opts.signal?.addEventListener("abort", () => {
-            observedAbort = true;
+            abortedAttempts++;
             reject(opts.signal?.reason ?? new Error("aborted"));
           });
         }),
-    });
+    };
 
-    assert.equal(outcome, "dead_lettered");
-    assert.equal(observedAbort, true);
-    assert.equal(depthSnapshots.length, 1);
+    assert.equal(await runRenderWorkerOnce({} as never, options), "requeued");
+    assert.equal(deadLetters.length, 0);
+    assert.equal(await runRenderWorkerOnce({} as never, options), "dead_lettered");
+    assert.equal(abortedAttempts, 2);
+    assert.equal(depthSnapshots.length, 2);
     assert.equal(depthSnapshots[0]!.activeTotal, 5);
-    assert.equal(failCalls.length, 1);
-    assert.equal(failCalls[0]!.retryable, false);
-    assert.match(failCalls[0]!.error, /render_timeout/);
+    assert.equal(failCalls.length, 2);
+    assert.equal(failCalls[0]!.retryable, true);
+    assert.equal(failCalls[0]!.error, "render_timeout:60ms");
+    assert.equal(failCalls[1]!.retryable, false);
+    assert.equal(failCalls[1]!.error, "dead_letter:render_timeout:60ms");
     assert.equal(deadLetters.length, 1);
     assert.equal(deadLetters[0]!.reason, "render_timeout");
   });

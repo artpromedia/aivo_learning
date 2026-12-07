@@ -53,12 +53,16 @@ import {
 } from "./skill-sequencer.js";
 import { skillIdsInStrand } from "./applied-variations.js";
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
+import { resolveServedGradeTargets, type AcademicPlacements } from "./served-lesson-level.js";
+
+export { alignmentWithGovernedPlacements } from "./served-lesson-level.js";
 import { computeFoundationPlan, refreshFoundationStatuses, type FoundationPlan } from "./foundation-plan.js";
 import { deriveSkillEvidenceState } from "./skill-evidence-state.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 import type { PreviewWindow } from "./holiday-target.js";
 import { lessonScriptMode, type LessonScriptMode } from "./lesson-script-mode.js";
 import { selectStateStandardFocus, type StateOrder, type StateStandardFocus } from "./state-order-focus.js";
+import type { LearnerSupportProfile } from "@aivo/pedagogy";
 
 export const PLANNER_VERSION = "adaptive-planner/2";
 
@@ -88,7 +92,10 @@ export interface PlanAdaptiveLessonInput {
   /** brain_states.curriculum_alignment (grade_band, delivery_level[s]). */
   alignment: unknown;
   learnerGradeLevel: string | null;
+  /** Legacy level; read only when there is no support profile, and never caps (CC5). */
   functioningLevel: string;
+  /** `learners.support_profile`, validated (CC5). Decides choice and reading load. */
+  supportProfile?: LearnerSupportProfile | null;
   activeAccommodations: readonly string[];
   scaffoldLevels: ScaffoldLevels | null;
   /**
@@ -101,10 +108,7 @@ export interface PlanAdaptiveLessonInput {
   accessProfile?: Partial<AccessProfile> | null;
   cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
   /** Governed per-subject placements from the approved revision (PI-01). */
-  academicPlacements?: Record<
-    string,
-    { currentInstructionalLevel?: string | null; sufficiency?: { level?: string | null } | null } | undefined
-  > | null;
+  academicPlacements?: AcademicPlacements | null;
   /** The exact approved revision the profiles above came from (pinned as
    * INPUT, not re-read after the fact). Null = truthfully none. */
   profileRevision?: { id: string; profileVersion: number } | null;
@@ -568,126 +572,6 @@ export function breakPreviewGoal(text: string): string {
  * placed learner, even when the skill walk has nothing new (the caller then
  * reinforces the authored skill under the same plan).
  */
-/**
- * The alignment the planner actually resolves grade targets from: the stored
- * `curriculum_alignment` with the approved governing revision's per-subject
- * `academicPlacements` laid over its delivery levels (a whole-band
- * `currentInstructionalLevel` becomes that subject's delivery band, status
- * `placed`). Returns the input untouched when nothing is overlaid.
- *
- * Exported (K12-7, trace drift D-3) so the `/tutors` readiness projection
- * resolves the SAME band as `/prepare`: before this was shared, a learner
- * whose approved revision placed math at grade 3 was shown the grade-6 next
- * lesson on the hub and served the grade-3 lesson.
- */
-export function alignmentWithGovernedPlacements(
-  alignment: unknown,
-  academicPlacements: PlanAdaptiveLessonInput["academicPlacements"],
-): unknown {
-  if (!alignment && (!academicPlacements || typeof academicPlacements !== "object")) return alignment;
-  const baseAlignment =
-    alignment && typeof alignment === "object"
-      ? ({ ...(alignment as Record<string, unknown>) } as Record<string, unknown>)
-      : {};
-  const baseLevels =
-    baseAlignment.delivery_levels && typeof baseAlignment.delivery_levels === "object"
-      ? ({ ...(baseAlignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
-      : {};
-  const baseStatuses =
-    baseAlignment.delivery_levels_status && typeof baseAlignment.delivery_levels_status === "object"
-      ? ({ ...(baseAlignment.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
-      : {};
-  let overlaid = false;
-  const sources =
-    baseAlignment.delivery_levels_source_by_subject &&
-    typeof baseAlignment.delivery_levels_source_by_subject === "object"
-      ? ({ ...(baseAlignment.delivery_levels_source_by_subject as Record<string, unknown>) } as Record<string, unknown>)
-      : {};
-  // G4 subject isolation: Math/ELA Discovery never places unmeasured subjects
-  // (Science, Social Studies, etc.). Strip any cross-subject discovery source
-  // back to enrolled-grade / not_measured before overlaying governed placements.
-  const enrolledBand = normalizeGradeBand(
-    typeof baseAlignment.grade_band === "string" ? baseAlignment.grade_band : null,
-  );
-  const globalBaselineBand = normalizeGradeBand(
-    typeof baseAlignment.delivery_level === "string"
-      ? baseAlignment.delivery_level
-      : typeof baseAlignment.delivery_band === "string"
-        ? baseAlignment.delivery_band
-        : null,
-  );
-  const alignSource =
-    typeof baseAlignment.source === "string" ? baseAlignment.source.toLowerCase() : "";
-  if (
-    enrolledBand &&
-    globalBaselineBand &&
-    (alignSource === "baseline" || alignSource === "discovery")
-  ) {
-    if (!baseAlignment.delivery_level) {
-      baseAlignment.delivery_level = globalBaselineBand;
-      overlaid = true;
-    }
-    for (const unmeasuredSubj of [
-      "science",
-      "social_studies",
-      "sel",
-      "speech",
-      "executive_function",
-      "life_skills",
-    ]) {
-      if (!baseLevels[unmeasuredSubj]) {
-        baseLevels[unmeasuredSubj] = enrolledBand;
-        baseStatuses[unmeasuredSubj] = "not_measured";
-        overlaid = true;
-      }
-    }
-  }
-  for (const [subjKey, src] of Object.entries(sources)) {
-    if (typeof src !== "string") continue;
-    const normSrc = src.toLowerCase();
-    const foreignMathOrElaDiscovery =
-      (normSrc.includes("math") && subjKey !== "math") ||
-      ((normSrc.includes("ela") || normSrc.includes("reading")) &&
-        subjKey !== "ela" &&
-        subjKey !== "reading" &&
-        subjKey !== "writing");
-    if (foreignMathOrElaDiscovery) {
-      if (enrolledBand) {
-        baseLevels[subjKey] = enrolledBand;
-      } else {
-        delete baseLevels[subjKey];
-      }
-      baseStatuses[subjKey] = "not_measured";
-      delete sources[subjKey];
-      overlaid = true;
-    }
-  }
-  if (academicPlacements && typeof academicPlacements === "object") {
-    for (const [rawKey, placement] of Object.entries(academicPlacements)) {
-      const key = canonicalSubjectKey(rawKey) ?? rawKey;
-      const rawLevel = placement?.currentInstructionalLevel;
-      if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
-      const band = normalizeGradeBand(rawLevel);
-      if (!band) continue;
-      const prevBand = baseLevels[key];
-      const prevStatus = baseStatuses[key];
-      baseLevels[key] = band;
-      baseStatuses[key] =
-        placement?.sufficiency?.level === "provisional"
-          ? "provisional"
-          : prevStatus === "provisional" && prevBand === band
-            ? "provisional"
-            : "sufficient";
-      overlaid = true;
-    }
-  }
-  if (!overlaid) return alignment;
-  baseAlignment.delivery_levels = baseLevels;
-  baseAlignment.delivery_levels_status = baseStatuses;
-  baseAlignment.delivery_levels_source_by_subject = sources;
-  return baseAlignment;
-}
-
 const gradeTargetFallbackCounts = new Map<string, number>();
 
 /** WS1.3: Observable counter of grade-target fallback occurrences by reason. */
@@ -701,9 +585,9 @@ export function resetGradeTargetFallbackCounts(): void {
 }
 
 export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
-  const effectiveAlignment = alignmentWithGovernedPlacements(input.alignment, input.academicPlacements);
-  const resolvedTargets = resolveGradeTargets({
-    alignment: effectiveAlignment,
+  const resolvedTargets = resolveServedGradeTargets({
+    alignment: input.alignment,
+    academicPlacements: input.academicPlacements,
     learnerGradeLevel: input.learnerGradeLevel,
     subject: input.subject,
     onFallback: (event) => {
@@ -956,6 +840,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     accessProfile: input.accessProfile ?? null,
     cognitiveProfile: input.cognitiveProfile ?? null,
     functioningLevel: input.functioningLevel,
+    supportProfile: input.supportProfile ?? null,
     activeAccommodations: input.activeAccommodations,
     baseline: input.baseline,
     scaffoldRung,
@@ -1207,6 +1092,7 @@ export function planHomeworkSupport(input: {
   alignment: unknown;
   learnerGradeLevel: string | null;
   functioningLevel: string;
+  supportProfile?: LearnerSupportProfile | null;
   activeAccommodations: readonly string[];
   scaffoldLevels: ScaffoldLevels | null;
   /** The homework template's skill code + the adaptation band (unchanged scaffold lookup). */
@@ -1244,6 +1130,7 @@ export function planHomeworkSupport(input: {
     accessProfile: input.accessProfile ?? null,
     cognitiveProfile: input.cognitiveProfile ?? null,
     functioningLevel: input.functioningLevel,
+    supportProfile: input.supportProfile ?? null,
     activeAccommodations: input.activeAccommodations,
     baseline: input.baseline,
     scaffoldRung,

@@ -41,7 +41,7 @@
  * choices.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const RECIPE_DNL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 118'><text x='160' y='14' font-size='9' text-anchor='middle' fill='#333' font-family='sans-serif'>Agua fresca recipe: 2 cups purée for every 3 cups water</text><text x='4' y='48' font-size='9' fill='#c0392b' font-family='sans-serif'>purée (cups)</text><text x='4' y='88' font-size='9' fill='#1f6fb2' font-family='sans-serif'>water (cups)</text><rect x='118' y='22' width='24' height='88' rx='5' fill='none' stroke='#e8a33d' stroke-width='2'/><g stroke='#bbb' stroke-dasharray='3 3'><line x1='90' y1='51' x2='90' y2='79'/><line x1='130' y1='51' x2='130' y2='79'/><line x1='170' y1='51' x2='170' y2='79'/><line x1='210' y1='51' x2='210' y2='79'/><line x1='250' y1='51' x2='250' y2='79'/><line x1='290' y1='51' x2='290' y2='79'/></g><g stroke='#333' stroke-width='2'><line x1='78' y1='45' x2='305' y2='45'/><line x1='78' y1='85' x2='305' y2='85'/><line x1='90' y1='39' x2='90' y2='51'/><line x1='130' y1='39' x2='130' y2='51'/><line x1='170' y1='39' x2='170' y2='51'/><line x1='210' y1='39' x2='210' y2='51'/><line x1='250' y1='39' x2='250' y2='51'/><line x1='290' y1='39' x2='290' y2='51'/><line x1='90' y1='79' x2='90' y2='91'/><line x1='130' y1='79' x2='130' y2='91'/><line x1='170' y1='79' x2='170' y2='91'/><line x1='210' y1='79' x2='210' y2='91'/><line x1='250' y1='79' x2='250' y2='91'/><line x1='290' y1='79' x2='290' y2='91'/></g><g font-size='10' text-anchor='middle' font-family='sans-serif' fill='#c0392b'><text x='90' y='34'>0</text><text x='130' y='34'>2</text><text x='170' y='34'>4</text><text x='210' y='34'>6</text><text x='250' y='34'>8</text><text x='290' y='34'>10</text></g><g font-size='10' text-anchor='middle' font-family='sans-serif' fill='#1f6fb2'><text x='90' y='104'>0</text><text x='130' y='104'>3</text><text x='170' y='104'>6</text><text x='210' y='104'>9</text><text x='250' y='104'>12</text><text x='290' y='104'>15</text></g></svg>`;
 
@@ -1040,7 +1040,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const math68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const math68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",
