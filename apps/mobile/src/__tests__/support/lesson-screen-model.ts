@@ -205,6 +205,9 @@ export class LessonScreen implements Screen {
         out.push({ id: "generated-studio-workspace-native", y: 150 });
         for (let i = 0; i < step.options; i += 1) out.push({ id: `studio-option-${i}`, enabled: open, selected: this.picked.has(i), y: 200 + i * 50 });
         if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
+        // The shell's wrong-verdict banner shows over a generated step too
+        // (lessonShell.tsx feedback-retry; iOS run 47707721442 shard 1).
+        if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
         push(this.ending("studio-send", open && this.picked.size > 0));
         if (this.phase === "feedback") {
           push(this.ending("lesson-next"));

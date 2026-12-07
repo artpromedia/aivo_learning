@@ -231,21 +231,31 @@ tags:
                   notVisible:
                     id: "lesson-next"
                 commands:
-                  - scrollUntilVisible:
-                      element:
-                        id: "(lesson-choice-1|lesson-scene-attest|band-check)"
-                      direction: UP
-                      timeout: 10000
-                  - tapOn:
-                      id: "lesson-choice-1"
-                      optional: true
-                      retryTapIfNoChange: false
-                  - tapOn:
-                      id: "lesson-scene-attest"
-                      optional: true
-                      retryTapIfNoChange: false
+                  # A generated Studio step answers its own retry. The shell's
+                  # banner shows over it too, but the step has no shell
+                  # choices: drive-generated-studio moves its pick on the next
+                  # pass (studio-revise, then Send). iOS run 47707721442
+                  # shard 1 failed here scrolling for shell choices.
                   - runFlow:
-                      file: ../helpers/submit-lesson-band.yaml
+                      when:
+                        notVisible:
+                          id: "generated-studio-workspace-native"
+                      commands:
+                        - scrollUntilVisible:
+                            element:
+                              id: "(lesson-choice-1|lesson-scene-attest|band-check)"
+                            direction: UP
+                            timeout: 10000
+                        - tapOn:
+                            id: "lesson-choice-1"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - tapOn:
+                            id: "lesson-scene-attest"
+                            optional: true
+                            retryTapIfNoChange: false
+                        - runFlow:
+                            file: ../helpers/submit-lesson-band.yaml
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000

@@ -235,8 +235,10 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
     );
     assert.match(
       flow,
-      /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-choice-1\|lesson-scene-attest\|band-check\)"\s*\n\s*direction: UP/,
-      `${file} must reveal an answer control before retrying from a scrolled verdict`,
+      /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n(?:\s*#[^\n]*\n)*\s*- runFlow:\s*\n\s*when:\s*\n\s*notVisible:\s*\n\s*id: "generated-studio-workspace-native"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-choice-1\|lesson-scene-attest\|band-check\)"\s*\n\s*direction: UP/,
+      // A generated Studio step shows the retry banner too but has no shell
+      // choices; it answers its own retry (iOS run 47707721442 shard 1).
+      `${file} must reveal an answer control before retrying from a scrolled verdict, except on a generated Studio step`,
     );
     // Next and Done are the column's last elements; centering them exhausts the iOS timeout.
     assert.doesNotMatch(
