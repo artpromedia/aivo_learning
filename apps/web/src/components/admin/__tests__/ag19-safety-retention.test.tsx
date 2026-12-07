@@ -16,7 +16,9 @@ import {
 import { SafetyRetentionBadge } from "../SafetyRetentionBadge";
 import { SchoolSafeguardingAccessList } from "../SchoolSafeguardingAccessList";
 import { CustodianDestructionAction } from "../CustodianDestructionAction";
+import { SafetyRecordDecisionsPanel } from "../SafetyRecordDecisionsPanel";
 import { SchoolRecordsRequestSection } from "@/components/parent/privacy/SchoolRecordsRequestSection";
+import { BFF_ALLOWLIST } from "@/lib/services/bff-allowlist";
 
 const useParentLearners = vi.fn();
 vi.mock("@/components/parent/ParentLearnerContext", () => ({
@@ -145,8 +147,15 @@ describe("AG19 — D14 safety-record retention display", () => {
 
 describe("AG19 — 34 CFR 300.623(d) SchoolSafeguardingAccessList", () => {
   it("loads active names and positions from GET /api/school/safeguarding-contacts/access-list and formats safe CSV", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("/api/comms/safety-records/decisions")) {
+        return new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(
         JSON.stringify({
           schoolId: "sch-1",
           contacts: [
@@ -156,8 +165,8 @@ describe("AG19 — 34 CFR 300.623(d) SchoolSafeguardingAccessList", () => {
           ],
         }),
         { status: 200, headers: { "content-type": "application/json" } },
-      ),
-    );
+      );
+    });
 
     wrap(<SchoolSafeguardingAccessList schoolId="sch-1" />);
 
@@ -348,4 +357,252 @@ describe("AG19 — CustodianDestructionAction (POST /api/comms/safety-records/:a
     );
   });
 });
+
+describe("0510 — abuse-disclosure custodian decisions (BFF allowlist, badge, and panel)", () => {
+  it("allowlists the three 0510 comms safety-record decision routes in BFF_ALLOWLIST.comms", () => {
+    const comms = BFF_ALLOWLIST.comms;
+    expect(comms).toContainEqual({ method: "GET", pattern: "/api/comms/safety-records/decisions" });
+    expect(comms).toContainEqual({ method: "POST", pattern: "/api/comms/safety-records/:param/keep" });
+    expect(comms).toContainEqual({
+      method: "POST",
+      pattern: "/api/comms/safety-records/:param/decision-destroy",
+    });
+  });
+
+  it("renders decisionDueAt, overdue badge, and lastKeepReviewAt on SafetyRetentionBadge (EN and ES)", () => {
+    const enView = wrap(
+      <SafetyRetentionBadge
+        retention={{
+          jurisdiction: "US-MN",
+          serviceContext: "family",
+          learnerAge: 9,
+          safetyCategory: "abuse_disclosure",
+          decisionDueAt: "2026-11-01T00:00:00Z",
+          overdue: true,
+          lastKeepReviewAt: "2026-10-15T00:00:00Z",
+        }}
+        rules={CHECKED_RULES}
+      />,
+      "en",
+    );
+    expect(enView.getByTestId("safety-decision-due").textContent).toContain("Decision due by");
+    expect(enView.getByTestId("safety-decision-overdue").textContent).toBe("Overdue");
+    expect(enView.getByTestId("safety-last-review").textContent).toContain("Last review date:");
+    enView.unmount();
+
+    const esView = wrap(
+      <SafetyRetentionBadge
+        retention={{
+          serviceContext: "school",
+          safetyCategory: "abuse_disclosure",
+          decisionDueAt: "2026-11-01T00:00:00Z",
+          overdue: true,
+          lastKeepReviewAt: "2026-10-15T00:00:00Z",
+        }}
+      />,
+      "es",
+    );
+    expect(esView.getByTestId("safety-decision-due").textContent).toContain("Decisión prevista");
+    expect(esView.getByTestId("safety-decision-overdue").textContent).toBe("Vencida");
+    expect(esView.getByTestId("safety-last-review").textContent).toContain("Última fecha de revisión:");
+  });
+
+  it("lists records by ID only, records a keep decision, and hides moderator destroy for school officers", async () => {
+    const alertId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                alertId,
+                serviceContext: "school",
+                retentionRuleIds: ["us-school-idea-confidentiality.v1"],
+                ruleDueAt: "2026-12-01T00:00:00Z",
+                decisionDueAt: "2026-11-01T00:00:00Z",
+                escalatedAt: "2026-11-02T00:00:00Z",
+                escalationCount: 1,
+                safetyCategory: "abuse_disclosure",
+                overdue: true,
+                lastKeep: {
+                  decidedAt: "2025-11-01T00:00:00Z",
+                  reviewAt: "2026-11-01T00:00:00Z",
+                  deciderRole: "records_officer",
+                },
+                // Even if an unexpected field were ever injected, the panel must never render it.
+                learnerName: "NEVER_RENDER_CHILD_NAME",
+                excerpt: "NEVER_RENDER_CHILD_WORDS",
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: "kept",
+            keepDecisionId: "keep-123",
+            decisionDueAt: "2027-06-01T00:00:00.000Z",
+          }),
+          { status: 201, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    wrap(<SafetyRecordDecisionsPanel />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId(`safety-decision-row-${alertId}`)).toBeTruthy();
+    });
+    const panelText = screen.getByTestId("safety-record-decisions-panel").textContent ?? "";
+    expect(panelText).toContain(alertId);
+    expect(panelText).not.toContain("NEVER_RENDER_CHILD_NAME");
+    expect(panelText).not.toContain("NEVER_RENDER_CHILD_WORDS");
+    expect(screen.queryByTestId(`safety-decision-destroy-${alertId}`)).toBeNull();
+
+    // Open keep form and save decision
+    fireEvent.click(screen.getByTestId(`safety-decision-keep-toggle-${alertId}`));
+    fireEvent.change(screen.getByTestId(`safety-decision-keep-reason-${alertId}`), {
+      target: { value: "Active safeguarding follow-up with county agency." },
+    });
+    fireEvent.change(screen.getByTestId(`safety-decision-keep-date-${alertId}`), {
+      target: { value: "2027-06-01" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-keep-submit-${alertId}`));
+    });
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      `/api/bff/comms/api/comms/safety-records/${alertId}/keep`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          reason: "Active safeguarding follow-up with county agency.",
+          reviewAt: "2027-06-01T00:00:00.000Z",
+        }),
+      }),
+    );
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "Keep decision recorded.",
+    );
+  });
+
+  it("requires two-step confirmation before a granted safety moderator destroys an overdue family abuse disclosure, sets min review date, and maps 409/404/400 errors", async () => {
+    const alertId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                alertId,
+                serviceContext: "family",
+                retentionRuleIds: ["aivo-family-published-retention.v1"],
+                ruleDueAt: "2026-12-01T00:00:00Z",
+                decisionDueAt: "2026-11-01T00:00:00Z",
+                escalatedAt: "2026-11-02T00:00:00Z",
+                escalationCount: 2,
+                safetyCategory: "abuse_disclosure",
+                overdue: true,
+                lastKeep: null,
+              },
+            ],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "conflict" }), {
+          status: 409,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Not found" }), {
+          status: 404,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "tenantId is required", code: "tenant_required" }), {
+          status: 400,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ status: "destroyed", destructionId: "mod-dest-456" }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    wrap(<SafetyRecordDecisionsPanel tenantId="tenant-fam-1" canModeratorDestroy />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId(`safety-decision-destroy-${alertId}`)).toBeTruthy();
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/bff/comms/api/comms/safety-records/decisions?tenantId=tenant-fam-1",
+      expect.objectContaining({ method: "GET" }),
+    );
+
+    // Check min attribute on keep review date input + keep 409 and 404 specific errors
+    fireEvent.click(screen.getByTestId(`safety-decision-keep-toggle-${alertId}`));
+    const dateInput = screen.getByTestId(`safety-decision-keep-date-${alertId}`) as HTMLInputElement;
+    expect(dateInput.min).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dateInput.max).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dateInput.min < dateInput.max).toBe(true);
+
+    fireEvent.change(screen.getByTestId(`safety-decision-keep-reason-${alertId}`), {
+      target: { value: "Pending agency review" },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-keep-submit-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "current state",
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-keep-submit-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "not found or outside your custodian scope",
+    );
+
+    // First click on Destroy MUST NOT send request; it opens confirmation dialog.
+    fireEvent.click(screen.getByTestId(`safety-decision-destroy-${alertId}`));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId(`safety-decision-destroy-confirm-${alertId}`)).toBeTruthy();
+
+    // Confirming when server returns 400 shows specific tenant-invalid message.
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-destroy-confirm-yes-${alertId}`));
+    });
+    expect(screen.getByTestId(`safety-decision-status-${alertId}`).textContent).toContain(
+      "valid tenant ID",
+    );
+
+    // Re-open confirm and confirm -> 200 destroyed with receipt
+    fireEvent.click(screen.getByTestId(`safety-decision-destroy-${alertId}`));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId(`safety-decision-destroy-confirm-yes-${alertId}`));
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      5,
+      `/api/bff/comms/api/comms/safety-records/${alertId}/decision-destroy`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ tenantId: "tenant-fam-1" }),
+      }),
+    );
+    expect(screen.getByTestId("safety-decision-destroyed-receipt").textContent).toContain("mod-dest-456");
+    expect(screen.queryByTestId(`safety-decision-row-${alertId}`)).toBeNull();
+  });
+});
+
 

@@ -215,4 +215,39 @@ describe("useLessonEngagementLifecycle", () => {
     expect(result.current.snapshot.status).not.toBe("confirmed");
     expect(result.current.snapshot.pendingCount).toBe(0);
   });
+
+  it("resets the 90s idle timer on active typing, drawing, or pointer interactions", async () => {
+    vi.useFakeTimers();
+    const store = createMemoryStore();
+    const onIdle = vi.fn();
+    renderHook(() => useLessonEngagementLifecycle({
+      ...scope,
+      active: true,
+      online: false,
+      store,
+      onIdle,
+    }));
+
+    // Advance 60s, then simulate active typing (keydown) -> resets the 90s timer.
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(onIdle).not.toHaveBeenCalled();
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    });
+
+    // Another 60s (120s total, only 60s since keydown) -> still NOT idle!
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(onIdle).not.toHaveBeenCalled();
+
+    // Pointer interaction (drawing or AAC tile click) resets again.
+    await act(async () => {
+      window.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(onIdle).not.toHaveBeenCalled();
+
+    // Only after a full 90s of real inactivity does idle trigger.
+    await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+    expect(onIdle).toHaveBeenCalledTimes(1);
+  });
 });

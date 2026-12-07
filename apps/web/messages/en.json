@@ -6958,7 +6958,8 @@
           "quiet": "Quiet",
           "feelBad": "I feel bad",
           "getMyAdult": "Get my adult",
-          "imOkay": "I'm okay now"
+          "imOkay": "I'm okay now",
+          "feelSick": "I feel sick"
         },
         "alertSending": "Letting your adult know.",
         "alertSent": "Your adult was told.",
@@ -9380,6 +9381,36 @@
           "participation": "Your participation was recorded.",
           "plan_recorded": "Your plan was recorded."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Selected: {choice}. Ready to send this answer?",
+        "changeChoice": "Change choice",
+        "confirmAction": "Confirm answer",
+        "dwelling": "Confirming..."
+      },
+      "idleCheckIn": {
+        "title": "Are you OK?",
+        "body": "You have been quiet for a bit. Let us know what you need.",
+        "yes": "Yes",
+        "needBreak": "I need a break",
+        "needHelp": "I need help",
+        "notifyingAdult": "Letting your adult know...",
+        "adultNotified": "We let your adult know so they can check on you.",
+        "adultNotifiedNames": "We let {names} know so they can check on you."
+      },
+      "wordPrediction": {
+        "label": "Word suggestions"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Scratchpad input mode",
+        "drawTab": "Draw",
+        "keyboardTab": "Type",
+        "aacTab": "AAC board",
+        "keyboardLabel": "Write your work",
+        "keyboardPlaceholder": "Type your work to turn in...",
+        "submit": "Turn in work",
+        "turnedIn": "Your work was sent.",
+        "drawingFallback": "Scratchpad drawing"
       }
     },
     "scratchPad": {
@@ -28863,7 +28894,32 @@
       "custodians": {
         "records_officer": "School records officer",
         "safety_moderator": "AIVO safety moderator"
-      }
+      },
+      "decisionDue": "Decision due by {date}",
+      "decisionOverdue": "Overdue",
+      "lastReviewDate": "Last review date: {date}",
+      "decisionsHeading": "Abuse-disclosure custodian decisions",
+      "decisionsBody": "Abuse disclosures are never deleted automatically. Review each record by ID, record a keep decision with a review date within one year, or destroy once due if you hold a moderator grant.",
+      "decisionsLoading": "Loading custodian decisions...",
+      "decisionsEmpty": "No abuse-disclosure decisions are currently due.",
+      "decisionsForbidden": "You do not have custodian permission to view or decide these records.",
+      "decisionsError": "Unable to complete this custodian decision right now.",
+      "decisionRecordId": "Record {id}",
+      "keepButton": "Keep",
+      "keepReasonLabel": "Reason to keep (1–500 characters)",
+      "keepReviewDateLabel": "Next review date (within 1 year)",
+      "keepSubmitButton": "Save keep decision",
+      "keepSaved": "Keep decision recorded.",
+      "keepInvalid": "Enter a reason (1–500 characters) and a valid review date within 1 year.",
+      "decisionDestroyButton": "Destroy",
+      "decisionDestroyed": "Record destroyed (receipt {id}).",
+      "decisionDestroyRefused": "Record cannot be destroyed yet (active retention, legal hold, or decision date not reached).",
+      "keepConflict": "A keep decision cannot be recorded for this record in its current state.",
+      "decisionNotFound": "Record not found or outside your custodian scope.",
+      "decisionDestroyInvalid": "A valid tenant ID is required to act on this family record.",
+      "destroyConfirmPrompt": "Permanently destroy abuse-disclosure record {id}? This action cannot be undone.",
+      "destroyConfirmButton": "Confirm destroy",
+      "destroyCancelButton": "Cancel"
     },
     "trustCenterTitle": "Trust Center",
     "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",

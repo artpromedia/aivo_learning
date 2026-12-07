@@ -2902,7 +2902,8 @@
           "quiet": "Ruhe",
           "feelBad": "Mir geht es nicht gut",
           "getMyAdult": "Meinen Erwachsenen holen",
-          "imOkay": "Mir geht es wieder gut"
+          "imOkay": "Mir geht es wieder gut",
+          "feelSick": "Mir ist schlecht"
         },
         "alertSending": "Wir geben deiner Bezugsperson Bescheid.",
         "alertSent": "Deine Bezugsperson wurde informiert.",
@@ -5284,6 +5285,36 @@
           "participation": "Deine Teilnahme wurde festgehalten.",
           "plan_recorded": "Dein Plan wurde festgehalten."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Ausgewählt: {choice}. Bereit, diese Antwort abzusenden?",
+        "changeChoice": "Auswahl ändern",
+        "confirmAction": "Antwort bestätigen",
+        "dwelling": "Wird bestätigt..."
+      },
+      "idleCheckIn": {
+        "title": "Geht es dir gut?",
+        "body": "Es war gerade kurz still. Sag uns, was du brauchst.",
+        "yes": "Ja",
+        "needBreak": "Ich brauche eine Pause",
+        "needHelp": "Ich brauche Hilfe",
+        "notifyingAdult": "Deine Bezugsperson wird benachrichtigt...",
+        "adultNotified": "Wir haben deiner Bezugsperson Bescheid gegeben, damit jemand nach dir schaut.",
+        "adultNotifiedNames": "Wir haben {names} Bescheid gegeben, damit jemand nach dir schaut."
+      },
+      "wordPrediction": {
+        "label": "Wortvorschläge"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Eingabemodus für das Notizfeld",
+        "drawTab": "Zeichnen",
+        "keyboardTab": "Tippen",
+        "aacTab": "AAC-Tafel",
+        "keyboardLabel": "Schreibe deine Arbeit",
+        "keyboardPlaceholder": "Tippe deine Arbeit zum Abgeben...",
+        "submit": "Arbeit abgeben",
+        "turnedIn": "Deine Arbeit wurde gesendet.",
+        "drawingFallback": "Zeichnung aus dem Notizfeld"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "Aktenbeauftragte der Schule",
         "safety_moderator": "AIVO-Sicherheitsmoderation"
-      }
+      },
+      "decisionDue": "Entscheidung fällig bis {date}",
+      "decisionOverdue": "Überfällig",
+      "lastReviewDate": "Letztes Prüfdatum: {date}",
+      "decisionsHeading": "Entscheidungen der verantwortlichen Stelle zu Missbrauchsmeldungen",
+      "decisionsBody": "Missbrauchsmeldungen werden niemals automatisch gelöscht. Prüfen Sie jeden Eintrag anhand der Kennung, dokumentieren Sie eine Aufbewahrungsentscheidung mit Prüfdatum innerhalb eines Jahres oder veranlassen Sie bei Fälligkeit die Vernichtung mit Moderatorfreigabe.",
+      "decisionsLoading": "Entscheidungen der verantwortlichen Stelle werden geladen...",
+      "decisionsEmpty": "Derzeit stehen keine Entscheidungen zu Missbrauchsmeldungen an.",
+      "decisionsForbidden": "Sie haben keine Befugnis der verantwortlichen Stelle, diese Einträge einzusehen oder darüber zu entscheiden.",
+      "decisionsError": "Diese Entscheidung der verantwortlichen Stelle konnte derzeit nicht abgeschlossen werden.",
+      "decisionRecordId": "Eintrag {id}",
+      "keepButton": "Aufbewahren",
+      "keepReasonLabel": "Grund für die Aufbewahrung (1–500 Zeichen)",
+      "keepReviewDateLabel": "Nächstes Prüfdatum (innerhalb von 1 Jahr)",
+      "keepSubmitButton": "Aufbewahrungsentscheidung speichern",
+      "keepSaved": "Aufbewahrungsentscheidung gespeichert.",
+      "keepInvalid": "Geben Sie einen Grund (1–500 Zeichen) und ein gültiges Prüfdatum innerhalb von 1 Jahr ein.",
+      "decisionDestroyButton": "Vernichten",
+      "decisionDestroyed": "Eintrag vernichtet (Beleg {id}).",
+      "decisionDestroyRefused": "Der Eintrag kann noch nicht vernichtet werden (laufende Aufbewahrungsfrist, rechtliche Sperre oder Entscheidungsdatum noch nicht erreicht).",
+      "keepConflict": "Für diesen Eintrag kann im aktuellen Zustand keine Aufbewahrungsentscheidung gespeichert werden.",
+      "decisionNotFound": "Eintrag nicht gefunden oder außerhalb Ihrer Zuständigkeit.",
+      "decisionDestroyInvalid": "Für diesen Familieneintrag ist eine gültige Mandanten-ID erforderlich.",
+      "destroyConfirmPrompt": "Missbrauchsmeldung {id} endgültig vernichten? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+      "destroyConfirmButton": "Vernichtung bestätigen",
+      "destroyCancelButton": "Abbrechen"
     },
     "review": {
       "clear": "Erledigen",

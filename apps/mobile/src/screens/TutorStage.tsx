@@ -72,6 +72,7 @@ import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
 import { StageScratchpadNative } from "@mobile/components/learner-stage/DeferredScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
+import { IdleCheckInPrompt } from "@mobile/components/IdleCheckInPrompt";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { TeachingPlanChip } from "@mobile/components/TeachingPlanChip";
@@ -302,6 +303,10 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
   const practiceStart = React.useRef<View>(null);
   const subjectInput = React.useRef<import("react-native").TextInput>(null);
+  const [idleCheckInOpen, setIdleCheckInOpen] = React.useState(false);
+  const handleIdleTrigger = React.useCallback(() => {
+    setIdleCheckInOpen(true);
+  }, []);
   const session = useLessonSession({
     presentationEnabled: stageEnabled,
     protectedJournalStorage: stageJournalStorage,
@@ -353,6 +358,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
     engagementAccountId: currentUser?.userId ?? "",
     engagementTenantId: currentUser?.tenantId,
+    onIdle: handleIdleTrigger,
   });
   const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
   React.useEffect(() => {
@@ -509,13 +515,24 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     extraHints: profileExtraHints,
     calmAudioCues,
     quietCelebration,
+    confirmBeforeSubmit: profileConfirmBeforeSubmit,
+    checkWhenUnresponsive: profileCheckWhenUnresponsive,
     a11y: profileA11y,
   } = useLearnerProfile();
   const rpExtras = session.renderProfile as {
     hapticsEnabled?: boolean;
     extraHints?: boolean;
     photosensitive?: boolean;
+    confirmBeforeSubmit?: boolean;
+    checkWhenUnresponsive?: boolean;
+    healthSafety?: { checkWhenUnresponsive?: boolean };
   } | null;
+  const effectiveConfirmBeforeSubmit =
+    profileConfirmBeforeSubmit || Boolean(rpExtras?.confirmBeforeSubmit);
+  const effectiveCheckWhenUnresponsive =
+    profileCheckWhenUnresponsive ||
+    Boolean(rpExtras?.checkWhenUnresponsive) ||
+    Boolean(rpExtras?.healthSafety?.checkWhenUnresponsive);
   const effectivePhotosensitive = profilePhotosensitive || Boolean(rpExtras?.photosensitive);
   const effectiveLowStim =
     profileLowStim || Boolean(session.renderProfile?.lowStimulation) || effectivePhotosensitive;
@@ -1398,6 +1415,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
             teachingInterest={teachingInterest}
             teaching={session.teaching}
             onTeachingEvent={session.teachingEvent}
+            confirmBeforeSubmit={effectiveConfirmBeforeSubmit}
           />
         );
         const serverEnvelope =
@@ -1723,7 +1741,39 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const scratchSheet =
     stageEnabled && inLesson && session.sessionId ? <StageScratchpadNative key={JSON.stringify([currentUser?.userId, currentUser?.tenantId, learnerId, session.sessionId, session.step?.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={stagePreferences} returnFocus={stageHelpRef} /> : scratchOpen && inLesson && session.sessionId ? (
       <HomeworkScratchpadSheet
+        learnerId={learnerId}
         assignmentId={session.sessionId}
+        contextText={session.step?.prompt ?? null}
+        acceptsStrokes={session.step?.kind === "ink"}
+        onTurnIn={(payload) => {
+          setScratchOpen(false);
+          if (session.step?.kind === "ink") {
+            void session.answer(
+              {
+                sceneResponse: {
+                  mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                  ...(payload.text ? { description: payload.text } : {}),
+                  strokes: payload.strokes,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+              },
+              payload.inputMode,
+            );
+          } else if (
+            (session.step?.kind === "speak" || session.step?.kind === "intake") &&
+            payload.text
+          ) {
+            void session.answer(
+              {
+                text: payload.text,
+                ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+              },
+              payload.inputMode,
+            );
+          } else if (payload.text) {
+            session.openChat(true);
+          }
+        }}
         onClose={() => setScratchOpen(false)}
         hitTarget={shellPresentation.vars.hitTarget}
       />
@@ -1819,6 +1869,23 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {supportSheet}
       {methodSheet}
       {scratchSheet}
+      <IdleCheckInPrompt
+        open={idleCheckInOpen && inLesson && !session.onBreak}
+        learnerId={learnerId}
+        checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
+        onYes={() => {
+          setIdleCheckInOpen(false);
+          session.engagement.meaningfulInteraction("navigation");
+        }}
+        onBreak={() => {
+          setIdleCheckInOpen(false);
+          void session.startBreak();
+        }}
+        onHelp={() => {
+          setIdleCheckInOpen(false);
+          setSupportOpen(true);
+        }}
+      />
     </StudioAccess>
   );
   return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{

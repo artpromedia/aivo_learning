@@ -2902,7 +2902,8 @@
           "quiet": "조용함",
           "feelBad": "기분이 안 좋아요",
           "getMyAdult": "내 어른 부르기",
-          "imOkay": "이제 괜찮아요"
+          "imOkay": "이제 괜찮아요",
+          "feelSick": "몸이 아파요"
         },
         "alertSending": "어른에게 알리고 있어요.",
         "alertSent": "어른에게 알렸어요.",
@@ -5284,6 +5285,36 @@
           "participation": "참여한 내용이 기록됐어요.",
           "plan_recorded": "계획이 기록됐어요."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "선택함: {choice}. 이 답을 보낼까요?",
+        "changeChoice": "다시 고르기",
+        "confirmAction": "답 확인하기",
+        "dwelling": "확인 중..."
+      },
+      "idleCheckIn": {
+        "title": "괜찮나요?",
+        "body": "잠시 움직임이 없었어요. 지금 필요한 것을 알려 주세요.",
+        "yes": "네",
+        "needBreak": "쉬고 싶어요",
+        "needHelp": "도움이 필요해요",
+        "notifyingAdult": "보호자에게 알리는 중...",
+        "adultNotified": "살펴볼 수 있도록 보호자에게 알렸어요.",
+        "adultNotifiedNames": "살펴볼 수 있도록 {names}에게 알렸어요."
+      },
+      "wordPrediction": {
+        "label": "단어 추천"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "연습장 입력 방식",
+        "drawTab": "그리기",
+        "keyboardTab": "입력하기",
+        "aacTab": "AAC 보드",
+        "keyboardLabel": "풀이 적기",
+        "keyboardPlaceholder": "제출할 내용을 입력하세요...",
+        "submit": "제출하기",
+        "turnedIn": "풀이가 전송되었어요.",
+        "drawingFallback": "연습장 그림"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "학교 기록 담당자",
         "safety_moderator": "AIVO 안전 관리자"
-      }
+      },
+      "decisionDue": "결정 기한: {date}",
+      "decisionOverdue": "기한 초과",
+      "lastReviewDate": "마지막 검토일: {date}",
+      "decisionsHeading": "학대 신고 보관 책임자 결정",
+      "decisionsBody": "학대 신고 기록은 자동으로 삭제되지 않습니다. 각 기록을 ID로만 검토하여 1년 이내의 검토일과 함께 보관 결정을 기록하거나, 안전 조정자 권한이 있고 기한이 도래한 경우 파기하십시오.",
+      "decisionsLoading": "보관 책임자 결정을 불러오는 중...",
+      "decisionsEmpty": "현재 기한이 도래한 학대 신고 결정이 없습니다.",
+      "decisionsForbidden": "이 기록을 보거나 결정할 보관 책임자 권한이 없습니다.",
+      "decisionsError": "지금은 이 보관 책임자 결정을 완료할 수 없습니다.",
+      "decisionRecordId": "기록 {id}",
+      "keepButton": "보관",
+      "keepReasonLabel": "보관 사유 (1–500자)",
+      "keepReviewDateLabel": "다음 검토일 (1년 이내)",
+      "keepSubmitButton": "보관 결정 저장",
+      "keepSaved": "보관 결정이 기록되었습니다.",
+      "keepInvalid": "사유(1–500자)와 1년 이내의 유효한 검토일을 입력하십시오.",
+      "decisionDestroyButton": "파기",
+      "decisionDestroyed": "기록이 파기되었습니다(영수증 {id}).",
+      "decisionDestroyRefused": "아직 기록을 파기할 수 없습니다(보관 기간 유지, 법적 보류 또는 결정 기한 미도래).",
+      "keepConflict": "현재 상태에서는 이 기록에 보관 결정을 기록할 수 없습니다.",
+      "decisionNotFound": "기록을 찾을 수 없거나 보관 책임자 권한 범위를 벗어났습니다.",
+      "decisionDestroyInvalid": "이 가족 기록을 처리하려면 유효한 테넌트 ID가 필요합니다.",
+      "destroyConfirmPrompt": "학대 신고 기록 {id}을(를) 영구 파기하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+      "destroyConfirmButton": "파기 확인",
+      "destroyCancelButton": "취소"
     },
     "review": {
       "clear": "해제",

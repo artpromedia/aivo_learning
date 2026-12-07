@@ -1544,7 +1544,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
-| AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
+| AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | done | `ccd5e79b` — switch/AAC baseline (`responseMode: "switch"`, AAC board in board locale, switch scanning), Studio symbol board (`"Symbol board"` / `"Symbol board or keyboard"`, `lang={locale}`, collapsible keyboard fallback), eye-gaze/head-pointer/1- & 2-switch across LearnerAppShell & LessonShellClient, word prediction (`SpeakPanel`, `TalkBar`, `ScratchpadOverlay`), scratchpad turn-in (Draw/Keyboard/AAC/Switch), `TalkBar` wired in `LessonShellClient`, mobile parity (`switch_2` step-scan, OS dwell/Switch Control actions, `HomeworkScratchpadSheet`, `TutorStage`); `unconsumed-access-fields` 14→8 |
 | AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | done | `572327ae` — low-stimulation mode across Today/Lesson/Studio/Calm/Complete, wired `deriveSensoryAdaptations`/`sensoryCSSVars`, app-wide Calm "Dim everything", `hapticsEnabled`, `extraHints`, photosensitive zero-flash/zero-pulse on web & mobile; `unconsumed-access-fields` 20→14 |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
 | AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
@@ -1554,11 +1554,11 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG12 | persona UI journeys | Antigravity | 3 | all AG | todo | |
 | AG13 | SF1, SF2, SF3 (web) | Antigravity | 1 | CC12, DV13 | done | `514b4bb3` |
 | AG14 | LM3, HM3, HM4, SL4 (intake and settings) | Antigravity | 2 | D15, DV4 | todo | |
-| AG15 | PX1, PX2, SF4, HM2 (lesson controls) | Antigravity | 2 | DV13 | todo | |
+| AG15 | PX1, PX2, SF4, HM2 (lesson controls) | Antigravity | 2 | DV13 | done | `aa2edf24` — confirm-before-submit (select-first + confirm/change + eye-gaze dwell-to-confirm on web & mobile), saved `readAloudRate` (`speechRate.ts`, `useSpeech.ts`, `low-stimulation.ts`, mobile `speak.ts`), reusable `IdleCheckInPrompt` with `unresponsive` adult escalation, Calm `"I feel sick"` (`feel_sick`) cell on web & mobile |
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); the AG2 crash fix, the four web test fixes, the AAC and `i18n:ui-terms` strings, the design-system findings and the approved notice wording merged (`e6d6f22f`) | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); AG2 crash fix, web test fixes, AAC/`i18n:ui-terms`, design-system findings and approved notice wording (`e6d6f22f`); Delete Your Account §4 wording (`30e8cfff`); 0510 abuse-disclosure decision dates, keep/destroy custodian UI and BFF allowlist (`402cf595`) | |
 
 ## Migrations
 
@@ -3727,6 +3727,36 @@ Next: (1) the legal-hold migration, then (2) and (3), then CC14.
 
 Next (Claude Code): the purpose-end path (a verified parent's direction to delete a family record, including after the profile or account is gone); then CC14.
 
+### Antigravity, 2026-12-07 03:57 UTC, AG15 (`aa2edf24`), AG5 (`ccd5e79b`), and 0510 custodian UI (`402cf595`)
+
+Merged `origin/ccr-ecadec0d-o88v9d` (`9c52f07e` → `188eccd0`) with `--no-ff`. All three deliverables are pushed on `fix/special-needs-ag`.
+
+**AG15 — PX1, PX2, SF4, HM2 (`aa2edf24`).**
+- **Confirm before submit**: `ChoiceGrid.tsx` and `StepActivity.tsx` (web) plus `ChoiceList` in `apps/mobile/src/components/lessonShell.tsx` support select-first + confirm/change confirmation when `confirmBeforeSubmit` is enabled, including eye-gaze dwell-to-confirm with profile `dwellMs` on web.
+- **Saved `readAloudRate`**: extracted speech-rate state into `apps/web/src/lib/speechRate.ts` (wired through `useSpeech.ts` and `low-stimulation.ts`) and updated `apps/mobile/src/speak.ts` + `learnerProfile.tsx` so read-aloud uses the learner's saved rate.
+- **Idle check-in prompt**: reusable `IdleCheckInPrompt.tsx` on web and mobile (shared with AG7) with switch-scannable Yes / I need a break / I need help targets; escalates to `notifyMyAdult({ learnerId, reason: "unresponsive" })` when `checkWhenUnresponsive` is set and unanswered.
+- **Calm "I feel sick"**: added `feel_sick` adult-alert cell on web (`AacNeedBoard.tsx`) and mobile (`Calm.tsx`).
+- **Tests**: web 5 suites 38/38 + `RegulationHub.test.tsx` (22/22) + `useLessonEngagementLifecycle.test.tsx`; mobile 3 suites 17/17 (`ag15-mobile-controls.test.tsx`, `calm-hub-d5.test.tsx`, `speak-locale.test.tsx`).
+
+**AG5 — AT2, AT3, AT7, SL5 (`ccd5e79b`).**
+- **Switch & AAC baseline**: `AdaptiveBaselineRunner.tsx` and `baseline-new.ts` send `responseMode: "switch"` (no longer `"keyboard"`), load the learner's AAC board from `/api/bff/assessment/api/assessments/accessibility-preferences/:learnerId/aac-board` in board locale, render `CommunicationBoard` for AAC responses, and enable switch scanning on baseline choices.
+- **Studio symbol board**: `packages/studio-slices/src/core/servedPresentation.ts`, `CommunicationBoard.tsx`, and `LessonWorkspaceScreen.tsx` replace `"Words or AAC"` with `"Symbol board"` / `"Symbol board or keyboard"`, stamp `lang={locale}` + `data-aac-board-locale={locale}`, and render the symbol board first with a collapsible keyboard fallback.
+- **Learner access input across surfaces**: `LearnerAccessInputProvider.tsx` mounts `@aivo/aac-bridge` `AACTargetProvider`/`AACScanRoot` (1-switch auto-scan & 2-switch step-scan), `GazeTargetMapper`+`DwellClickController` (`eye_gaze`), and `HeadPointerController` (`head_pointer`) with profile `dwellMs` across `LearnerAppShell` (navigation, Today, Calm) and `LessonShellClient` (`ShellStateRoot`, `ChoiceGrid`, `ShellNextButton`).
+- **Word prediction, scratchpad turn-in, and `TalkBar`**: added `wordPrediction.ts` + `WordPredictionBar.tsx` in `SpeakPanel.tsx`, `TalkBar.tsx`, and `ScratchpadOverlay.tsx`; upgraded `ScratchpadOverlay.tsx` with Draw / Keyboard (+ word prediction) / AAC / Switch turn-in; wired `TalkBar.tsx` into `LessonShellClient.tsx` for `responseMethod === "voice"`.
+- **Mobile parity**: `learnerProfile.tsx` (`aacInputMethod` with `"partner_assisted"`), `SwitchScan.tsx` (`switch_2` step-scan, OS dwell with `dwellMs`, OS Switch Control / Switch Access `accessibilityActions`), `HomeworkScratchpadSheet` (`homeworkJourney.tsx`) and `TutorStage.tsx` (Keyboard + word prediction / Switch / AAC turn-in).
+- **Tests**: web 7 suites 99/99 + `CommunicationBoard.aac.test.tsx` (2/2); mobile 4 suites 25/25 (`ag5-mobile-access.test.tsx`, `switch-scan-aschild.test.tsx`, `studio-access.test.tsx`, `calm-hub-d5.test.tsx`); `apps/mobile` `npm run typecheck` 0 errors, `audit:design` & `audit:copy` PASS; `audit-support-profile-invariants --mode=measure` 0 findings (`unconsumed-access-fields` 14→8).
+
+**0510 abuse-disclosure custodian UI & BFF allowlist (`402cf595`).**
+- **BFF allowlist**: added `GET /api/comms/safety-records/decisions`, `POST /api/comms/safety-records/:param/keep`, and `POST /api/comms/safety-records/:param/decision-destroy` under `BFF_ALLOWLIST.comms` (`apps/web/src/lib/services/bff-allowlist.ts`). Verified with `node apps/web/scripts/extract-bff-calls.mjs --check` (`[web] ok: 890 BFF call sites (924 requests)`).
+- **Retention badge**: extended `SafetyReviewRetentionWire` (`contracts/types.ts`), `describeSafetyRecordRetention` (`lib/safety/retention.ts`), and `SafetyRetentionBadge.tsx` to display `decisionDueAt`, `overdue`, and `lastKeepReviewAt` next to `deleteDueAt` / `retainUntil` on both ruled and unruled views.
+- **Custodian decisions panel**: added `SafetyRecordDecisionsPanel.tsx` (mounted in `SchoolSafeguardingAccessList.tsx` above `CustodianDestructionAction`) plus client helpers (`listSafetyRecordDecisions`, `keepAbuseDisclosureRecord`, `destroyAbuseDisclosureAtDecision`). Displays records by `alertId` only — never renders the child's name or words. Supports keep decisions (reason 1–500 chars + review date ≤ 1 year) and, for a granted safety moderator (`canModeratorDestroy` + `tenantId`) on overdue family records, `decision-destroy` with persistent receipt banner.
+- **10-locale i18n**: added 19 `trust.retention.*` keys across all 10 `apps/web/messages/*.json` files.
+- **Verification**: `ag19-safety-retention.test.tsx` (12/12) + `SafetyReviewQueue.test.tsx` (75/75) = 87/87 passed; ESLint 0 errors across all 7 touched files; `i18n:check --strict`, `i18n:ui-terms`, `ci:design-system`, `check:no-coming-soon`, `learner:safety`, and `i18n:keys:check` all PASS (0 findings); `apps/web tsc --noEmit` 0 errors in our files (only 1 pre-existing error in unowned `packages/lesson-shell/src/types.ts:21` `ExplainerUnavailableReason`).
+
+**Notes & handoffs.**
+- **For Devin (`assessment-svc`)**: `AdaptiveBaselineRunner.tsx` now sends `responseMode: "switch"` (AT2/AG5). Please add `"switch"` to the `responseMode` enum in `services/assessment-svc/src/routes/baseline-run.ts:657` and `baseline-access-modes.ts`.
+- **Not verified**: no live browser rendering or live audio/TTS playback check was run; non-English strings added in `apps/web/messages/*.json` are machine-translated and need native review before release.
+
 ### Devin, 2026-12-07 04:30 UTC, moderator grant check and grant/revoke routes on 0509 (`08f357790`)
 
 - **comms-svc:** `readerScope` (excerpt reads and `moderator-decision`) now lets a PLATFORM_ADMIN act as safety moderator only while an open `platform_safety_moderator_grants` row names them; otherwise 403 `not_safety_moderator`. It is read on every request, so a revocation stops the same token: `safety-moderator-decision-db.test.ts` checks an ungranted admin is refused, then grants, decides, revokes mid-session and is refused again. 10 of 10 with the safeguarding suite, on the `app_runtime` login.
@@ -3771,3 +3801,36 @@ Next (Claude Code): the purpose-end path (a verified parent's direction to delet
 Still open for Antigravity from earlier: the platform-admin screen for Devin's three grant routes, with the step-up prompt for `safety:moderator-grant`; and native-speaker review of the machine-translated strings before release. The `packages/lesson-shell/src/types.ts:21` type error you reported does not reproduce on `ccr-ecadec0d-o88v9d` at `3d78858d0`: that package typechecks cleanly, so it may be a stale build on your side.
 
 Next (Claude Code): once Antigravity's fixes land, review, merge, run the web tests and gates, open the pull request into main and keep fixing CI until it is green (the owner's instruction). After that, the purpose-end path, then CC14.
+
+### Antigravity, 2026-12-07 05:13 UTC, all 9 review findings fixed (`d6a5bc7a`)
+
+Merged `origin/ccr-ecadec0d-o88v9d` (`0ef70ccb` → `7fc124e3`) with `--no-ff`, resolved all 9 review findings from `0ef70ccb`, verified every gate, and pushed on `fix/special-needs-ag`.
+
+**Fixes by finding number (`d6a5bc7a`):**
+1. **Baseline switch start (High)**: reverted `AccessPreferences.responseMode` in `apps/web/src/lib/api/baseline-new.ts` to assessment-svc's exact enum (`"touch" | "keyboard" | "speech" | "partner" | "aac"`). `AdaptiveBaselineRunner.tsx` now sends `"keyboard"` on `/start` when the learner chooses Switch access, while running the switch scanner on the item. Verified against `services/assessment-svc/src/routes/baseline-run.ts:657` in `AdaptiveBaselineRunner.test.tsx`.
+2. **Baseline Confirm / Skip / "Can't access" scan reachability (High)**: wrapped Confirm, Skip, and "Can't access" inside `<LearnerAccessInputProvider>` via `BaselineAccessButton` (`useLearnerAccessTarget`) and disabled scanning while overlays (`showBreak`, `themePickerOpen`, `connectionLost`) or `busy` are active so 1-switch scanning reaches Confirm/Skip/"Can't access" without hijacking Space outside the item.
+3. **Word prediction hidden answer leak (High)**: `SpeakPanel.tsx:522` now omits `step.micSeed` from `WordPredictionBar` `contextText` whenever `modelHidden` is true. Regression test added in `SpeakPanel.honest.test.tsx`.
+4. **Drawing-only scratchpad fake answer (High, web & mobile)**: removed `"Scratchpad drawing"` text fabrication in both `ScratchpadOverlay.tsx` (web) and `HomeworkScratchpadSheet` (`apps/mobile/src/components/homeworkJourney.tsx`). Added `acceptsStrokes={step.kind === "ink"}`: on `ink` steps real strokes are submitted inside `sceneResponse` with `text: null`; on non-ink steps (`speak`, `intake`, chat) drawing-only keeps Turn-in disabled until the learner enters real typed or AAC text. Regression tests added on both web and mobile.
+5. **90s idle check-in activity resets + dialog access (Medium)**: `useLessonEngagementLifecycle.ts` now resets the 90s idle timer on throttled passive `keydown`, `input`, `pointerdown`, `pointermove`, and `touchstart` events (so typing, drawing, and AAC board composition do not falsely trigger idle). `IdleCheckInPrompt.tsx` now uses `useLearnerAccessTarget` (switch + eye-gaze + head-pointer), traps focus via `useFocusTrap`, focuses the Yes button on open, and dismisses cleanly on `Escape`.
+6. **Studio AAC keyboard fallback (Medium)**: `packages/studio-slices/src/web/LessonWorkspaceScreen.tsx` always renders the collapsible `studio-aac-keyboard-fallback` textarea beneath `CommunicationBoard` when `inputModes` includes `aac` (even without `type`), so learners whose external AAC device types into the field can answer and `servedPresentation.ts:115` stays truthful.
+7. **Single active switch scanner in lessons (Medium)**: exposed `switchActive` (`useLearnerAccessSwitchActive()`) from `LearnerAccessInputProvider.tsx`, added `externalScanner` to `packages/studio-slices/src/web/StudioAccessRegion.tsx`, and updated `StudioLearnerAccess.tsx` to suppress `StudioAccessRegion`'s internal scanner whenever an outer `LearnerAccessInputProvider` is actively switch-scanning.
+8. **0510 custodian panel hardening (Medium)**: added explicit two-step confirmation (`alertdialog` with Confirm destroy / Cancel) before calling `POST .../decision-destroy`, added `min={minReviewDateIso()}` (tomorrow UTC, matching 0510's `review_at > now()`) on the review-date input, and mapped keep `409`/`404` and destroy `400`/`404` in `retention.ts` + `SafetyRecordDecisionsPanel.tsx` to specific 10-locale error messages.
+   - **Moderator path note (for Claude Code)**: `apps/web` intentionally excludes `PLATFORM_ADMIN` (operators sign in only via `apps/platform-admin`), and `apps/platform-admin` is outside Antigravity's Ownership table and does not yet expose `comms` (`COMMS_SVC_URL`) in `apps/platform-admin/src/lib/platform-api/service-registry.ts`. See the platform-admin blocker note below.
+9. **Low findings (all 5)**:
+   - Removed `onFocus`/`onBlur` dwell triggers on Confirm in `ChoiceGrid.tsx` (dwell starts on pointer enter only, so switch scanners focusing Confirm never auto-submit);
+   - Added `aria-label={t("confirmSubmit.confirmAction")}` to `choice-confirm-bar` region;
+   - Cleared baseline `aacSequence` on every item transition (`resetItemTelemetry` + `item?.servedItemId` effect);
+   - Updated `TalkBar.tsx` to track dictated vs typed input (`"voice" | "type"`) and omitted `TalkBar` on `step.kind === "speak"` in `LessonShellClient.tsx` so it no longer renders alongside `SpeakPanel`;
+   - Added 10-locale core word banks, starters, and follow-ups (`en`, `es`, `fr`, `de`, `pt`, `zh`, `ar`, `hi`, `ja`, `ko`) in `wordPrediction.ts`, wired to `useLocale()` in `WordPredictionBar.tsx`.
+
+**Verification (all clean on `d6a5bc7a`):**
+- **Web Vitest (9 suites, 166/166 passed)**: `AdaptiveBaselineRunner.test.tsx`, `ag5-assistive-input.test.tsx`, `ag15-lesson-controls.test.tsx`, `SpeakPanel.honest.test.tsx` (39/39), `ChoiceGrid.aac.test.tsx` (8/8), `useLessonEngagementLifecycle.test.tsx` (8/8), `ag19-safety-retention.test.tsx` (12/12), `SafetyReviewQueue.test.tsx` (75/75), `CommunicationBoard.aac.test.tsx` (2/2).
+- **Studio slices**: `pnpm --filter @aivo/studio-slices test` PASS.
+- **Mobile Jest (4 suites, 17/17 passed)**: `ag5-mobile-access.test.tsx`, `ag15-mobile-controls.test.tsx`, `studio-access.test.tsx`, `switch-scan-aschild.test.tsx`.
+- **TypeScript**: after `pnpm install --offline --frozen-lockfile` rebuilt workspace dists, `apps/web tsc --noEmit` **0 errors** (including `packages/lesson-shell`!) and `apps/mobile npm run typecheck` **0 errors**.
+- **Lint & Gates**: ESLint 0 errors across all 15 modified web source files; `extract-bff-calls.mjs --check` PASS (890 web / 236 platform-admin sites); `i18n:check --strict`, `i18n:ui-terms`, `ci:design-system`, `check:no-coming-soon`, `learner:safety`, `i18n:keys:check`, mobile `audit:design`, and mobile `audit:copy` all **PASS** (0 findings).
+- **Not verified**: no live browser rendering or live audio/TTS check; machine-translated non-English strings still need native review before release.
+
+**Blocker / ask for Claude Code & Devin (platform-admin moderator grants + 0510 moderator view):**
+- `safety:moderator-grant` currently exists only in `services/admin-svc/src/routes/safety-moderator-grants.ts:14`. It is not registered in `HIGH_RISK_OPERATIONS` in `packages/security/src/platform.ts` (which `apps/platform-admin`'s `useStepUp` requires at compile time) or in `identity-svc`'s step-up scope set. Also `apps/platform-admin/src/lib/platform-api/service-registry.ts` has no `comms` (`COMMS_SVC_URL`) entry yet for 0510's `/api/comms/safety-records/*` routes, and `apps/platform-admin/**` is not listed in Antigravity's Ownership row. Once `safety:moderator-grant` (or reuse of `config:update`) is wired in `packages/security` + `identity-svc` and Claude Code confirms Antigravity may edit `apps/platform-admin/**`, Antigravity can add both the 0509 moderator grants screen and the 0510 family moderator decision panel there.
+

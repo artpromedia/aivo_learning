@@ -13,6 +13,7 @@ import {
   type AdultNotifyRecipient,
 } from "@/lib/api/learner-notify";
 import { ToolPanel } from "./ToolPanel";
+import { useLearnerAccessTarget } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * Get my adult (design handoff D5, boards 3b and 3f).
@@ -115,6 +116,13 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
       ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
       : "";
 
+  const adultBtnAccess = useLearnerAccessTarget(
+    "calm-get-my-adult",
+    retrying ? t("adult.tryAgain") : t("adult.button"),
+    () => void send(),
+    true,
+  );
+
   const body = (
     <div className="text-center">
       <p className="mx-auto max-w-[420px] text-base font-semibold text-muted">
@@ -122,11 +130,16 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
       </p>
 
       <button
+        ref={adultBtnAccess.ref}
         type="button"
         onClick={() => void send()}
         aria-busy={state === "sending"}
         data-testid="get-my-adult-button"
-        className="mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-lg font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+        data-aac-highlighted={adultBtnAccess.isHighlighted ? "true" : undefined}
+        data-dwell-active={adultBtnAccess.isDwelling ? "true" : undefined}
+        className={`mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-lg font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2${
+          adultBtnAccess.isHighlighted ? " ring-[3px] ring-red-500 ring-offset-2" : ""
+        }`}
       >
       <LearnerUiIcon name="user" className="size-5" />
         {retrying ? t("adult.tryAgain") : t("adult.button")}

@@ -29,7 +29,6 @@ import { LiteracyLanguageLessonNote } from "@/components/i18n/LiteracyLanguageNo
 import { readsAnotherLanguage, showsLiteracyLanguageInLesson } from "@/lib/literacy/literacy-language";
 import { X } from "lucide-react";
 import { StudioLearnerAccess } from "../studio/StudioLearnerAccess";
-import { useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
@@ -99,7 +98,13 @@ import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./Respo
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { StageScratchpad } from "../stage/DeferredScratchpad";
 import { SupportTray } from "./SupportTray";
+import { IdleCheckInPrompt } from "./IdleCheckInPrompt";
+import { TalkBar } from "./TalkBar";
 import { RepresentationControls } from "./RepresentationControls";
+import {
+  LearnerAccessInputProvider,
+  useLearnerAccessTarget,
+} from "@/components/learner/access/LearnerAccessInputProvider";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TutorPromptBubble } from "./TutorPromptBubble";
@@ -162,13 +167,38 @@ const MODALITY_NAME_KEYS = {
  * wrappers are `display: contents`, so the DOM gains the hooks without any
  * layout change; the ids are invisible semantic anchors, never copy.
  */
-function ShellStateRoot({ uiState, children, access }: { uiState: LessonShellUiState; children: React.ReactNode; access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children"> }) {
+function ShellStateRoot({
+  uiState,
+  children,
+  access,
+  inputMethod,
+  dwellMs,
+}: {
+  uiState: LessonShellUiState;
+  children: React.ReactNode;
+  access: Omit<React.ComponentProps<typeof StudioLearnerAccess>, "children">;
+  inputMethod?: import("@aivo/aac-bridge").AACInputMethod;
+  dwellMs?: number;
+}) {
+  const pointerOrSwitch =
+    inputMethod === "eye_gaze" ||
+    inputMethod === "head_pointer" ||
+    inputMethod === "switch_1" ||
+    inputMethod === "switch_2";
   return (
     <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
       {/* The surface's single write-only live region (doc 06). */}
       <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
       <div data-testid={`lesson-root-${uiState}`} className="contents">
-        <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        <LearnerAccessInputProvider
+          learnerId={access.learnerId}
+          inputMethodOverride={pointerOrSwitch ? inputMethod : undefined}
+          dwellMsOverride={dwellMs}
+          scanDelayMsOverride={access.delay}
+          enabledOverride={pointerOrSwitch ? true : undefined}
+        >
+          <StudioLearnerAccess {...access}>{children}</StudioLearnerAccess>
+        </LearnerAccessInputProvider>
       </div>
     </div>
   );
@@ -260,7 +290,13 @@ export function LessonShellClient({
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
-  const speech = useSpeech();
+  const { renderSettings, accessSupport, checkWhenUnresponsive: profileCheckWhenUnresponsive } =
+    useLearnerRenderSettings(learnerId);
+  const [idleCheckInOpen, setIdleCheckInOpen] = React.useState(false);
+  const handleIdleTrigger = React.useCallback(() => {
+    setIdleCheckInOpen(true);
+  }, []);
+  const speech = useSpeech({ rate: accessSupport.readAloudRate });
   const cancelSpeech = speech.cancel;
   const modelSpeechStartedRef = React.useRef(false);
   const stopModelSpeech = React.useCallback(() => {
@@ -280,7 +316,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId, onIdle: handleIdleTrigger });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -301,7 +337,6 @@ export function LessonShellClient({
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
-  const { renderSettings, accessSupport } = useLearnerRenderSettings(learnerId);
   const { dimmed: calmDimmed } = useCalmDimEverything(learnerId);
   // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
   // the shell root as --learner-* CSS vars, the canonical engine the IEP
@@ -327,6 +362,9 @@ export function LessonShellClient({
     hapticsEnabled?: boolean;
     extraHints?: boolean;
     photosensitive?: boolean;
+    confirmBeforeSubmit?: boolean;
+    checkWhenUnresponsive?: boolean;
+    healthSafety?: { checkWhenUnresponsive?: boolean };
   } | null;
   const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
   // Choosing "Switch access" in the response-method sheet arms the scanner for
@@ -336,6 +374,18 @@ export function LessonShellClient({
     (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) ||
     !!rpFlags?.switchScan ||
     view.responseMethod === "switch";
+  const effectiveConfirmBeforeSubmit = Boolean(
+    accessSupport.confirmBeforeSubmit || rpExtras?.confirmBeforeSubmit,
+  );
+  const effectiveDwellMs =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer" || view.responseMethod === "look"
+      ? accessSupport.dwellMs
+      : 0;
+  const effectiveCheckWhenUnresponsive = Boolean(
+    profileCheckWhenUnresponsive ||
+      rpExtras?.checkWhenUnresponsive ||
+      rpExtras?.healthSafety?.checkWhenUnresponsive,
+  );
   const photosensitive = Boolean(accessSupport.photosensitive || rpExtras?.photosensitive);
   const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion || photosensitive;
   const lowStimulation =
@@ -1606,6 +1656,8 @@ export function LessonShellClient({
               onTeachingEvent={view.teachingEvent}
               reducedMotion={reducedMotion}
               preservedStageDraft={preservedStageDraft}
+              confirmBeforeSubmit={effectiveConfirmBeforeSubmit}
+              dwellMs={effectiveDwellMs}
             />
           );
           const serverEnvelope =
@@ -1775,8 +1827,22 @@ export function LessonShellClient({
               />
   ) : null;
 
+  const lessonInputMethod: import("@aivo/aac-bridge").AACInputMethod | undefined =
+    aacMethod === "eye_gaze" || aacMethod === "head_pointer"
+      ? aacMethod
+      : aacScanEnabled
+        ? aacMethod === "switch_2"
+          ? "switch_2"
+          : "switch_1"
+        : undefined;
+
   return (
-    <ShellStateRoot uiState={uiState} access={access}>
+    <ShellStateRoot
+      uiState={uiState}
+      access={access}
+      inputMethod={lessonInputMethod}
+      dwellMs={effectiveDwellMs > 0 ? effectiveDwellMs : accessSupport.dwellMs}
+    >
     <div
       data-learner-lesson-shell=""
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
@@ -2011,7 +2077,50 @@ export function LessonShellClient({
         <ScratchpadOverlay
           sessionId={view.sessionId}
           reducedMotion={reducedMotion}
+          contextText={promptText || null}
+          acceptsStrokes={step.kind === "ink"}
+          onTurnIn={(payload) => {
+            setScratchOpen(false);
+            if (step.kind === "ink") {
+              void view.answer(
+                {
+                  sceneResponse: {
+                    mode: payload.text ? "accessible_equivalent" : "scratchpad_ink",
+                    ...(payload.text ? { description: payload.text } : {}),
+                    strokes: payload.strokes,
+                    ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                  },
+                },
+                payload.inputMode,
+              );
+            } else if ((step.kind === "speak" || step.kind === "intake") && payload.text) {
+              void view.answer(
+                {
+                  text: payload.text,
+                  ...(payload.aacSymbols?.length ? { aacSymbols: payload.aacSymbols } : {}),
+                },
+                payload.inputMode,
+              );
+            } else if (payload.text) {
+              openChatWith(payload.text);
+            }
+          }}
           onClose={() => setScratchOpen(false)}
+        />
+      )}
+
+      {/* AT7 / AG5: wire the voice-first TalkBar when the learner chooses voice response
+          (omit on speak steps where SpeakPanel already provides mic + typed input). */}
+      {view.responseMethod === "voice" && step.kind !== "speak" && !view.onBreak && !view.chatOpen && (
+        <TalkBar
+          tutor={tutor}
+          isSpeakStep={false}
+          sessionId={view.sessionId}
+          turnId={step.id}
+          captureEnabled={realSpeechCapture}
+          contextText={promptText || null}
+          onAnswerText={(text, inputMode) => void view.answer({ text }, inputMode ?? "type")}
+          onChatText={(text) => openChatWith(text)}
         />
       )}
 
@@ -2045,6 +2154,24 @@ export function LessonShellClient({
       {view.agentBreakOffer && !view.onBreak && (
         <BreakOfferDialog onAccept={view.acceptAgentBreak} onDecline={view.declineAgentBreak} />
       )}
+
+      <IdleCheckInPrompt
+        open={idleCheckInOpen && !view.onBreak}
+        learnerId={learnerId}
+        checkWhenUnresponsive={effectiveCheckWhenUnresponsive}
+        onYes={() => {
+          setIdleCheckInOpen(false);
+          view.engagement.meaningfulInteraction("navigation");
+        }}
+        onBreak={() => {
+          setIdleCheckInOpen(false);
+          void view.startBreak();
+        }}
+        onHelp={() => {
+          setIdleCheckInOpen(false);
+          setSupportOpen(true);
+        }}
+      />
 
       {/* End-early confirm wires into the SAME exit flow the header uses
           (handleExit → exitAndSave + navigation), the learner is never
@@ -2116,7 +2243,7 @@ function ShellNextButton({
   tutorColor: string;
   onNext: () => void;
 }) {
-  const aac = useAACTarget("lesson-next", label, onNext);
+  const aac = useLearnerAccessTarget("lesson-next", label, onNext);
   return (
     <button
       ref={aac.ref}

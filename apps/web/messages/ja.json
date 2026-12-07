@@ -2902,7 +2902,8 @@
           "quiet": "静かにしたい",
           "feelBad": "気分がよくない",
           "getMyAdult": "おとなの人をよぶ",
-          "imOkay": "もう大丈夫"
+          "imOkay": "もう大丈夫",
+          "feelSick": "気分が悪い"
         },
         "alertSending": "おとなに知らせています。",
         "alertSent": "おとなに知らせました。",
@@ -5284,6 +5285,36 @@
           "participation": "きみの参加を記録したよ。",
           "plan_recorded": "きみの計画を記録したよ。"
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "選択中：{choice}。この答えを送信しますか？",
+        "changeChoice": "選び直す",
+        "confirmAction": "答えを確定する",
+        "dwelling": "確定しています..."
+      },
+      "idleCheckIn": {
+        "title": "大丈夫ですか？",
+        "body": "しばらく操作がありませんでした。今必要なことを教えてください。",
+        "yes": "はい",
+        "needBreak": "休憩したい",
+        "needHelp": "助けてほしい",
+        "notifyingAdult": "大人に知らせています...",
+        "adultNotified": "様子を見に来てもらうよう、大人に知らせました。",
+        "adultNotifiedNames": "様子を見に来てもらうよう、{names} に知らせました。"
+      },
+      "wordPrediction": {
+        "label": "ことばの候補"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "メモの入力方法",
+        "drawTab": "描く",
+        "keyboardTab": "入力する",
+        "aacTab": "AAC ボード",
+        "keyboardLabel": "取り組んだ内容を書く",
+        "keyboardPlaceholder": "提出する内容を入力してください...",
+        "submit": "提出する",
+        "turnedIn": "提出が送信されました。",
+        "drawingFallback": "メモの図"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "学校の記録管理担当者",
         "safety_moderator": "AIVO安全モデレーター"
-      }
+      },
+      "decisionDue": "判断期限: {date}",
+      "decisionOverdue": "期限超過",
+      "lastReviewDate": "前回の見直し日: {date}",
+      "decisionsHeading": "虐待開示の管理者判断",
+      "decisionsBody": "虐待の開示記録は自動削除されません。各記録をIDのみで確認し、1年以内の見直し日を指定して保管判断を記録するか、モデレーター権限をお持ちの場合は期限到達後に破棄してください。",
+      "decisionsLoading": "管理者判断を読み込んでいます...",
+      "decisionsEmpty": "現在、期限が到来している虐待開示の判断はありません。",
+      "decisionsForbidden": "これらの記録を閲覧または判断する管理者権限がありません。",
+      "decisionsError": "現在この管理者判断を完了できません。",
+      "decisionRecordId": "記録 {id}",
+      "keepButton": "保管",
+      "keepReasonLabel": "保管する理由（1〜500文字）",
+      "keepReviewDateLabel": "次回の見直し日（1年以内）",
+      "keepSubmitButton": "保管判断を保存",
+      "keepSaved": "保管判断を記録しました。",
+      "keepInvalid": "理由（1〜500文字）と1年以内の有効な見直し日を入力してください。",
+      "decisionDestroyButton": "破棄",
+      "decisionDestroyed": "記録を破棄しました（受領番号 {id}）。",
+      "decisionDestroyRefused": "この記録はまだ破棄できません（保管期間中、法的保全中、または判断期限前です）。",
+      "keepConflict": "現在の状態ではこの記録に保管判断を記録できません。",
+      "decisionNotFound": "記録が見つからないか、管理者権限の範囲外です。",
+      "decisionDestroyInvalid": "この家庭記録を処理するには有効なテナントIDが必要です。",
+      "destroyConfirmPrompt": "虐待開示記録 {id} を完全に破棄しますか？この操作は取り消せません。",
+      "destroyConfirmButton": "破棄を確定",
+      "destroyCancelButton": "キャンセル"
     },
     "review": {
       "clear": "クリア",

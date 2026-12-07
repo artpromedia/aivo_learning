@@ -492,7 +492,7 @@ describe("Get my adult", () => {
 });
 
 describe("The \"I need…\" board (board 3f)", () => {
-  it("offers eight cells at 84px or more, each with a word", async () => {
+  it("offers nine cells at 84px or more, each with a word (including AG15 feel_sick)", async () => {
     await render();
     await click(container.querySelector('[data-tool="aac_need"]'));
     const cells = Array.from(container.querySelectorAll("[data-need]"));
@@ -503,6 +503,7 @@ describe("The \"I need…\" board (board 3f)", () => {
       "water",
       "quiet",
       "feel_bad",
+      "feel_sick",
       "get_my_adult",
       "im_okay",
     ]);
@@ -536,7 +537,7 @@ describe("The \"I need…\" board (board 3f)", () => {
     expect(container.textContent).not.toContain("Your adult has the message.");
   });
 
-  it("sends AdultAlert reasons for a_break, quiet, and feel_bad and displays deliveredTo (AG4)", async () => {
+  it("sends AdultAlert reasons for a_break, quiet, feel_bad, and feel_sick and displays deliveredTo (AG4 / AG15)", async () => {
     notifyMyAdult.mockResolvedValue({
       delivery: "sent",
       requestId: "req-need-1",
@@ -551,6 +552,7 @@ describe("The \"I need…\" board (board 3f)", () => {
       ["a_break", "break"],
       ["quiet", "quiet"],
       ["feel_bad", "i_feel_bad"],
+      ["feel_sick", "feel_sick"],
     ] as const) {
       await click(container.querySelector(`[data-need="${cellId}"]`));
       await act(async () => {

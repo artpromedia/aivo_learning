@@ -43,6 +43,7 @@ import {
   useLearnerRenderSettings,
 } from "@/lib/a11y/low-stimulation";
 import { AivoLogo } from "@/components/brand/AivoLogo";
+import { LearnerAccessInputProvider } from "@/components/learner/access/LearnerAccessInputProvider";
 
 /**
  * Full-screen learner shell: warm canvas, registry-driven side or bottom
@@ -298,38 +299,40 @@ export function LearnerAppShell({
             </Popover>
           </div>
         </header>
-        <div
-          className={`flex items-stretch ${
-            bottomNavVisible ? "min-h-0 flex-1 overflow-y-auto" : ""
-          }`}
-        >
-          {p.nav === "side" && !inSession && (
+        <LearnerAccessInputProvider learnerId={user.id} enabledOverride={inSession ? false : undefined}>
+          <div
+            className={`flex items-stretch ${
+              bottomNavVisible ? "min-h-0 flex-1 overflow-y-auto" : ""
+            }`}
+          >
+            {p.nav === "side" && !inSession && (
+              <LearnerNav
+                placement="side"
+                showMascot={p.showMascot}
+                hitTarget={presentation.density.hitTarget}
+              />
+            )}
+            <div className="min-w-0 flex-1">
+              {logicalPath === "/learner" && reserveLink?.learnerId === user.id && (
+                <a
+                  href={reserveLink.href}
+                  data-testid="studio-offline-reserve-start"
+                  className="mx-4 mb-3 inline-flex min-h-11 items-center rounded-xl border border-default bg-card px-4 text-sm font-semibold text-ink"
+                >
+                  {tToday("start")} · {t("home.mission.readyOffline")}
+                </a>
+              )}
+              {children}
+            </div>
+          </div>
+          {bottomNavVisible && (
             <LearnerNav
-              placement="side"
-              showMascot={p.showMascot}
+              placement="bottom"
+              showMascot={false}
               hitTarget={presentation.density.hitTarget}
             />
           )}
-          <div className="min-w-0 flex-1">
-            {logicalPath === "/learner" && reserveLink?.learnerId === user.id && (
-              <a
-                href={reserveLink.href}
-                data-testid="studio-offline-reserve-start"
-                className="mx-4 mb-3 inline-flex min-h-11 items-center rounded-xl border border-default bg-card px-4 text-sm font-semibold text-ink"
-              >
-                {tToday("start")} · {t("home.mission.readyOffline")}
-              </a>
-            )}
-            {children}
-          </div>
-        </div>
-        {bottomNavVisible && (
-          <LearnerNav
-            placement="bottom"
-            showMascot={false}
-            hitTarget={presentation.density.hitTarget}
-          />
-        )}
+        </LearnerAccessInputProvider>
       </div>
       </StageLayoutContext.Provider>
     </LearnerPresentationContext.Provider>

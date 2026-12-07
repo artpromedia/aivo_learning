@@ -731,6 +731,7 @@ const NEED_IDS = [
   "water",
   "quiet",
   "feel_bad",
+  "feel_sick",
   "get_my_adult",
   "im_okay",
 ] as const;
@@ -743,6 +744,7 @@ const NEED_ICON: Record<NeedId, string> = {
   water: "resources",
   quiet: "calm",
   feel_bad: "brain",
+  feel_sick: "calm",
   get_my_adult: "learners",
   im_okay: "check",
 };
@@ -755,15 +757,17 @@ const NEED_KEY: Record<NeedId, string> = {
   water: "water",
   quiet: "quiet",
   feel_bad: "feelBad",
+  feel_sick: "feelSick",
   get_my_adult: "getMyAdult",
   im_okay: "imOkay",
 };
 
-/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4). */
+/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4 / AG15). */
 const NEED_ALERT_REASON: Partial<Record<NeedId, LearnerNotifyReason>> = {
   a_break: "break",
   quiet: "quiet",
   feel_bad: "i_feel_bad",
+  feel_sick: "feel_sick",
 };
 
 type NeedAlertState = "idle" | "sending" | AdultNotifyDelivery;

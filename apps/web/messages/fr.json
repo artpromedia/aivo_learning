@@ -2902,7 +2902,8 @@
           "quiet": "Du calme",
           "feelBad": "Je ne me sens pas bien",
           "getMyAdult": "Appeler mon adulte",
-          "imOkay": "Ça va mieux maintenant"
+          "imOkay": "Ça va mieux maintenant",
+          "feelSick": "Je me sens malade"
         },
         "alertSending": "Envoi du message à ton adulte.",
         "alertSent": "Ton adulte a été prévenu.",
@@ -5284,6 +5285,36 @@
           "participation": "Ta participation a été enregistrée.",
           "plan_recorded": "Ton plan a été enregistré."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "Sélectionné : {choice}. Prêt à envoyer cette réponse ?",
+        "changeChoice": "Changer de choix",
+        "confirmAction": "Confirmer la réponse",
+        "dwelling": "Confirmation..."
+      },
+      "idleCheckIn": {
+        "title": "Est-ce que ça va ?",
+        "body": "Tu es resté calme un moment. Dis-nous de quoi tu as besoin.",
+        "yes": "Oui",
+        "needBreak": "J'ai besoin d'une pause",
+        "needHelp": "J'ai besoin d'aide",
+        "notifyingAdult": "Alerte en cours vers ton adulte...",
+        "adultNotified": "Nous avons prévenu ton adulte pour qu'il vienne te voir.",
+        "adultNotifiedNames": "Nous avons prévenu {names} pour qu'ils viennent te voir."
+      },
+      "wordPrediction": {
+        "label": "Suggestions de mots"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "Mode de saisie du brouillon",
+        "drawTab": "Dessiner",
+        "keyboardTab": "Écrire",
+        "aacTab": "Tableau AAC",
+        "keyboardLabel": "Écris ton travail",
+        "keyboardPlaceholder": "Écris ton travail à rendre...",
+        "submit": "Rendre le travail",
+        "turnedIn": "Ton travail a été envoyé.",
+        "drawingFallback": "Dessin du brouillon"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "Responsable des dossiers scolaires",
         "safety_moderator": "Modérateur sécurité AIVO"
-      }
+      },
+      "decisionDue": "Décision attendue avant le {date}",
+      "decisionOverdue": "En retard",
+      "lastReviewDate": "Dernière date de révision : {date}",
+      "decisionsHeading": "Décisions du dépositaire sur les signalements de maltraitance",
+      "decisionsBody": "Les signalements de maltraitance ne sont jamais supprimés automatiquement. Examinez chaque dossier par identifiant, enregistrez une décision de conservation avec une date de révision dans l'année ou détruisez à l'échéance si vous disposez d'une habilitation de modérateur.",
+      "decisionsLoading": "Chargement des décisions du dépositaire...",
+      "decisionsEmpty": "Aucune décision sur un signalement de maltraitance n'est actuellement échue.",
+      "decisionsForbidden": "Vous n'avez pas l'autorisation de dépositaire pour consulter ou décider sur ces dossiers.",
+      "decisionsError": "Impossible de finaliser cette décision du dépositaire pour le moment.",
+      "decisionRecordId": "Dossier {id}",
+      "keepButton": "Conserver",
+      "keepReasonLabel": "Motif de conservation (1–500 caractères)",
+      "keepReviewDateLabel": "Prochaine date de révision (dans un délai d'un an)",
+      "keepSubmitButton": "Enregistrer la décision de conservation",
+      "keepSaved": "Décision de conservation enregistrée.",
+      "keepInvalid": "Saisissez un motif (1–500 caractères) et une date de révision valide dans un délai d'un an.",
+      "decisionDestroyButton": "Détruire",
+      "decisionDestroyed": "Dossier détruit (reçu {id}).",
+      "decisionDestroyRefused": "Le dossier ne peut pas encore être détruit (conservation active, gel juridique ou date de décision non atteinte).",
+      "keepConflict": "Impossible d'enregistrer une décision de conservation pour ce dossier dans son état actuel.",
+      "decisionNotFound": "Dossier introuvable ou hors de votre périmètre de dépositaire.",
+      "decisionDestroyInvalid": "Un identifiant d'organisation valide est requis pour agir sur ce dossier familial.",
+      "destroyConfirmPrompt": "Détruire définitivement le dossier de signalement de maltraitance {id} ? Cette action est irréversible.",
+      "destroyConfirmButton": "Confirmer la destruction",
+      "destroyCancelButton": "Annuler"
     },
     "review": {
       "clear": "Effacer",

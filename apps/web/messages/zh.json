@@ -2902,7 +2902,8 @@
           "quiet": "安静",
           "feelBad": "我不舒服",
           "getMyAdult": "找我的大人",
-          "imOkay": "我现在好了"
+          "imOkay": "我现在好了",
+          "feelSick": "我觉得不舒服"
         },
         "alertSending": "正在通知你的大人。",
         "alertSent": "已通知你的大人。",
@@ -5284,6 +5285,36 @@
           "participation": "已记录你的参与。",
           "plan_recorded": "已记录你的计划。"
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "已选择：{choice}。准备好提交这个答案了吗？",
+        "changeChoice": "更改选择",
+        "confirmAction": "确认答案",
+        "dwelling": "正在确认……"
+      },
+      "idleCheckIn": {
+        "title": "你还好吗？",
+        "body": "你已经安静了一会儿。告诉我们你需要什么。",
+        "yes": "是的",
+        "needBreak": "我需要休息一下",
+        "needHelp": "我需要帮助",
+        "notifyingAdult": "正在通知你的大人……",
+        "adultNotified": "我们已经通知你的大人来查看你的情况。",
+        "adultNotifiedNames": "我们已经通知 {names} 来查看你的情况。"
+      },
+      "wordPrediction": {
+        "label": "词语建议"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "草稿本输入方式",
+        "drawTab": "手绘",
+        "keyboardTab": "打字",
+        "aacTab": "AAC 面板",
+        "keyboardLabel": "写下你的作答",
+        "keyboardPlaceholder": "输入要提交的内容……",
+        "submit": "提交作答",
+        "turnedIn": "你的作答已发送。",
+        "drawingFallback": "草稿本绘图"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "学校记录管理员",
         "safety_moderator": "AIVO 安全审核员"
-      }
+      },
+      "decisionDue": "决定截止日期：{date}",
+      "decisionOverdue": "已逾期",
+      "lastReviewDate": "上次复审日期：{date}",
+      "decisionsHeading": "虐待披露保管人决定",
+      "decisionsBody": "虐待披露记录绝不会自动删除。请仅按记录编号核查每条记录，记录保留决定并设置一年内的复审日期；若持有审核员授权且已到期，可执行销毁。",
+      "decisionsLoading": "正在加载保管人决定...",
+      "decisionsEmpty": "当前没有到期的虐待披露决定。",
+      "decisionsForbidden": "您没有查看或处理这些记录的保管人权限。",
+      "decisionsError": "目前无法完成此项保管人决定。",
+      "decisionRecordId": "记录 {id}",
+      "keepButton": "保留",
+      "keepReasonLabel": "保留原因（1–500 个字符）",
+      "keepReviewDateLabel": "下次复审日期（1 年以内）",
+      "keepSubmitButton": "保存保留决定",
+      "keepSaved": "已记录保留决定。",
+      "keepInvalid": "请输入原因（1–500 个字符）以及 1 年以内的有效复审日期。",
+      "decisionDestroyButton": "销毁",
+      "decisionDestroyed": "记录已销毁（回执 {id}）。",
+      "decisionDestroyRefused": "当前无法销毁该记录（仍在保留期内、存在法律保全或尚未到达决定日期）。",
+      "keepConflict": "该记录当前状态下无法记录保留决定。",
+      "decisionNotFound": "未找到该记录，或该记录不在您的保管权限范围内。",
+      "decisionDestroyInvalid": "处理此家庭记录需要提供有效的租户编号。",
+      "destroyConfirmPrompt": "确定要永久销毁虐待披露记录 {id} 吗？此操作无法撤销。",
+      "destroyConfirmButton": "确认销毁",
+      "destroyCancelButton": "取消"
     },
     "review": {
       "clear": "清除",

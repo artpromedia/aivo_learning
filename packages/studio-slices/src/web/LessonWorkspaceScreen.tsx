@@ -152,23 +152,47 @@ function NewTask({
         </select>
       </label>
       {mode === 'text' ? (
-        <><label className="aivo-field">
-          <span>My fresh response</span>
-          <textarea
-            rows={3}
-            value={s.transferText}
-            onChange={(e) => {
-              view.setTransferText(e.currentTarget.value);
-              if (work.aacSymbols?.fresh?.length) view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
-            }}
-          />
-        </label>
-        {presentation?.inputModes.includes('aac') && <CommunicationBoard fringe={studio.options} sequence={work.aacSymbols?.fresh ?? []}
-          onChange={sequence => {
-            const next = symbolWork({ ...work, fields: { ...work.fields, fresh: s.transferText } }, 'fresh', sequence);
-            view.setTransferWork(next);
-            view.setTransferText(next.fields.fresh);
-          }} />}</>
+        presentation?.inputModes.includes('aac') ? (
+          <>
+            <CommunicationBoard
+              fringe={studio.options}
+              sequence={work.aacSymbols?.fresh ?? []}
+              onChange={(sequence) => {
+                const next = symbolWork({ ...work, fields: { ...work.fields, fresh: s.transferText } }, 'fresh', sequence);
+                view.setTransferWork(next);
+                view.setTransferText(next.fields.fresh);
+              }}
+            />
+            <details className="aivo-keyboard-fallback" data-testid="studio-aac-keyboard-fallback">
+              <summary>Type with keyboard instead</summary>
+              <label className="aivo-field">
+                <span>Type my fresh response</span>
+                <textarea
+                  rows={3}
+                  value={s.transferText}
+                  onChange={(e) => {
+                    view.setTransferText(e.currentTarget.value);
+                    if (work.aacSymbols?.fresh?.length)
+                      view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
+                  }}
+                />
+              </label>
+            </details>
+          </>
+        ) : (
+          <label className="aivo-field">
+            <span>My fresh response</span>
+            <textarea
+              rows={3}
+              value={s.transferText}
+              onChange={(e) => {
+                view.setTransferText(e.currentTarget.value);
+                if (work.aacSymbols?.fresh?.length)
+                  view.setTransferWork({ ...work, aacSymbols: { ...work.aacSymbols, fresh: [] } });
+              }}
+            />
+          </label>
+        )
       ) : (
         <StudioWorkSurface
           studio={newItem}

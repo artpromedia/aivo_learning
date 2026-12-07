@@ -2902,7 +2902,8 @@
           "quiet": "هدوء",
           "feelBad": "أشعر بضيق",
           "getMyAdult": "نادِ شخصي الكبير",
-          "imOkay": "أنا بخير الآن"
+          "imOkay": "أنا بخير الآن",
+          "feelSick": "أشعر بالمرض"
         },
         "alertSending": "جارٍ إبلاغ شخص بالغ.",
         "alertSent": "تم إبلاغ الشخص البالغ.",
@@ -5284,6 +5285,36 @@
           "participation": "تم تسجيل مشاركتك.",
           "plan_recorded": "تم تسجيل خطتك."
         }
+      },
+      "confirmSubmit": {
+        "selectedPrompt": "المختار: {choice}. هل تريد إرسال هذه الإجابة؟",
+        "changeChoice": "تغيير الاختيار",
+        "confirmAction": "تأكيد الإجابة",
+        "dwelling": "جارٍ التأكيد..."
+      },
+      "idleCheckIn": {
+        "title": "هل أنت بخير؟",
+        "body": "لقد كنت هادئاً لبعض الوقت. أخبرنا بما تحتاجه.",
+        "yes": "نعم",
+        "needBreak": "أحتاج إلى استراحة",
+        "needHelp": "أحتاج إلى مساعدة",
+        "notifyingAdult": "جارٍ إبلاغ الشخص البالغ المسؤول عنك...",
+        "adultNotified": "أبلغنا الشخص البالغ المسؤول عنك ليطمئن عليك.",
+        "adultNotifiedNames": "أبلغنا {names} ليطمئنوا عليك."
+      },
+      "wordPrediction": {
+        "label": "اقتراحات الكلمات"
+      },
+      "scratchpadTurnIn": {
+        "modeLabel": "وضع الإدخال في لوحة المسودة",
+        "drawTab": "رسم",
+        "keyboardTab": "كتابة",
+        "aacTab": "لوحة AAC",
+        "keyboardLabel": "اكتب عملك",
+        "keyboardPlaceholder": "اكتب عملك لتسليمه...",
+        "submit": "تسليم العمل",
+        "turnedIn": "تم إرسال عملك.",
+        "drawingFallback": "رسم من المسودة"
       }
     },
     "scratchPad": {
@@ -29134,7 +29165,32 @@
       "custodians": {
         "records_officer": "مسؤول السجلات المدرسية",
         "safety_moderator": "مشرف السلامة في AIVO"
-      }
+      },
+      "decisionDue": "تاريخ القرار المستحق بحلول {date}",
+      "decisionOverdue": "متأخر",
+      "lastReviewDate": "تاريخ آخر مراجعة: {date}",
+      "decisionsHeading": "قرارات الجهة الحافظة بشأن بلاغات الإساءة",
+      "decisionsBody": "لا تُحذف بلاغات الإساءة تلقائيًا أبدًا. راجع كل سجل حسب المعرّف فقط، وسجّل قرار الإبقاء مع تاريخ مراجعة خلال عام واحد، أو أتلفه عند الاستحقاق إذا كنت تحمل تفويض مشرف سلامة.",
+      "decisionsLoading": "جارٍ تحميل قرارات الجهة الحافظة...",
+      "decisionsEmpty": "لا توجد قرارات مستحقة حاليًا بشأن بلاغات الإساءة.",
+      "decisionsForbidden": "ليست لديك صلاحية الجهة الحافظة لعرض هذه السجلات أو اتخاذ قرار بشأنها.",
+      "decisionsError": "تعذّر إكمال قرار الجهة الحافظة هذا حاليًا.",
+      "decisionRecordId": "السجل {id}",
+      "keepButton": "إبقاء",
+      "keepReasonLabel": "سبب الإبقاء (1–500 حرف)",
+      "keepReviewDateLabel": "تاريخ المراجعة القادم (خلال سنة واحدة)",
+      "keepSubmitButton": "حفظ قرار الإبقاء",
+      "keepSaved": "تم تسجيل قرار الإبقاء.",
+      "keepInvalid": "أدخل سببًا (1–500 حرف) وتاريخ مراجعة صالحًا خلال سنة واحدة.",
+      "decisionDestroyButton": "إتلاف",
+      "decisionDestroyed": "تم إتلاف السجل (الإيصال {id}).",
+      "decisionDestroyRefused": "لا يمكن إتلاف السجل بعد (فترة حفظ سارية أو حجز قانوني أو لم يحن تاريخ القرار بعد).",
+      "keepConflict": "لا يمكن تسجيل قرار إبقاء لهذا السجل في حالته الحالية.",
+      "decisionNotFound": "لم يتم العثور على السجل أو أنه خارج نطاق اختصاصك كجهة حافظة.",
+      "decisionDestroyInvalid": "يلزم إدخال معرّف مستأجر صالح للتصرف في هذا السجل العائلي.",
+      "destroyConfirmPrompt": "هل تريد إتلاف سجل بلاغ الإساءة {id} نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
+      "destroyConfirmButton": "تأكيد الإتلاف",
+      "destroyCancelButton": "إلغاء"
     },
     "review": {
       "clear": "مسح",
