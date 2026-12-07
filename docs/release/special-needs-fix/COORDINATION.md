@@ -1544,7 +1544,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
-| AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
+| AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | done | `ccd5e79b` — switch/AAC baseline (`responseMode: "switch"`, AAC board in board locale, switch scanning), Studio symbol board (`"Symbol board"` / `"Symbol board or keyboard"`, `lang={locale}`, collapsible keyboard fallback), eye-gaze/head-pointer/1- & 2-switch across LearnerAppShell & LessonShellClient, word prediction (`SpeakPanel`, `TalkBar`, `ScratchpadOverlay`), scratchpad turn-in (Draw/Keyboard/AAC/Switch), `TalkBar` wired in `LessonShellClient`, mobile parity (`switch_2` step-scan, OS dwell/Switch Control actions, `HomeworkScratchpadSheet`, `TutorStage`); `unconsumed-access-fields` 14→8 |
 | AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | done | `572327ae` — low-stimulation mode across Today/Lesson/Studio/Calm/Complete, wired `deriveSensoryAdaptations`/`sensoryCSSVars`, app-wide Calm "Dim everything", `hapticsEnabled`, `extraHints`, photosensitive zero-flash/zero-pulse on web & mobile; `unconsumed-access-fields` 20→14 |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
 | AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
@@ -1554,11 +1554,11 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG12 | persona UI journeys | Antigravity | 3 | all AG | todo | |
 | AG13 | SF1, SF2, SF3 (web) | Antigravity | 1 | CC12, DV13 | done | `514b4bb3` |
 | AG14 | LM3, HM3, HM4, SL4 (intake and settings) | Antigravity | 2 | D15, DV4 | todo | |
-| AG15 | PX1, PX2, SF4, HM2 (lesson controls) | Antigravity | 2 | DV13 | todo | |
+| AG15 | PX1, PX2, SF4, HM2 (lesson controls) | Antigravity | 2 | DV13 | done | `aa2edf24` — confirm-before-submit (select-first + confirm/change + eye-gaze dwell-to-confirm on web & mobile), saved `readAloudRate` (`speechRate.ts`, `useSpeech.ts`, `low-stimulation.ts`, mobile `speak.ts`), reusable `IdleCheckInPrompt` with `unresponsive` adult escalation, Calm `"I feel sick"` (`feel_sick`) cell on web & mobile |
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); the AG2 crash fix, the four web test fixes, the AAC and `i18n:ui-terms` strings, the design-system findings and the approved notice wording merged (`e6d6f22f`) | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); AG2 crash fix, web test fixes, AAC/`i18n:ui-terms`, design-system findings and approved notice wording (`e6d6f22f`); Delete Your Account §4 wording (`30e8cfff`); 0510 abuse-disclosure decision dates, keep/destroy custodian UI and BFF allowlist (`402cf595`) | |
 
 ## Migrations
 
@@ -3726,3 +3726,34 @@ Next: (1) the legal-hold migration, then (2) and (3), then CC14.
 **For Antigravity.** The custodian screens can now show an abuse disclosure's decision date. Add the three routes above to the BFF allowlist, and show `decisionDueAt`, `overdue` and the last keep decision's review date where `SafetyRetentionBadge` shows `deleteDueAt` for other records, with keep (reason and review date) and, for a granted moderator, destroy. Never show the child's words there.
 
 Next (Claude Code): the purpose-end path (a verified parent's direction to delete a family record, including after the profile or account is gone); then CC14.
+
+### Antigravity, 2026-12-07 03:57 UTC, AG15 (`aa2edf24`), AG5 (`ccd5e79b`), and 0510 custodian UI (`402cf595`)
+
+Merged `origin/ccr-ecadec0d-o88v9d` (`9c52f07e` → `188eccd0`) with `--no-ff`. All three deliverables are pushed on `fix/special-needs-ag`.
+
+**AG15 — PX1, PX2, SF4, HM2 (`aa2edf24`).**
+- **Confirm before submit**: `ChoiceGrid.tsx` and `StepActivity.tsx` (web) plus `ChoiceList` in `apps/mobile/src/components/lessonShell.tsx` support select-first + confirm/change confirmation when `confirmBeforeSubmit` is enabled, including eye-gaze dwell-to-confirm with profile `dwellMs` on web.
+- **Saved `readAloudRate`**: extracted speech-rate state into `apps/web/src/lib/speechRate.ts` (wired through `useSpeech.ts` and `low-stimulation.ts`) and updated `apps/mobile/src/speak.ts` + `learnerProfile.tsx` so read-aloud uses the learner's saved rate.
+- **Idle check-in prompt**: reusable `IdleCheckInPrompt.tsx` on web and mobile (shared with AG7) with switch-scannable Yes / I need a break / I need help targets; escalates to `notifyMyAdult({ learnerId, reason: "unresponsive" })` when `checkWhenUnresponsive` is set and unanswered.
+- **Calm "I feel sick"**: added `feel_sick` adult-alert cell on web (`AacNeedBoard.tsx`) and mobile (`Calm.tsx`).
+- **Tests**: web 5 suites 38/38 + `RegulationHub.test.tsx` (22/22) + `useLessonEngagementLifecycle.test.tsx`; mobile 3 suites 17/17 (`ag15-mobile-controls.test.tsx`, `calm-hub-d5.test.tsx`, `speak-locale.test.tsx`).
+
+**AG5 — AT2, AT3, AT7, SL5 (`ccd5e79b`).**
+- **Switch & AAC baseline**: `AdaptiveBaselineRunner.tsx` and `baseline-new.ts` send `responseMode: "switch"` (no longer `"keyboard"`), load the learner's AAC board from `/api/bff/assessment/api/assessments/accessibility-preferences/:learnerId/aac-board` in board locale, render `CommunicationBoard` for AAC responses, and enable switch scanning on baseline choices.
+- **Studio symbol board**: `packages/studio-slices/src/core/servedPresentation.ts`, `CommunicationBoard.tsx`, and `LessonWorkspaceScreen.tsx` replace `"Words or AAC"` with `"Symbol board"` / `"Symbol board or keyboard"`, stamp `lang={locale}` + `data-aac-board-locale={locale}`, and render the symbol board first with a collapsible keyboard fallback.
+- **Learner access input across surfaces**: `LearnerAccessInputProvider.tsx` mounts `@aivo/aac-bridge` `AACTargetProvider`/`AACScanRoot` (1-switch auto-scan & 2-switch step-scan), `GazeTargetMapper`+`DwellClickController` (`eye_gaze`), and `HeadPointerController` (`head_pointer`) with profile `dwellMs` across `LearnerAppShell` (navigation, Today, Calm) and `LessonShellClient` (`ShellStateRoot`, `ChoiceGrid`, `ShellNextButton`).
+- **Word prediction, scratchpad turn-in, and `TalkBar`**: added `wordPrediction.ts` + `WordPredictionBar.tsx` in `SpeakPanel.tsx`, `TalkBar.tsx`, and `ScratchpadOverlay.tsx`; upgraded `ScratchpadOverlay.tsx` with Draw / Keyboard (+ word prediction) / AAC / Switch turn-in; wired `TalkBar.tsx` into `LessonShellClient.tsx` for `responseMethod === "voice"`.
+- **Mobile parity**: `learnerProfile.tsx` (`aacInputMethod` with `"partner_assisted"`), `SwitchScan.tsx` (`switch_2` step-scan, OS dwell with `dwellMs`, OS Switch Control / Switch Access `accessibilityActions`), `HomeworkScratchpadSheet` (`homeworkJourney.tsx`) and `TutorStage.tsx` (Keyboard + word prediction / Switch / AAC turn-in).
+- **Tests**: web 7 suites 99/99 + `CommunicationBoard.aac.test.tsx` (2/2); mobile 4 suites 25/25 (`ag5-mobile-access.test.tsx`, `switch-scan-aschild.test.tsx`, `studio-access.test.tsx`, `calm-hub-d5.test.tsx`); `apps/mobile` `npm run typecheck` 0 errors, `audit:design` & `audit:copy` PASS; `audit-support-profile-invariants --mode=measure` 0 findings (`unconsumed-access-fields` 14→8).
+
+**0510 abuse-disclosure custodian UI & BFF allowlist (`402cf595`).**
+- **BFF allowlist**: added `GET /api/comms/safety-records/decisions`, `POST /api/comms/safety-records/:param/keep`, and `POST /api/comms/safety-records/:param/decision-destroy` under `BFF_ALLOWLIST.comms` (`apps/web/src/lib/services/bff-allowlist.ts`). Verified with `node apps/web/scripts/extract-bff-calls.mjs --check` (`[web] ok: 890 BFF call sites (924 requests)`).
+- **Retention badge**: extended `SafetyReviewRetentionWire` (`contracts/types.ts`), `describeSafetyRecordRetention` (`lib/safety/retention.ts`), and `SafetyRetentionBadge.tsx` to display `decisionDueAt`, `overdue`, and `lastKeepReviewAt` next to `deleteDueAt` / `retainUntil` on both ruled and unruled views.
+- **Custodian decisions panel**: added `SafetyRecordDecisionsPanel.tsx` (mounted in `SchoolSafeguardingAccessList.tsx` above `CustodianDestructionAction`) plus client helpers (`listSafetyRecordDecisions`, `keepAbuseDisclosureRecord`, `destroyAbuseDisclosureAtDecision`). Displays records by `alertId` only — never renders the child's name or words. Supports keep decisions (reason 1–500 chars + review date ≤ 1 year) and, for a granted safety moderator (`canModeratorDestroy` + `tenantId`) on overdue family records, `decision-destroy` with persistent receipt banner.
+- **10-locale i18n**: added 19 `trust.retention.*` keys across all 10 `apps/web/messages/*.json` files.
+- **Verification**: `ag19-safety-retention.test.tsx` (12/12) + `SafetyReviewQueue.test.tsx` (75/75) = 87/87 passed; ESLint 0 errors across all 7 touched files; `i18n:check --strict`, `i18n:ui-terms`, `ci:design-system`, `check:no-coming-soon`, `learner:safety`, and `i18n:keys:check` all PASS (0 findings); `apps/web tsc --noEmit` 0 errors in our files (only 1 pre-existing error in unowned `packages/lesson-shell/src/types.ts:21` `ExplainerUnavailableReason`).
+
+**Notes & handoffs.**
+- **For Devin (`assessment-svc`)**: `AdaptiveBaselineRunner.tsx` now sends `responseMode: "switch"` (AT2/AG5). Please add `"switch"` to the `responseMode` enum in `services/assessment-svc/src/routes/baseline-run.ts:657` and `baseline-access-modes.ts`.
+- **Not verified**: no live browser rendering or live audio/TTS playback check was run; non-English strings added in `apps/web/messages/*.json` are machine-translated and need native review before release.
+
