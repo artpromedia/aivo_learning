@@ -31,8 +31,20 @@ import { clientIpFromHeaders } from "@/lib/client-ip";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Upstream response headers every relayed response keeps (caching + request correlation). */
-const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires", "x-request-id"];
+/** Upstream response headers every relayed response keeps (caching, range/media metadata + request correlation). */
+const CACHE_HEADERS = [
+  "content-type",
+  "content-length",
+  "content-range",
+  "accept-ranges",
+  "cache-control",
+  "etag",
+  "last-modified",
+  "vary",
+  "age",
+  "expires",
+  "x-request-id",
+];
 
 /**
  * The upstream rate-limit contract, relayed ONLY on 429 and 503 so a caller can
@@ -284,12 +296,21 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   if (safetyScreened && upstream.status >= 500) return serveSafetyLine();
 
   // Pass the upstream response straight through (status + body). Forward content-type plus the
-  // cache-related headers: this lets per-user reads that explicitly opt in (e.g.
-  // `cache-control: private, max-age=30`) be cached by the browser, while validators
-  // (`etag`/`last-modified`) enable conditional revalidation and `vary` keeps per-identity
-  // responses correct. Endpoints that don't set `cache-control` upstream stay uncached, so this is
+  // cache and range/media headers: this lets per-user reads that explicitly opt in (e.g.
+  // `cache-control: private, max-age=30`) be cached by the browser, validators
+  // (`etag`/`last-modified`) enable conditional revalidation, `vary` keeps per-identity
+  // responses correct, and `content-range` / `accept-ranges` / `content-length` make byte-range
+  // video seeking work. Endpoints that don't set `cache-control` upstream stay uncached, so this is
   // additive — caching is opt-in at the service, not a blanket proxy default.
   // A 429/503 additionally keeps the rate-limit contract (RATE_LIMIT_HEADERS).
+  const resHeaders = buildRelayedHeaders(upstream);
+
+  // AG1 / EX7: explainer media streams directly from upstream so 3–5 minute MP4s
+  // and 206 byte-range slices are never buffered into memory with arrayBuffer().
+  if (isExplainerMediaRoute(svc, req.method, segments)) {
+    return new NextResponse(upstream.body, { status: upstream.status, headers: resHeaders });
+  }
+
   const body = await upstream.arrayBuffer();
   if (safetyScreened && upstream.ok) {
     // The service served the safe line (or, on an older build, replied anyway):
@@ -319,13 +340,41 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
       /* the throttle then expires on its own schedule */
     }
   }
+  return new NextResponse(body, { status: upstream.status, headers: resHeaders });
+}
+
+/**
+ * Explainer media route (GET /api/learning/lesson-shell|lesson-studio/:sessionId/explainer/media/:renditionId):
+ * streamed straight through so byte-range video seeks never buffer the whole file.
+ */
+function isExplainerMediaRoute(svc: string, method: string, segments: string[]): boolean {
+  return (
+    svc === "learning" &&
+    (method === "GET" || method === "HEAD") &&
+    segments.length === 7 &&
+    segments[0] === "api" &&
+    segments[1] === "learning" &&
+    (segments[2] === "lesson-shell" || segments[2] === "lesson-studio") &&
+    Boolean(segments[3]) &&
+    segments[4] === "explainer" &&
+    segments[5] === "media" &&
+    Boolean(segments[6])
+  );
+}
+
+function buildRelayedHeaders(upstream: Response): Headers {
   const resHeaders = new Headers();
+  const encoding = upstream.headers.get("content-encoding")?.trim().toLowerCase();
+  const hasCompressedEncoding = Boolean(encoding && encoding !== "identity");
   const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
   for (const h of relayed) {
+    // fetch() transparently decompresses encoded bodies, so forwarding the
+    // upstream compressed content-length would truncate a decompressed payload.
+    if (h === "content-length" && hasCompressedEncoding) continue;
     const v = upstream.headers.get(h);
     if (v) resHeaders.set(h, v);
   }
-  return new NextResponse(body, { status: upstream.status, headers: resHeaders });
+  return resHeaders;
 }
 
 /** Record the escalation through the web safety owner; never fails the learner's reply. */

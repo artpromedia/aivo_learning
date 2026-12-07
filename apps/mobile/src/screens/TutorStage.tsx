@@ -1201,7 +1201,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       ) : null;
     // Optional longer explanation beside (never instead of) the quick one; never a gate.
     const expandedSlot =
-      step.kind === "welcome" && session.sessionId ? <ExpandedExplanationNative sessionId={session.sessionId} purpose="preview" /> : null;
+      step.kind === "welcome" && session.sessionId ? (
+        <ExpandedExplanationNative
+          sessionId={session.sessionId}
+          purpose="preview"
+          largeText={Boolean(session.renderProfile?.largeText)}
+          reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+          tablet={wide}
+        />
+      ) : null;
     const explainerSlot = quickExplainerSlot || expandedSlot ? <>{quickExplainerSlot}{expandedSlot}</> : null;
     // Required supports stay visible on every step; an access-barrier answer is never a miss.
     const supportsStrip = (

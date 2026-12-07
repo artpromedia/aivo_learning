@@ -59,32 +59,70 @@ export function reconcileLessonSupports(
   );
 }
 
+type ExpandedExplanationWire =
+  | ExpandedExplainerDescriptor
+  | { expanded: ExpandedExplainerDescriptor | null; reason?: string | null };
+
+function unwrapExpandedExplanation(
+  res: Result<ExpandedExplanationWire>,
+  purpose: ExplanationPurpose,
+): Result<ExpandedExplainerDescriptor> {
+  if (res.status !== "success") return { ...res, data: undefined };
+  const payload = res.data;
+  if (payload && typeof payload === "object" && "expanded" in payload) {
+    if (payload.expanded) {
+      return { status: "success", data: payload.expanded };
+    }
+    const reasonCode =
+      typeof payload.reason === "string" && payload.reason.trim().length > 0
+        ? payload.reason.trim()
+        : "not_requested";
+    return {
+      status: "success",
+      data: {
+        schemaVersion: "lesson-explainer-expanded/1",
+        format: purpose === "reteach" ? "targeted" : "expanded",
+        purpose,
+        status: "unavailable",
+        reasonCode,
+        lessonTemplateId: "",
+        lessonVersion: 0,
+        contentHash: "",
+        canSkip: true,
+      },
+    };
+  }
+  return { status: "success", data: payload as ExpandedExplainerDescriptor };
+}
+
 /** POST …/explainer/expanded — compose-or-reuse an optional explanation. Never a gate. */
-export function requestExpandedExplanation(
+export async function requestExpandedExplanation(
   sessionId: string,
   input: { purpose: ExplanationPurpose; focusStepId?: string },
 ): Promise<Result<ExpandedExplainerDescriptor>> {
-  return jsonCall<ExpandedExplainerDescriptor>(
+  const res = await jsonCall<ExpandedExplanationWire>(
     `${BFF}/api/learning/lesson-shell/${enc(sessionId)}/explainer/expanded`,
     input,
     "POST",
     "EXPLAINER",
   );
+  return unwrapExpandedExplanation(res, input.purpose);
 }
 
 /** GET …/explainer/expanded — resume / cross-device / poll a pending render. */
-export function getExpandedExplanation(
+export async function getExpandedExplanation(
   sessionId: string,
   input: { purpose: ExplanationPurpose; focusStepId?: string },
 ): Promise<Result<ExpandedExplainerDescriptor>> {
   const q = new URLSearchParams({ purpose: input.purpose });
   if (input.focusStepId) q.set("focusStepId", input.focusStepId);
-  return jsonCall<ExpandedExplainerDescriptor>(
+  const res = await jsonCall<ExpandedExplanationWire>(
     `${BFF}/api/learning/lesson-shell/${enc(sessionId)}/explainer/expanded?${q.toString()}`,
     undefined,
     "GET",
     "EXPLAINER",
   );
+  return unwrapExpandedExplanation(res, input.purpose);
 }
 
 /**
