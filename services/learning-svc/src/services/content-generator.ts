@@ -155,6 +155,11 @@ export async function generateLessonContent(params: {
    * It is sent in the request body and nowhere else: never log it.
    */
   learnerContext?: object | null;
+  /**
+   * CC7: `support_context` (SupportContextWire): closed support codes only,
+   * sent beside `brain_context.access_plan`. No learner reference.
+   */
+  supportContext?: object | null;
   /** Optional caller abort signal (combined with AbortSignal.timeout). */
   signal?: AbortSignal;
   /** Optional per-call generation timeout override in milliseconds. */
@@ -199,6 +204,7 @@ export async function generateLessonContent(params: {
       ...(params.teachingContract ? { teaching_contract: params.teachingContract } : {}),
       ...(params.activityPlan ? { activity_plan: params.activityPlan } : {}),
       ...(params.learnerContext ? { learner_context: params.learnerContext } : {}),
+      ...(params.supportContext ? { support_context: params.supportContext } : {}),
     }),
   });
 
@@ -339,6 +345,13 @@ export async function generateLessonStudioTurn(params: {
   curriculumContext?: Record<string, unknown> | null;
   responseLanguage?: string;
   trafficDataClass?: "synthetic";
+  /**
+   * CC7: `support_context` (SupportContextWire). ai-svc adds its fixed
+   * content-exclusion line to `context.supports` when that line is missing,
+   * which would change the digested user message; the caller's context
+   * already carries the identical line (studioContentExclusionSupport).
+   */
+  supportContext?: object | null;
   studioRequest: { context: unknown; repair?: { issues: string[] } };
   studioMessageDigests: { system_sha256: string; user_sha256: string };
   signal?: AbortSignal;
@@ -364,6 +377,7 @@ export async function generateLessonStudioTurn(params: {
       ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
       ...(params.trafficDataClass ? { traffic_data_class: params.trafficDataClass } : {}),
       ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
+      ...(params.supportContext ? { support_context: params.supportContext } : {}),
       studio_request: params.studioRequest,
       studio_message_digests: params.studioMessageDigests,
     }),

@@ -40,7 +40,8 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { isRealizedLesson, lessonSchema, realizeGeneratedLesson, type LessonActivityPlan, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import { sha256Hex, stableStringify, teacherMaterialKeyPart, teacherMaterialWire, type TeacherMaterialExcerpt } from "@aivo/aivo-intelligence-contracts";
+import { sha256Hex, stableStringify, teacherMaterialKeyPart, teacherMaterialWire, type SupportContextWire, type TeacherMaterialExcerpt } from "@aivo/aivo-intelligence-contracts";
+import { supportContextDigest } from "./support-context.js";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
 import { generateLessonContent, type GenerationServing } from "./content-generator.js";
 import { learningRouteLog } from "../lib/route-log.js";
@@ -179,6 +180,15 @@ export interface LeveledCell {
    * Absent for a program-authored cell (pre-generation, evals).
    */
   learnerContext?: GenerationLearnerContext | null;
+  /**
+   * CC7: the learner's `support_context` (services/support-context.ts),
+   * closed codes only. Sent to ai-svc beside the access plan. Its digest is
+   * part of the grounding key, so a change in low stimulation, reading load,
+   * content exclusions or any other field never serves a script written for
+   * the old block. Absent for a learner without a support profile and for a
+   * program-authored cell; such cells keep their keys.
+   */
+  supportContext?: SupportContextWire | null;
 }
 
 /**
@@ -525,6 +535,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     learnerContext: learnerContextKeyPart(cell.learnerContext, c !== null),
     // D5: only these coarse, closed teaching choices split the shared cell.
     ...(cell.learnerHistory ? { learnerHistory: learnerHistoryWire(cell.learnerHistory) } : {}),
+    // CC7: present only when a support context is sent, so every other cell
+    // keeps its key. Any changed field is a different cell.
+    ...(cell.supportContext ? { supportContext: supportContextDigest(cell.supportContext) } : {}),
     // CR-E: a learner with an IEP in force is keyed to a cell of their own.
     // The lesson may have been written from that learner's goal statements,
     // so it is never read back for another learner, even one whose context
@@ -1033,6 +1046,8 @@ export async function resolveLeveledTemplate(
         // C9: what the generator is told about the learner. De-identified;
         // sent to ai-svc only, never logged here.
         ...(cell.learnerContext ? { learnerContext: cell.learnerContext } : {}),
+        // CC7: closed support codes, beside brainContext.access_plan.
+        ...(cell.supportContext ? { supportContext: cell.supportContext } : {}),
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);

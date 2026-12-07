@@ -50,7 +50,7 @@ import { normalizeCurriculumSkillId, SERVING_GRAPHS, type Skill } from "@aivo/sk
 import { breakDownTask, type TaskBreakdown } from "@aivo/executive-function";
 import { applyRequiredSupportFloor, resolveAccessLevel, type AccessPlan } from "@aivo/pedagogy";
 import { stableStringify, subjectFamilyKey } from "@aivo/lesson-shell";
-import type { LearnerHistoryForGeneration } from "@aivo/aivo-intelligence-contracts";
+import type { LearnerHistoryForGeneration, SupportContextWire } from "@aivo/aivo-intelligence-contracts";
 import { learnerHistoryPriorEvidence, readLessonLearnerHistory } from "./lesson-learner-history.js";
 import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } from "@aivo/lesson-studio";
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
@@ -88,6 +88,7 @@ import {
 import { learningRouteLog } from "../lib/route-log.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
 import { readStoredSupportProfile, supportProfileOrNull } from "./learner-support-profile.js";
+import { lessonSupportContextFor, studioContentExclusionSupport, supportContextDigest, supportContextForCell } from "./support-context.js";
 import { supportProfileAccommodations } from "@aivo/lesson-shell";
 
 export const LESSON_STUDIO_PLAN_VERSION = "aivo.lesson-studio-plan/1" as const;
@@ -459,6 +460,12 @@ export interface ResolvedStudioPlan {
   executiveFunction: StudioExecutiveFunctionPlan;
   /** Required accommodations from the governing profile + active accommodations that must be verified on output. */
   requiredAccommodations: string[];
+  /**
+   * CC7: the `support_context` sent to ai-svc with every turn, or null for a
+   * learner without a valid support profile. Closed codes only. Its digest is
+   * part of the profile pin, so the Studio scope and reserve change with it.
+   */
+  supportContext?: SupportContextWire | null;
   /** Ids for the server's own records (lesson_sessions columns). Never sent to a client or a model. */
   server: {
     profileRevisionId: string | null;
@@ -731,6 +738,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       supportPreferences: learners.supportPreferences,
       externalSchool: learners.externalSchool,
       supportProfile: learners.supportProfile,
+      dateOfBirth: learners.dateOfBirth,
     })
     .from(learners)
     .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
@@ -896,9 +904,26 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     accommodations: governed.plannerInputs.activeAccommodations,
   });
 
-  // Variation lines come first so the 18-line cap never drops them.
+  // CC7: the learner's closed support codes, sent with every turn, with the
+  // choice load no higher than the plan's.
+  const supportContext = supportContextForCell(
+    lessonSupportContextFor({
+      subject,
+      supportProfile: supportProfileOrNull(storedSupportProfile),
+      adultAccommodations: governed.plannerInputs.activeAccommodations,
+      dateOfBirth: learnerRow.dateOfBirth,
+    }),
+    access.choiceCount,
+  );
+  // ai-svc adds this exact line when it is missing, and the message digests
+  // cover the supports, so it is written here first.
+  const exclusionSupport = studioContentExclusionSupport(supportContext);
+
+  // The exclusion and variation lines come first so the 18-line cap never
+  // drops them.
   const supports = [
     ...new Set([
+      ...(exclusionSupport ? [exclusionSupport] : []),
       ...appliedVariationSupports(appliedVariation),
       ...accessPlanSupports(presentation),
       ...executiveFunction.supports,
@@ -928,6 +953,8 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       supports,
       // Reading demand already pins the delivery level when they match.
       ...(deliveryLevel === access.readingDemand ? {} : { deliveryLevel }),
+      // CC7: present only with a support context, so other pins are unchanged.
+      ...(supportContext ? { supportContext: supportContextDigest(supportContext) } : {}),
     },
   });
   const effectiveStepCount = Math.min(planRecord.stepCount, executiveFunction.maxStepCount);
@@ -1002,6 +1029,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     interestTheme,
     executiveFunction,
     requiredAccommodations,
+    supportContext,
     server: {
       profileRevisionId: governed.plannerInputs.profileRevision?.id ?? null,
       brainStateId: brainRow.id ? String(brainRow.id) : null,
