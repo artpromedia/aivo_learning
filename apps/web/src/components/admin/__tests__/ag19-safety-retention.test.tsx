@@ -100,7 +100,7 @@ describe("AG19 — D14 safety-record retention display", () => {
     );
     const panel = screen.getByTestId("safety-retention-panel");
     expect(panel.getAttribute("data-retention-status")).toBe("ruled");
-    expect(panel.getAttribute("data-retention-rule-ids")).toContain("us-school-ferpa-school-official.v1");
+    expect(panel.getAttribute("data-retention-rule-ids")).toContain("us-school-ferpa-school-official.v2");
     expect(panel.getAttribute("data-retention-rule-ids")).toContain("us-school-idea-confidentiality.v1");
     expect(panel.textContent).toContain("34 CFR 99.31(a)(1)(i)(B)");
     expect(panel.textContent).toContain("34 CFR 300.623(d)");
@@ -125,6 +125,21 @@ describe("AG19 — D14 safety-record retention display", () => {
     expect(display.automaticDestruction).toBe(false);
     expect(display.custodianDecides).toBe(true);
     expect(display.custodian).toBe("safety_moderator");
+  });
+
+  it("shows AIVO's published family limit for a family record whose place and age are unknown (CX13)", () => {
+    const display = describeSafetyRecordRetention(
+      { jurisdiction: null, serviceContext: "family", learnerAge: null, safetyCategory: "distress" },
+      CHECKED_RULES,
+    );
+    expect(display.ruled).toBe(true);
+    expect(display.ruleIds).toEqual(["aivo-family-published-retention.v1"]);
+    expect(display.automaticDestruction).toBe(true);
+    expect(display.custodian).toBe("safety_moderator");
+    expect(display.citations.map((c) => c.url)).toEqual([
+      "https://aivolearning.com/delete-account",
+      "https://aivolearning.com/coppa",
+    ]);
   });
 });
 

@@ -3,12 +3,12 @@ import { learnerAdultAlerts as alerts, learners, safetyRecordSubjects as keptSub
 import {
   SAFETY_RECORD_RETENTION_RULES,
   resolveSafetyRetention,
+  retentionDeadline,
   type SafetyRecordCategory,
   type SafetyRetentionRule,
   type SafetyServiceContext,
 } from "@aivo/aivo-intelligence-contracts";
 
-const DAY_MS = 86_400_000;
 const BATCH_SIZE = 200;
 const retentionFields = {
   id: alerts.id, raisedAt: alerts.raisedAt, jurisdiction: alerts.jurisdiction,
@@ -47,9 +47,10 @@ function resolveRecord(
   }, rules);
   const dates = { alert_raised: row.raisedAt, services_ended: row.servicesEndedAt, account_closed: row.accountClosedAt };
   function deadlines(periods: typeof decision.keepAtLeast) {
-    return periods.flatMap(({ trigger, days }) => {
+    // A period in years counts calendar years, never past the anniversary.
+    return periods.flatMap(({ trigger, ...span }) => {
       const event = dates[trigger];
-      return event && event <= now ? [event.getTime() + days * DAY_MS] : [];
+      return event && event <= now ? [retentionDeadline(event, span.years !== undefined ? { years: span.years } : { days: span.days! }).getTime()] : [];
     });
   }
   const keepDates = deadlines(decision.keepAtLeast);

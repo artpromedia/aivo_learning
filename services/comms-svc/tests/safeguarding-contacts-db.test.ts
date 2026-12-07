@@ -350,7 +350,7 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     const periodRules = [
       { ...schoolRule, period: { trigger: "services_ended", keepAtLeastDays: 3 } },
       { ...rule, id: "fixture-account.v1", jurisdiction: "US", serviceContext: "family",
-        period: { trigger: "account_closed", deleteWithinDays: 7 } },
+        period: { trigger: "account_closed", deleteWithinYears: 7 } },
     ] as const;
     assert.equal((await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: periodRules })).pendingTrigger, 2);
     await db.update(classroomEnrollments).set({ removedAt: new Date() }).where(eq(classroomEnrollments.learnerId, s.learner.id));
@@ -366,7 +366,11 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     assert.ok(ended?.servicesEndedAt);
     assert.equal(ended.keepUntil?.getTime(), ended.servicesEndedAt.getTime() + 3 * 86_400_000);
     assert.ok(closed?.accountClosedAt);
-    assert.equal(closed.deleteDueAt?.getTime(), closed.accountClosedAt.getTime() + 7 * 86_400_000);
+    // Seven calendar years: the anniversary, never a day later (CX13).
+    const anniversary = new Date(closed.accountClosedAt);
+    anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 7);
+    if (anniversary.getUTCDate() !== closed.accountClosedAt.getUTCDate()) anniversary.setUTCDate(0);
+    assert.equal(closed.deleteDueAt?.getTime(), anniversary.getTime());
   } finally {
     await app.close();
     await closeDb(runtime);

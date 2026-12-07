@@ -963,7 +963,7 @@ export type LearnerSafetyScreen =
 Source: `packages/aivo-intelligence-contracts/src/safety-record-retention.ts`.
 
 ```ts
-export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/1" as const;
+export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/2" as const;
 
 /** Whom AIVO serves the learner for: a school (AIVO is the school's official) or a family. */
 export const SAFETY_SERVICE_CONTEXTS = ["school", "family"] as const;
@@ -977,12 +977,24 @@ export const SAFETY_RECORD_CUSTODIANS = ["records_officer", "safety_moderator"] 
 /** The event a retention period counts from. */
 export const SAFETY_RETENTION_TRIGGERS = ["alert_raised", "services_ended", "account_closed"] as const;
 
+/**
+ * Where a rule comes from: a law for the place, or AIVO's own published
+ * policy (the COPPA notice and the Delete Your Account page).
+ */
+export const SAFETY_RETENTION_BASES = ["law", "aivo_policy"] as const;
+
+/** A rule's place for a policy that applies wherever AIVO serves the context. */
+export const SAFETY_RETENTION_EVERYWHERE = "*" as const;
+
 export interface LegalCitation {
-  /** The provision, e.g. "34 CFR 300.624". */
+  /** The provision, e.g. "34 CFR 300.624", or the published page and section for a policy rule. */
   provision: string;
   /** What the provision requires, in plain words, as this rule applies it. */
   requires: string;
-  /** The official text (eCFR, govinfo, a state legislature or agency site), https. */
+  /**
+   * The official text (eCFR, govinfo, a state legislature or agency site), https.
+   * A policy rule cites AIVO's published page instead.
+   */
   url: string;
   /** The date the text was read, YYYY-MM-DD. */
   readOn: string;
@@ -1003,18 +1015,36 @@ export interface SafetyRetentionPeriod {
   trigger: SafetyRetentionTrigger;
   /** The law requires keeping the record at least this long after the trigger. */
   keepAtLeastDays?: number;
+  /** The same minimum in calendar years, for a schedule stated in years. */
+  keepAtLeastYears?: number;
   /**
    * The record must be destroyed within this many days of the trigger. `null`
    * means the law requires a timeframe but leaves the number to the operator,
    * and the owner has not set it yet: the rule cannot be applied.
    */
   deleteWithinDays?: number | null;
+  /**
+   * The limit in calendar years, for a limit stated in years. "Within 7 years"
+   * ends on the seventh anniversary of the trigger (28 February when the
+   * trigger fell on 29 February), never a day later, whatever leap days fall
+   * between. A period gives a limit in days or in years, not both.
+   */
+  deleteWithinYears?: number;
 }
+
+/** A span of a retention period: whole days, or calendar years. */
+export type SafetyRetentionSpan = { days: number; years?: never } | { years: number; days?: never };
 
 export interface SafetyRetentionRule {
   /** Stable id, versioned: "us-school-idea-confidentiality.v1". */
   id: string;
-  /** ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. */
+  /** Absent means `law`. */
+  basis?: SafetyRetentionBasis;
+  /**
+   * ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. `*` only
+   * for an `aivo_policy` rule: everywhere AIVO serves the context, including
+   * an unknown place.
+   */
   jurisdiction: string;
   serviceContext: SafetyServiceContext;
   /** Applies to a learner served under IDEA (an IEP), or whose IDEA status is unknown. */
@@ -1059,19 +1089,28 @@ export type SafetyRetentionUnruledReason =
   | "no_checked_rule"
   | "owner_timeframe_missing";
 
+/** One rule's minimum or limit, counted from its trigger. */
+export type SafetyRetentionDeadline = SafetyRetentionSpan & { trigger: SafetyRetentionTrigger; ruleId: string };
+
 export interface SafetyRetentionDecision {
   status: "ruled" | "unruled";
   unruledReason?: SafetyRetentionUnruledReason;
-  /** The checked rules applied, broadest place first. */
+  /** The checked rules applied, broadest place first (`*` before a country). */
   ruleIds: string[];
+  /**
+   * Whether a checked law rule for the place applied. `unknown_place` or
+   * `no_checked_rule` means only AIVO's published policy (or nothing) did:
+   * the place's law has not been read into the table.
+   */
+  lawStatus: "checked" | "unknown_place" | "unknown_context" | "no_checked_rule";
   /** The custodian instructs destruction; nothing is destroyed on a timer. */
   custodianDecides: boolean;
   /** Who instructs a destruction for this record. */
   custodian: SafetyRecordCustodian | null;
-  /** Each rule's minimum: keep the record until the latest of them has passed. */
-  keepAtLeast: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
-  /** Each rule's limit: destroy the record before the earliest of them. */
-  deleteWithin: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  /** Each rule's minimum: keep the record until the latest of them has passed (`retentionDeadline`). */
+  keepAtLeast: SafetyRetentionDeadline[];
+  /** Each rule's limit: destroy the record before the earliest of them (`retentionDeadline`). */
+  deleteWithin: SafetyRetentionDeadline[];
   automaticDestruction: boolean;
   readers: SafetyRecordReader[];
   parentNoticeByCustodian: boolean;
