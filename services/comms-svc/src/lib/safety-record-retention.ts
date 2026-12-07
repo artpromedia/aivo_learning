@@ -10,6 +10,20 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 
 const BATCH_SIZE = 200;
+const DAY_MS = 86_400_000;
+/**
+ * The sweep runs once a day (startSafeCron's default period) and destroys a
+ * record on the first run at or after its stored `delete_due_at`. That date
+ * is planned this far ahead of the rule's deadline, one period and a day of
+ * slack, so a run up to a day late still destroys the record within the rule.
+ * It is never before keep-until (Codex's CX13 re-check, finding 3).
+ */
+export const DESTRUCTION_LEAD_MS = 2 * DAY_MS;
+
+/** The stored destruction date for a rule deadline: the lead ahead of it, never before keep-until. */
+export function plannedDestruction(deadline: Date, keepUntil: Date | null): Date {
+  return new Date(Math.max(deadline.getTime() - DESTRUCTION_LEAD_MS, keepUntil?.getTime() ?? Number.NEGATIVE_INFINITY));
+}
 const retentionFields = {
   id: alerts.id, raisedAt: alerts.raisedAt, jurisdiction: alerts.jurisdiction,
   context: alerts.serviceContext, category: alerts.safetyCategory, idea: alerts.servedUnderIdea,
@@ -63,7 +77,8 @@ function resolveRecord(
   // No record of an IEP in AIVO does not establish that IDEA notice is unnecessary.
   const needsNotice = decision.parentNoticeByCustodian ||
     (row.context === "school" && row.idea !== false && row.jurisdiction?.split("-")[0] === "US");
-  return { decision, pending, keepUntil, conflict, needsNotice, deleteDueAt: conflict ? null : due };
+  const deleteDueAt = due && !conflict ? plannedDestruction(due, keepUntil) : null;
+  return { decision, pending, keepUntil, conflict, needsNotice, deleteDueAt };
 }
 
 function codexRules(rules = SAFETY_RECORD_RETENTION_RULES) {

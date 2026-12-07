@@ -432,7 +432,9 @@ test("a closed family record keeps its age rule after the learner row is deleted
     const anniversary = new Date(closed.accountClosedAt);
     anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 7);
     if (anniversary.getUTCDate() !== closed.accountClosedAt.getUTCDate()) anniversary.setUTCDate(0);
-    assert.equal(dated?.deleteDueAt?.getTime(), anniversary.getTime());
+    // Planned two days ahead, so a daily sweep that runs a day late still
+    // destroys it before the anniversary (CX13 re-check, finding 3).
+    assert.equal(dated?.deleteDueAt?.getTime(), anniversary.getTime() - 2 * 86_400_000);
 
     const underThirteen = {
       id: "fixture-family-under-13.v1", jurisdiction: "US", serviceContext: "family", underAge: 13, custodianDecides: false,
@@ -447,7 +449,7 @@ test("a closed family record keeps its age rule after the learner row is deleted
     const [ruled] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
     assert.deepEqual(ruled?.retentionRuleIds, [underThirteen.id]);
     assert.ok(ruled?.accountClosedAt);
-    assert.equal(ruled.deleteDueAt?.getTime(), ruled.accountClosedAt.getTime() + 7 * 86_400_000);
+    assert.equal(ruled.deleteDueAt?.getTime(), ruled.accountClosedAt.getTime() + (7 - 2) * 86_400_000);
   } finally {
     await closeDb(runtime);
     await closeDb(db);
@@ -537,6 +539,16 @@ test("a destruction the database refuses answers 409 and still leaves an audit e
     await closeDb(runtime);
     await closeDb(db);
   }
+});
+
+test("destruction is planned two days ahead of the rule's deadline, never before keep-until", async () => {
+  const { plannedDestruction, DESTRUCTION_LEAD_MS } = await import("../src/lib/safety-record-retention.js");
+  assert.equal(DESTRUCTION_LEAD_MS, 2 * 86_400_000);
+  const deadline = new Date("2033-03-04T10:00:00Z");
+  assert.equal(plannedDestruction(deadline, null).toISOString(), "2033-03-02T10:00:00.000Z");
+  assert.equal(plannedDestruction(deadline, new Date("2020-01-01T00:00:00Z")).toISOString(), "2033-03-02T10:00:00.000Z");
+  assert.equal(plannedDestruction(deadline, new Date("2033-03-03T00:00:00Z")).toISOString(), "2033-03-03T00:00:00.000Z",
+    "a keep-until inside the lead wins");
 });
 
 test("database refusals of a destruction map to the answers the custodian screen reads", async () => {
