@@ -49,6 +49,7 @@ import { registerCollaborationLimitRoutes } from "./routes/collaboration-limits.
 import { registerModerationRoutes, registerInternalModerationRoute } from "./routes/moderation.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
 import { registerApiKeyRoutes } from "./routes/api-keys.js";
+import { registerSafetyModeratorGrantRoutes } from "./routes/safety-moderator-grants.js";
 import { registerScimTokenRoutes } from "./routes/scim-tokens.js";
 import { registerEvidenceRoutes } from "./routes/evidence.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
@@ -182,6 +183,7 @@ export async function buildApp(
     registerModerationRoutes(platform, db, { includeInternal: false });
     registerComplianceRoutes(platform, db);
     registerApiKeyRoutes(platform, db);
+    registerSafetyModeratorGrantRoutes(platform, db);
     registerEvidenceRoutes(platform, db);
     registerJobsRoutes(platform, db);
     registerFeatureFlagRoutes(platform, db);

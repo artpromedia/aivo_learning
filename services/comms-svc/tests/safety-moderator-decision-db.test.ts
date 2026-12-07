@@ -27,6 +27,8 @@ test("moderator destroys a family record only for a verified parent request; abu
     created.push(t!.id);
     const [parent] = await db.insert(users).values({ tenantId: t!.id, name: "parent", role: "PARENT", email: `p-${stamp}@test.local` } as any).returning();
     const [admin] = await db.insert(users).values({ tenantId: t!.id, name: "mod", role: "PLATFORM_ADMIN", email: `m-${stamp}@test.local` } as any).returning();
+    const [granter] = await db.insert(users).values({ tenantId: t!.id, name: "granter", role: "PLATFORM_ADMIN", email: `g-${stamp}@test.local` } as any).returning();
+    const { platformSafetyModeratorGrants } = await import("@aivo/db");
     const [login] = await db.insert(users).values({ tenantId: t!.id, name: "Ari", role: "LEARNER" } as any).returning();
     const [learner] = await db.insert(learners).values({ tenantId: t!.id, userId: login!.id, parentId: parent!.id, name: "Ari", dateOfBirth: "2015-03-04" } as any).returning();
     const alert = async (safetyCategory: string, serviceContext: string) => (await db.insert(learnerAdultAlerts).values({
@@ -44,6 +46,10 @@ test("moderator destroys a family record only for a verified parent request; abu
     const distress = await alert("distress", "family");
     const unverified = await dsar(false);
     const verified = await dsar(true);
+    const ungranted = await decide(admin, crypto.randomUUID(), { dsarRequestId: verified.id, decision: "keep" });
+    assert.equal(ungranted.statusCode, 403, "a platform admin without an open grant is not a moderator");
+    assert.equal(ungranted.json().code, "not_safety_moderator");
+    const [grant] = await db.insert(platformSafetyModeratorGrants).values({ userId: admin!.id, grantedBy: granter!.id, reason: "test rota" } as any).returning();
     assert.equal((await decide(parent, distress.id, { dsarRequestId: verified.id, decision: "destroy" })).statusCode, 403);
     const noId = await decide(admin, distress.id, { dsarRequestId: unverified.id, decision: "destroy" });
     assert.equal(noId.statusCode, 409);
@@ -68,6 +74,9 @@ test("moderator destroys a family record only for a verified parent request; abu
     assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, distress.id))).length, 0);
     const abuseDone = await decide(admin, abuse.id, { dsarRequestId: verified.id, decision: "destroy", abuseDisclosureDecision: true });
     assert.equal(abuseDone.json().status, "destroyed", abuseDone.body);
+    await db.update(platformSafetyModeratorGrants).set({ revokedAt: new Date(), revokedBy: granter!.id } as any).where(eq(platformSafetyModeratorGrants.id, grant!.id));
+    const afterRevoke = await decide(admin, distress.id, { dsarRequestId: verified.id, decision: "keep" });
+    assert.equal(afterRevoke.statusCode, 403, "a grant revoked mid-session stops the same token");
   } finally {
     await app.close();
     await cleanupTenants(db, created);
