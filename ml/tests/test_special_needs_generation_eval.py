@@ -71,6 +71,10 @@ def test_all_guard_targets_have_an_accept_and_a_refuse_fixture():
 
 
 def test_guard_replay_without_ai_service_reports_pending_not_pass(monkeypatch):
+    # Hide the package and any submodule an earlier test imported: Python
+    # returns a cached ``ai_svc.services.quality_gate`` without the parent.
+    for name in [m for m in sys.modules if m == "ai_svc" or m.startswith("ai_svc.")]:
+        monkeypatch.setitem(sys.modules, name, None)
     monkeypatch.setitem(sys.modules, "ai_svc", None)
     result = replay_generation_guards()
     assert result["status"] == "blocked"
