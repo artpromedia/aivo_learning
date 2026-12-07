@@ -115,8 +115,8 @@ function existingDeliveryRec(
   };
 }
 
-describe("DOWNWARD_DELIVERY_POLICY (owner-delegated thresholds)", () => {
-  it("carries exactly the delegated thresholds, versioned and pending owner approval", () => {
+describe("DOWNWARD_DELIVERY_POLICY (VD9 owner-approved thresholds)", () => {
+  it("carries exactly the owner-approved, versioned thresholds", () => {
     expect(DOWNWARD_DELIVERY_POLICY.version).toBe(DOWNWARD_DELIVERY_POLICY_VERSION);
     expect(DOWNWARD_DELIVERY_POLICY.maxIndependentSuccess).toBe(0.55);
     expect(DOWNWARD_DELIVERY_POLICY.sessionsConsidered).toBe(3);
@@ -124,7 +124,7 @@ describe("DOWNWARD_DELIVERY_POLICY (owner-delegated thresholds)", () => {
     expect(DOWNWARD_DELIVERY_POLICY.countingUnit).toBe("independent_responses");
     expect(DOWNWARD_DELIVERY_POLICY.cooldownDays).toBe(14);
     expect(DOWNWARD_DELIVERY_POLICY.bandsPerProposal).toBe(1);
-    expect(DOWNWARD_DELIVERY_POLICY.approval.status).toBe("pending_owner_approval");
+    expect(DOWNWARD_DELIVERY_POLICY.approval.status).toBe("approved");
     expect(Object.isFrozen(DOWNWARD_DELIVERY_POLICY)).toBe(true);
   });
 });
@@ -349,6 +349,13 @@ describe("buildDownwardDeliveryCandidates", () => {
         NOW,
       ),
     ).toEqual([]);
+  });
+
+  it("blocks a downgrade after an expired upgrade until exactly day 14", () => {
+    const expiresAt = NOW.toISOString();
+    const existing = [existingDeliveryRec({ status: "EXPIRED", appliedAt: undefined, decidedAt: null, expiresAt })];
+    expect(buildDownwardDeliveryCandidates(input(sustainedLow(), { existing }), new Date(NOW.getTime() + 14 * DAY_MS - 1))).toEqual([]);
+    expect(buildDownwardDeliveryCandidates(input(sustainedLow(), { existing }), new Date(NOW.getTime() + 14 * DAY_MS))).toHaveLength(1);
   });
 
   it("uses only the LAST 3 sessions in the subject", () => {

@@ -37,14 +37,18 @@ import {
   learnerAdaptiveProfiles,
   learners,
   notificationTasks,
+  profileRecommendationsV2,
   tenants,
   users,
   type Database,
 } from "@aivo/db";
 import {
+  finalizeConfirmedPlacement,
   persistAppliedRecommendation,
   resolveDeliveryLevelTarget,
 } from "../services/apply-persistence.js";
+import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
+import { recordBrainEffectVerdict } from "../services/brain-command-delivery.js";
 import type { ProfileRecommendation } from "../services/types.js";
 
 const log = { info: vi.fn(), warn: vi.fn() };
@@ -130,6 +134,7 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     // Cleanup in FK order; test rows only.
     await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, learnerId));
     await db.delete(notificationTasks).where(eq(notificationTasks.learnerId, learnerId));
+    await db.delete(profileRecommendationsV2).where(eq(profileRecommendationsV2.learnerId, learnerId));
     await db
       .delete(learnerAdaptiveProfiles)
       .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
@@ -139,19 +144,22 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     await db.delete(tenants).where(eq(tenants.id, tenantId));
   });
 
-  it("delivery_level_change writes learner + brain state + profile revision + outbox atomically", async () => {
-    const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3" });
+  it("does not change the effective placement before confirmation or after a refusal", async () => {
+    const store = new DrizzleRecommendationStore(db);
+    const r = await store.create({
+      ...rec(learnerId, tenantId, "delivery_level_change", { to: "3" }), status: "APPLYING",
+    });
     const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
-    expect(outcome.receipt.profileVersionCreated).toBeGreaterThanOrEqual(1);
-    expect(outcome.receipt.rowsTouched).toContain("learners.curriculum_alignment");
+    expect(outcome.receipt.profileVersionCreated).toBeUndefined();
+    expect(outcome.receipt.rowsTouched).not.toContain("learners.curriculum_alignment");
     expect(outcome.receipt.rowsTouched).toContain("brain_state_commands");
     expect(outcome.receipt.rowsTouched).not.toContain("brain_states");
-    expect(outcome.receipt.outboxEventIds.length).toBeGreaterThanOrEqual(3);
+    expect(outcome.receipt.outboxEventIds).toHaveLength(1);
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
-    expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("3");
+    expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("2");
     // CC-08: brain_states is OWNED by brain-svc — this service did not touch it.
     const [brain] = await db
       .select()
@@ -187,19 +195,24 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       status: "pending",
       commandKey: `brain-cmd:recommendation-effect:${r.id}`,
     });
-    const [profile] = await db
+    expect(await recordBrainEffectVerdict(db, r.id, {
+      status: "refused", commandKey: `brain-cmd:recommendation-effect:${r.id}`, reasonCode: "invalid_effect",
+    })).toMatchObject({ status: "FAILED" });
+    const [reloaded] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    expect(reloaded.curriculumAlignment).toEqual(learner.curriculumAlignment);
+    const profiles = await db
       .select()
       .from(learnerAdaptiveProfiles)
       .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
       .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
       .limit(1);
-    expect(profile.revisionReason).toBe("recommendation_effect");
+    expect(profiles).toEqual([]);
     const outbox = await db
       .select()
       .from(adaptiveEventOutbox)
       .where(eq(adaptiveEventOutbox.learnerId, learnerId));
-    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(true);
-    expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(true);
+    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(false);
+    expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(false);
   });
 
   it("accommodation_add lands in the profile revision + the brain command as a DELTA (never a direct brain write)", async () => {
@@ -257,6 +270,8 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     const r = rec(learnerId, tenantId, "delivery_level_change", { to: "2" }, { to: "4" });
     const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
     expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, r, outcome.receipt));
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
     expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("4");
   });
@@ -843,6 +858,8 @@ describeDb("persistAppliedRecommendation — measurement facts, overrides and th
     const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3" });
     const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
     expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, r, outcome.receipt));
     const created = await newest();
     expect(created.revisionReason).toBe("recommendation_effect");
     expect(Object.keys(created.academicPlacements as object)).toEqual(["math"]);
@@ -867,6 +884,8 @@ describeDb("persistAppliedRecommendation — measurement facts, overrides and th
     const r = rec(learnerId, tenantId, "delivery_level_change", { to: "3", subjectKey: "math" });
     const outcome = await persistAppliedRecommendation(db, log, r, ACTOR);
     expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, r, outcome.receipt));
     const created = await newest();
     const placements = created.academicPlacements as Record<string, Record<string, unknown>>;
     expect(Object.keys(placements)).toEqual(["math"]);

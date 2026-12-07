@@ -29,8 +29,9 @@ import { loadTenantEnrollmentFromDb } from "./services/difficulty-approvers.js";
 import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
 import { retryFailedNotificationDeliveriesOnce } from "./services/notification-retry.js";
 import { sendPlacementConsentRemindersOnce } from "./services/placement-consent-reminders.js";
+import { sweepProgressionRecommendations } from "./services/progression-sweep.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
-import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
+import { deliverBrainCommandRow, finalizeDeadLetteredBrainCommands } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
 import { recommendationRouteLog } from "./lib/route-log.js";
 
@@ -222,9 +223,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           }) => {
             // CC-08: owner commands (brain-svc inbox) are authenticated
             // internal HTTP calls with response inspection — 5xx/network
-            // retry, an owner refusal (422) dead-letters AND is written back
-            // onto the recommendation's receipt (never a green receipt for
-            // an effect that did not land). See brain-command-delivery.ts.
+            // retry; an owner refusal (422) also retries on the bounded
+            // schedule and marks the recommendation failed immediately.
             if (row.audience === "brain-svc") {
               return deliverBrainCommandRow(row, {
                 db,
@@ -268,8 +268,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             }
           },
         });
+        const finalized = await finalizeDeadLetteredBrainCommands(db, recommendationRouteLog.logger);
         return {
-          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          status: stats.deadLettered > 0 || finalized > 0 ? ("partial" as const) : ("ok" as const),
           sent: stats.delivered,
           failed: stats.retried + stats.deadLettered,
         };
@@ -341,12 +342,29 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         };
       },
     });
+    const progressionSweep = startSafeCron({
+      jobName: "recommendation-progression-lifecycle",
+      periodMs: 30 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock,
+      ledger,
+      log: logger,
+      run: async () => {
+        const result = await sweepProgressionRecommendations(db, recommendationRouteLog.logger);
+        return {
+          status: result.failed > 0 ? ("partial" as const) : ("ok" as const),
+          sent: result.reminded + result.expired,
+          failed: result.failed,
+        };
+      },
+    });
     app.addHook("onClose", async () => {
       outboxHandle.stop();
       stopMonitor();
       supportCaseSweep.stop();
       notifyRetrySweep.stop();
       placementReminderSweep.stop();
+      progressionSweep.stop();
     });
     // Readiness surface: outbox backlog (degraded renders as delayed —
     // never as zero progress).
