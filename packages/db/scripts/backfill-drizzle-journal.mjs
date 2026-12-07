@@ -267,8 +267,10 @@ function extractProbes(sql) {
   while ((m = colRe.exec(s)))
     probes.push({ kind: "column", schema: unq(m[1]) ?? "public", table: unq(m[2]), name: unq(m[3]) });
 
+  // If a dynamic format string names the index with %I, do not backtrack
+  // over IF NOT EXISTS and mistake IF for a real index name.
   const idxRe = new RegExp(
-    String.raw`CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(${ID})`,
+    String.raw`CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?(?!IF\s+NOT\s+EXISTS\b)(${ID})`,
     "gi",
   );
   while ((m = idxRe.exec(s))) probes.push({ kind: "index", name: unq(m[1]) });
