@@ -87,7 +87,10 @@ export const learnerAdultAlerts = pgTable(
     retentionResolvedAt: timestamp("retention_resolved_at", { withTimezone: true }),
     /** Not destroyed before this (the law's minimum). */
     keepUntil: timestamp("keep_until", { withTimezone: true }),
-    /** Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse disclosure. */
+    /**
+     * Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse
+     * disclosure: its custodian decides by the date in `safetyRecordDecisionTargets` (0510).
+     */
     deleteDueAt: timestamp("delete_due_at", { withTimezone: true }),
     // Custody and retention events (migration 0500).
     /**

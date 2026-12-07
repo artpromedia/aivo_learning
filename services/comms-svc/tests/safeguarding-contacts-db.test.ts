@@ -308,7 +308,7 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     const schoolRule = { ...rule, id: "fixture-idea.v1", jurisdiction: "US-IA", ideaOnly: true, custodianDecides: true,
       automaticDestruction: false, parentNoticeByCustodian: true, period: undefined };
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { ...options, rules: [rule, schoolRule] }), {
-      scanned: 3, unruled: 1, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 1,
+      scanned: 3, unruled: 1, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 1, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     });
     const rows = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.tenantId, s.tenant.id));
     assert.deepEqual(rows.map((r) => r.id).sort(), [abuse!.id, unknown!.id].sort());
@@ -444,7 +444,7 @@ test("a closed family record keeps its age rule after the learner row is deleted
       check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
     } as const;
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: t!.id, rules: [underThirteen] }), {
-      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 0,
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 0, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     }, "the age comes from the kept date of birth, so the under-13 rule still applies");
     const [ruled] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
     assert.deepEqual(ruled?.retentionRuleIds, [underThirteen.id]);
@@ -519,13 +519,13 @@ test("a destruction the database refuses answers 409 and still leaves an audit e
     const [hold] = await db.execute(sql`insert into legal_holds (tenant_id,scope_type,scope_id,reason,custodian)
       values (${s.tenant.id}::uuid,'learner',${s.learner.id},'Synthetic matter','Synthetic counsel') returning id`);
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: [rule] }), {
-      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 1, destroyed: 0,
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 1, destroyed: 0, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     });
     assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id))).length, 1);
     await db.execute(sql`update legal_holds set released_at = now(), released_by = 'Synthetic counsel', release_reason = 'Matter closed'
       where id = ${hold!.id}::uuid`);
     assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: s.tenant.id, rules: [rule] }), {
-      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 0, destroyed: 1,
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 1, legalHold: 0, destroyed: 1, decisionsOverdue: 0, decisionsEscalated: 0, decisionsUnroutable: 0,
     });
     assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id))).length, 0);
     const [byRule] = await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, alert!.id));

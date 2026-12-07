@@ -3564,6 +3564,13 @@
       "when": 1795564800090,
       "tag": "0509_platform_safety_moderator_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 509,
+      "version": "7",
+      "when": 1795564800100,
+      "tag": "0510_safety_record_decisions",
+      "breakpoints": true
     }
   ]
 }
