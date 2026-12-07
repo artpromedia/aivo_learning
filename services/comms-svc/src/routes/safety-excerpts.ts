@@ -134,17 +134,25 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
     const { alertId } = req.params as { alertId: string };
     const body = (req.body ?? {}) as { tenantId?: string; dsarRequestId?: string; decision?: string; abuseDisclosureDecision?: boolean };
     if (!UUID_RE.test(alertId)) return reply.status(404).send({ error: "Not found" });
-    if (!body.tenantId || !UUID_RE.test(body.tenantId) || !body.dsarRequestId || !UUID_RE.test(body.dsarRequestId) || (body.decision !== "destroy" && body.decision !== "keep")) {
+    const scope = await readerScope(db, req, reply, body.tenantId);
+    if (!scope) return;
+    if (scope.role !== "safety_moderator") return reply.status(403).send({ error: "Forbidden", code: "not_safety_moderator" });
+    if (!body.dsarRequestId || !UUID_RE.test(body.dsarRequestId) || (body.decision !== "destroy" && body.decision !== "keep")) {
       return reply.status(400).send({ error: "tenantId, dsarRequestId and a destroy or keep decision are required" });
     }
-    const tenantId = body.tenantId;
+    const tenantId = scope.tenantId;
     const dsarRequestId = body.dsarRequestId;
     const audit = (tx: TenantTransaction, details: Record<string, unknown>) => emitCommsAudit({
       db: tx, request: req, eventType: "SAFETY_RECORD_MODERATOR_DECISION", tenantId, userId: user.sub,
       resourceType: "safety_record", resourceId: alertId, details: { decision: body.decision, dsarRequestId, ...details },
     });
+    const { learnerAdultAlerts } = await import("@aivo/db");
     const attempt = await withTenantContext(db, tenantId, async (tx) => {
-      const outcome = body.decision === "keep"
+      const [inTenant] = await tx.select({ id: learnerAdultAlerts.id }).from(learnerAdultAlerts)
+        .where(and(eq(learnerAdultAlerts.tenantId, tenantId), eq(learnerAdultAlerts.id, alertId), eq(learnerAdultAlerts.reason, "safety_concern")));
+      const outcome = !inTenant
+        ? ({ status: "not_found" } as const)
+        : body.decision === "keep"
         ? ({ status: "kept" } as const)
         : await destroyFamilySafetyRecordByModerator(tx, {
           tenantId, alertId, moderatorId: user.sub, dsarRequestId, abuseDisclosureDecision: body.abuseDisclosureDecision === true,
