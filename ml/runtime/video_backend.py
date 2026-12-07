@@ -117,9 +117,10 @@ def _verified_snapshot(
     if evaluation_only:
         document = _attested_document(pin)
     else:
-        document, issues = load_snapshot_document(pin.document)
-        if document is None or issues:
+        loaded, issues = load_snapshot_document(pin.document)
+        if loaded is None or issues:
             raise ValueError("video_snapshot_document_invalid")
+        document = loaded
     file_manifest_digest = document.get("fileManifestDigest")
     if (
         document.get("candidateId") != candidate
