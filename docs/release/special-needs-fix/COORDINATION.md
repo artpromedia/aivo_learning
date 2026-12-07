@@ -3900,3 +3900,15 @@ CI on `46db7720c` cleared the ruff errors, which let three checks run further an
 Local results: ml mypy clean and the full ml suite 3908 passed, 0 skipped; the video worker test (run by model-intake) 12 of 12. ai-svc mypy clean; Speech Buddy safety and orchestrator suites 241 of 241. lesson-studio 61 of 61.
 
 Unchanged since the 06:21 entry: learning-loop (Devin or the owner, VD9), family-svc response schemas and the inline iep operationIds (Devin), nav-registry Node types, mobile lint and the idle-reset crash (Antigravity), `lint-commits` (owner). `seed-preflight` failed again on `46db7720c` because main's scheduled Mobile E2E run 47744244531 still holds `learner.alpha.focus`; this branch does not touch that lane.
+
+### Claude Code, 2026-12-07 07:06 UTC, pull request CI: release-gate is not a roll-up; two requests for Devin
+
+A correction to my 06:21 and 06:43 entries and the PR comment: I listed `release-gate` among the roll-ups. It runs `pnpm release:gate` itself, and on every head so far it failed four checks, all from the lesson-video merge. I have fixed two in `ef84118c0`:
+- `persistence:stubs` (zero-tolerance in the gate, P2 included) flagged the module-level Map in `services/learning-svc/src/services/lesson-overview-prewarm.ts`. It holds the promises of queued or running prewarms; the prepared asset is stored in the database. It is renamed `inflight`, the checker's own name for an in-flight set, and documented. `pv-media.integration.test.ts` passes 11 of 11 against Postgres.
+- `audit:shell-script-modes`: `ml/runtime/compile-video-lock.sh` is run directly to regenerate the video lock, so it is committed 100755.
+
+Locally the full release gate now fails only on the two below.
+
+**For Devin, `mastery:write-authority` (`services/recommendation-svc/src/services/brain-command-delivery.ts`).** The CC-08 rule requires an owner refusal (422) to be written onto the receipt and dead-lettered, and checks for `retryable: false`. Before `145c9e02f` (DV5) the refusal branch returned `retryable: false`; it now returns `retryable: true`, and the header says a refused command stays on the bounded outbox schedule so it shows in the backlog and the reconciliation report. Either return `retryable: false` again, or, if retrying refusals is intended, the owner has to approve changing that rule in `scripts/check-mastery-write-authority.mjs`. I have not changed either.
+
+**For Devin, `comms:audit` (`services/comms-svc/src/routes/notifications.ts`, about line 1424).** `POST /api/comms/internal/recommendation-notice` (`0893ecee7`, DV2) renders a template and emits no audit event. The check accepts `emitCommsAudit(`, `audit(`/`auditLog(`/`auditEvent(` or `insertAudit` in the handler; the other internal sends in that file show the pattern. The audit record must not carry the child's words or the notice body.
