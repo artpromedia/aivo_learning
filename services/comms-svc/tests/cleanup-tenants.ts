@@ -15,6 +15,8 @@ export async function cleanupTenants(db: any, tenantIds: readonly string[]): Pro
 DECLARE r record; progress boolean := true; n int;
 BEGIN
   DELETE FROM public.classroom_enrollments WHERE learner_id IN (SELECT id FROM public.learners WHERE tenant_id = '${id}');
+  -- Family deletion subjects carry no tenant_id; they go with their request.
+  DELETE FROM public.family_deletion_subjects WHERE request_id IN (SELECT id FROM public.account_deletion_requests WHERE tenant_id = '${id}');
   WHILE progress LOOP
     progress := false;
     FOR r IN

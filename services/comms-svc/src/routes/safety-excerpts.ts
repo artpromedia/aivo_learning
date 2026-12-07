@@ -36,6 +36,7 @@ export function safetyDestructionRefusal(error: unknown) {
   const refusal = /^[a-z_]{1,64}/.exec(typeof cause?.message === "string" ? cause.message : "")?.[0] ?? "unknown";
   if (code === "42501") return { refusal, status: 403, body: { error: "Forbidden" } } as const;
   if (refusal === "safety_destruction_before_keep_until") return { refusal, status: 409, body: { error: "retained" } } as const;
+  if (refusal === "safety_destruction_legal_hold") return { refusal, status: 409, body: { error: "legal_hold" } } as const;
   return { refusal, status: 409, body: { error: "refused", code: refusal } } as const;
 }
 

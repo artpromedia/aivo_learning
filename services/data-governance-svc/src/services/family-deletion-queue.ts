@@ -1,4 +1,4 @@
-import { familyDeletionSubjects, familyDeletionObjects, familyIdentityErasureReceipts, learnerAdultAlerts } from "@aivo/db";
+import { familyDeletionSubjects, familyDeletionObjects, familyIdentityErasureReceipts } from "@aivo/db";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { internalServiceHeaders } from "@aivo/security";
@@ -260,16 +260,11 @@ export async function advanceFamilyDeletion(
       digests.push(receipt.checksum);
     }
     if (review) {
+      // A family safety record's 7 years start when the profile is removed:
+      // the learner delete trigger dates it in identity-svc's erasure
+      // transaction, once the DSAR is verified and fulfilling (0508). Review
+      // dates nothing, so a request rejected now leaves no timer running.
       await wait("processing", review);
-      // The function decides which records it dates: a family record, or an
-      // unknown-context one it places as family (0501: a B2C_FAMILY tenant, no
-      // school, no active enrollment). A school record is left alone.
-      await tx.execute(sql`SELECT public.aivo_safety_record_account_closed(s.subject_id)
-        FROM ${familyDeletionSubjects} s JOIN learners l ON l.id=s.subject_id
-        WHERE s.request_id=${id}::uuid AND s.subject_type='learner' AND s.disposition='erase'
-          AND l.tenant_id=${tenantId}::uuid AND l.parent_id=${userId}::uuid
-          AND EXISTS (SELECT 1 FROM ${learnerAdultAlerts} a WHERE a.learner_id=l.id AND a.tenant_id=l.tenant_id
-            AND a.reason='safety_concern' AND a.account_closed_at IS NULL)`);
       return true;
     }
     const [objects] = rows(

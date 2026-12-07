@@ -296,7 +296,8 @@ async function start() {
       logger.info({ ...stats }, "Safety record retention sweep");
       return {
         ...queue,
-        status: stats.conflicts || stats.privacyFenced ? "partial" : queue.status,
+        // A conflict, or a due record kept under a legal hold, needs a person.
+        status: stats.conflicts || stats.legalHold ? "partial" : queue.status,
         sent: (queue.sent ?? 0) + stats.destroyed,
       };
     },

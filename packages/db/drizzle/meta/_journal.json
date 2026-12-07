@@ -3550,6 +3550,13 @@
       "when": 1795564800070,
       "tag": "0507_offline_explainer_asset_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 507,
+      "version": "7",
+      "when": 1795564800080,
+      "tag": "0508_safety_record_holds_and_closure",
+      "breakpoints": true
     }
   ]
 }

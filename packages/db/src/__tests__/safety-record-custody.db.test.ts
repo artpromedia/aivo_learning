@@ -13,9 +13,10 @@
  *     record's destruction, and a record whose school is unknown is refused;
  *   - `services_ended_at` is set when the learner stops attending the
  *     record's school and cleared, with `delete_due_at`, if they return;
- *   - `account_closed_at` is set only by `aivo_safety_record_account_closed`,
- *     and only once a deletion request covering the learner is processing
- *     or completed;
+ *   - `account_closed_at` is set only by the database: since 0508, by the
+ *     learner delete trigger when a verified family erasure removes the
+ *     profile (tested in safety-record-holds-closure.db.test.ts); 0508
+ *     dropped `aivo_safety_record_account_closed`;
  *   - no runtime role writes either date directly;
  *   - the down file refuses while an event date exists, and otherwise
  *     reverses the migration.
@@ -43,9 +44,9 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0500_safety_record_custody_and_events.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0500_safety_record_custody_and_events.down.sql"), "utf8");
-// 0501 and 0502 build on 0500; the round trip takes them off first, newest
-// first, and puts them back after.
-const LATER = ["0501_safety_record_subjects", "0502_safety_record_subjects_fence"];
+// 0501, 0502 and 0508 build on 0500; the round trip takes them off first,
+// newest first, and puts them back after.
+const LATER = ["0501_safety_record_subjects", "0502_safety_record_subjects_fence", "0508_safety_record_holds_and_closure"];
 const LATER_UP = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/${tag}.sql`), "utf8"));
 const LATER_DOWN = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/down/${tag}.down.sql`), "utf8")).reverse();
 const ROLLBACK = new Error("rollback");
@@ -210,13 +211,12 @@ describe.runIf(!!url)("migration 0500 safety-record custody and events (live Pos
     await sql.end({ timeout: 5 });
   });
 
-  it("lets the runtime roles date an account closure, and nothing else of the event machinery", async () => {
+  it("keeps the event machinery out of the runtime roles' reach", async () => {
     const [privileges] = await sql`
-      SELECT has_function_privilege('app_runtime', 'public.aivo_safety_record_account_closed(uuid)', 'EXECUTE') AS runtime_closes,
-             has_function_privilege('aivo_app', 'public.aivo_safety_record_account_closed(uuid)', 'EXECUTE') AS app_closes,
+      SELECT to_regprocedure('public.aivo_safety_record_account_closed(uuid)') IS NULL AS closure_function_dropped,
              has_function_privilege('app_runtime', 'public.aivo_safety_school_attendance_sync(uuid, uuid)', 'EXECUTE') AS runtime_syncs,
              (SELECT pg_get_userbyid(proowner) FROM pg_proc WHERE proname = 'aivo_safety_school_attendance_sync') <> 'app_runtime' AS owner_not_runtime`;
-    expect(privileges).toEqual({ runtime_closes: true, app_closes: true, runtime_syncs: false, owner_not_runtime: true });
+    expect(privileges).toEqual({ closure_function_dropped: true, runtime_syncs: false, owner_not_runtime: true });
     const triggers = await sql<{ rel: string; tgname: string }[]>`
       SELECT c.relname AS rel, g.tgname FROM pg_trigger g JOIN pg_class c ON c.oid = g.tgrelid
        WHERE g.tgname IN ('learner_adult_alerts_place', 'learners_safety_attendance', 'classroom_enrollments_safety_attendance')
@@ -343,39 +343,13 @@ describe.runIf(!!url)("migration 0500 safety-record custody and events (live Pos
     });
   });
 
-  it("dates account_closed_at only once a deletion request covering the learner is carried out", async () => {
+  it("never lets a writer date account_closed_at", async () => {
     await asRuntime(a.tenantId, async (tx) => {
       const family = await alert(tx, a, { context: "family" });
-      const school = await alert(tx, a);
-      const close = (sp: Tx) => sp<{ n: number }[]>`SELECT public.aivo_safety_record_account_closed(${a.learnerId}) AS n`;
-      expect((await refused(tx, close)).message).toContain("safety_account_not_closed");
       expect((await refused(tx, (sp) => sp`UPDATE learner_adult_alerts SET account_closed_at = now() WHERE id = ${family.id}`)).message).toContain(
         "adult_alert_event_dates",
       );
-      await tx`SET LOCAL ROLE NONE`;
-      const [request] = await tx<{ id: string }[]>`
-        INSERT INTO account_deletion_requests (tenant_id, user_id, scope, status)
-        VALUES (${a.tenantId}, ${a.parentId}, 'account', 'pending') RETURNING id`;
-      await tx`SET LOCAL ROLE app_runtime`;
-      expect((await refused(tx, close)).message).toContain("safety_account_not_closed");
-      await tx`SET LOCAL ROLE NONE`;
-      await tx`UPDATE account_deletion_requests SET status = 'processing' WHERE id = ${request!.id}`;
-      await tx`SET LOCAL ROLE app_runtime`;
-      expect((await close(tx))[0]!.n).toBe(1);
-      expect((await dates(tx, family.id)).account_closed_at).toBeInstanceOf(Date);
-      expect((await dates(tx, school.id)).account_closed_at).toBeNull();
-      expect((await close(tx))[0]!.n).toBe(0);
-    });
-    await asRuntime(b.tenantId, async (tx) => {
-      // Another tenant's learner is not found from here.
-      expect(
-        (await refused(tx, (sp) => sp`SELECT public.aivo_safety_record_account_closed(${a.learnerId})`)).message,
-      ).toContain("safety_account_closed_not_found");
-    });
-    await asRuntime(null, async (tx) => {
-      expect(
-        (await refused(tx, (sp) => sp`SELECT public.aivo_safety_record_account_closed(${a.learnerId})`)).message,
-      ).toContain("safety_account_closed_no_tenant");
+      expect((await dates(tx, family.id)).account_closed_at).toBeNull();
     });
   });
 

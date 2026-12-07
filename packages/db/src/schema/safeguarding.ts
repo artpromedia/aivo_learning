@@ -119,7 +119,8 @@ export const safetyDisclosureExcerptReads = pgTable(
 
 /**
  * One row per destroyed safety record (CC17, migration 0498). Written only by
- * `aivo_destroy_safety_alert`; the runtime roles may read it. It holds no
+ * `aivo_destroy_safety_alert` and `aivo_destroy_fenced_safety_alert` (0508);
+ * the runtime roles may read it. It holds no
  * identifier of the child: no learner id, none of the child's words.
  */
 export const safetyRecordDestructions = pgTable(
@@ -153,7 +154,8 @@ export const safetyRecordDestructions = pgTable(
  * gone (CC17, migration 0501; D14 as amended 2026-12-06: the owner chose to
  * keep the child's name and date of birth). Written only by the trigger that
  * runs when a learner is deleted, and removed by `aivo_destroy_safety_alert`
- * with the learner's last safety record. The runtime roles may only read it;
+ * (or `aivo_destroy_fenced_safety_alert`) with the learner's last safety
+ * record. The runtime roles may only read it;
  * a row is never edited. FORCE ROW LEVEL SECURITY on `app.tenant_id`, and
  * the privacy-erasure fence (0502).
  */
@@ -167,6 +169,8 @@ export const safetyRecordSubjects = pgTable(
     learnerId: uuid("learner_id").notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     dateOfBirth: date("date_of_birth", { mode: "string" }),
+    /** The learner's district when the profile was removed (0508), so a district legal hold still covers the record. */
+    districtId: varchar("district_id", { length: 100 }),
     keptAt: timestamp("kept_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ name: "safety_record_subjects_pkey", columns: [t.tenantId, t.learnerId] })],

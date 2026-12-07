@@ -100,13 +100,30 @@ export async function destroySchoolSafetyRecord(
   return { status: "destroyed", destructionId: result!.id } as const;
 }
 
+/** The database refused with this message prefix (23514). */
+function refusedWith(err: unknown, prefix: string): boolean {
+  const cause = ((err as { cause?: unknown })?.cause ?? err) as { code?: unknown; message?: unknown } | null;
+  return cause?.code === "23514" && typeof cause.message === "string" &&
+    (cause.message === prefix || cause.message.startsWith(`${prefix}:`));
+}
+
+/**
+ * The daily sweep. For each safety record it records the rule decision, then
+ * destroys a record that has come due. Two cases keep a due record or change
+ * the path (0508):
+ * - a learner under the privacy-erasure fence: the decision cannot be
+ *   written, so it is passed to `aivo_destroy_fenced_safety_alert`, which
+ *   checks it as the rule basis does (`privacyFenced` counts these records);
+ * - an active legal hold: the database refuses the destruction, the record
+ *   and its recorded decision stay, and the sweep goes on (`legalHold`).
+ */
 export async function runSafetyRecordRetentionOnce(
   db: Database,
   options: { now?: Date; rules?: readonly SafetyRetentionRule[]; tenantId?: string } = {},
 ) {
   const now = options.now ?? new Date();
   const rules = codexRules(options.rules);
-  const stats = { scanned: 0, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, destroyed: 0 };
+  const stats = { scanned: 0, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, legalHold: 0, destroyed: 0 };
   const tenantIds = options.tenantId ? [{ id: options.tenantId }] : await db.select({ id: tenants.id }).from(tenants);
   for (const { id: tenantId } of tenantIds) {
     let after: string | undefined;
@@ -124,23 +141,33 @@ export async function runSafetyRecordRetentionOnce(
           if (decision.status === "unruled") stats.unruled++;
           if (pending) stats.pendingTrigger++;
           if (conflict) stats.conflicts++;
+          let fenced = false;
           try {
-            const destroyed = await tx.transaction(async (record) => {
+            await tx.transaction(async (record) => {
               await record.update(alerts).set({
                 retentionRuleIds: decision.ruleIds,
                 retentionResolvedAt: now,
                 keepUntil,
                 deleteDueAt,
               }).where(and(eq(alerts.tenantId, tenantId), eq(alerts.id, row.id)));
-              if (!decision.automaticDestruction || needsNotice || !deleteDueAt || deleteDueAt > now || (keepUntil && keepUntil > now)) return false;
-              await record.execute(sql`select public.aivo_destroy_safety_alert(${row.id}::uuid, 'retention_rule', null, null)`);
-              return true;
             });
-            if (destroyed) stats.destroyed++;
           } catch (err) {
-            const cause = (err as { cause?: unknown })?.cause ?? err;
-            if ((cause as { code?: string })?.code !== "23514" || (cause as Error)?.message !== "subject_erasure_fenced") throw err;
+            if (!refusedWith(err, "subject_erasure_fenced")) throw err;
+            fenced = true;
             stats.privacyFenced++;
+          }
+          if (!decision.automaticDestruction || needsNotice || !deleteDueAt || deleteDueAt > now || (keepUntil && keepUntil > now)) continue;
+          try {
+            await tx.transaction(async (record) => {
+              await record.execute(fenced
+                ? sql`select public.aivo_destroy_fenced_safety_alert(${row.id}::uuid, ${JSON.stringify(decision.ruleIds)}::text::jsonb,
+                    ${deleteDueAt.toISOString()}::timestamptz, ${keepUntil ? keepUntil.toISOString() : null}::timestamptz)`
+                : sql`select public.aivo_destroy_safety_alert(${row.id}::uuid, 'retention_rule', null, null)`);
+            });
+            stats.destroyed++;
+          } catch (err) {
+            if (!refusedWith(err, "safety_destruction_legal_hold")) throw err;
+            stats.legalHold++;
           }
         }
         return rows;

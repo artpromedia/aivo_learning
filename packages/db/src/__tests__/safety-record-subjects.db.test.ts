@@ -12,8 +12,9 @@
  *   - otherwise the learner's other alerts go with them, the safety records
  *     stay under the old learner id, and the child's name and date of birth
  *     are kept in `safety_record_subjects`;
- *   - in a family tenant, closing the account records a family context on a
- *     safety record whose context is unknown; elsewhere it stays unknown;
+ *   - in a family tenant, a verified family erasure that removes the profile
+ *     records a family context on a safety record whose context is unknown,
+ *     and dates the closure (0508); elsewhere the context stays unknown;
  *   - the runtime roles only read a kept subject, within its tenant; a kept
  *     subject is never edited, carries the privacy-erasure fence (0502),
  *     and goes with the learner's last record;
@@ -43,9 +44,12 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0501_safety_record_subjects.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0501_safety_record_subjects.down.sql"), "utf8");
-// 0502 puts the privacy-erasure fence on the table; the round trip takes it off first and puts it back after.
+// 0502 puts the privacy-erasure fence on the table and 0508 replaces the
+// functions; the round trip takes them off first, newest first, and puts them back after.
 const FENCE_UP = readFileSync(path.join(DB_ROOT, "drizzle/0502_safety_record_subjects_fence.sql"), "utf8");
 const FENCE_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0502_safety_record_subjects_fence.down.sql"), "utf8");
+const HOLDS_UP = readFileSync(path.join(DB_ROOT, "drizzle/0508_safety_record_holds_and_closure.sql"), "utf8");
+const HOLDS_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0508_safety_record_holds_and_closure.down.sql"), "utf8");
 const ROLLBACK = new Error("rollback");
 const CHILD_NAME = "Synthetic Child";
 const CHILD_DOB = "2016-04-02";
@@ -154,15 +158,18 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       VALUES (${tenantId}, ${learnerId}, ${alertId}, 'parent', ${userId}, 'sent')`;
   }
 
-  async function processing(tx: Tx, tenantId: string, parentId: string, learnerId: string | null) {
-    await tx`
+  /** A family deletion request being carried out for the learner: processing,
+   * with an identity-verified erasure DSAR in `fulfilling` (0508). */
+  async function verifiedErasure(tx: Tx, tenantId: string, parentId: string, learnerId: string) {
+    const [request] = await tx<{ id: string }[]>`
       INSERT INTO account_deletion_requests (tenant_id, user_id, learner_id, scope, status)
-      VALUES (${tenantId}, ${parentId}, ${learnerId}, ${learnerId ? "learner" : "account"}, 'processing')`;
-  }
-
-  async function close(tx: Tx, learnerId: string) {
-    const [row] = await tx<{ n: number }[]>`SELECT public.aivo_safety_record_account_closed(${learnerId}) AS n`;
-    return row!.n;
+      VALUES (${tenantId}, ${parentId}, ${learnerId}, 'learner', 'processing') RETURNING id`;
+    const [dsar] = await tx<{ id: string }[]>`
+      INSERT INTO dsar_requests (tenant_id, type, subject_id, subject_type, requester_id, requester_role, on_behalf_of_minor, status, identity_verified)
+      VALUES (${tenantId}, 'erasure', ${learnerId}, 'learner', ${parentId}, 'parent', true, 'fulfilling', true) RETURNING id`;
+    await tx`
+      INSERT INTO family_deletion_subjects (request_id, subject_id, subject_type, dsar_id, disposition)
+      VALUES (${request!.id}, ${learnerId}, 'learner', ${dsar!.id}, 'erase')`;
   }
 
   async function erase(tx: Tx, learnerId: string) {
@@ -284,23 +291,22 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
     });
   });
 
-  it("erases a family learner once the account is closed, keeping the safety records, name and date of birth", async () => {
+  it("erases a family learner under a verified erasure, dating the records and keeping them, the name and date of birth", async () => {
     await asOwner(async (tx) => {
       const family = await alert(tx, f.tenantId, f.learnerId);
       const unknown = await alert(tx, f.tenantId, f.learnerId, { context: null });
       const other = await alert(tx, f.tenantId, f.learnerId, { reason: "break" });
       await recipient(tx, f.tenantId, f.learnerId, family, f.guardianId);
-      await processing(tx, f.tenantId, f.parentId, f.learnerId);
+      await verifiedErasure(tx, f.tenantId, f.parentId, f.learnerId);
 
       await runtime(tx, f.tenantId);
-      // The unknown context becomes a family context in a family tenant, and both are dated.
-      expect(await close(tx, f.learnerId)).toBe(2);
+      expect(await erase(tx, f.learnerId)).toHaveLength(1);
+      // The unknown context became a family context in a family tenant, and both are dated.
       const placed = await tx<{ id: string; service_context: string; closed: boolean }[]>`
         SELECT id, service_context, account_closed_at IS NOT NULL AS closed
           FROM learner_adult_alerts WHERE id IN ${tx([family, unknown])} ORDER BY id`;
+      expect(placed).toHaveLength(2);
       expect(placed.every((r) => r.service_context === "family" && r.closed)).toBe(true);
-
-      expect(await erase(tx, f.learnerId)).toHaveLength(1);
       expect(await tx`SELECT id FROM learners WHERE id = ${f.learnerId}`).toHaveLength(0);
       const kept = await tx<{ id: string; learner_id: string }[]>`
         SELECT id, learner_id FROM learner_adult_alerts WHERE learner_id = ${f.learnerId} ORDER BY id`;
@@ -349,22 +355,20 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
   it("leaves an unknown context unknown outside a family tenant, so the learner is kept", async () => {
     await asOwner(async (tx) => {
       const unknown = await alert(tx, d.tenantId, d.unplacedLearnerId, { context: null });
-      await processing(tx, d.tenantId, d.parentId, null);
+      await verifiedErasure(tx, d.tenantId, d.parentId, d.unplacedLearnerId);
       await runtime(tx, d.tenantId);
-      expect(await close(tx, d.unplacedLearnerId)).toBe(0);
-      expect(await tx`SELECT service_context FROM learner_adult_alerts WHERE id = ${unknown}`).toEqual([
-        { service_context: null },
-      ]);
       expect((await refused(tx, (sp) => erase(sp, d.unplacedLearnerId))).message).toContain("safety_record_retained");
+      expect(await tx`SELECT service_context, account_closed_at FROM learner_adult_alerts WHERE id = ${unknown}`).toEqual([
+        { service_context: null, account_closed_at: null },
+      ]);
     });
   });
 
   it("the down file refuses while a subject is kept, and otherwise reverses the migration", async () => {
     await asOwner(async (tx) => {
       await alert(tx, f.tenantId, f.learnerId);
-      await processing(tx, f.tenantId, f.parentId, f.learnerId);
+      await verifiedErasure(tx, f.tenantId, f.parentId, f.learnerId);
       await runtime(tx, f.tenantId);
-      await close(tx, f.learnerId);
       await erase(tx, f.learnerId);
       await owner(tx);
       expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(
@@ -380,11 +384,12 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
                  (SELECT count(*)::int FROM pg_trigger
                    WHERE tgname IN ('learner_adult_alerts_learner_exists', 'learners_safety_records')) AS triggers,
                  pg_get_functiondef('public.aivo_destroy_safety_alert(uuid, text, uuid, text)'::regprocedure) AS destroy,
-                 pg_get_functiondef('public.aivo_safety_record_account_closed(uuid)'::regprocedure) AS closed`;
+                 pg_get_functiondef(to_regprocedure('public.aivo_safety_record_account_closed(uuid)')) AS closed`;
         return row!;
       };
       const before = await objects();
-      expect(before).toMatchObject({ fk: 0, subjects: "safety_record_subjects", triggers: 2 });
+      expect(before).toMatchObject({ fk: 0, subjects: "safety_record_subjects", triggers: 2, closed: null });
+      await tx.unsafe(HOLDS_DOWN);
       await tx.unsafe(FENCE_DOWN);
       await tx.unsafe(DOWN);
       const after = await objects();
@@ -393,6 +398,7 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       expect(after.closed).not.toContain("B2C_FAMILY");
       await tx.unsafe(UP);
       await tx.unsafe(FENCE_UP);
+      await tx.unsafe(HOLDS_UP);
       expect(await objects()).toEqual(before);
     });
   });
