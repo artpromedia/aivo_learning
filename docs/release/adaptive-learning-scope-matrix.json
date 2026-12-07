@@ -112,7 +112,7 @@
      "value": "true",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:238"
     }
    },
    {
@@ -122,7 +122,7 @@
      "value": "false",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:217"
     }
    },
    {
@@ -132,7 +132,7 @@
      "value": "false",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:220"
     }
    },
    {
@@ -142,7 +142,7 @@
      "value": "false",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:226"
     }
    },
    {
@@ -525,29 +525,29 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "bf98f838d6a17ca70f4e9d184b0349af3762efca6f9b9dfa0ba7d9a01ea50454",
-  "docs/curriculum/k12-7/work-order.json": "03f07e2fcd7b9e3d9dc32b121ef5432d8f2ee4eb410fa4028ff65e98cea00d37",
-  "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
+  "docs/curriculum/k12-7/work-order.json": "6de458415a96e6fb033a918c516c622f7bc05899198ccf1226dc1fd98ba5c31c",
+  "docs/release/launch-coverage-matrix.json": "dab7f06b9a5c46f53f9c2783e73509f2d83c001da4fe63e5a2f2d169e5babde1",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
-  "docs/release/adaptive-runtime-policy.json": "e808fe98a2719a12595d1159f4fdc9d2c25d5155bcdba7f2c9887e4354fcb810",
+  "docs/release/adaptive-runtime-policy.json": "66592c1d120780a350c0228ce4cf936724e02518e4449f7e0a840eea5630e6a2",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
-  "docs/curriculum/k12-7/work-order/art.json": "73f1fafc96f02512799fb45dbf0490a6865b5f85aadc57e54131aa503c658e20",
-  "docs/curriculum/k12-7/work-order/coding.json": "3955c63249d1285fe3c022422ca74385dac7a7aa04cfdb83d03f9eed988bfa09",
-  "docs/curriculum/k12-7/work-order/engineering.json": "5d7a085f13eadc3c86fd5ab6d92f4556588396563d2734f980db6d6b31d7d6de",
-  "docs/curriculum/k12-7/work-order/executive-function.json": "4ed1212fd8436a6917971499e8abeafba77d017676a9ec7f5b740a95abb72cf7",
-  "docs/curriculum/k12-7/work-order/geography.json": "29ea2e77e92d2d0cf95aaf4cfa79dfe715c941fdffe40afcffd18f33bba5eafc",
-  "docs/curriculum/k12-7/work-order/life.json": "f5365116f45adb01648d347334e5cb4e222c097a935308e42646145b01f2c6bc",
-  "docs/curriculum/k12-7/work-order/math.json": "cc293fcf54b8a0485057887f4df66ec10976f8d0d40433a1c36bc71b245abc18",
-  "docs/curriculum/k12-7/work-order/music.json": "222159ba8a6962cd79cd7a7768e01ae424794c958e26be810752b68bb22ac79a",
-  "docs/curriculum/k12-7/work-order/physical-education.json": "64fb86d9cc4dd2877b6f5a25ef67079555b1e39f46e30cf68cc6b19f5a25e830",
-  "docs/curriculum/k12-7/work-order/reading.json": "7e15ffb4d7fff3a240bc68bbc3765d21fa4c9b0c39cb153323aaaad768623068",
-  "docs/curriculum/k12-7/work-order/science.json": "fe959b1ed03f21789bff7dea615f417f99c2d008b176816cf3597664d19af143",
-  "docs/curriculum/k12-7/work-order/social.json": "65b42bd555fde074598534820ccd8b8396fea8391c3ad0f6603841d26c773033",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "333da712b51f6a93e5a63f074485540700b3d929fb5de8cc0620bbb78e89d624",
-  "docs/curriculum/k12-7/work-order/speech.json": "3931d9c36451f07986810858b1014fb251f97e2ed21f3b4794c573dc62081881",
-  "docs/curriculum/k12-7/work-order/world-languages.json": "04f6f5724365379ec434906a73b72251dbb775f44f373c99eb80b8865aae5da0",
-  "docs/curriculum/k12-7/work-order/writing.json": "a72fbc9f09a50fa7db6c72356ce357dafe23902460109700792397bf8b69ddcb",
+  "docs/curriculum/k12-7/work-order/art.json": "83edc3ac734ebfc581a251d89754a3248a22908b16d5c08830af2012fcb862f4",
+  "docs/curriculum/k12-7/work-order/coding.json": "6be18eae866cbf3aa2bc9582f4898413f40368ed0c8c782d02a077799c0e296d",
+  "docs/curriculum/k12-7/work-order/engineering.json": "b4adf49345cfd04b4ea5e45cb176558ceb4f389160100e2becb205d229975359",
+  "docs/curriculum/k12-7/work-order/executive-function.json": "45d166faa7951c2080e36bdddf49d083eae96fb065294d8f8ac8cba2404bde66",
+  "docs/curriculum/k12-7/work-order/geography.json": "b7c14fbf47daba0468bab1828c94173aaa6f9893a77e9a6b29af191738e8b46c",
+  "docs/curriculum/k12-7/work-order/life.json": "6c6cffbaaa90a839f85502cbe222278f6a31a149411c2a69b496b5919f688c1b",
+  "docs/curriculum/k12-7/work-order/math.json": "645b3060eabe8a67e286337b9f2b9d7f8149aa8e1b7ffc22df2d56fbcc843cce",
+  "docs/curriculum/k12-7/work-order/music.json": "800b82a26f33c35191f48b1bade71470c64cce9967dcbcf7e67bd7da3bf9ce01",
+  "docs/curriculum/k12-7/work-order/physical-education.json": "fffcceae38594f5432ba1a5fea7980cd9e8e7daa1e44a605ae89564e3a62a595",
+  "docs/curriculum/k12-7/work-order/reading.json": "29995d5181853d1b8b38f5b43c266b0c9329cc0b46748bc9addd90cbc2e36c86",
+  "docs/curriculum/k12-7/work-order/science.json": "ce485dfa9e856cff706003bb75a5df5b5c3438a35b53325b21a96c55771ad9c5",
+  "docs/curriculum/k12-7/work-order/social.json": "3a728fee33206dab5781fbbbd41d8ecfd9a3ec41c42a5f0484cf7501670c4f84",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "8190a9fb5599ce89dd688733896828cbd036e350de8c6c9050334cc4696b4766",
+  "docs/curriculum/k12-7/work-order/speech.json": "7183b8211a0b682a841b0641969a1b94ff75a5da3355227df7413baf7897d332",
+  "docs/curriculum/k12-7/work-order/world-languages.json": "ed86929cd0312d30752fc5b5b2da2e5410eb29fc70d07c4898bcb9c35eac3697",
+  "docs/curriculum/k12-7/work-order/writing.json": "4bf116e9f00b2f3fd476ee0a44f2888856df3ad29e23ff64148b6ec6ec880416",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
@@ -595,8 +595,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
-    "PRE_SYMBOLIC": 12,
     "STANDARD": 12,
     "SUPPORTED": 12
    },
@@ -680,8 +678,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -755,8 +751,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -765,7 +759,7 @@
      {
       "id": "creative-arts-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "14fd4f9da46aefa0275aa960487add5a8028997a8aee298ae65582584cf4e1d2",
+      "contentDigest": "84603203081c5405c9b0ffafe33a0affea506af2a5601afe91ac5e1bdec23969",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -830,8 +824,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -840,7 +832,7 @@
      {
       "id": "creative-arts-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b4351a1a371b42ba42aedbb082bb52e4934694a202ccb20612e2d5de4ef0191f",
+      "contentDigest": "bf49ebae7d16465c8e650c7009a09e987c7e35eb4d3325cf06f75b9e0a14a9de",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -905,8 +897,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -915,7 +905,7 @@
      {
       "id": "creative-arts-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "96d563da1777970fda540e8b60457c4ff8e2f37f0585093f8a03bfc6e448d448",
+      "contentDigest": "e827b7652bdfef82b0e63fda20ef074750a0f88a88cbc1c26f101e6fa0c86525",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -980,8 +970,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1000,7 +988,7 @@
      {
       "id": "creative-arts-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ae8f3786e45a7a527eabf5986c7ddd70368656a271ba811820f674f90a743832",
+      "contentDigest": "61738079328f022fac24022bd43b1d0631ba002877c62a92740648376799c058",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1065,8 +1053,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -1085,7 +1071,7 @@
      {
       "id": "creative-arts-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2a7fd016545ed1b0eb956ce9f92115829b70007e68f41c89fc87989e64cf1bec",
+      "contentDigest": "e8fdd53781e9c9600d21a358158f72d76744a2297437a801ba8674b99a3f9ad6",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1150,8 +1136,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1160,7 +1144,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
+      "contentDigest": "a83544fd75524bc59756d10e14f155868b597650608bcaa990c02c423dfca219",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1170,7 +1154,7 @@
      {
       "id": "creative-arts-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "947478f5cd64503b68a0b47206d0e410b4aef803cc54bd220f1f55b88e8d7428",
+      "contentDigest": "2c0f8d3ea5ffc6fc72881add1c81529eaf3284196601cd0235f8e0d3957dbdd1",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1235,8 +1219,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1245,7 +1227,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
+      "contentDigest": "a83544fd75524bc59756d10e14f155868b597650608bcaa990c02c423dfca219",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1255,7 +1237,7 @@
      {
       "id": "creative-arts-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "26acfb3756cd5de1a0b5dc85a4f0b465244163ec4468a7c2a368d53bb7c9e2a7",
+      "contentDigest": "647317532bdf8b6627e26fe13c1ab0b40fe9641cd0427a86a10dc83dd1048846",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1320,8 +1302,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1330,7 +1310,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
+      "contentDigest": "a83544fd75524bc59756d10e14f155868b597650608bcaa990c02c423dfca219",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1340,7 +1320,7 @@
      {
       "id": "creative-arts-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "987248f81d244e79feb9b1a53bcd6e97e0789b2c01237c5ef2290f30fa1a9658",
+      "contentDigest": "2d52baef11c214ed94787344c11612f579e5d06118e9107caa727e7697444630",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1405,8 +1385,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1415,7 +1393,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
+      "contentDigest": "101719a359770f4c0a770cd694320ea07183002aea5788be3c106941d5c567f2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1425,7 +1403,7 @@
      {
       "id": "creative-arts-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c24902499e09851d34962c272c756058dfc89df57440143b057e47e379ecee96",
+      "contentDigest": "32726213de374f823a4db13decbc4262a74b6ff557dad3ac6c17f591c8143b3f",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1490,8 +1468,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -1500,7 +1476,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
+      "contentDigest": "101719a359770f4c0a770cd694320ea07183002aea5788be3c106941d5c567f2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1510,7 +1486,7 @@
      {
       "id": "creative-arts-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "254c10d9df6ef3d1d7c3fd6b07b79a2780ffc250d913e0c28d5d68d5652c0d4d",
+      "contentDigest": "7ee6e7d02a9d31e2f7366b9a0385c31b1807ad07c09588954e7d168b0ecc8db1",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1575,8 +1551,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -1585,7 +1559,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
+      "contentDigest": "101719a359770f4c0a770cd694320ea07183002aea5788be3c106941d5c567f2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1595,7 +1569,7 @@
      {
       "id": "creative-arts-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f93e2dee19740e577901ea5d271ae4457b3b23bee3b1e7ff8942d0d071413565",
+      "contentDigest": "65b56f9bc166624043672de71ca83fe40e227fa162ebe7b6f53959f283df76b3",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1660,8 +1634,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -1670,7 +1642,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
+      "contentDigest": "101719a359770f4c0a770cd694320ea07183002aea5788be3c106941d5c567f2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1680,7 +1652,7 @@
      {
       "id": "creative-arts-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "320dd66313b2a782a02863fc00edc61215baedaa512953b58542f88e462de9bb",
+      "contentDigest": "56f76f37d4520c4f7b848a2a5fca1cc1875a4cf2025d14aef0ab8d5d9636642e",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1763,7 +1735,7 @@
      {
       "id": "coding-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9a1d5e3d1af6374e9f8971f0b598fdd47479f70e71a5171e91f39f72ad768998",
+      "contentDigest": "a069dba3ee186564481264406ecf36bacd9135c5ef83820455918b632e51cae2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -1866,7 +1838,7 @@
      {
       "id": "coding-2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "ffbe5f4e93bc134cab35b64293dee17f3c8c388791baac5af1e68b5dc13f1f49",
+      "contentDigest": "2a9e2f660758fc69d55488468c69f3e2beee4529d6fe5d06fe2d273d70a15622",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -1876,7 +1848,7 @@
      {
       "id": "coding-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c5960006f751fdf049826b8e0bce774b9214da086f20befcadd7c847b93c361b",
+      "contentDigest": "cd3da1d7fc5310259723f991504d62a7695a5cbc7f00beccb27943c9b63fe181",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1886,7 +1858,7 @@
      {
       "id": "coding-k2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "45c45d49fb35b979988fe6194fba1d8c776af5f2c37f2a050362c427f834151f",
+      "contentDigest": "a8fbf4d485719c52addb7d2117d8bbc85693bce40e500ef9d544db4ea306348e",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -1989,7 +1961,7 @@
      {
       "id": "coding-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "contentDigest": "b3337e49b59ed4d576796c2cb0515617ba731333a6c17cdca0a969be0d6fb4a3",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2072,7 +2044,7 @@
      {
       "id": "coding-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b3f409f58cb4a15e7960e774785c309ad8036e0f1d2c968af491fe252514d83",
+      "contentDigest": "057c3d55e87d610ab825c81e03f825ce7ce3692ead96870b41aaf470aa815161",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2160,7 +2132,7 @@
      {
       "id": "coding-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "980fb98f403a44d50deb0e871e532e28bc970f2ed7de5a1d676660e035f7f0ed",
+      "contentDigest": "7557b4463eb2c05841a37ac7cbf600cdd37b7f8805ee2e5f4bdc784996536999",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2248,7 +2220,7 @@
      {
       "id": "coding-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e436b8fca2dae212eaa3fed9852ecc9400b872d2cd9780bd4920a1fc9c19f6c9",
+      "contentDigest": "34d9c85a75a389a91d6340ceacbd1b4cb16cb72424f84accc8a4d14467ec2934",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2318,8 +2290,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -2408,8 +2378,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 4,
-    "NON_VERBAL": 4,
-    "PRE_SYMBOLIC": 4,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -2418,7 +2386,7 @@
      {
       "id": "stem-engineering-k-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "f68e4c2a1239e22c6c90e3fa95c5dba9914818f12a300ecd3ab3941f8206d67a",
+      "contentDigest": "8fe72ad33b6c7a124065425dce5d53d35c1f6d62f8fc726654d8f5bd1692a589",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -2428,7 +2396,7 @@
      {
       "id": "stem-engineering-k-gap-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3080ef0466ac3aa65dbc82cbe2f80c9433d3e65c410b0dbbdea6e540e045f004",
+      "contentDigest": "9feb906f85292d2a0da7ee6ee83faa6964cdc1e8f50d708786dccebbd30d5183",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2508,8 +2476,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 6,
-    "PRE_SYMBOLIC": 6,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -2518,7 +2484,7 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
+      "contentDigest": "531bf43ed8986b450bec69a3ed09c2fb21f9d1a87597218af7ae5ac732ede760",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2583,8 +2549,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 6,
-    "PRE_SYMBOLIC": 6,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -2593,7 +2557,7 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
+      "contentDigest": "688de94a31a4af97d4761167d28e31f9e8a3a1975130814f5bbcd11c3d1d5f7f",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2663,8 +2627,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
-    "PRE_SYMBOLIC": 12,
     "STANDARD": 12,
     "SUPPORTED": 12
    },
@@ -2673,7 +2635,7 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
+      "contentDigest": "e8c7fb5d71f3129fd62ed6f72b23f0d11ff7c289940d6eefa1c62e1970d277ab",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2748,8 +2710,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -2758,7 +2718,7 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
+      "contentDigest": "81f0597f3726858a4ff3a885578fa923f6b63aac3c73d0a8354eaa75b42a7794",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2823,8 +2783,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -2833,7 +2791,7 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
+      "contentDigest": "704aeaa77e1ceccaf868937f2be73199bb64ec7ef3a06dd2a4116cbf5ffd9f1d",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2903,8 +2861,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
-    "PRE_SYMBOLIC": 12,
     "STANDARD": 13,
     "SUPPORTED": 13
    },
@@ -2923,7 +2879,7 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
+      "contentDigest": "bd789f59529ee04639e8e2513193f04fed46cedf79eb2d321ee323ee0876dbec",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -2933,7 +2889,7 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
+      "contentDigest": "4a8d2854b97d4759d13a997403c261953c445e1f3d4323702409fc3f22935b60",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3003,8 +2959,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -3013,7 +2967,7 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
+      "contentDigest": "4a8d2854b97d4759d13a997403c261953c445e1f3d4323702409fc3f22935b60",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3078,8 +3032,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -3088,7 +3040,7 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
+      "contentDigest": "c18689ea37959cd35d72109632fdc268b3a5d6aac4bea225010361e21177661b",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3158,8 +3110,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 10,
-    "NON_VERBAL": 10,
-    "PRE_SYMBOLIC": 10,
     "STANDARD": 10,
     "SUPPORTED": 10
    },
@@ -3178,7 +3128,7 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "contentDigest": "b8a6cab42143fd663bca2bb2e56e6e423190f466db331d84fc7379ef9f66af58",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3248,8 +3198,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 6,
-    "PRE_SYMBOLIC": 6,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -3258,7 +3206,7 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "contentDigest": "b68cca2325681f97cfc159b911c302a129e5dc0d0425e75e9484a22bf7bbb51b",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3323,8 +3271,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 6,
-    "PRE_SYMBOLIC": 6,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -3333,7 +3279,7 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "contentDigest": "6dc3a1aa157b2a34f2243a3862bf6de909c8b9e65939b47b14c3a2aa9a0ed28f",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3398,8 +3344,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 6,
-    "PRE_SYMBOLIC": 6,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -3408,7 +3352,7 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "contentDigest": "eef2df5669e909316c7c1b01de0786108e0e5c0023126bdfc68cb7cb9abb3596",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3473,8 +3417,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3493,7 +3435,7 @@
      {
       "id": "executive-function-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5dd0247ac7418088d4d1d4938c6b097ca0b7ce3c7a10a9e63acdaaef991db5e9",
+      "contentDigest": "326223360d620752d16c97f6e40b3a4cb6a8e881652b54df87d58ed1c22d0721",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -3558,8 +3500,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3568,7 +3508,7 @@
      {
       "id": "executive-function-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e724dce7fdab98e74e7299991b4fd2f9c1c6d9e56ec34c72f6b15303813e4705",
+      "contentDigest": "11bdb90726f0c1f6adfd0e430d74e51abf9bb25cf610d24e20a96f2e02fdf505",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3633,8 +3573,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3653,7 +3591,7 @@
      {
       "id": "executive-function-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "169f4eb16253648ec8fbfba55e39caa0647b8f0fdac4e9d0ac83d2115b09fa0d",
+      "contentDigest": "20145a2e88e2f6d613f95711d227f0671bd35f5b81f4659e12dbb8ad1ef94d20",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3718,8 +3656,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3738,7 +3674,7 @@
      {
       "id": "executive-function-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "74165c13018c8da082608a8acd2ade07399c69dd159a57b8ace2a37569c24232",
+      "contentDigest": "4de4ea38f1aeab48e2001527291b6b39ee908a0a0d512583ba4cc208ae077589",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3803,8 +3739,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3823,7 +3757,7 @@
      {
       "id": "executive-function-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "524a0f8b8716e06a6aac9925a998abf69eed08243419c461ec5664ab7454dad5",
+      "contentDigest": "58828ae8f61baa93e84cca26829e5ad07fee20d135a1250619d52fb29ee77499",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3888,8 +3822,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3908,7 +3840,7 @@
      {
       "id": "executive-function-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d82f71d54c88bf90753f62604f921ea5c4e2ccb2a173e2d1620d2d33169ac378",
+      "contentDigest": "1a216f2b42c4016ed5872ea299182a65772de328c347f9b9bd574466ee80b174",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -3973,8 +3905,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -3993,7 +3923,7 @@
      {
       "id": "executive-function-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d8d1aca45028bbf74669ad8c3c11f0d8f5ef6983c295ddb5df8d7fb81ee59faa",
+      "contentDigest": "fe6e73de32e4cfb6373b0037fc6cbaabfdcc9722b945242fc920a1f9d44cc7c7",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4058,8 +3988,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4078,7 +4006,7 @@
      {
       "id": "executive-function-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ea68d35ec2abbac1f03dbc9a492f4ecea59a59efde5f0fa019a82caf1b4a360",
+      "contentDigest": "9e35625b938f7195038b4c8df42f6ac378486386c9a2570a37b520fe751e9282",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4143,8 +4071,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4163,7 +4089,7 @@
      {
       "id": "executive-function-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ddc4bb16bfa0e05f556204a4965074607d1e7343f072ab01722d230a90f3fd9a",
+      "contentDigest": "cc292c83406ea45af8c1186cfd865da5486c2967ebc26facb7e7421c3d026ac5",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4228,8 +4154,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4248,7 +4172,7 @@
      {
       "id": "executive-function-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3bf8e69722599a3fa81c74331b22eb26909dfa8eb76f2dbaba8eff1c7d301cab",
+      "contentDigest": "ddfec0642c44befa89b549eccab2a52ac6f2ff8e8db2a322634eaaaa24342988",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4313,8 +4237,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4333,7 +4255,7 @@
      {
       "id": "executive-function-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "339d177680b5c467e16d5f4425d440456229dc0f706120112264fe50bff27ff7",
+      "contentDigest": "1fcf294dc0fc5628e254d792050bb6ae8645bca13b701e0723e0f8cc32a99e98",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4398,8 +4320,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4418,7 +4338,7 @@
      {
       "id": "executive-function-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a8b4ad00ce4779765b30f764eae0fa67e5843edaef1d49674d6e61696747ab5d",
+      "contentDigest": "70d92019df07d2f9bd152d59fb2020c31d01c233306a31cb954d930d1b569669",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4483,8 +4403,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4503,7 +4421,7 @@
      {
       "id": "executive-function-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "80dc32bb6562feb5e502279c2d9bb72a3a943a08f0c432c2ca11eda1695bcc54",
+      "contentDigest": "1ad991c46fb2d76b7c008b0dc8d9a4dc6fa5c0d0a4312026206779a1602dba7e",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4568,8 +4486,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -4588,7 +4504,7 @@
      {
       "id": "executive-function-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b2bc62c2d08fc0f60c5d92a461749afe729a83f16ec0bb525499587fac7a751a",
+      "contentDigest": "ca5c673b51d4bb1113b04140364f6f206f86d07532fe71a12871a1c6f7101e0c",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4653,8 +4569,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -4673,7 +4587,7 @@
      {
       "id": "geography-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a69ab06c4cb89ed6438a6db5beb3185fe4d211ddcba1309603137405debb44d",
+      "contentDigest": "1eab05c62c85ff2ae008baa120d3fb57518d523000789ec754072e6fbcb61819",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -4738,8 +4652,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -4748,7 +4660,7 @@
      {
       "id": "geography-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "015d5c67fad1dffa8b940440203509bffab5de1c5a54b7121bc4db158c53e1a5",
+      "contentDigest": "1d6d268dc513cb044c2455dadcf36ce089f4deaded17b8199af90962d619a785",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4813,8 +4725,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -4823,7 +4733,7 @@
      {
       "id": "geography-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e41f6113a94b1a97cb8e364e1c20a41ed8940ff1032702d907c39d9bee438432",
+      "contentDigest": "b4568ebe26cd245c2ba2444c1f8e788d0ed9f9977a13780472eaa291f27747c6",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4888,8 +4798,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -4898,7 +4806,7 @@
      {
       "id": "geography-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6ed0a6cf3d93d37b561f8f9a345d85cb342e7ad3f250a6445b7654caf580ee7a",
+      "contentDigest": "81e8aaf89967ba8496128d01e19fdd4053f2114b02237990e7bd423bee249c88",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4963,8 +4871,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -4973,7 +4879,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
+      "contentDigest": "d5ccd9c6b1b6b6c8cfb63cedd0e09866e0e9db25f128cf0362747f087553c8b7",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -4983,7 +4889,7 @@
      {
       "id": "geography-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f616416a9cba66944c57297c58ed016e90999cd4a2e1778735bec6e2349c4c01",
+      "contentDigest": "ca38d616a87629ef9803bf5454710cc3d8eb35edfd6ba014af878bdfef783362",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5048,8 +4954,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5058,7 +4962,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
+      "contentDigest": "d5ccd9c6b1b6b6c8cfb63cedd0e09866e0e9db25f128cf0362747f087553c8b7",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5068,7 +4972,7 @@
      {
       "id": "geography-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa94e710b3237e54121b45bae9da7e737c49ab9d570d53ff6b83f3d025ac8ee3",
+      "contentDigest": "ebda95f7dc9a65982d250e123ccaba259bab70d126e31d31175f3dd73fa69700",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5133,8 +5037,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5143,7 +5045,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
+      "contentDigest": "d5ccd9c6b1b6b6c8cfb63cedd0e09866e0e9db25f128cf0362747f087553c8b7",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5163,7 +5065,7 @@
      {
       "id": "geography-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e14313357a2b9e950cd9e8c8bbc43bb9eeba9646fb00455e72b16f15c7517424",
+      "contentDigest": "944b81d823393f2aaf72602a5c6837486bae5f051d47caf087185fac928a42c5",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5228,8 +5130,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5238,7 +5138,7 @@
      {
       "id": "geography-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "92c15a8de9daa3b6c5bd79b0dcfc5c4e2d8877148accfd228974f926ab04568d",
+      "contentDigest": "114d1ec6cb1bf0cb6a6e3e32596cda38b84e52a6208927c8f2bd29716f80b36d",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5303,8 +5203,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5323,7 +5221,7 @@
      {
       "id": "geography-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c4078ae4a3c685897aa045edafbe94d04676b667969d4e5524f2f5f629130310",
+      "contentDigest": "a7e06b0a9e4f9bdeca4506791a498da1da34f0ecf5e7f4cfed44c05310697ae1",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5388,8 +5286,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5408,7 +5304,7 @@
      {
       "id": "geography-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "658df0b5829f76352105b7609592e61baf8f9c4d38a39bd02fa696eba734771f",
+      "contentDigest": "3f61166bf2cd3306ac07030e10ead4af385743cae5df6b809e091e44532449b2",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5473,8 +5369,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5493,7 +5387,7 @@
      {
       "id": "geography-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55b2bff2d6ecf83d37c023f22d75b982b296698e743c0cde5f961bd56868d705",
+      "contentDigest": "0e72d38466a63eea5a326b8bdd2ebe8456e0a6e45ced86cf32283a4070d22e16",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5558,8 +5452,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5578,7 +5470,7 @@
      {
       "id": "geography-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bbd78081107a9963844b0ecf3e37c22718b6336ae7b56ed501e0986ca010d7b8",
+      "contentDigest": "f80e928a607e946f3eb3fa06771bca9bcbcbac827df13988f73bd1c495481917",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5643,8 +5535,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5663,7 +5553,7 @@
      {
       "id": "geography-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "baa40ce6bec3f3a3e6f984c125691e978e7870e43da7d32e45da802fa324d36c",
+      "contentDigest": "65c62457894f17f11793ca6ae06a7628bbb8a39a0ccb42867d202e3a836c002a",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5728,8 +5618,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -5748,7 +5636,7 @@
      {
       "id": "geography-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "951bf849c0a5bf9a0bf4a4253e0741d0d070da00901df0704bb245bd292ec7fc",
+      "contentDigest": "2d258d8d9e41c7cf933573d1ee905488404240776246e7dbfaf119a942122481",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5813,8 +5701,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 13,
-    "NON_VERBAL": 13,
-    "PRE_SYMBOLIC": 13,
     "STANDARD": 13,
     "SUPPORTED": 13
    },
@@ -5823,7 +5709,7 @@
      {
       "id": "life-skills-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2d676b02695ada2fb0cba6f572af6163fb182e7f77ec155b529f09b8672786b0",
+      "contentDigest": "13cfa25385885e1a39b756f1fb446ff1ff03840a0501086e23c01a82e0004381",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -5833,7 +5719,7 @@
      {
       "id": "life-skills-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9d066d0c778410798f49d5e252eb683eb2e76f1fa6fa5c8cc7339cd53e15a9c2",
+      "contentDigest": "4ee1041657d3edb039515ac8d1f273ca5baec034d254364eefda129bbd65fb95",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -5898,8 +5784,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -5908,7 +5792,7 @@
      {
       "id": "life-skills-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7f7d6ccc5576cd9c61be8a92bb6e856013948a4c77c72d7eba58faba21b13ead",
+      "contentDigest": "2f77c53f7e276075c8812b599a68f8ce6c92e00d0a175fa564e6afc5ac71b9ef",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5973,8 +5857,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -5983,7 +5865,7 @@
      {
       "id": "life-skills-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
+      "contentDigest": "f7848694ff551d760ffba2b064cc5a1ecec7e299bd60b119bc0c15ba75932736",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -5993,7 +5875,7 @@
      {
       "id": "life-skills-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c5aad892c64a761a2a150a7345d576129354b2f478e23becb726490aad3b7b04",
+      "contentDigest": "a4bc91ae1e9694833edbe1491f172ecbefc23ad0928a2b2a84eb1314d52eec84",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6058,8 +5940,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6068,7 +5948,7 @@
      {
       "id": "life-skills-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
+      "contentDigest": "f7848694ff551d760ffba2b064cc5a1ecec7e299bd60b119bc0c15ba75932736",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6078,7 +5958,7 @@
      {
       "id": "life-skills-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "aa2843f5b8c8d825dfc92464231bd592768ca223ea5ee852ae71d45798c24999",
+      "contentDigest": "0b7189c3dd3cad3cc2de8fffb2cc68d083a6fd5a052c0e015f0213f73e95e5d2",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6143,8 +6023,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6163,7 +6041,7 @@
      {
       "id": "life-skills-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6639e47b643576e278c6535f15b0c2d63e6fd1436f940e6098242128491fcd5b",
+      "contentDigest": "ee5febf8deed1a623d9b54ba79bd5997da3602a1e248ce5e17ed246391219a1f",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6228,8 +6106,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6248,7 +6124,7 @@
      {
       "id": "life-skills-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7c2bd9c85f8cd5fce38b3b54ff176a114fef2f31d9969d8f40bc5f477e407ba4",
+      "contentDigest": "73dc8272f9e7334b4552125cae8c53e11ddb60ad0afb8670bee3349667ca3e09",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6313,8 +6189,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6333,7 +6207,7 @@
      {
       "id": "life-skills-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cfe3cb7454bfe5dd692afd61c257b3ccce12cd87bc310af7c7d3b7685df0794a",
+      "contentDigest": "b4002c8a77547760e56c43a1c88b58ecba8f1b95bb29093e440f7d2d03f72efd",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6398,8 +6272,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6408,7 +6280,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
+      "contentDigest": "bfc44157d703ae30fb48dbe0122c4de53026097d214f72cf2853ddef16a59c90",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6418,7 +6290,7 @@
      {
       "id": "life-skills-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b98ac5949718f9afa1d39cfa0678298ce600e43c1e085e619cecb3bdf33c6a7",
+      "contentDigest": "dd79c66384fbec63d1864e938d8f55d241239df69b2970f67e1d61e5918dbb97",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6483,8 +6355,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6493,7 +6363,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
+      "contentDigest": "bfc44157d703ae30fb48dbe0122c4de53026097d214f72cf2853ddef16a59c90",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6503,7 +6373,7 @@
      {
       "id": "life-skills-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cac43d5fc76a5d00838e1540f540438a54184ed3c08368aabd7683574cf79cf5",
+      "contentDigest": "ab708b039178e97a18d3ea0fc5ed94a7f7c64ef266bc546053eb70223f1e1556",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6568,8 +6438,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6578,7 +6446,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
+      "contentDigest": "bfc44157d703ae30fb48dbe0122c4de53026097d214f72cf2853ddef16a59c90",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6588,7 +6456,7 @@
      {
       "id": "life-skills-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "107347ae28c40ee1d5db6549ecfda2f4372e2210d57fc1ce7199772074820356",
+      "contentDigest": "b455f31740e9dd8efdba7b0eeda9e5c0614f3bcf8f4b2d79b011ef7b5d8ad2c7",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6653,8 +6521,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6663,7 +6529,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
+      "contentDigest": "10d2e7e881611f822953672874a114c2af94e556a1dff6a67119454068560d89",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6673,7 +6539,7 @@
      {
       "id": "life-skills-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "300d7dc78f0718b8806cd51ea11601484750b730131ec0b79ba060bc6e53b492",
+      "contentDigest": "5673d7692f7b495aa3132ad7b32d17372f88fc32891d1206470763eaf6403cf4",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6738,8 +6604,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -6748,7 +6612,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
+      "contentDigest": "10d2e7e881611f822953672874a114c2af94e556a1dff6a67119454068560d89",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6758,7 +6622,7 @@
      {
       "id": "life-skills-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "227f8c9dd5a9d157b8235cccf07df007272f504bd2159f31c0b828389f353178",
+      "contentDigest": "3ac9850535710a62446cee97304d3d77340cd7faa68b6d3f0156d65920f31148",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6823,8 +6687,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 25,
-    "NON_VERBAL": 25,
-    "PRE_SYMBOLIC": 25,
     "STANDARD": 25,
     "SUPPORTED": 25
    },
@@ -6833,7 +6695,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
+      "contentDigest": "10d2e7e881611f822953672874a114c2af94e556a1dff6a67119454068560d89",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6843,7 +6705,7 @@
      {
       "id": "life-skills-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fce486a7217a3403f6df453972759585cfe9f32314c11ab0e670575d3bb7d52e",
+      "contentDigest": "7576758eeff59886e2d39afc2e508ecc936d395524e908746e7fe637e9c5b066",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6908,8 +6770,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 25,
-    "NON_VERBAL": 25,
-    "PRE_SYMBOLIC": 25,
     "STANDARD": 25,
     "SUPPORTED": 25
    },
@@ -6918,7 +6778,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
+      "contentDigest": "10d2e7e881611f822953672874a114c2af94e556a1dff6a67119454068560d89",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6928,7 +6788,7 @@
      {
       "id": "life-skills-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0367ec6e7f293c2603ba3a0d4ae9875a6df0761252efb3a1845e94484aa8cba9",
+      "contentDigest": "d24793076419dfb8bc63baca3361dc6a5a632049b60e7091003edabeff40dfdf",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6993,7 +6853,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -7002,7 +6861,7 @@
      {
       "id": "math-prek-fall-2026",
       "version": "1.0.1",
-      "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+      "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -7077,7 +6936,7 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 25,
-    "NON_VERBAL": 25,
+    "NON_VERBAL": 1,
     "STANDARD": 25,
     "SUPPORTED": 25
    },
@@ -7086,7 +6945,7 @@
      {
       "id": "math-k-gap-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8330e829c9c30721de0469528c83d42d5689b7f3956e77565b1d415256577d24",
+      "contentDigest": "83463bbb259cbc50bcf3e52b9ba4e2c41f80d3510f1d105bbef210bdea968d80",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7096,7 +6955,7 @@
      {
       "id": "math-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+      "contentDigest": "0b35bdfdd55401a82564fbed3dd4cf209c483d428babf7d2746ff9aa37bbb572",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7166,7 +7025,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 24,
-    "NON_VERBAL": 24,
     "STANDARD": 24,
     "SUPPORTED": 24
    },
@@ -7175,7 +7033,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+      "contentDigest": "57946140d196e9f1bcdfbd5f75059a6eadf7277fad7ee132d2bbe39b32581613",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7185,7 +7043,7 @@
      {
       "id": "math-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "be3c82640039a9b560f82bfe29ee1181d947c0365ef65d3ffc5fc6d89de3b4c6",
+      "contentDigest": "8b03fe3663e12002375ea3f246407347217f04a6e07e4e6f280c2c186c8a4e7b",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7255,7 +7113,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 28,
-    "NON_VERBAL": 28,
     "STANDARD": 28,
     "SUPPORTED": 28
    },
@@ -7274,7 +7131,7 @@
      {
       "id": "math-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8e4d0a659214439d4527e9504fa72c4310746b8b6b0f08e05f9b862cdf540a1d",
+      "contentDigest": "43966b53e175d4a786f83cfe0093127d4ae47bd08a9332f907ff1449cb1cbcd4",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7344,7 +7201,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 37,
-    "NON_VERBAL": 37,
     "STANDARD": 37,
     "SUPPORTED": 37
    },
@@ -7363,7 +7219,7 @@
      {
       "id": "math-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8aa8e088d7b768a4808cdccefb00a295a3316390e5b8ef6f60674da4e900e6ff",
+      "contentDigest": "f3ca0d183a0beaf658af6da98d4d8d8b2acc26836cff70db79aa6083f63cfc22",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7433,7 +7289,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 37,
-    "NON_VERBAL": 37,
     "STANDARD": 37,
     "SUPPORTED": 37
    },
@@ -7452,7 +7307,7 @@
      {
       "id": "math-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e83bab0937257917d781436815da07d972a092b9ced69f1fa2481ffacc3a32e6",
+      "contentDigest": "94735635ec2aea8da2f97c6bd76f425e74f46e7a01c06004de9e921fe67dc8e1",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7522,7 +7377,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 40,
-    "NON_VERBAL": 40,
     "STANDARD": 40,
     "SUPPORTED": 40
    },
@@ -7541,7 +7395,7 @@
      {
       "id": "math-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a4f55735463a2d4e9dc35d9eae3160fa91ef4e26b1155e6aabf32d963633bc69",
+      "contentDigest": "1a7cea095c301533b8b1a108687df228e3317f802ca91ee669841a42ca3597c9",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7611,7 +7465,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 47,
-    "NON_VERBAL": 47,
     "STANDARD": 47,
     "SUPPORTED": 47
    },
@@ -7620,7 +7473,7 @@
      {
       "id": "math-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fb55f6186e0a78e991ad01e93a49ceaa7676e5d9f8e4005d32122c2366b6c6f9",
+      "contentDigest": "c72f7feb49d7aa853f3e9b25e604c889126ffe5f0a916d1cfab8d0e4187c4678",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7690,7 +7543,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 43,
-    "NON_VERBAL": 43,
     "STANDARD": 43,
     "SUPPORTED": 43
    },
@@ -7699,7 +7551,7 @@
      {
       "id": "math-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d3f1c1538484541e1640f6a43529f51e129c681965b75a52ea734cff3bce62cd",
+      "contentDigest": "2118fff817471e26e8604be81b7cf3c3b312b66a4f448ebc8ef6e4f488867135",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7769,7 +7621,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 36,
-    "NON_VERBAL": 36,
     "STANDARD": 36,
     "SUPPORTED": 36
    },
@@ -7778,7 +7629,7 @@
      {
       "id": "math-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "51af1ec225d9c874188043b0f1b71616c44c710724e344b52120adcdc1a773a4",
+      "contentDigest": "1c717ec5a6f90e3c7061740c7c162474b17f036c249ea4ef65a7cf5ff14e7106",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7848,7 +7699,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 192,
-    "NON_VERBAL": 192,
     "STANDARD": 192,
     "SUPPORTED": 192
    },
@@ -7867,7 +7717,7 @@
      {
       "id": "math-g9-algebra-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "70efb2b7afe0bd8824d9b3e9d37c4f84da2c2e9a3cb7d66886385d58a7d360ab",
+      "contentDigest": "1a36eca1388e0c03782f2ddec11598eb4dc57aa9224cd186dabd627d97e1531e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7877,7 +7727,7 @@
      {
       "id": "math-g9-functions-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5b3cd4977392c3bb6170a9224b60e2cd50135441893650b9018b6a4383d37c48",
+      "contentDigest": "5da506215051f620942e969df89f31845f7709fa8417aa2b098d93664be6cfab",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7887,7 +7737,7 @@
      {
       "id": "math-g9-geometry-stats-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e0cee4ecbdbb2ca90a41e8f501c4ef459dc4a227466157982427cb243ab63587",
+      "contentDigest": "26a0f4b70f9e36cd0c34244fd017dc475dd005c49fb764a95d0b5c57f4f214cf",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -7957,7 +7807,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
     "STANDARD": 12,
     "SUPPORTED": 12
    },
@@ -7966,7 +7815,7 @@
      {
       "id": "math-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2f480eb252462dcc4ac27e6d0ed81f63b4e226e9439a62c62f022ed3dd4b12fd",
+      "contentDigest": "445fa22c4ff6f077af972184b0152cedbfa4d207bbc4959475b23e0ae456f7a6",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8031,7 +7880,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
     "STANDARD": 12,
     "SUPPORTED": 12
    },
@@ -8040,7 +7888,7 @@
      {
       "id": "math-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "326d243c8502e2875c195e9f061b6c09c96681fd78f570d60a00efe898371a96",
+      "contentDigest": "6a5c4d62a9b4f9fdbd1d7282d49330b8eea7b9f8194659e5e29160fad06df90e",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8105,8 +7953,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 12,
-    "PRE_SYMBOLIC": 12,
     "STANDARD": 12,
     "SUPPORTED": 12
    },
@@ -8190,8 +8036,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -8265,8 +8109,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -8275,7 +8117,7 @@
      {
       "id": "music-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "contentDigest": "a9e8777d9dfcaccf31e453967116d32543bc50fb5b7c7240c9924a1e8bd1b89a",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8340,8 +8182,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -8350,7 +8190,7 @@
      {
       "id": "music-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "contentDigest": "58806d4e07dc3fcdf306938e60bcf5543090325a167098e2d55edd4f568efeab",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8415,8 +8255,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -8435,7 +8273,7 @@
      {
       "id": "music-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f8f91ba7c646e3c1f2cf3edf6ef7689528b05441c735c59fe8e30f8647e9cfd9",
+      "contentDigest": "f40dc15fdf414e139f6da101a1adfaeceb4c662f7f55b04f2fe0791afa705abf",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8500,8 +8338,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -8520,7 +8356,7 @@
      {
       "id": "music-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3242378c3d9a38544e427b2f7302b4b5c0e975718388b94417771dd1f6424fc3",
+      "contentDigest": "056e9dfc9390515a928312488107956b3fe3229970af1a464be4037e523f9050",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8585,8 +8421,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -8605,7 +8439,7 @@
      {
       "id": "music-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "80e1d21cd97ca77787e3939604fd7ba1eeffd83b1a998ae1a2b644fb61d3175b",
+      "contentDigest": "5cafdd2713174e3a88d04a81513732aa1bc7862b81e2f26bb1dcae0fcf838862",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8670,8 +8504,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -8690,7 +8522,7 @@
      {
       "id": "music-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d3f655404e18fa8f7c0e8ff67efe13ed806fc4fd85015e8a66715f673f31e171",
+      "contentDigest": "17fc74c1ee7890640bb700896a9a019f783ed671e3b935fd69a11db0ab775dc8",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8755,8 +8587,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -8775,7 +8605,7 @@
      {
       "id": "music-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ce234073423ce3badf054747b6b36ed00734d74e62200814bc717ae4c7e5aeee",
+      "contentDigest": "f45e5b631525e31cdd7035635fb77f00f7aa11382733bccd4d373398766e75e9",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8840,8 +8670,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -8850,7 +8678,7 @@
      {
       "id": "music-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ea9ff8713188f8c12f86d0408ea6b6b7e8063cf86bede6ef0145c2618a527d2d",
+      "contentDigest": "1fd8f4ba4a65056f9800eebc359fc836ee08ddafbc4f84550dc36bc19302f6b8",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -8915,8 +8743,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -8935,7 +8761,7 @@
      {
       "id": "music-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa174c8f634c7065fea68db506cea6a726efd5b5616e81eaffd13c57de3820ab",
+      "contentDigest": "47430989b32e5c7418cde504c0aafe35fef6f6d05e7a48bd32a673c650a6bc08",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9000,8 +8826,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -9020,7 +8844,7 @@
      {
       "id": "music-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fe9a0fccf192ae4839ef7d69a6f77f5be7ca920be6dc60c4eb5c14ef5017374a",
+      "contentDigest": "d17ddf7ac0f721f6840827ae57902dcef22da196e77f7f97b79e573ce3245aab",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9085,8 +8909,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -9105,7 +8927,7 @@
      {
       "id": "music-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f42dfec9763f92760c0d5e717bad23f2931b57782b493eb228304ca8bcfe096c",
+      "contentDigest": "ed6d7e8a05b33c6a44cf45bc62ce2340a768955bda415431f78b9513ea85804d",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9170,8 +8992,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -9190,7 +9010,7 @@
      {
       "id": "music-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b645592eb138c36ff3848bb6198866e8bcbc49f6a72781c0ddeb2d86f3e61239",
+      "contentDigest": "a91c3de24e3ef302e7e587baf196f3699c5a72d8574749fa64b56682d0eb6d2c",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9255,8 +9075,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 9,
-    "NON_VERBAL": 9,
-    "PRE_SYMBOLIC": 9,
     "STANDARD": 9,
     "SUPPORTED": 9
    },
@@ -9340,8 +9158,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9350,7 +9166,7 @@
      {
       "id": "pe-health-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "584c8cbf0411784c54d0c4c89cadd39fa7001e73d66f76b607714f8f9985ae9e",
+      "contentDigest": "e855a29fa7db29c2cf063609dc5331128a781c1f943083bf8eb900ac0d43a4e1",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9415,8 +9231,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9435,7 +9249,7 @@
      {
       "id": "pe-health-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5d2c51ed0ced15cc1dd4875ee5fd1d34e3b0ac396757a5b5eb4c1b528195b440",
+      "contentDigest": "2ff872663caf8593324c7f64f9261c71d960f0be6ed901ca58f70d33cde5b9f4",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9500,8 +9314,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -9520,7 +9332,7 @@
      {
       "id": "pe-health-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0a5a941f844edc5523301de0c386d35c4c928f6976afbc5a7c488318632d62fb",
+      "contentDigest": "f4cfdc8064f0869cbdb0ae08b680bbc8aa977c18372e999dbbb6d9839ed39761",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9585,8 +9397,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -9595,7 +9405,7 @@
      {
       "id": "pe-health-3-5-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "886d61322b0497634a6a7418fb502bc2058803405073259741bd585019577be4",
+      "contentDigest": "fb523ad1990d230a34bd98283516e6bed7d9b0cb54a315cdaf9f2aaa739cada6",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -9605,7 +9415,7 @@
      {
       "id": "pe-health-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9d3884922c9890ded16784ac702dafd34f33d3eb88d446c010c0c9954d31511f",
+      "contentDigest": "787177eb8daadfbfa9bf557bc16a64bee5d28b6cea6216e619040c5431ae74f7",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9670,8 +9480,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9680,7 +9488,7 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
+      "contentDigest": "ba94f8d85762aec3f2606c571f139ae4a095fd061e46358b1d6f07a17ccf2af4",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9690,7 +9498,7 @@
      {
       "id": "pe-health-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d6acc8c3142520fd6c9b80d476462da511f370ebe716d1b2c94138fb0ac04a7c",
+      "contentDigest": "9b44d1e8d421d87283c515fb9edafce7a6a6cc2b87127e9f51ceeb6b40fe7af9",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9755,8 +9563,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9765,7 +9571,7 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
+      "contentDigest": "ba94f8d85762aec3f2606c571f139ae4a095fd061e46358b1d6f07a17ccf2af4",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9775,7 +9581,7 @@
      {
       "id": "pe-health-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "08aa2b0f1b62898b8fcbf1a9b504cbd7cb46ec6ffa250892aab7c9b3fc833952",
+      "contentDigest": "2623e44167d94946ee10ce438828fceccf1988eccde14684c147cbc1a1495d4a",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9840,8 +9646,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9860,7 +9664,7 @@
      {
       "id": "pe-health-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "858eadc006678183fe56cfa80b7212917f1a964e1a955e61a26be7167a63100c",
+      "contentDigest": "0bc8470e2542ca57efe244424770fea831cb56fa823abf11a7e5c6a3051b5b7d",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9925,8 +9729,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
-    "PRE_SYMBOLIC": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -9945,7 +9747,7 @@
      {
       "id": "pe-health-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "13310dcf1f5f799d2d1118ad0fdbf554bd15e8c1e064d9f23ef2f693583edd88",
+      "contentDigest": "c70af794c6f5d76e0efe72da8af8c978b1d687df7b6511f711ab31ad8757b664",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10010,8 +9812,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -10030,7 +9830,7 @@
      {
       "id": "pe-health-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3aa843f245ad0a01ce1783d55964238e398a671f1b0bf5f5701a98bc99a0ac99",
+      "contentDigest": "cfd1d26e82d84153f0d0506bed2900d62b7dd15672bfd33ab65775abb4504edd",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10095,8 +9895,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -10105,7 +9903,7 @@
      {
       "id": "pe-health-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f4242db02bcd3005d77fd826bbebc8c879d540129c1eccbb21d42e6c0fb4da62",
+      "contentDigest": "fbd81ba00426696eba4e77ba9075b79bbe2d87480cac59f77f05fc81b95b7756",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10115,7 +9913,7 @@
      {
       "id": "pe-health-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8e0cbb90a303e9c9d3df6fd0794dc5df48caac23c20c1d632715f915bbb61680",
+      "contentDigest": "ce72549af413a3fbc73083e85f381740b46007cf89769172768cde737b407621",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10180,8 +9978,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -10190,7 +9986,7 @@
      {
       "id": "pe-health-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f4242db02bcd3005d77fd826bbebc8c879d540129c1eccbb21d42e6c0fb4da62",
+      "contentDigest": "fbd81ba00426696eba4e77ba9075b79bbe2d87480cac59f77f05fc81b95b7756",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10200,7 +9996,7 @@
      {
       "id": "pe-health-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "41b4811364cb3f67839996d54449442e3d044379a4761b1f2fbcd97b67bd38a0",
+      "contentDigest": "6f0310addb6fe163c5540191a3b64e245b9716dfa5f9c16ff919d1c52a582dc4",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10265,8 +10061,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -10275,7 +10069,7 @@
      {
       "id": "pe-health-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f4242db02bcd3005d77fd826bbebc8c879d540129c1eccbb21d42e6c0fb4da62",
+      "contentDigest": "fbd81ba00426696eba4e77ba9075b79bbe2d87480cac59f77f05fc81b95b7756",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10285,7 +10079,7 @@
      {
       "id": "pe-health-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bd7bcff1836760d6114f4e0cdb413e2df21860815fcaa14fa484564b0b1f4712",
+      "contentDigest": "3268b1b6d61082c7a1ba7d5c2cc16d1d37c26db4ecca480280cd3dadec1dd531",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10350,8 +10144,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
-    "PRE_SYMBOLIC": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -10360,7 +10152,7 @@
      {
       "id": "pe-health-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f4242db02bcd3005d77fd826bbebc8c879d540129c1eccbb21d42e6c0fb4da62",
+      "contentDigest": "fbd81ba00426696eba4e77ba9075b79bbe2d87480cac59f77f05fc81b95b7756",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10370,7 +10162,7 @@
      {
       "id": "pe-health-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fd70eb94d37e5de9f922cb89701ae4e6c3aac05f29f6e3edde4c3ee3790ae970",
+      "contentDigest": "845b6b5bd89f0210559a71a1141a22bb36963b58f60d20c6be58bf5f20e337c1",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10435,8 +10227,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -10445,7 +10235,7 @@
      {
       "id": "ela-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a6a4706e1205ed66dc09ebdac183283053979dc1821bb8f408e3615ca6908cc",
+      "contentDigest": "6a218a93bc07ac885f319dbb9e1a0f02236d9f32348701c0576d3a057eb8cee7",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10520,8 +10310,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 44,
-    "NON_VERBAL": 44,
-    "PRE_SYMBOLIC": 44,
     "STANDARD": 45,
     "SUPPORTED": 45
    },
@@ -10530,7 +10318,7 @@
      {
       "id": "ela-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6e87f54a856845be8cd5fb770c3e8bc4bc6ccf29a8eb0be74ad9438c9773bdaa",
+      "contentDigest": "9333bcf476f816360fd88fb11a8ffd0613f9a73ebd4a312483e99758df5135d4",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10610,8 +10398,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 47,
-    "NON_VERBAL": 46,
-    "PRE_SYMBOLIC": 42,
     "STANDARD": 48,
     "SUPPORTED": 48
    },
@@ -10620,7 +10406,7 @@
      {
       "id": "ela-1-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "5e10bf986cffba5ed4927d80c9d37ddc94725c244546421d3c18c0055df6b4ec",
+      "contentDigest": "29afdf2004c15c2fbb9208c5acfb67a0607978cc23d737179e3101894a8b58ee",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10630,7 +10416,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
+      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10640,7 +10426,7 @@
      {
       "id": "ela-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
+      "contentDigest": "b69c676972f445a827933a38e56b5ad985b0e46407a02b51090622d6c6fd1d87",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10710,8 +10496,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 38,
-    "NON_VERBAL": 36,
-    "PRE_SYMBOLIC": 33,
     "STANDARD": 40,
     "SUPPORTED": 40
    },
@@ -10720,7 +10504,7 @@
      {
       "id": "ela-2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "bee51462db34f6ca73cf83dd5d8fc20ef15daed38ef85d82b13c2dffd8cc8fcb",
+      "contentDigest": "1f0919e53cb5100c4d5e36cbb50f382c4a7e0aeb0cbcadd51c8d0686315dd201",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -10730,7 +10514,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
+      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10740,7 +10524,7 @@
      {
       "id": "ela-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e2de505742ae1108a7eb99a2419e2adba7aeabb1903d838c586e7dd88b41636b",
+      "contentDigest": "9d43465146981fa1e3d5c6ce488c51154b8e02fdfb2b4ff956259137bd60adda",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10810,8 +10594,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 38,
-    "NON_VERBAL": 38,
-    "PRE_SYMBOLIC": 38,
     "STANDARD": 38,
     "SUPPORTED": 38
    },
@@ -10830,7 +10612,7 @@
      {
       "id": "ela-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4f15a7d5f518fe6be6226566a3dad120f01b846109ed1860288453e35ec891ab",
+      "contentDigest": "b5c8a1c2951e14929be5de54606c022be4a3b418d27b6860871e1b916f73e372",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10900,8 +10682,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 34,
-    "NON_VERBAL": 34,
-    "PRE_SYMBOLIC": 34,
     "STANDARD": 34,
     "SUPPORTED": 34
    },
@@ -10920,7 +10700,7 @@
      {
       "id": "ela-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "17610a16b7eb767655921a7af1087f84c7c86e5ca508a9794003757847a202f2",
+      "contentDigest": "cce3a43760e6eb49df3739335e67e61c03e1b0a2ee48b555f51b4fa22ff1b99e",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -10990,8 +10770,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 34,
-    "NON_VERBAL": 34,
-    "PRE_SYMBOLIC": 34,
     "STANDARD": 34,
     "SUPPORTED": 34
    },
@@ -11010,7 +10788,7 @@
      {
       "id": "ela-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7858bec6967b22217fe1a8e38802740dc1c4cde46d31b030f9b30cede5719bf3",
+      "contentDigest": "6f7d48ddb8c386c5e486839a925de5b4e226d8fc8709db10849ea4d6a399af2d",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11080,8 +10858,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 28,
-    "NON_VERBAL": 28,
-    "PRE_SYMBOLIC": 28,
     "STANDARD": 29,
     "SUPPORTED": 29
    },
@@ -11090,7 +10866,7 @@
      {
       "id": "ela-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "56fef17d560905bade06a5875062876b0ba171df60bebb52111696e8f507248a",
+      "contentDigest": "b77677578f0222e6cdfd590be1a9c7effbe270dac69751a9e29c063881ab70fc",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -11100,7 +10876,7 @@
      {
       "id": "ela-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0d4a4229cc638eac76833234c39b198e183c4c9544d7b64e882362d3b6963cf8",
+      "contentDigest": "c7f4c0a56aede07c3ebc5a6ef7b6a7c03b4fa0b88411e6333aad30e82f70a8e9",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11170,8 +10946,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 29,
-    "NON_VERBAL": 29,
-    "PRE_SYMBOLIC": 29,
     "STANDARD": 29,
     "SUPPORTED": 29
    },
@@ -11180,7 +10954,7 @@
      {
       "id": "ela-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
+      "contentDigest": "072632bf1890ad5ace61e869a0bc607434318855e8d49ae377944f52697370fb",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11190,7 +10964,7 @@
      {
       "id": "ela-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4bb10d03993da24ae37641e7ea2a5f20e14e7875d7bf6f67cd2f12c343af867e",
+      "contentDigest": "9e6f36f972d7a861d4be32233c2354e02d4554f275d5d86223a8d9ae040608aa",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11260,8 +11034,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 29,
-    "NON_VERBAL": 29,
-    "PRE_SYMBOLIC": 29,
     "STANDARD": 29,
     "SUPPORTED": 29
    },
@@ -11270,7 +11042,7 @@
      {
       "id": "ela-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
+      "contentDigest": "072632bf1890ad5ace61e869a0bc607434318855e8d49ae377944f52697370fb",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11280,7 +11052,7 @@
      {
       "id": "ela-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0024150ced18dbd0e47e6c8b576c66b8778d6e921a9f555344935110ce24b892",
+      "contentDigest": "45e130d9722c41db110f975feed297e72756c96ec9f9826f0e69c0b14cad365c",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11350,8 +11122,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 28,
-    "NON_VERBAL": 28,
-    "PRE_SYMBOLIC": 28,
     "STANDARD": 28,
     "SUPPORTED": 28
    },
@@ -11360,7 +11130,7 @@
      {
       "id": "ela-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d924c4bcaa47525dd76f9dce83c2b48ed0f767fe97ae742b12d7ffd5e06919f4",
+      "contentDigest": "98813e8d1d0e99a05c5bfa730398e75819e89288c54355acfaea86faa97f18b5",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -11370,7 +11140,7 @@
      {
       "id": "ela-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4be76e4b3627864ca7c74977b964583ff5b4a757695aee3d6e271c0491d0b8e5",
+      "contentDigest": "5cdeba8bb0a1430bcd9cc7f6275906fb95feeefe0c8ff6a88220e5ef77f5af31",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11440,8 +11210,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 28,
-    "NON_VERBAL": 28,
-    "PRE_SYMBOLIC": 28,
     "STANDARD": 28,
     "SUPPORTED": 28
    },
@@ -11450,7 +11218,7 @@
      {
       "id": "ela-9-12-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d924c4bcaa47525dd76f9dce83c2b48ed0f767fe97ae742b12d7ffd5e06919f4",
+      "contentDigest": "98813e8d1d0e99a05c5bfa730398e75819e89288c54355acfaea86faa97f18b5",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -11460,7 +11228,7 @@
      {
       "id": "ela-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d4681978648e9dacd9368ae7cf03c96bee3f7ce01de79fd5d7e486177ab2f6c6",
+      "contentDigest": "b4b18b614fdb7272d3e2311307faac42ba10d5542030732f9ebff1b55646b39b",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11530,8 +11298,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 13,
-    "NON_VERBAL": 13,
-    "PRE_SYMBOLIC": 13,
     "STANDARD": 13,
     "SUPPORTED": 13
    },
@@ -11540,7 +11306,7 @@
      {
       "id": "science-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3582663e9f38ba98a69a0c2a3c934560133b45a69fae602ecb73aeff0d66fda7",
+      "contentDigest": "7d91097e1b5ffede3bb4a9a7973c44cb5a8a1390882aa2962ae400303d9dad9b",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -11620,8 +11386,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -11640,7 +11404,7 @@
      {
       "id": "science-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9eef0b842ed4b761a5313e9805ff6a85b1c58003368aaa4eeff6906624541419",
+      "contentDigest": "f36d08543097fe9c4d883ac38dad0801090e503ed746b4f36a8878f96aba9add",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11725,8 +11489,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 13,
-    "NON_VERBAL": 13,
-    "PRE_SYMBOLIC": 13,
     "STANDARD": 13,
     "SUPPORTED": 13
    },
@@ -11735,7 +11497,7 @@
      {
       "id": "science-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4f04eea1c5317b3dc670f926e13fde095bd8f183ca10e79079ab4855cc4d3eaa",
+      "contentDigest": "239b5a84cce08ddaa9cda9ad0d9a4ff9de9135300262c45f6f7866bec80b1b0d",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11810,8 +11572,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -11820,7 +11580,7 @@
      {
       "id": "science-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "891acaf3fe02d064924a3463e017d6eb3953957f9521a19d60898c7238cf3e46",
+      "contentDigest": "b5c8fef8a27c170b33ba3c697ccad70c6bad4509d058118bd201fe2e10727bf2",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11895,8 +11655,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 22,
-    "NON_VERBAL": 22,
-    "PRE_SYMBOLIC": 22,
     "STANDARD": 22,
     "SUPPORTED": 22
    },
@@ -11905,7 +11663,7 @@
      {
       "id": "science-3-5-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c98cbd49395efcde99c1d9f183bb98e38d4f6a7d7c7ef90ee2521dae20e0015b",
+      "contentDigest": "60791054fc3d1e1fb67e21b59df128e2cccec09654383090085a9bfc719ec9c0",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -11915,7 +11673,7 @@
      {
       "id": "science-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ffad7772c69a252eb514ea1aab770160512fe030710b1e79cb324993dfaa9b0",
+      "contentDigest": "7f9e9b54c5136503d53469a36f552c36ddc4a5bd9fe9e553522c888ac1e4cbf8",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -11990,8 +11748,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -12000,7 +11756,7 @@
      {
       "id": "science-3-5-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c98cbd49395efcde99c1d9f183bb98e38d4f6a7d7c7ef90ee2521dae20e0015b",
+      "contentDigest": "60791054fc3d1e1fb67e21b59df128e2cccec09654383090085a9bfc719ec9c0",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -12010,7 +11766,7 @@
      {
       "id": "science-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d2fc2d8ae2bb237ce045b6345152469150221139abdb8fe5916c83322a074c04",
+      "contentDigest": "d1296b9f35f9a87d76c3012ba9110b3852348571bf43586fdab04234cb1704cf",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12085,8 +11841,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 17,
-    "NON_VERBAL": 17,
-    "PRE_SYMBOLIC": 17,
     "STANDARD": 17,
     "SUPPORTED": 17
    },
@@ -12095,7 +11849,7 @@
      {
       "id": "science-3-5-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c98cbd49395efcde99c1d9f183bb98e38d4f6a7d7c7ef90ee2521dae20e0015b",
+      "contentDigest": "60791054fc3d1e1fb67e21b59df128e2cccec09654383090085a9bfc719ec9c0",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -12105,7 +11859,7 @@
      {
       "id": "science-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
+      "contentDigest": "fd824b1be2e9497459549d02bcca931c76d6e4ab7355e12e949bb8e31a28d4fb",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12180,8 +11934,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 63,
-    "NON_VERBAL": 63,
-    "PRE_SYMBOLIC": 63,
     "STANDARD": 63,
     "SUPPORTED": 63
    },
@@ -12200,7 +11952,7 @@
      {
       "id": "science-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
+      "contentDigest": "a8681dcc813ca526b4e619d50a95c7a5a65708fbc7b1b9950dc7224007e140d6",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12210,7 +11962,7 @@
      {
       "id": "science-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "contentDigest": "f58e9da0342f188302d518deab371a6ca02800118f52d482769edc66c2c92919",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12220,7 +11972,7 @@
      {
       "id": "science-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "contentDigest": "7679f6d5ea230f1b4ac512cbafa38156333a432ea79c2e2968ef32930307a9f5",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12290,8 +12042,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 4,
-    "NON_VERBAL": 4,
-    "PRE_SYMBOLIC": 4,
     "STANDARD": 4,
     "SUPPORTED": 4
    },
@@ -12310,7 +12060,7 @@
      {
       "id": "science-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "contentDigest": "f58e9da0342f188302d518deab371a6ca02800118f52d482769edc66c2c92919",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12375,8 +12125,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 4,
-    "NON_VERBAL": 4,
-    "PRE_SYMBOLIC": 4,
     "STANDARD": 4,
     "SUPPORTED": 4
    },
@@ -12395,7 +12143,7 @@
      {
       "id": "science-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "contentDigest": "7679f6d5ea230f1b4ac512cbafa38156333a432ea79c2e2968ef32930307a9f5",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12460,8 +12208,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 71,
-    "NON_VERBAL": 71,
-    "PRE_SYMBOLIC": 71,
     "STANDARD": 71,
     "SUPPORTED": 71
    },
@@ -12480,7 +12226,7 @@
      {
       "id": "science-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "54e80de5e8bc9f15c05932492356ae35e0bdd58704f3725ebb2ccdc255334bf3",
+      "contentDigest": "6397aa0814eb2aa29863cf851835c21bde57c3de8e337a750fea52b56629bf6e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12500,7 +12246,7 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "contentDigest": "b8a6cab42143fd663bca2bb2e56e6e423190f466db331d84fc7379ef9f66af58",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12580,8 +12326,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -12600,7 +12344,7 @@
      {
       "id": "sel-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "edf6d29c91a454134cd6ef8acb4a1c4610f5771b91f26af689ddea9834c21ee6",
+      "contentDigest": "2347af1da1dcbfa2f9078d10093ff49bc44e96c269d07db19f46fc56dd471e49",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -12665,8 +12409,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 12,
-    "NON_VERBAL": 11,
-    "PRE_SYMBOLIC": 11,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -12695,7 +12437,7 @@
      {
       "id": "sel-k-gap-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a8e60037f85865d40b2471c9dd7e64c3e48b8c77b84f1e9bd299833f4fe35ab4",
+      "contentDigest": "beb468876a43cfd35df1fee78815c82a8dddbb7e5fea837f079cbfef75aedf09",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12705,7 +12447,7 @@
      {
       "id": "sel-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cc8d58e7ad7fb4e24d728ca38205ef05864c73ce23adc630502befcabb045ecc",
+      "contentDigest": "d3f0eda6a2316e0d640e9279dee2861f27bc36f358fb2d441f872cbcba0688af",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12785,8 +12527,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -12795,7 +12535,7 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
+      "contentDigest": "1042148d18bef9e86a21a7ab8d8e5c6107a1e3eeb502c6b5c68d4493a914be56",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12865,8 +12605,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -12875,7 +12613,7 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
+      "contentDigest": "b27be8ce237383be68569d3ba03db05bc5b507b2d15336acc8537f902472c367",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12945,8 +12683,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -12955,7 +12691,7 @@
      {
       "id": "sel-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
+      "contentDigest": "c81f9646b6ae22079b1230fec02a31165c96108a55274967fce573f9ab520129",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12965,7 +12701,7 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
+      "contentDigest": "b35f12d6e83571c8773b74c84df1da3acd7f02df96d48e1b00e52f1f5dbd5b27",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13030,8 +12766,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13040,7 +12774,7 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
+      "contentDigest": "19b90c4c6c7a41b3e08b43d4364f41bc566d43b7b85efdc82d65c3c97efb6363",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13110,8 +12844,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13120,7 +12852,7 @@
      {
       "id": "sel-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
+      "contentDigest": "c81f9646b6ae22079b1230fec02a31165c96108a55274967fce573f9ab520129",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13130,7 +12862,7 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
+      "contentDigest": "c4995cd3ecd6c611b8e5c94b91da5f46a8ba66c118c0d168f92675f43b318510",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13195,8 +12927,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13205,7 +12935,7 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
+      "contentDigest": "ac2fbb16b96959d4107d32ae3b74cb155871b348644d6dff35918919846b561c",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13215,7 +12945,7 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
+      "contentDigest": "e597fa03bcf3516d324cbd7ccb8eeeb2b3705b739d70954fb55f31a195641053",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13280,8 +13010,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13290,7 +13018,7 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
+      "contentDigest": "ac2fbb16b96959d4107d32ae3b74cb155871b348644d6dff35918919846b561c",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13300,7 +13028,7 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
+      "contentDigest": "b0a34bbc60e5ea1a691e45725de56ee070a0595e4f1fe625cb6b329bc62520f4",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13370,8 +13098,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13380,7 +13106,7 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
+      "contentDigest": "ac2fbb16b96959d4107d32ae3b74cb155871b348644d6dff35918919846b561c",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13390,7 +13116,7 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
+      "contentDigest": "b6aecc66b3437603a02a5717ee01d8ae082e18292df35f0ff9e9171d5fdb062e",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13455,8 +13181,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13465,7 +13189,7 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
+      "contentDigest": "c34394175b28e5507b1d8208d19956b5951a868cfb3cc104f02e4e15728df084",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13475,7 +13199,7 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
+      "contentDigest": "304d58586f32ed130d48fc08da27dc02d302cda1876d00a13997af8bfe8fb95b",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13540,8 +13264,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13550,7 +13272,7 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
+      "contentDigest": "c34394175b28e5507b1d8208d19956b5951a868cfb3cc104f02e4e15728df084",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13560,7 +13282,7 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
+      "contentDigest": "0fbd43af925edebcd817732f9b772a826a11cf7c714ca47de79d743d9e31d1d6",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13625,8 +13347,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13635,7 +13355,7 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
+      "contentDigest": "c34394175b28e5507b1d8208d19956b5951a868cfb3cc104f02e4e15728df084",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13645,7 +13365,7 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
+      "contentDigest": "442d6b87c7d3ed3e63eafb42419fac793461b449be1df6bddb076c9082d53283",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13710,8 +13430,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
-    "PRE_SYMBOLIC": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -13720,7 +13438,7 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
+      "contentDigest": "c34394175b28e5507b1d8208d19956b5951a868cfb3cc104f02e4e15728df084",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13730,7 +13448,7 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
+      "contentDigest": "929106d05a94e08a0bca310ecf68b48a6cbd7c03c6344a28565c4c9e985a3974",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13795,7 +13513,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 13,
-    "NON_VERBAL": 13,
     "STANDARD": 13,
     "SUPPORTED": 13
    },
@@ -13804,7 +13521,7 @@
      {
       "id": "social-studies-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7dc0031f5ade58d04a4a6c276ed1e165dddf1cb8168bd63d4291bf6f72fc13fd",
+      "contentDigest": "5b4295836fca98df60e657114279dc38cf94242f5ae0d7f6edc9857a44b121f2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -13814,7 +13531,7 @@
      {
       "id": "social-studies-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "91ddd8800d51994ad11fc7a4fb5841b37354158d6d52bb41a2ff6c4ca7cfe49b",
+      "contentDigest": "89e70a919cf0cffbf598da0b2c55fd5bcf752aed14ee0df62aab3841a6bd4879",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -13884,7 +13601,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 80,
-    "NON_VERBAL": 80,
     "STANDARD": 80,
     "SUPPORTED": 80
    },
@@ -13893,7 +13609,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13903,7 +13619,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13913,7 +13629,7 @@
      {
       "id": "social-studies-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d4b5b63cbf2bd0b3b47a099b2830fdac9ad243d4a971c7f0d8217fd8b8f2c742",
+      "contentDigest": "8b2d106f08b8a1e6ed271010c39343335a683eaa3d8a03c6e7efd0c9e8d96502",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -13988,7 +13704,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -13997,7 +13712,7 @@
      {
       "id": "social-studies-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "10f610d9d762dfde4f2207be68e281856c5c56bffbe035280fca9b4bc98ddd26",
+      "contentDigest": "a06bfb7f41585664e6a550bc5e7f90895f11173e14f6426060a721633a93dc65",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14062,7 +13777,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14071,7 +13785,7 @@
      {
       "id": "social-studies-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2bad61d73a341a3559918bc5f44f5edd2d45fb955ac238b2309f7e20c6d5844c",
+      "contentDigest": "39973ccfb12df56e823ceac82779e3d9a03bfc703112ada982407dc107cd0dbc",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14141,7 +13855,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 87,
-    "NON_VERBAL": 87,
     "STANDARD": 87,
     "SUPPORTED": 87
    },
@@ -14150,7 +13863,7 @@
      {
       "id": "social-studies-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4d9435bb7639629a1aa492678a3b8534fe9f0b6efc77b88e45f4c8087bb8e566",
+      "contentDigest": "44a16daa870cdb06a4125d112ce6e20699fa930d7701777bf9df683c196a9f23",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14160,7 +13873,7 @@
      {
       "id": "social-studies-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4109a8bfa9504d914a5b6bf13a3621e71c8cd77f8c0d20a421dc25a05af3336f",
+      "contentDigest": "a70e8ab2409b199c8278ff8d5374eebc8e28b9571ac39b0b24056a1ad9de3b54",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14170,7 +13883,7 @@
      {
       "id": "social-studies-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ff5fda6ffc92a10ee5dd44112b5623fac62dbc8d6a0f5fd96184a6021c61b7d7",
+      "contentDigest": "6eeff667865ad4820f52396ccb0c1dfa75daa7143618b78bb71c287c7014664d",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14240,7 +13953,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 15,
-    "NON_VERBAL": 15,
     "STANDARD": 15,
     "SUPPORTED": 15
    },
@@ -14249,7 +13961,7 @@
      {
       "id": "social-studies-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4109a8bfa9504d914a5b6bf13a3621e71c8cd77f8c0d20a421dc25a05af3336f",
+      "contentDigest": "a70e8ab2409b199c8278ff8d5374eebc8e28b9571ac39b0b24056a1ad9de3b54",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14314,7 +14026,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14323,7 +14034,7 @@
      {
       "id": "social-studies-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ff5fda6ffc92a10ee5dd44112b5623fac62dbc8d6a0f5fd96184a6021c61b7d7",
+      "contentDigest": "6eeff667865ad4820f52396ccb0c1dfa75daa7143618b78bb71c287c7014664d",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14393,7 +14104,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 87,
-    "NON_VERBAL": 87,
     "STANDARD": 87,
     "SUPPORTED": 87
    },
@@ -14402,7 +14112,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
+      "contentDigest": "cdac2f122912894cf9e5cb809496c71cc937de3521eac4ccac4241b8b26696dd",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14412,7 +14122,7 @@
      {
       "id": "social-studies-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "84bb28de6d2cb97377276a9ef61e05c4438b2cf8ff99a5cf9d610e668e99ec22",
+      "contentDigest": "7e145b611bbf5d652ecef3d9a21a042c1e827bdb282d9e41b180cb23e29bd671",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14482,7 +14192,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14491,7 +14200,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
+      "contentDigest": "cdac2f122912894cf9e5cb809496c71cc937de3521eac4ccac4241b8b26696dd",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14501,7 +14210,7 @@
      {
       "id": "social-studies-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "27188e369b009028a55c3823d033c498346f1a3b433211033e8b66e2d06138d2",
+      "contentDigest": "1e54ba0deeae7356e9fe8cad17c97630a8cc56607e98d1596b4569a3dbee714a",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14566,7 +14275,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14575,7 +14283,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
+      "contentDigest": "cdac2f122912894cf9e5cb809496c71cc937de3521eac4ccac4241b8b26696dd",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14585,7 +14293,7 @@
      {
       "id": "social-studies-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b5cf465bbf143260eeadc33a5d66b5cfe333ef40f33a781fb65848d5224362a",
+      "contentDigest": "db67e65fcf6ef54ad7db662436b21ed93af8662c49086799505efc591534d1f9",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14655,7 +14363,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 89,
-    "NON_VERBAL": 89,
     "STANDARD": 89,
     "SUPPORTED": 89
    },
@@ -14674,7 +14381,7 @@
      {
       "id": "social-studies-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5ac7ff1fd6daae64ca8f2bb4216248aca5c8a58271b7cab78811f41a52c2cf8e",
+      "contentDigest": "050421d7f41bcf3869f0d7ecf9131448ee62c5dc295368b0a91aa2ee7ec1a3c4",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14744,7 +14451,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14753,7 +14459,7 @@
      {
       "id": "social-studies-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5a62954d5b94ea95a9c242eaaf312d129570993c6d213c0044604ce855c02d58",
+      "contentDigest": "78a7f1c9a691a18531b665198ac6c0a4755bcc8c731b81b95985dac926155336",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14818,7 +14524,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14827,7 +14532,7 @@
      {
       "id": "social-studies-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bd6bda690adae0edbcec486beb8e4eee7c085f9949b612a32ed33d088966865b",
+      "contentDigest": "0d1e4c02c44c8f45cbaac1326d0360bbc3f04b0efc93bb90af950cdfef763c8a",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14892,7 +14597,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 14,
-    "NON_VERBAL": 14,
     "STANDARD": 14,
     "SUPPORTED": 14
    },
@@ -14901,7 +14605,7 @@
      {
       "id": "social-studies-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d96b11f1914c8af66d355d73410752356c11e83929e185e609c2c92180710ef9",
+      "contentDigest": "750c4b8ef917c67563862853156ba25ea3eb171cc9313c42f6133600b7adc1d1",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -14966,8 +14670,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -14976,7 +14678,7 @@
      {
       "id": "speech-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0aef80ce94c25819566caede852b0d16bcac9bd5f550bd2aa70cb38c4d9fa136",
+      "contentDigest": "40b7dcf8d1b04ceb9bbe12a02a70a5066cbd9a3fed72603d4699a9651d8a1a8a",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -14986,7 +14688,7 @@
      {
       "id": "speech-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0b0358b0327d5e47f03a0e952622e64e7cdff9ba5d7466204aa143640574b948",
+      "contentDigest": "4ee150250416c12b3223100d1669bbe0b0117d176dd9028b25b15d5bba14822f",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -15056,8 +14758,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 20,
-    "NON_VERBAL": 20,
-    "PRE_SYMBOLIC": 20,
     "STANDARD": 20,
     "SUPPORTED": 20
    },
@@ -15066,7 +14766,7 @@
      {
       "id": "speech-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7924790cbd1eb066e376a3e03e5652f681cb5f0ee069340c566e8df9cb112983",
+      "contentDigest": "07be7f696845d9a740fe1e9014b2794632e4a6032cafc6b9345c32f80892ac63",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15136,8 +14836,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -15156,7 +14854,7 @@
      {
       "id": "speech-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8888e6e14b50f8c8a2e098923c4fe6943365496a0d77196126b0f53dad7370b6",
+      "contentDigest": "eebc839456a117d03a2a18cf350c9ceced878471dd165b32adda9bf8baa48f80",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15226,8 +14924,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -15246,7 +14942,7 @@
      {
       "id": "speech-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a31521e44775d68405af6dfa0b9ba33c5997e0f61551057a37f9a2500175ab24",
+      "contentDigest": "5b6d6600df5217e8dd629e0ead4ef6e733a765fd40fa73cf84a9645f8d704916",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15316,8 +15012,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 21,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 21,
     "SUPPORTED": 21
    },
@@ -15326,7 +15020,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
+      "contentDigest": "13c3204420667284ea3ba80a07f8fc48ac8cf3f3546038e3abbbdb7d553c95c5",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15336,7 +15030,7 @@
      {
       "id": "speech-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7f8ad633a34aac9ceea4ec45c5422d9cda96cf655de52c6f6e102e703c717c29",
+      "contentDigest": "297645567f412f4ca91040a55c5347786c805fc51f87b7d4f159f6822c3af672",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15406,8 +15100,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -15416,7 +15108,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
+      "contentDigest": "13c3204420667284ea3ba80a07f8fc48ac8cf3f3546038e3abbbdb7d553c95c5",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15426,7 +15118,7 @@
      {
       "id": "speech-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "296a3a3a740ae28a0a08c7569ae312899ba164e43f25ad75c8fae0840fabddf2",
+      "contentDigest": "915a703684a50447401ecebb01ea0c6220c4d048dcb73aabeb9f989881a892cc",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15496,8 +15188,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -15506,7 +15196,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
+      "contentDigest": "13c3204420667284ea3ba80a07f8fc48ac8cf3f3546038e3abbbdb7d553c95c5",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15516,7 +15206,7 @@
      {
       "id": "speech-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c38e124e1e276dbc075a767c31858e4d0c6636c3539b2f7d12c16f254d70740a",
+      "contentDigest": "8d15979d74a818e3e400e5ca1a82035f9ff84115fb5351783146e8ef9f74b244",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15586,8 +15276,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -15596,7 +15284,7 @@
      {
       "id": "speech-6-8-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
+      "contentDigest": "90b9878240472e5c7ba43f9ab167de876a1405216c4a4cddbf38e43ad29a36bd",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15606,7 +15294,7 @@
      {
       "id": "speech-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "447bbfdd18b506ef5e14e8947d122522afb1f2fb580fb5ace9d19f9ca469ee14",
+      "contentDigest": "0f8a75a01f4c6169d637ece126446d5b987aaee60428f6a81e48f4d5ce0f33f7",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15676,8 +15364,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 19,
-    "NON_VERBAL": 19,
-    "PRE_SYMBOLIC": 19,
     "STANDARD": 19,
     "SUPPORTED": 19
    },
@@ -15686,7 +15372,7 @@
      {
       "id": "speech-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d8aa38b53e775891ad5295b2a118f52b29dcedf9e42276e2b5d5cdd10c250e06",
+      "contentDigest": "bc2f57bd1a435f9d77b6e8443fbeb95fd98af306752105a91acaf223ecddd3e6",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15761,8 +15447,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -15771,7 +15455,7 @@
      {
       "id": "speech-6-8-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
+      "contentDigest": "90b9878240472e5c7ba43f9ab167de876a1405216c4a4cddbf38e43ad29a36bd",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15781,7 +15465,7 @@
      {
       "id": "speech-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "52c9cfaeba83402973fbdddecac72f3cb415c7fbb2d23fba605a553e409a4ccd",
+      "contentDigest": "7f644d4b25c55499714886cd3eda6267121ad08dbb4e2c0ef78e1a81452921a2",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15851,8 +15535,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -15861,7 +15543,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
+      "contentDigest": "9ce3f1d50688ec0048f9faea8908c622c9dc980e2340c698e13226395cf82b3e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15871,7 +15553,7 @@
      {
       "id": "speech-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e818b5a7d3cb9886e0a6bcda8c4c2fe33846d6109007966ca768ee828416f915",
+      "contentDigest": "980a74eb211ea72baa4160d302638bf1cd62924f1a5d2624da6cccd4cdb62df9",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15941,8 +15623,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 8,
-    "NON_VERBAL": 8,
-    "PRE_SYMBOLIC": 8,
     "STANDARD": 8,
     "SUPPORTED": 8
    },
@@ -15951,7 +15631,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
+      "contentDigest": "9ce3f1d50688ec0048f9faea8908c622c9dc980e2340c698e13226395cf82b3e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15961,7 +15641,7 @@
      {
       "id": "speech-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d95d2f51188acb52ade3298ad8a0e47cba0cde4fe013629fbd9abdec6627c236",
+      "contentDigest": "3ca3fb476fb8683fa1d34be717e83150674e10f7657c4661326aadfd21544f98",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16031,8 +15711,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 18,
-    "NON_VERBAL": 18,
-    "PRE_SYMBOLIC": 18,
     "STANDARD": 18,
     "SUPPORTED": 18
    },
@@ -16041,7 +15719,7 @@
      {
       "id": "ela-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d4681978648e9dacd9368ae7cf03c96bee3f7ce01de79fd5d7e486177ab2f6c6",
+      "contentDigest": "b4b18b614fdb7272d3e2311307faac42ba10d5542030732f9ebff1b55646b39b",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16051,7 +15729,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
+      "contentDigest": "9ce3f1d50688ec0048f9faea8908c622c9dc980e2340c698e13226395cf82b3e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16061,7 +15739,7 @@
      {
       "id": "speech-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c703a8272dd00ea72809fad0875c765350576d843d4e56da6b6f6b32145406d6",
+      "contentDigest": "1870dcbda31bf55abeb57c1dc99281ffce12d5a506b9fcc68549ec865b7565df",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16131,8 +15809,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 8,
-    "NON_VERBAL": 8,
-    "PRE_SYMBOLIC": 8,
     "STANDARD": 8,
     "SUPPORTED": 8
    },
@@ -16141,7 +15817,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
+      "contentDigest": "9ce3f1d50688ec0048f9faea8908c622c9dc980e2340c698e13226395cf82b3e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16151,7 +15827,7 @@
      {
       "id": "speech-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ee7101fa194b8bd6b69128a0e667d4e48c7bce66126c17f325b76da51d42bf21",
+      "contentDigest": "264ed89775105197002f0549132667659aa0156423b9a2a96b41d052c9d3642d",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16216,7 +15892,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 7,
-    "NON_VERBAL": 7,
     "STANDARD": 7,
     "SUPPORTED": 7
    },
@@ -16300,7 +15975,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 10,
-    "NON_VERBAL": 10,
     "STANDARD": 10,
     "SUPPORTED": 10
    },
@@ -16309,7 +15983,7 @@
      {
       "id": "world-languages-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d342a3684d6c002f574d3f7a0c8270d2d751c8c2806c2fb30ce50a5fe4ba3a0b",
+      "contentDigest": "73716b6cfdd6b11e0176d2ed6438d1a97955d9c96ac331fbd14c1d953f684921",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16374,7 +16048,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16383,7 +16056,7 @@
      {
       "id": "world-languages-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "contentDigest": "d7f57692a21f2dedcae2723792a5355b18a975380da932383ea4452be9f74ed4",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16448,7 +16121,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16457,7 +16129,7 @@
      {
       "id": "world-languages-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "contentDigest": "ef70f973915d4e095f9d5997843049a682bb1eabf1e9486ba93e9b4f7e06547e",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16522,7 +16194,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16541,7 +16212,7 @@
      {
       "id": "world-languages-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f8f751e96b82c64d502fed35c45eefd22289d5a2e1914e2d16fbce963ceff669",
+      "contentDigest": "c585c0189b70669be1db7b85cc7a3fb35df14eb486733c03da89c25c7ebfaa67",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16606,7 +16277,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16625,7 +16295,7 @@
      {
       "id": "world-languages-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bef38647b6fcd1c4c049fec1e5be2ee9f42af9e086a9450c820f862564e944d5",
+      "contentDigest": "88671d3bae1b1bc7994b63024600b7d508bb18e06e1bd1adcce908de8ff9603f",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16690,7 +16360,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16709,7 +16378,7 @@
      {
       "id": "world-languages-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189815bca0eddf8a3e3d6b7cc4e72999111035b8a1234e84137575d42ab8e663",
+      "contentDigest": "408265ea1070a68b999e08a288a9d595fc6f8f0aa9fd9e3e1201180854b3ffa0",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16774,7 +16443,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16783,7 +16451,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
+      "contentDigest": "4fefc4db62911c6b0c08e6faaf9d4c97ad4fbe095649d702726d173919744e06",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16793,7 +16461,7 @@
      {
       "id": "world-languages-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9a1f592dd3c047343944fa8f2cbf44a68457134887be782cb5c2db8cbd8acdb9",
+      "contentDigest": "476cf796b48ea8d1f71014060c6166d9690b53a1f10bd08097b73c8e3d8d0f47",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16858,7 +16526,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16867,7 +16534,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
+      "contentDigest": "4fefc4db62911c6b0c08e6faaf9d4c97ad4fbe095649d702726d173919744e06",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16877,7 +16544,7 @@
      {
       "id": "world-languages-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7641bda35e40aea7ed12403754368432c444cdec57ac1691ed98e5d4568d7d45",
+      "contentDigest": "4dc4905fcecd478079d74d8b8861a34832a9514fc4245c8d1404d1f1d6e080ba",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16942,7 +16609,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -16951,7 +16617,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
+      "contentDigest": "4fefc4db62911c6b0c08e6faaf9d4c97ad4fbe095649d702726d173919744e06",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -16961,7 +16627,7 @@
      {
       "id": "world-languages-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "693028dce9c00fcc39cca2a928ce89d42ce183a63423cc66b07bc70a6cdb9c20",
+      "contentDigest": "180e06b22284ef6545b670185508ac5c8b09421dfb7702d80975a1867f816588",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17026,7 +16692,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -17035,7 +16700,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
+      "contentDigest": "69e083f34bf382eb2d3049ed946b84abbae8e1b13cc91f8b93366b898fe490d2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17045,7 +16710,7 @@
      {
       "id": "world-languages-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a6b30ffd95d6464f8179e5a9364af7c9d25d879fe15948bbdda5bead04d0c02e",
+      "contentDigest": "10b45f16745f2145c469deaaed2ec3ee26c61eab6e7806c517988c5c434b2efe",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17110,7 +16775,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -17119,7 +16783,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
+      "contentDigest": "69e083f34bf382eb2d3049ed946b84abbae8e1b13cc91f8b93366b898fe490d2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17129,7 +16793,7 @@
      {
       "id": "world-languages-g10-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "445f871955d25c44f424d1e8fb381c2f72bc39f716235d691c558746c31137ad",
+      "contentDigest": "6b4724516c2dd23fcff2c8b7859358c343569db68bf926ad02459e1668a939a7",
       "gradeLabel": "10",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17194,7 +16858,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -17203,7 +16866,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
+      "contentDigest": "69e083f34bf382eb2d3049ed946b84abbae8e1b13cc91f8b93366b898fe490d2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17213,7 +16876,7 @@
      {
       "id": "world-languages-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "113646f3d331a661b0b70bef6c2c94b8d1dbdf80bb26593cbb2de213b0cce698",
+      "contentDigest": "7c886ef826e12e199e80f50376e645dd9353a38cd9410cd40397eadc0adb1a7b",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17278,7 +16941,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 16,
-    "NON_VERBAL": 16,
     "STANDARD": 16,
     "SUPPORTED": 16
    },
@@ -17287,7 +16949,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
+      "contentDigest": "69e083f34bf382eb2d3049ed946b84abbae8e1b13cc91f8b93366b898fe490d2",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17297,7 +16959,7 @@
      {
       "id": "world-languages-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b4b3e1c0d2201ba636f3ef9183d23ee0ff465ae8001007867e16fb0304e2046f",
+      "contentDigest": "dd1862384501e4da894d51d79e1dc237d71d0e976aff6df8a5c9d0215a32fcf9",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17362,8 +17024,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 7,
-    "NON_VERBAL": 7,
-    "PRE_SYMBOLIC": 7,
     "STANDARD": 7,
     "SUPPORTED": 7
    },
@@ -17372,7 +17032,7 @@
      {
       "id": "writing-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6f9d8d91eea490f503503b1c50d0935949b5d17694aa0552f24882f678c6763f",
+      "contentDigest": "be5a1442d78553951da04f5b655a141d788c8efa31a4849ea01c538698a51124",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -17382,7 +17042,7 @@
      {
       "id": "writing-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2592dcef313be33e07f3d47cd31ff17ec57112c1959ca0735fec90276495afa2",
+      "contentDigest": "9439ac3bf6c776a67f56d146109c42b9c0a0e826b77da5eb47f02ddedcd065fc",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -17452,8 +17112,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 22,
-    "NON_VERBAL": 21,
-    "PRE_SYMBOLIC": 21,
     "STANDARD": 23,
     "SUPPORTED": 23
    },
@@ -17462,7 +17120,7 @@
      {
       "id": "writing-k-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "7aa2c54a470a8a263f8d12577c9ed7d4b8d41f83904059b05bd0e0fbaf3360ab",
+      "contentDigest": "3551905dd1ff327d0dbc9b972db7af7534f5493f0bafd4c4b0e1b4adaf42bf7c",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -17472,7 +17130,7 @@
      {
       "id": "writing-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+      "contentDigest": "cdbf7112a77efb7f86ac4f623554a5f100bbd16c3c3cb4ba251a3a6c8b59110f",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17552,8 +17210,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 28,
-    "NON_VERBAL": 28,
-    "PRE_SYMBOLIC": 24,
     "STANDARD": 28,
     "SUPPORTED": 28
    },
@@ -17562,7 +17218,7 @@
      {
       "id": "ela-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
+      "contentDigest": "b69c676972f445a827933a38e56b5ad985b0e46407a02b51090622d6c6fd1d87",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17572,7 +17228,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17582,7 +17238,7 @@
      {
       "id": "writing-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "712cc8ce9bbbaf87d1a2a592b09717e09b40ffd6d50859f6c3e446d0390e6f5b",
+      "contentDigest": "cdc83fe33e2fdfefe7d44dedd4dffbe464f14f5541842336f845f3039c220d88",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17662,8 +17318,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 25,
-    "NON_VERBAL": 24,
-    "PRE_SYMBOLIC": 23,
     "STANDARD": 25,
     "SUPPORTED": 25
    },
@@ -17672,7 +17326,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+      "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17682,7 +17336,7 @@
      {
       "id": "writing-g2-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8ef5b221f0f049d5036cb9e3cb8e7696f7b0d85c124982a55d966a70bf7a34c5",
+      "contentDigest": "577e79a9d24aa7f72a500efc9d3371139013f77f5600008a69299762bb0e5fe8",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17757,8 +17411,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 46,
-    "NON_VERBAL": 46,
-    "PRE_SYMBOLIC": 46,
     "STANDARD": 46,
     "SUPPORTED": 46
    },
@@ -17777,7 +17429,7 @@
      {
       "id": "writing-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6001762bfe0cb4f34c110d0699b26859339300b723976f1163de9cc781c60a93",
+      "contentDigest": "a9c4d4f759505795f06afe0b786f945ee0d125aaafaf822a92a4a379f6a9a21d",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17852,8 +17504,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 46,
-    "NON_VERBAL": 46,
-    "PRE_SYMBOLIC": 46,
     "STANDARD": 46,
     "SUPPORTED": 46
    },
@@ -17872,7 +17522,7 @@
      {
       "id": "writing-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "21786bffac774e4b072f1a827e7ce9665da3a5cfa6fdc2dc900b84021ed932a0",
+      "contentDigest": "52f38a94906b62a4944e0647417391c84f8bcb3a7d18e0f7bd79863746a0b7e2",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -17947,8 +17597,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 44,
-    "NON_VERBAL": 44,
-    "PRE_SYMBOLIC": 44,
     "STANDARD": 44,
     "SUPPORTED": 44
    },
@@ -17967,7 +17615,7 @@
      {
       "id": "writing-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "24850964ecece28636ad9269b04ab47ebcba6ccdf9474d39af16440a03d6cf6c",
+      "contentDigest": "b1d2297a21e4a116f0ac41212e1248f92d52e2933b3af5b29416c45fc6917ede",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18037,8 +17685,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 40,
-    "NON_VERBAL": 40,
-    "PRE_SYMBOLIC": 40,
     "STANDARD": 40,
     "SUPPORTED": 40
    },
@@ -18047,7 +17693,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
+      "contentDigest": "7c1635e380ed327ceba560afa2e539614f4ae97966a43382271bd45769657325",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18057,7 +17703,7 @@
      {
       "id": "writing-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2266f0e5ddfb74db11919249ed74184cd189ab61c1e9c949605386234317a38a",
+      "contentDigest": "58114d5877ee5f1b88b6715a1ccd669092c1fb55b771c29f4cce0560990e506b",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18127,8 +17773,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 37,
-    "NON_VERBAL": 37,
-    "PRE_SYMBOLIC": 37,
     "STANDARD": 37,
     "SUPPORTED": 37
    },
@@ -18137,7 +17781,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
+      "contentDigest": "7c1635e380ed327ceba560afa2e539614f4ae97966a43382271bd45769657325",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18147,7 +17791,7 @@
      {
       "id": "writing-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3c5976dd9a66564a4828d809de094041b08959990a917eb79d7cfb53477b9139",
+      "contentDigest": "7b15bef353d2f5707a07f1cb316c6aceee6f92d122adff79acd40eb2822aec4f",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18217,8 +17861,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 39,
-    "NON_VERBAL": 39,
-    "PRE_SYMBOLIC": 39,
     "STANDARD": 39,
     "SUPPORTED": 39
    },
@@ -18227,7 +17869,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
+      "contentDigest": "7c1635e380ed327ceba560afa2e539614f4ae97966a43382271bd45769657325",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18237,7 +17879,7 @@
      {
       "id": "writing-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "795b5b9e6c3516f92e544c2daa37a5a0b34653d23cc7bd492a4b2e69063d747b",
+      "contentDigest": "0fbfe98ad2f7a5237bc38dae8b0c593bffd8244e915c326f733d8ab7f7eb948d",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18307,8 +17949,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 37,
-    "NON_VERBAL": 37,
-    "PRE_SYMBOLIC": 37,
     "STANDARD": 37,
     "SUPPORTED": 37
    },
@@ -18327,7 +17967,7 @@
      {
       "id": "writing-g9-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a9fa41c92ae9f1aa1c409fa7e6e70ec0f65d4330d75fa3cb2bb7358576f1bf7a",
+      "contentDigest": "00dce8e68afe5e7d409a20a347a7686f2b1e19327e59206bea7e9b6684d1f196",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18402,8 +18042,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 36,
-    "NON_VERBAL": 36,
-    "PRE_SYMBOLIC": 36,
     "STANDARD": 36,
     "SUPPORTED": 36
    },
@@ -18422,7 +18060,7 @@
      {
       "id": "writing-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "569e86577415052eed9f97caf915072c295aca91ef26983b05ddde738fbcd826",
+      "contentDigest": "ae0555ebdaaef98cc3f8d1b82ff901a869da7e74db99f57d01ffc0034843697d",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18730,8 +18368,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 206,
-    "NON_VERBAL": 194,
-    "PRE_SYMBOLIC": 158,
     "STANDARD": 206,
     "SUPPORTED": 206
    },
@@ -18750,7 +18386,7 @@
      {
       "id": "coding-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9a1d5e3d1af6374e9f8971f0b598fdd47479f70e71a5171e91f39f72ad768998",
+      "contentDigest": "a069dba3ee186564481264406ecf36bacd9135c5ef83820455918b632e51cae2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18780,7 +18416,7 @@
      {
       "id": "ela-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a6a4706e1205ed66dc09ebdac183283053979dc1821bb8f408e3615ca6908cc",
+      "contentDigest": "6a218a93bc07ac885f319dbb9e1a0f02236d9f32348701c0576d3a057eb8cee7",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18810,7 +18446,7 @@
      {
       "id": "executive-function-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5dd0247ac7418088d4d1d4938c6b097ca0b7ce3c7a10a9e63acdaaef991db5e9",
+      "contentDigest": "326223360d620752d16c97f6e40b3a4cb6a8e881652b54df87d58ed1c22d0721",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18830,7 +18466,7 @@
      {
       "id": "geography-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a69ab06c4cb89ed6438a6db5beb3185fe4d211ddcba1309603137405debb44d",
+      "contentDigest": "1eab05c62c85ff2ae008baa120d3fb57518d523000789ec754072e6fbcb61819",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18840,7 +18476,7 @@
      {
       "id": "life-skills-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2d676b02695ada2fb0cba6f572af6163fb182e7f77ec155b529f09b8672786b0",
+      "contentDigest": "13cfa25385885e1a39b756f1fb446ff1ff03840a0501086e23c01a82e0004381",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18850,7 +18486,7 @@
      {
       "id": "life-skills-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9d066d0c778410798f49d5e252eb683eb2e76f1fa6fa5c8cc7339cd53e15a9c2",
+      "contentDigest": "4ee1041657d3edb039515ac8d1f273ca5baec034d254364eefda129bbd65fb95",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18860,7 +18496,7 @@
      {
       "id": "math-prek-fall-2026",
       "version": "1.0.1",
-      "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+      "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18920,7 +18556,7 @@
      {
       "id": "science-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3582663e9f38ba98a69a0c2a3c934560133b45a69fae602ecb73aeff0d66fda7",
+      "contentDigest": "7d91097e1b5ffede3bb4a9a7973c44cb5a8a1390882aa2962ae400303d9dad9b",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18950,7 +18586,7 @@
      {
       "id": "sel-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "edf6d29c91a454134cd6ef8acb4a1c4610f5771b91f26af689ddea9834c21ee6",
+      "contentDigest": "2347af1da1dcbfa2f9078d10093ff49bc44e96c269d07db19f46fc56dd471e49",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18960,7 +18596,7 @@
      {
       "id": "social-studies-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7dc0031f5ade58d04a4a6c276ed1e165dddf1cb8168bd63d4291bf6f72fc13fd",
+      "contentDigest": "5b4295836fca98df60e657114279dc38cf94242f5ae0d7f6edc9857a44b121f2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18970,7 +18606,7 @@
      {
       "id": "social-studies-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "91ddd8800d51994ad11fc7a4fb5841b37354158d6d52bb41a2ff6c4ca7cfe49b",
+      "contentDigest": "89e70a919cf0cffbf598da0b2c55fd5bcf752aed14ee0df62aab3841a6bd4879",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -18980,7 +18616,7 @@
      {
       "id": "speech-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0aef80ce94c25819566caede852b0d16bcac9bd5f550bd2aa70cb38c4d9fa136",
+      "contentDigest": "40b7dcf8d1b04ceb9bbe12a02a70a5066cbd9a3fed72603d4699a9651d8a1a8a",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -18990,7 +18626,7 @@
      {
       "id": "speech-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0b0358b0327d5e47f03a0e952622e64e7cdff9ba5d7466204aa143640574b948",
+      "contentDigest": "4ee150250416c12b3223100d1669bbe0b0117d176dd9028b25b15d5bba14822f",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19040,7 +18676,7 @@
      {
       "id": "writing-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6f9d8d91eea490f503503b1c50d0935949b5d17694aa0552f24882f678c6763f",
+      "contentDigest": "be5a1442d78553951da04f5b655a141d788c8efa31a4849ea01c538698a51124",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19050,7 +18686,7 @@
      {
       "id": "writing-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2592dcef313be33e07f3d47cd31ff17ec57112c1959ca0735fec90276495afa2",
+      "contentDigest": "9439ac3bf6c776a67f56d146109c42b9c0a0e826b77da5eb47f02ddedcd065fc",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19448,8 +19084,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 206,
-    "NON_VERBAL": 194,
-    "PRE_SYMBOLIC": 158,
     "STANDARD": 206,
     "SUPPORTED": 206
    },
@@ -19468,7 +19102,7 @@
      {
       "id": "coding-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9a1d5e3d1af6374e9f8971f0b598fdd47479f70e71a5171e91f39f72ad768998",
+      "contentDigest": "a069dba3ee186564481264406ecf36bacd9135c5ef83820455918b632e51cae2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19498,7 +19132,7 @@
      {
       "id": "ela-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a6a4706e1205ed66dc09ebdac183283053979dc1821bb8f408e3615ca6908cc",
+      "contentDigest": "6a218a93bc07ac885f319dbb9e1a0f02236d9f32348701c0576d3a057eb8cee7",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19528,7 +19162,7 @@
      {
       "id": "executive-function-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5dd0247ac7418088d4d1d4938c6b097ca0b7ce3c7a10a9e63acdaaef991db5e9",
+      "contentDigest": "326223360d620752d16c97f6e40b3a4cb6a8e881652b54df87d58ed1c22d0721",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19548,7 +19182,7 @@
      {
       "id": "geography-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3a69ab06c4cb89ed6438a6db5beb3185fe4d211ddcba1309603137405debb44d",
+      "contentDigest": "1eab05c62c85ff2ae008baa120d3fb57518d523000789ec754072e6fbcb61819",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19558,7 +19192,7 @@
      {
       "id": "life-skills-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2d676b02695ada2fb0cba6f572af6163fb182e7f77ec155b529f09b8672786b0",
+      "contentDigest": "13cfa25385885e1a39b756f1fb446ff1ff03840a0501086e23c01a82e0004381",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19568,7 +19202,7 @@
      {
       "id": "life-skills-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9d066d0c778410798f49d5e252eb683eb2e76f1fa6fa5c8cc7339cd53e15a9c2",
+      "contentDigest": "4ee1041657d3edb039515ac8d1f273ca5baec034d254364eefda129bbd65fb95",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19578,7 +19212,7 @@
      {
       "id": "math-prek-fall-2026",
       "version": "1.0.1",
-      "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+      "contentDigest": "9cf3191040c2cc985b3134bf67d0865447c22d25681b6ab72e5eaaab45b2dd6c",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19638,7 +19272,7 @@
      {
       "id": "science-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "3582663e9f38ba98a69a0c2a3c934560133b45a69fae602ecb73aeff0d66fda7",
+      "contentDigest": "7d91097e1b5ffede3bb4a9a7973c44cb5a8a1390882aa2962ae400303d9dad9b",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19668,7 +19302,7 @@
      {
       "id": "sel-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "edf6d29c91a454134cd6ef8acb4a1c4610f5771b91f26af689ddea9834c21ee6",
+      "contentDigest": "2347af1da1dcbfa2f9078d10093ff49bc44e96c269d07db19f46fc56dd471e49",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19678,7 +19312,7 @@
      {
       "id": "social-studies-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7dc0031f5ade58d04a4a6c276ed1e165dddf1cb8168bd63d4291bf6f72fc13fd",
+      "contentDigest": "5b4295836fca98df60e657114279dc38cf94242f5ae0d7f6edc9857a44b121f2",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19688,7 +19322,7 @@
      {
       "id": "social-studies-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "91ddd8800d51994ad11fc7a4fb5841b37354158d6d52bb41a2ff6c4ca7cfe49b",
+      "contentDigest": "89e70a919cf0cffbf598da0b2c55fd5bcf752aed14ee0df62aab3841a6bd4879",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19698,7 +19332,7 @@
      {
       "id": "speech-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0aef80ce94c25819566caede852b0d16bcac9bd5f550bd2aa70cb38c4d9fa136",
+      "contentDigest": "40b7dcf8d1b04ceb9bbe12a02a70a5066cbd9a3fed72603d4699a9651d8a1a8a",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19708,7 +19342,7 @@
      {
       "id": "speech-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0b0358b0327d5e47f03a0e952622e64e7cdff9ba5d7466204aa143640574b948",
+      "contentDigest": "4ee150250416c12b3223100d1669bbe0b0117d176dd9028b25b15d5bba14822f",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -19758,7 +19392,7 @@
      {
       "id": "writing-prek-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6f9d8d91eea490f503503b1c50d0935949b5d17694aa0552f24882f678c6763f",
+      "contentDigest": "be5a1442d78553951da04f5b655a141d788c8efa31a4849ea01c538698a51124",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -19768,7 +19402,7 @@
      {
       "id": "writing-prek-protocols-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2592dcef313be33e07f3d47cd31ff17ec57112c1959ca0735fec90276495afa2",
+      "contentDigest": "9439ac3bf6c776a67f56d146109c42b9c0a0e826b77da5eb47f02ddedcd065fc",
       "gradeLabel": "PRE_K",
       "reviewOfRecord": {
        "kind": "owner_approved",
@@ -20323,8 +19957,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 332,
-    "NON_VERBAL": 319,
-    "PRE_SYMBOLIC": 210,
     "STANDARD": 341,
     "SUPPORTED": 341
    },
@@ -20343,7 +19975,7 @@
      {
       "id": "coding-2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "ffbe5f4e93bc134cab35b64293dee17f3c8c388791baac5af1e68b5dc13f1f49",
+      "contentDigest": "2a9e2f660758fc69d55488468c69f3e2beee4529d6fe5d06fe2d273d70a15622",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -20353,7 +19985,7 @@
      {
       "id": "coding-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c5960006f751fdf049826b8e0bce774b9214da086f20befcadd7c847b93c361b",
+      "contentDigest": "cd3da1d7fc5310259723f991504d62a7695a5cbc7f00beccb27943c9b63fe181",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20363,7 +19995,7 @@
      {
       "id": "coding-k2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "45c45d49fb35b979988fe6194fba1d8c776af5f2c37f2a050362c427f834151f",
+      "contentDigest": "a8fbf4d485719c52addb7d2117d8bbc85693bce40e500ef9d544db4ea306348e",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -20383,7 +20015,7 @@
      {
       "id": "ela-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6e87f54a856845be8cd5fb770c3e8bc4bc6ccf29a8eb0be74ad9438c9773bdaa",
+      "contentDigest": "9333bcf476f816360fd88fb11a8ffd0613f9a73ebd4a312483e99758df5135d4",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20393,7 +20025,7 @@
      {
       "id": "executive-function-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e724dce7fdab98e74e7299991b4fd2f9c1c6d9e56ec34c72f6b15303813e4705",
+      "contentDigest": "11bdb90726f0c1f6adfd0e430d74e51abf9bb25cf610d24e20a96f2e02fdf505",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20403,7 +20035,7 @@
      {
       "id": "geography-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "015d5c67fad1dffa8b940440203509bffab5de1c5a54b7121bc4db158c53e1a5",
+      "contentDigest": "1d6d268dc513cb044c2455dadcf36ce089f4deaded17b8199af90962d619a785",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20423,7 +20055,7 @@
      {
       "id": "life-skills-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7f7d6ccc5576cd9c61be8a92bb6e856013948a4c77c72d7eba58faba21b13ead",
+      "contentDigest": "2f77c53f7e276075c8812b599a68f8ce6c92e00d0a175fa564e6afc5ac71b9ef",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20433,7 +20065,7 @@
      {
       "id": "math-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+      "contentDigest": "0b35bdfdd55401a82564fbed3dd4cf209c483d428babf7d2746ff9aa37bbb572",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20453,7 +20085,7 @@
      {
       "id": "pe-health-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "584c8cbf0411784c54d0c4c89cadd39fa7001e73d66f76b607714f8f9985ae9e",
+      "contentDigest": "e855a29fa7db29c2cf063609dc5331128a781c1f943083bf8eb900ac0d43a4e1",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20493,7 +20125,7 @@
      {
       "id": "science-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9eef0b842ed4b761a5313e9805ff6a85b1c58003368aaa4eeff6906624541419",
+      "contentDigest": "f36d08543097fe9c4d883ac38dad0801090e503ed746b4f36a8878f96aba9add",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20513,7 +20145,7 @@
      {
       "id": "sel-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cc8d58e7ad7fb4e24d728ca38205ef05864c73ce23adc630502befcabb045ecc",
+      "contentDigest": "d3f0eda6a2316e0d640e9279dee2861f27bc36f358fb2d441f872cbcba0688af",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20533,7 +20165,7 @@
      {
       "id": "social-studies-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d4b5b63cbf2bd0b3b47a099b2830fdac9ad243d4a971c7f0d8217fd8b8f2c742",
+      "contentDigest": "8b2d106f08b8a1e6ed271010c39343335a683eaa3d8a03c6e7efd0c9e8d96502",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20553,7 +20185,7 @@
      {
       "id": "speech-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7924790cbd1eb066e376a3e03e5652f681cb5f0ee069340c566e8df9cb112983",
+      "contentDigest": "07be7f696845d9a740fe1e9014b2794632e4a6032cafc6b9345c32f80892ac63",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20563,7 +20195,7 @@
      {
       "id": "stem-engineering-k-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "f68e4c2a1239e22c6c90e3fa95c5dba9914818f12a300ecd3ab3941f8206d67a",
+      "contentDigest": "8fe72ad33b6c7a124065425dce5d53d35c1f6d62f8fc726654d8f5bd1692a589",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -20583,7 +20215,7 @@
      {
       "id": "world-languages-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d342a3684d6c002f574d3f7a0c8270d2d751c8c2806c2fb30ce50a5fe4ba3a0b",
+      "contentDigest": "73716b6cfdd6b11e0176d2ed6438d1a97955d9c96ac331fbd14c1d953f684921",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20593,7 +20225,7 @@
      {
       "id": "writing-k-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "7aa2c54a470a8a263f8d12577c9ed7d4b8d41f83904059b05bd0e0fbaf3360ab",
+      "contentDigest": "3551905dd1ff327d0dbc9b972db7af7534f5493f0bafd4c4b0e1b4adaf42bf7c",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -20603,7 +20235,7 @@
      {
       "id": "writing-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+      "contentDigest": "cdbf7112a77efb7f86ac4f623554a5f100bbd16c3c3cb4ba251a3a6c8b59110f",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20927,7 +20559,7 @@
      {
       "id": "coding-2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "ffbe5f4e93bc134cab35b64293dee17f3c8c388791baac5af1e68b5dc13f1f49",
+      "contentDigest": "2a9e2f660758fc69d55488468c69f3e2beee4529d6fe5d06fe2d273d70a15622",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -20937,7 +20569,7 @@
      {
       "id": "coding-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "c5960006f751fdf049826b8e0bce774b9214da086f20befcadd7c847b93c361b",
+      "contentDigest": "cd3da1d7fc5310259723f991504d62a7695a5cbc7f00beccb27943c9b63fe181",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -20947,7 +20579,7 @@
      {
       "id": "coding-k2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "45c45d49fb35b979988fe6194fba1d8c776af5f2c37f2a050362c427f834151f",
+      "contentDigest": "a8fbf4d485719c52addb7d2117d8bbc85693bce40e500ef9d544db4ea306348e",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -21192,7 +20824,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 80,
-    "NON_VERBAL": 80,
     "STANDARD": 80,
     "SUPPORTED": 80
    },
@@ -21201,7 +20832,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
+      "contentDigest": "c47a4bad9e89d3c0597e2410afb85917e5cde5b2e34ae10e5cd5376e7d3ea570",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21211,7 +20842,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
+      "contentDigest": "fd9fb7f3e1b5a8275dd8b76f46bb795c04638a1bbe1488bc2c8edb1e5deec241",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21221,7 +20852,7 @@
      {
       "id": "social-studies-k-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d4b5b63cbf2bd0b3b47a099b2830fdac9ad243d4a971c7f0d8217fd8b8f2c742",
+      "contentDigest": "8b2d106f08b8a1e6ed271010c39343335a683eaa3d8a03c6e7efd0c9e8d96502",
       "gradeLabel": "K",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21261,6 +20892,16 @@
      {
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
+      "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
+     },
+     {
+      "code": "level_not_bound",
+      "detail": "tutor_agent_plan: 80 objective(s) do not bind a loop at NON_VERBAL (first: u.social-studies.aivo.civics.k.match-school-helpers)",
+      "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
+     },
+     {
+      "code": "level_not_bound",
+      "detail": "k_lesson_session: 80 objective(s) do not bind a loop at NON_VERBAL (first: u.social-studies.aivo.civics.k.match-school-helpers)",
       "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
      },
      {
@@ -21359,7 +21000,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 7,
-    "NON_VERBAL": 7,
     "STANDARD": 7,
     "SUPPORTED": 7
    },
@@ -21368,7 +21008,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+      "contentDigest": "57946140d196e9f1bcdfbd5f75059a6eadf7277fad7ee132d2bbe39b32581613",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21414,6 +21054,11 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
+     },
+     {
+      "code": "level_not_bound",
+      "detail": "tutor_agent_plan: 7 objective(s) do not bind a loop at NON_VERBAL (first: u.math.ccss.1-oa-a-1)",
+      "owner": "curriculum-math (subject specialist) with nova renderer owner"
      }
     ],
     "toQualified": [
@@ -21429,7 +21074,7 @@
      }
     ]
    },
-   "next": "declare a practice or entry-check mode with repository evidence on this route"
+   "next": "author the missing level variants, or narrow the profiles the row declares"
   },
   {
    "id": "seq.g1-2.math.measurement-geometry",
@@ -21498,7 +21143,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 4,
-    "NON_VERBAL": 4,
     "STANDARD": 4,
     "SUPPORTED": 4
    },
@@ -21507,7 +21151,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
+      "contentDigest": "57946140d196e9f1bcdfbd5f75059a6eadf7277fad7ee132d2bbe39b32581613",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21553,6 +21197,11 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
+     },
+     {
+      "code": "level_not_bound",
+      "detail": "tutor_agent_plan: 4 objective(s) do not bind a loop at NON_VERBAL (first: u.math.ccss.1-md-b-3)",
+      "owner": "curriculum-math (subject specialist) with nova renderer owner"
      }
     ],
     "toQualified": [
@@ -21568,7 +21217,7 @@
      }
     ]
    },
-   "next": "declare a practice or entry-check mode with repository evidence on this route"
+   "next": "author the missing level variants, or narrow the profiles the row declares"
   },
   {
    "id": "seq.g1-2.reading.first-unit",
@@ -21638,7 +21287,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 4,
-    "NON_VERBAL": 1,
     "STANDARD": 7,
     "SUPPORTED": 7
    },
@@ -21647,7 +21295,7 @@
      {
       "id": "ela-1-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "5e10bf986cffba5ed4927d80c9d37ddc94725c244546421d3c18c0055df6b4ec",
+      "contentDigest": "29afdf2004c15c2fbb9208c5acfb67a0607978cc23d737179e3101894a8b58ee",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -21657,7 +21305,7 @@
      {
       "id": "ela-2-fall-2026",
       "version": "2.0.0",
-      "contentDigest": "bee51462db34f6ca73cf83dd5d8fc20ef15daed38ef85d82b13c2dffd8cc8fcb",
+      "contentDigest": "1f0919e53cb5100c4d5e36cbb50f382c4a7e0aeb0cbcadd51c8d0686315dd201",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -21780,8 +21428,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 7,
-    "NON_VERBAL": 7,
-    "PRE_SYMBOLIC": 1,
     "STANDARD": 7,
     "SUPPORTED": 7
    },
@@ -21790,7 +21436,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
+      "contentDigest": "8b9b7f416b21b4b114c3950b5ec990df652082e0695f32142d3a58819323adff",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21800,7 +21446,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
+      "contentDigest": "bbd890e3d06630fc34afee973571c50df59307e13d700c9ed663ea543ce738c0",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21810,7 +21456,7 @@
      {
       "id": "ela-g1-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
+      "contentDigest": "b69c676972f445a827933a38e56b5ad985b0e46407a02b51090622d6c6fd1d87",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21841,6 +21487,11 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-reading (subject specialist) with sage renderer owner"
+     },
+     {
+      "code": "level_not_bound",
+      "detail": "tutor_agent_plan: 7 objective(s) do not bind a loop at NON_VERBAL (first: u.reading.ccss.rf-1-2b)",
+      "owner": "curriculum-reading (subject specialist) with sage renderer owner"
      }
     ],
     "toQualified": [
@@ -21856,7 +21507,7 @@
      }
     ]
    },
-   "next": "declare a practice or entry-check mode with repository evidence on this route"
+   "next": "author the missing level variants, or narrow the profiles the row declares"
   },
   {
    "id": "seq.g1-2.writing.first-units",
@@ -21926,7 +21577,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 6,
-    "NON_VERBAL": 5,
     "STANDARD": 6,
     "SUPPORTED": 6
    },
@@ -21935,7 +21585,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
+      "contentDigest": "55c8ebd165d9e20fa02626ddda18b103c9f5208e26e7fd3823eb09bae4a38965",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -21945,7 +21595,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
+      "contentDigest": "4589d0fff3121b437d57cbfa5f9b153a7c3e18510ff5bf7de77730b0a28a8eed",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22178,7 +21828,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 114,
-    "NON_VERBAL": 114,
     "STANDARD": 114,
     "SUPPORTED": 114
    },
@@ -22217,7 +21866,7 @@
      {
       "id": "math-g3-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8aa8e088d7b768a4808cdccefb00a295a3316390e5b8ef6f60674da4e900e6ff",
+      "contentDigest": "f3ca0d183a0beaf658af6da98d4d8d8b2acc26836cff70db79aa6083f63cfc22",
       "gradeLabel": "3",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22227,7 +21876,7 @@
      {
       "id": "math-g4-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e83bab0937257917d781436815da07d972a092b9ced69f1fa2481ffacc3a32e6",
+      "contentDigest": "94735635ec2aea8da2f97c6bd76f425e74f46e7a01c06004de9e921fe67dc8e1",
       "gradeLabel": "4",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22237,7 +21886,7 @@
      {
       "id": "math-g5-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "a4f55735463a2d4e9dc35d9eae3160fa91ef4e26b1155e6aabf32d963633bc69",
+      "contentDigest": "1a7cea095c301533b8b1a108687df228e3317f802ca91ee669841a42ca3597c9",
       "gradeLabel": "5",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22432,8 +22081,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 71,
-    "NON_VERBAL": 71,
-    "PRE_SYMBOLIC": 71,
     "STANDARD": 71,
     "SUPPORTED": 71
    },
@@ -22452,7 +22099,7 @@
      {
       "id": "science-g6-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
+      "contentDigest": "a8681dcc813ca526b4e619d50a95c7a5a65708fbc7b1b9950dc7224007e140d6",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22462,7 +22109,7 @@
      {
       "id": "science-g7-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "contentDigest": "f58e9da0342f188302d518deab371a6ca02800118f52d482769edc66c2c92919",
       "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22472,7 +22119,7 @@
      {
       "id": "science-g8-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "contentDigest": "7679f6d5ea230f1b4ac512cbafa38156333a432ea79c2e2968ef32930307a9f5",
       "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22821,7 +22468,6 @@
    },
    "workingLevelReach": {
     "LOW_VERBAL": 216,
-    "NON_VERBAL": 216,
     "STANDARD": 216,
     "SUPPORTED": 216
    },
@@ -22840,7 +22486,7 @@
      {
       "id": "math-g11-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "2f480eb252462dcc4ac27e6d0ed81f63b4e226e9439a62c62f022ed3dd4b12fd",
+      "contentDigest": "445fa22c4ff6f077af972184b0152cedbfa4d207bbc4959475b23e0ae456f7a6",
       "gradeLabel": "11",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22850,7 +22496,7 @@
      {
       "id": "math-g12-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "326d243c8502e2875c195e9f061b6c09c96681fd78f570d60a00efe898371a96",
+      "contentDigest": "6a5c4d62a9b4f9fdbd1d7282d49330b8eea7b9f8194659e5e29160fad06df90e",
       "gradeLabel": "12",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22860,7 +22506,7 @@
      {
       "id": "math-g9-algebra-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "70efb2b7afe0bd8824d9b3e9d37c4f84da2c2e9a3cb7d66886385d58a7d360ab",
+      "contentDigest": "1a36eca1388e0c03782f2ddec11598eb4dc57aa9224cd186dabd627d97e1531e",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22870,7 +22516,7 @@
      {
       "id": "math-g9-functions-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "5b3cd4977392c3bb6170a9224b60e2cd50135441893650b9018b6a4383d37c48",
+      "contentDigest": "5da506215051f620942e969df89f31845f7709fa8417aa2b098d93664be6cfab",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -22880,7 +22526,7 @@
      {
       "id": "math-g9-geometry-stats-lessons-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e0cee4ecbdbb2ca90a41e8f501c4ef459dc4a227466157982427cb243ab63587",
+      "contentDigest": "26a0f4b70f9e36cd0c34244fd017dc475dd005c49fb764a95d0b5c57f4f214cf",
       "gradeLabel": "9",
       "reviewOfRecord": {
        "kind": "owner_attested",

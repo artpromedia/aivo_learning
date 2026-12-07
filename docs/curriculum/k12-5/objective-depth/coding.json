@@ -3815,7 +3815,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4105,7 +4104,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4208,7 +4206,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4311,7 +4308,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4415,7 +4411,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4517,7 +4512,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4620,7 +4614,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4722,7 +4715,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4825,7 +4817,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -4928,7 +4919,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5040,7 +5030,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5142,7 +5131,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5244,7 +5232,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5347,7 +5334,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5450,7 +5436,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5552,7 +5537,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5654,7 +5638,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5757,7 +5740,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -5902,7 +5884,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6047,7 +6028,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6194,7 +6174,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6337,7 +6316,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6483,7 +6461,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6586,7 +6563,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6689,7 +6665,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6840,7 +6815,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -6943,7 +6917,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7084,7 +7057,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7187,7 +7159,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7291,7 +7262,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7394,7 +7364,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7497,7 +7466,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7639,7 +7607,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7742,7 +7709,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7842,7 +7808,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -7945,7 +7910,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8048,7 +8012,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8151,7 +8114,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8254,7 +8216,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8357,7 +8318,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8460,7 +8420,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8561,7 +8520,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8664,7 +8622,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8767,7 +8724,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -8871,7 +8827,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9074,7 +9029,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9177,7 +9131,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9280,7 +9233,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9383,7 +9335,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9487,7 +9438,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9591,7 +9541,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9692,7 +9641,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9796,7 +9744,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -9900,7 +9847,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10001,7 +9947,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10104,7 +10049,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10208,7 +10152,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10312,7 +10255,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10413,7 +10355,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10518,7 +10459,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10622,7 +10562,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10726,7 +10665,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10830,7 +10768,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -10934,7 +10871,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11038,7 +10974,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11139,7 +11074,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11243,7 +11177,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11346,7 +11279,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11450,7 +11382,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11553,7 +11484,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11657,7 +11587,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11762,7 +11691,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11866,7 +11794,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -11969,7 +11896,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12172,7 +12098,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12276,7 +12201,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12380,7 +12304,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12484,7 +12407,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12589,7 +12511,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12693,7 +12614,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12797,7 +12717,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -12901,7 +12820,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13005,7 +12923,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13109,7 +13026,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13213,7 +13129,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13317,7 +13232,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13420,7 +13334,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13524,7 +13437,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13628,7 +13540,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13732,7 +13643,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13836,7 +13746,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -13939,7 +13848,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14043,7 +13951,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14147,7 +14054,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14251,7 +14157,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14355,7 +14260,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
@@ -14460,7 +14364,6 @@
       "responseModes": [
        "aac_symbol",
        "eye_gaze",
-       "gesture",
        "manipulation",
        "pointing",
        "selection",
