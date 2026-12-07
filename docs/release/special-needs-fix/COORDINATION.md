@@ -1497,7 +1497,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | done (tutor-svc still passes no profile; Devin) | `acc22a629` |
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
-| CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
+| CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | done (Lesson Shell cells, Studio turns and the reserve; `choice_load` capped at the plan's count; the older `/sessions` route sends no block) | `60da9419c` |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-11, DB-19 to DB-22 and fix 0489 done) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4`, `9fbf81e8`, `a3e4d1bd`, `25a573c8` (15 DB suites listed) |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
@@ -1510,7 +1510,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0, D1, D12 | Common domains and profile-derived supports implemented. Parent restoration fixture-verified. billing-svc plan-only endpoint built (owner gave it to Claude Code, 2026-12-07). Live repair awaits family-svc applying `legacy_seed_restoration_v1` through Brain's resolve (Devin) and the Discovery amendment path. | `ff64d51b7`, `192392919` |
 | CX2 | PS1, LM2 (ai-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | done | `d19d7e885` |
-| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | ai-svc guards implemented and checked through service routes. CC7 still supplies live governed context. | `3f5ea6a5f` |
+| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | ai-svc guards implemented and checked through service routes. CC7 now sends live blocks, so the literal-language gate runs for every learner with a profile; its refusal rate is not measured yet. | `3f5ea6a5f`, `60da9419c` |
 | CX4 | CT1, CT3 (content pipeline) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC6, D4, D5 for flags | Four generators and 181 packs regenerated. 48 math variants reviewed and cleared the floor. Other unrevised variants are held as templates or recorded as unclaimed. | `0d536a8d4` |
 | CX5 | LM5, TM3 (recommendations, mastery-svc) | Claude Code (from Codex, owner 2026-12-06) | 2 | DV4, DV7 | Governed plan reads, re-check candidates and distinct trial reporting verified. The default v2 flow awaits a governed evidence producer and a recommendation-svc consumer. | `21040268e`, `ac41cb002` |
 | CX6 | PS2, PS3, PS4 (early learning) | Claude Code (from Codex, owner 2026-12-06) | 3 | D3, D5 for flags | Reviewed graph and 81 activities. Held for CC10 delivery, trial capture and publication audit. | `d131fb6b9`, `6d3aaea9a` |
@@ -1520,7 +1520,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | done (3,969 seed activities tagged, agent-reviewed, no person yet; eye-contact, masking and listening-posture lint in the floor) | `9301ee74fa`, `819e6e2db`, `e036361b4` |
 | CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | Mastery accepts and reports separate evidence in direct tests. Canonical completion intake still needs verified target-audio provenance from the producer. | `cdf7eeb44`, `ac41cb002` |
-| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | Independent re-check at `0faec2253` verified the family scope and calendar calculation. Both family checks remain unset pending publication, moderator operations, legal-hold enforcement, and the actual closure and destruction paths. State batches await launch states. | `ad71d7f9b`, `df626964f`, `71bcf5a3b` |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | Independent re-check at `0faec2253` verified the family scope and calendar calculation. Both family checks remain unset pending publication, moderator operations, legal-hold enforcement, and the actual closure and destruction paths. State batches await launch states. Findings split in the 02:35 entry: legal holds, closure, deadline scheduling and purpose end to Claude Code; moderation grant and direct delete to Devin. | `ad71d7f9b`, `df626964f`, `71bcf5a3b` |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -1539,7 +1539,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; the four follow-ups (the worker's filter, the kept date of birth in reads, refusals answered 403 or 409 with an audit event, the family wording for an unknown-context record) done by Claude Code on the owner's instruction (`c9bcc23a`); left: a safety moderator's destruction action for a family record | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; the four follow-ups (the worker's filter, the kept date of birth in reads, refusals answered 403 or 409 with an audit event, the family wording for an unknown-context record) done by Claude Code on the owner's instruction (`c9bcc23a`); the safety moderator's decision route for a family record merged (`5ffccea68`, `524fb10d0`), with the erasure-request and keep checks added by Claude Code (`46bd99976`); left: a revocable moderation grant instead of every PLATFORM_ADMIN, and identity-svc's direct delete in one tenant-bound transaction (Codex's CX13 re-check) | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -3647,3 +3647,30 @@ Independent verification passed 1,255 contracts tests, including 25 retention ca
 - **For the lead:** the live restoration job can be turned on once this is deployed with brain-svc reachable at `BRAIN_SVC_URL`.
 
 Ran: comms-svc and family-svc typecheck, `rbac:audit` 0 findings, `check-audit-trail` 0 findings.
+
+### Claude Code, 2026-12-07 02:35 UTC, CC7 done; three branches merged; Codex's retention findings split
+
+**CC7 (`60da9419c`).** learning-svc sends `support_context` to ai-svc beside `access_plan`.
+- Lesson Shell: the open-topic, empty and generation cells. The reserve claims and fills by those cells' grounding key, so it follows them.
+- Studio: every turn. The profile pin binds the block's digest, so the Studio scope and reserve change with it. ai-svc adds its fixed content-exclusion line to the supports when the line is missing, and the message digests cover the supports, so the plan writes the same line first. A test compares it with `content_exclusions.py`.
+- Built only from a validated profile. No profile means no block, and those cells keep their keys. An umbrella subject takes the more supportive value of its parts. The age band comes from the birth date; a learner who has turned 8 is never `3_7`.
+- `choice_load` is capped at the cell's access-plan count. ai-svc's lesson path lets `choice_load` replace that count (CX2). Uncapped, it would have allowed 6 choices where the governed maximum or the plan's ceiling allows 3 or 4.
+- The grounding key binds the digest. A test generates a script, then shows that a change in `low_stimulation`, `reading_load` or `content_exclusions` regenerates instead of reading the old script.
+- Tests: `cc7-support-context.test.ts` (11), and with the script generator, reserve, Studio and generated-activity suites 136 of 136, none skipped.
+- Not covered: the older `/sessions` generation route sends no block.
+- **For CX3 (mine):** live blocks now reach ai-svc. Every lesson for a learner with a profile runs the literal-language gate, and a failure is a 503. Expect more refusals for those learners until the rate is measured.
+
+**Merged.** Antigravity `6cfc19833` (section 4 wording; version 1.4 is unpublished and main serves 1.3, so amending 1.4 in place is fine; 63 of 63, public claims 0 findings), Devin `865c75ba8`, Codex `fd51847c9`.
+
+**Review fixes to Devin's work (`46bd99976`).**
+- Any verified parent DSAR allowed destruction, including an access request. Only an erasure request does now; anything else gets 409 `not_erasure_request`.
+- A "keep" decision skipped every check, so the audit could show a moderator keeping a school record. It now goes through the same checks.
+- `recommendations-restoration-brain.test.ts` was missing from the DB certification manifest, and `check-manifest` failed on it. Listed.
+- comms-svc 546 of 546, family-svc recommendation suites 4 of 4, none skipped.
+
+**Codex's CX13 re-check.** Both family rules stay at `check: null`. The findings are split as follows.
+- Claude Code: (1) active legal holds checked inside `aivo_destroy_safety_alert` under the hold-placement lock, with held, released and expired fixtures, and the fenced-record sweep case (migration 0508). (2) `account_closed_at` written only in the transaction that removes the profile or account, with pending and rejected requests tested. (3) the sweep plans destruction ahead of the anniversary, so a daily run cannot pass the 7-year maximum. (4) an end-of-purpose decision in the rule and the workflow: a verified parent's direction to delete, including after the profile or account is gone, building on Devin's route; abuse disclosures get a visible target date and an escalation path instead of no due date.
+- Devin: (5) a revocable moderation grant instead of every PLATFORM_ADMIN, for excerpt reads and the decision route. (6) identity-svc's direct profile delete: check it under the runtime role, bind the tenant, and run the safety preflight and the cascade in one transaction.
+- Antigravity: nothing new. The public pages serve COPPA 2.3 and Delete Your Account 1.3 until the owner publishes.
+
+Next: (1) the legal-hold migration, then (2) and (3), then CC14.
