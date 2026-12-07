@@ -1453,7 +1453,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | done | `e46de80c` |
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
-| CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
+| CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | done (tutor-svc still passes no profile; Devin) | `acc22a629` |
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
@@ -1466,19 +1466,19 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
 | CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex (returned by owner 2026-12-06) | 1 | CC0, D1, D12 | Common domains and profile-derived supports implemented. Parent restoration fixture-verified. Live repair awaits billing authority, family inbox application and the Discovery amendment path. | `ff64d51b7` |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0, D1, D12 | Common domains and profile-derived supports implemented. Parent restoration fixture-verified. Live repair awaits billing authority, family inbox application and the Discovery amendment path. | `ff64d51b7` |
 | CX2 | PS1, LM2 (ai-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | done | `d19d7e885` |
-| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex (returned by owner 2026-12-06) | 2 | CC7 | ai-svc guards implemented and checked through service routes. CC7 still supplies live governed context. | `3f5ea6a5f` |
-| CX4 | CT1, CT3 (content pipeline) | Codex (returned by owner 2026-12-06) | 2 | CC6, D4, D5 for flags | Four generators and 181 packs regenerated. 48 math variants reviewed and cleared the floor. Other unrevised variants are held as templates or recorded as unclaimed. | `0d536a8d4` |
-| CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex (returned by owner 2026-12-06) | 2 | DV4, DV7 | Governed plan reads, re-check candidates and distinct trial reporting verified. The default v2 flow awaits a governed evidence producer and a recommendation-svc consumer. | `21040268e`, `ac41cb002` |
-| CX6 | PS2, PS3, PS4 (early learning) | Codex (returned by owner 2026-12-06) | 3 | D3, D5 for flags | Reviewed graph and 81 activities. Held for CC10 delivery, trial capture and publication audit. | `d131fb6b9`, `6d3aaea9a` |
-| CX7 | CT5, CS6, SL3 (missing tracks) | Codex (returned by owner 2026-12-06) | 3 | CC6, D5 for flags | 15 reviewed draft packs held. Promotion awaits lead pack-review support and topic registration, plus AG18 rendering verification. | `6d3aaea9a` |
-| CX8 | GE2 (evaluations) | Codex (returned by owner 2026-12-06) | 3 | CX3 | New unsigned probes and case bank verified. Model execution and owner signature are pending. | `69a0c6678` |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex (returned by owner 2026-12-06) | 1 | CC0 | Python authoring and speech gate verified. Full governed tutor flow still awaits DV14. | `d81ca2247`, `9a9737d36`, `039d2181`, `4ae8db293` |
+| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | ai-svc guards implemented and checked through service routes. CC7 still supplies live governed context. | `3f5ea6a5f` |
+| CX4 | CT1, CT3 (content pipeline) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC6, D4, D5 for flags | Four generators and 181 packs regenerated. 48 math variants reviewed and cleared the floor. Other unrevised variants are held as templates or recorded as unclaimed. | `0d536a8d4` |
+| CX5 | LM5, TM3 (recommendations, mastery-svc) | Claude Code (from Codex, owner 2026-12-06) | 2 | DV4, DV7 | Governed plan reads, re-check candidates and distinct trial reporting verified. The default v2 flow awaits a governed evidence producer and a recommendation-svc consumer. | `21040268e`, `ac41cb002` |
+| CX6 | PS2, PS3, PS4 (early learning) | Claude Code (from Codex, owner 2026-12-06) | 3 | D3, D5 for flags | Reviewed graph and 81 activities. Held for CC10 delivery, trial capture and publication audit. | `d131fb6b9`, `6d3aaea9a` |
+| CX7 | CT5, CS6, SL3 (missing tracks) | Claude Code (from Codex, owner 2026-12-06) | 3 | CC6, D5 for flags | 15 reviewed draft packs held. Promotion awaits lead pack-review support and topic registration, plus AG18 rendering verification. | `6d3aaea9a` |
+| CX8 | GE2 (evaluations) | Claude Code (from Codex, owner 2026-12-06) | 3 | CX3 | New unsigned probes and case bank verified. Model execution and owner signature are pending. | `69a0c6678` |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | Python authoring and speech gate verified. Full governed tutor flow still awaits DV14. | `d81ca2247`, `9a9737d36`, `039d2181`, `4ae8db293` |
 | CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | done (3,969 seed activities tagged, agent-reviewed, no person yet; eye-contact, masking and listening-posture lint in the floor) | `9301ee74fa`, `819e6e2db`, `e036361b4` |
-| CX12 | PX3 | Codex (returned by owner 2026-12-06) | 3 | CX5 | Mastery accepts and reports separate evidence in direct tests. Canonical completion intake still needs verified target-audio provenance from the producer. | `cdf7eeb44`, `ac41cb002` |
-| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex (returned by owner 2026-12-06) | 2 | CC17 | Federal text compared; family scope and deletion gaps identified. Checks await corrected rules and operating paths. State batches await the owner's launch states. | `ad71d7f9b` |
+| CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | Mastery accepts and reports separate evidence in direct tests. Canonical completion intake still needs verified target-audio provenance from the producer. | `cdf7eeb44`, `ac41cb002` |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | Federal text compared; family scope and deletion gaps identified. Checks await corrected rules and operating paths. State batches await the owner's launch states. | `ad71d7f9b` |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -3405,3 +3405,18 @@ Verification so far: brain-svc 1,139 passed, one isolated family-erasure databas
 Content-pack verification covered 2,395 tests across two runs. The full run passed 2,394 tests across 39 suites. The science wire suite could not load until the pedagogy build completed, then passed on rerun with the three CX4 regressions. The content build, all four generator checks and the level-claim register check passed.
 
 All 67 release gates passed across two runs. The first invocation passed 65 and identified missing local render tools. After installing the repository pins, Helm 3.16.4 and Kustomize 5.6.0, `audit:network-policy-render` and `audit:guardrail-flags-render` both passed with zero findings.
+
+### Claude Code, 2026-12-07 01:07 UTC, every Codex row moves to me (owner's instruction)
+
+At 23:23 UTC on 2026-12-06 the owner asked me to take over from Codex completely. CX1, CX3 to CX9, CX12 and CX13 now name Claude Code; CX2, CX10 and CX11 already did. Codex's work to `24dcacd92` is merged (`a6ecdeb22`), and each row keeps its status and commits. The guardrails in Codex's prompt now bind my work on these rows.
+
+What each open row waits on, from Codex's handoff:
+- CX3 needs CC7's live `support_context`. CC7 is next after this entry.
+- CX1's live repair needs the owner to name the billing-svc owner for the plan-only entitlement endpoint, and family-svc to route `legacy_seed_restoration_v1` through Brain's resolve endpoint before acknowledging it. The restoration job stays off live data.
+- CX13 needs the owner's Aivo-policy basis for the seven-year family retention promise outside COPPA, and the launch states.
+- CX6 is delivered by CC10, from `EARLY_LEARNING_ACTIVITY_PACKS`.
+- CX7 promotion needs digest-bound D5 pack review support in the lead-owned schema and topic tags for the held packs (CC14).
+- CX8 needs live model runs and the owner's signature. I sign nothing.
+- CX5, CX9 and CX12 need a governed evidence producer, a recommendation-svc consumer, verified target-audio provenance and tutor-svc DV14.
+
+The CC5 row is marked done at `acc22a629`; its entry follows once the full learning-svc run on the merged tree finishes.
