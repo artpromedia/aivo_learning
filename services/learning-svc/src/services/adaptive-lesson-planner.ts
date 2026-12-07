@@ -59,6 +59,7 @@ import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 import type { PreviewWindow } from "./holiday-target.js";
 import { lessonScriptMode, type LessonScriptMode } from "./lesson-script-mode.js";
 import { selectStateStandardFocus, type StateOrder, type StateStandardFocus } from "./state-order-focus.js";
+import type { LearnerSupportProfile } from "@aivo/pedagogy";
 
 export const PLANNER_VERSION = "adaptive-planner/2";
 
@@ -88,7 +89,10 @@ export interface PlanAdaptiveLessonInput {
   /** brain_states.curriculum_alignment (grade_band, delivery_level[s]). */
   alignment: unknown;
   learnerGradeLevel: string | null;
+  /** Legacy level; read only when there is no support profile, and never caps (CC5). */
   functioningLevel: string;
+  /** `learners.support_profile`, validated (CC5). Decides choice and reading load. */
+  supportProfile?: LearnerSupportProfile | null;
   activeAccommodations: readonly string[];
   scaffoldLevels: ScaffoldLevels | null;
   /**
@@ -956,6 +960,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     accessProfile: input.accessProfile ?? null,
     cognitiveProfile: input.cognitiveProfile ?? null,
     functioningLevel: input.functioningLevel,
+    supportProfile: input.supportProfile ?? null,
     activeAccommodations: input.activeAccommodations,
     baseline: input.baseline,
     scaffoldRung,
@@ -1207,6 +1212,7 @@ export function planHomeworkSupport(input: {
   alignment: unknown;
   learnerGradeLevel: string | null;
   functioningLevel: string;
+  supportProfile?: LearnerSupportProfile | null;
   activeAccommodations: readonly string[];
   scaffoldLevels: ScaffoldLevels | null;
   /** The homework template's skill code + the adaptation band (unchanged scaffold lookup). */
@@ -1244,6 +1250,7 @@ export function planHomeworkSupport(input: {
     accessProfile: input.accessProfile ?? null,
     cognitiveProfile: input.cognitiveProfile ?? null,
     functioningLevel: input.functioningLevel,
+    supportProfile: input.supportProfile ?? null,
     activeAccommodations: input.activeAccommodations,
     baseline: input.baseline,
     scaffoldRung,

@@ -600,6 +600,8 @@ import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 import { fetchTeacherMaterial } from "../services/teacher-material.js";
+import type { LearnerSupportProfile } from "@aivo/pedagogy";
+import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -865,6 +867,7 @@ async function fetchAdaptationProfile(args: {
   brainRow: Record<string, unknown> | null;
   baseline: { baselineAssessmentId: string | null; baselineCompletedAt: string | null; subjectThetas: Record<string, number> | null } | null;
   gradeLevel: string | null;
+  supportProfile?: LearnerSupportProfile | null;
   log: { warn: (obj: unknown, msg: string) => void };
 }): Promise<TutorAdaptationProfile> {
   const token = process.env.INTERNAL_SERVICE_TOKEN;
@@ -888,6 +891,7 @@ async function fetchAdaptationProfile(args: {
     brain: args.brainRow as never,
     baseline: args.baseline,
     gradeLevel: args.gradeLevel,
+    supportProfile: args.supportProfile ?? null,
   });
 }
 
@@ -2772,7 +2776,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
-      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment, supportProfile: learners.supportProfile })
       .from(learners)
       .where(eq(learners.id, learnerId));
     if (!learnerRow) return state("learner_inactive");
@@ -3463,9 +3467,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     }
 
-    // Adaptation profile (brain-svc model → deterministic fallback).
+    // Adaptation profile (brain-svc model → deterministic fallback). The
+    // fallback reads the stored support profile as brain-svc does (CC5).
+    const storedSupportProfile = readStoredSupportProfile(learnerRow.supportProfile, learnerId);
+    if (storedSupportProfile.state === "invalid") {
+      learningRouteLog.logger.warn(
+        { learnerId, reason: storedSupportProfile.reason },
+        "learners.support_profile does not validate; the adaptation fallback ignores it",
+      );
+    }
+    const shellSupportProfile = supportProfileOrNull(storedSupportProfile);
     const adaptation = await fetchAdaptationProfile({
       learnerId, tenantId, tutorSlug,
+      supportProfile: shellSupportProfile,
       brainRow: normalizeRow(brainRow),
       baseline: profileRow
         ? {
@@ -3921,6 +3935,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          supportProfile: shellSupportProfile,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           // activeAccommodations (brain + required), accessProfile,
           // cognitiveProfile, profileRevision — shared with the preview (D-C).
@@ -4054,6 +4069,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+          supportProfile: shellSupportProfile,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
           difficultyBand: adaptation.difficultyBand,

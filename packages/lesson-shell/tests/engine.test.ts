@@ -48,13 +48,13 @@ describe("tutor shell registry", () => {
 });
 
 describe("adaptation derivation", () => {
-  it("derives supported render flags from accommodations + functioning floor", () => {
+  it("derives render flags from itemized accommodations; the legacy label adds none (CX1, D1)", () => {
     const profile = deriveAdaptationProfile({
       learnerTenantId: "t1", tutorSlug: "nova", brain: SUPPORTED_BRAIN, gradeLevel: "3",
     });
     expect(profile.renderProfile).toMatchObject({
-      readAloudAuto: true, reducedChoices: true, simplifiedCopy: true,
-      largeText: true, chunking: true, visualsFirst: true, breakReminders: true,
+      readAloudAuto: true, reducedChoices: true, simplifiedCopy: true, largeText: true,
+      chunking: false, visualsFirst: false, breakReminders: false,
     });
     expect(profile.difficultyBand).toBe("below_grade");
     expect(profile.renderProfile.supports.length).toBeGreaterThan(0);

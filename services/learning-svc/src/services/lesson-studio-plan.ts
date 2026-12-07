@@ -82,6 +82,8 @@ import {
 } from "./accommodation-verifier.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import type { SubjectCheckSpec } from "@aivo/scoring";
+import { readStoredSupportProfile, supportProfileOrNull } from "./learner-support-profile.js";
+import { supportProfileAccommodations } from "@aivo/lesson-shell";
 
 export const LESSON_STUDIO_PLAN_VERSION = "aivo.lesson-studio-plan/1" as const;
 export const STUDIO_HOST_KEY_CONTRACT = "aivo.studio-host-key.v1" as const;
@@ -723,6 +725,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       curriculumAlignment: learners.curriculumAlignment,
       supportPreferences: learners.supportPreferences,
       externalSchool: learners.externalSchool,
+      supportProfile: learners.supportProfile,
     })
     .from(learners)
     .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
@@ -776,6 +779,12 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const deliveryLevel = withinStretchLimit(appliedVariation?.servedBand ?? storedDeliveryLevel, enrolled);
   const functioningLevel = ((brainRow.functioningLevelProfile as { level?: string } | null)?.level as string | undefined) ?? "STANDARD";
 
+  // CC5 (D1): choice and reading load come from the support profile; the
+  // legacy level is read only without one and never caps.
+  const storedSupportProfile = readStoredSupportProfile(learnerRow.supportProfile, learnerId);
+  if (storedSupportProfile.state === "invalid") {
+    learningRouteLog.logger.warn({ learnerId, reason: storedSupportProfile.reason }, "learners.support_profile does not validate; Studio plans without it");
+  }
   const { plan: rawAccess } = resolveAccessLevel({
     subjectKey,
     targetGrade: targetGrade === "Pre-K" ? "K" : targetGrade,
@@ -783,6 +792,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     accessProfile: governed.plannerInputs.accessProfile,
     cognitiveProfile: governed.plannerInputs.cognitiveProfile,
     functioningLevel,
+    supportProfile: supportProfileOrNull(storedSupportProfile),
     activeAccommodations: governed.plannerInputs.activeAccommodations,
     baseline: null,
     scaffoldRung: 1,
@@ -790,7 +800,13 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const access = applyRequiredSupportFloor(rawAccess, governed.earlySupports);
   const reportedLevel = (brainRow.functioningLevelProfile as { level?: unknown } | null)?.level;
   const approvedLevel = (["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const).find(level => level === reportedLevel);
-  const approvedPresentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: governed.plannerInputs.activeAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
+  // The profile's stated access and communication supports (AAC, a switch,
+  // a scribe) add answer modes the same way an itemized accommodation does.
+  const studioAccommodations = Array.from(new Set([
+    ...governed.plannerInputs.activeAccommodations,
+    ...supportProfileAccommodations(supportProfileOrNull(storedSupportProfile)),
+  ]));
+  const approvedPresentation = studioPresentationFor({ functioningLevel: approvedLevel, access, accommodations: studioAccommodations, rubricModes: rubric.allowedModes, plan: planRecord });
   if (!approvedPresentation) return { ok: false, code: "response_mode_not_permitted", reason: "no_approved_mode_in_rubric", permitted: [...rubric.allowedModes] };
   const presentation = presentationWithAppliedVariation(approvedPresentation, appliedVariation);
 
