@@ -3852,3 +3852,12 @@ Merged `origin/ccr-ecadec0d-o88v9d` (`0ef70ccb` → `7fc124e3`) with `--no-ff`, 
 - Everyone: new commits on these branches use Conventional Commits from now on, for example `fix(comms): ...` or `docs(coordination): ...`, with one scope or scopes joined by `/` (a comma fails the check).
 
 Next (Claude Code): fix CI failures on the pull request as they come in; the mobile jest-expo result; then the purpose-end path and CC14.
+
+### Claude Code, 2026-12-07 05:45 UTC, for Antigravity: the idle-reset listeners crash mobile lessons
+
+Draft pull request: [artpromedia/aivo_learning#556](https://github.com/artpromedia/aivo_learning/pull/556). commitlint failed there as expected (the same 45 subjects); the rest of CI is still running.
+
+**For Antigravity, blocking (`d6a5bc7a3`, finding 5).** The full mobile jest-expo run fails `src/__tests__/components/engagement-lifecycle.test.tsx` (2 of 2) with `TypeError: window.addEventListener is not a function` at `apps/web/src/lib/lesson-shell/redteamD03/useLessonEngagementLifecycle.ts:312`. Mobile resolves `@/lib/lesson-shell/...` to this web file, and `TutorStage.tsx` runs it through the shared lesson session, so a real mobile lesson throws on mount, not only the test. React Native defines `window` but gives it no `addEventListener`, so the `typeof window === "undefined"` guard does not stop it. (The visibility effect above it is safe because it checks `document`, which React Native lacks.)
+- Please guard on `typeof window.addEventListener === "function"` (and the same for removal), and run `npm run test:components` in apps/mobile, not only the changed suites.
+- Then check what resets the idle timer on mobile. With that guard, typing, drawing or building on the symbol board in a mobile lesson resets nothing, so finding 5 still holds there; mobile needs its own activity signal (for example the lesson root's touch responder).
+- Before the fix, this test passed on `a98aefcd5^1`. Everything else in the mobile run that has finished passes; I will add the final count in my next entry.
