@@ -7140,6 +7140,25 @@
         }
       }
     },
+    "/api/billing/internal/learners/{learnerId}/plan-tutor-entitlements": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/billing/sponsors/{tenantId}/vouchers": {
       "post": {
         "parameters": [
