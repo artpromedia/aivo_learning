@@ -39,6 +39,10 @@ const MAX_RESPONSE_BYTES = 128 * 1024;
 const FIXED_NEGATIVE = "no text, no letters, no numbers, no logos, no realistic faces, no flashing";
 const MAX_SHOT_WALL_TIME_MS = 300_000;
 const DURATION_MS = 5_000;
+/** Frames the worker renders per clip; the flash check reads every one. */
+const CLIP_FRAME_COUNT = 81;
+/** The flash checker id, `<method>/v<version>` (lesson-media-render CHECKER). */
+const FLASH_CHECKER = /^(?<method>[a-z0-9][a-z0-9.-]*)\/v(?<version>[1-9][0-9]*)$/;
 
 type EnvSource = Record<string, string | undefined>;
 type Shot = OverviewShotListWire["shots"][number];
@@ -189,18 +193,34 @@ function toRendererClip(
   path: string, checksum: string, stored: ClipGateReceipt, fromCache: boolean,
 ): ApprovedGeneratedClip {
   const { contentScope: _contentScope, ...cacheKey } = key;
-  const receipts = [stored.frameSafety, stored.depiction, stored.onScreenText, stored.visionReview] as const;
+  const receipts = [
+    stored.frameSafety, stored.depiction, stored.onScreenText, stored.visionReview, stored.photosensitivity,
+  ] as const;
   const checks = [
     "frame_safety_classification", "no_realistic_people_or_children_faces",
-    "on_screen_text_script_match", "ws9_vision_review_agent",
+    "on_screen_text_script_match", "ws9_vision_review_agent", "photosensitivity_flash_check",
   ] as const;
   if (!stored.passed || stored.clipId !== shot.shot_id) throw new Error("clip_receipt_mismatch");
+  // CX10: the renderer inserts a clip only when its receipt carries a passed
+  // flash check. The stored receipt holds the result of the per-pixel file
+  // check run on all CLIP_FRAME_COUNT frames before the clip was stored, so
+  // it is carried over as the fifth check, never assumed.
+  const flash = stored.photosensitivity;
+  const flashMethod = FLASH_CHECKER.exec(flash?.checker ?? "");
+  if (flash?.passed !== true || !flashMethod?.groups) throw new Error("clip_receipt_mismatch");
   const gateReceipt: GeneratedClipGateReceipt = {
     clipId: shot.shot_id, cacheKey, passed: true, checkedAt: new Date().toISOString(), sampledFrameCount: 4,
     checks: checks.map((check, i) => ({ check, passed: receipts[i]!.passed, detail: receipts[i]!.checker })),
     safetyClassifierVersion: stored.frameSafety.modelRef ?? stored.frameSafety.checker,
     visionReviewerModelId: stored.visionReview.modelRef ?? stored.visionReview.checker,
     visionReviewerVerdict: "approved", rejectionReasons: [],
+    photosensitivity: {
+      passed: true,
+      method: flashMethod.groups.method!,
+      methodVersion: Number(flashMethod.groups.version),
+      analyzedFrameCount: CLIP_FRAME_COUNT,
+      failures: [...flash.reasonCodes],
+    },
   };
   const spec = {
     clipId: shot.shot_id, sceneId: shot.scene_id, objectiveCode: key.objectiveCode,
@@ -302,7 +322,7 @@ export async function prepareOverviewClips(
         permitted(env, signal);
         await objects.putKeyframe(frame, frameDigest, signal);
         const request: VideoClipJobRequestWire = {
-          model: "aivo-video", variant: "i2v-a14b", steps: 4, frames: 81, resolution: "832x480", seed: shot.seed,
+          model: "aivo-video", variant: "i2v-a14b", steps: 4, frames: CLIP_FRAME_COUNT, resolution: "832x480", seed: shot.seed,
           prompt, negative_prompt: FIXED_NEGATIVE,
           keyframe: { uri: clipObjectUri(config.bucket, "keyframes", frameDigest), sha256: frameDigest },
         };
@@ -335,7 +355,7 @@ export async function prepareOverviewClips(
           post(transport, config, env, tenantId, "/api/ai/lesson-video/gates/on-screen-text", gateInput, signal).then(modelGate),
           photoGate(localPath, { signal }),
         ]);
-        if (!flashes.passed || flashes.frameCount !== 81) throw new Error("clip_photosensitivity_rejected");
+        if (!flashes.passed || flashes.frameCount !== CLIP_FRAME_COUNT) throw new Error("clip_photosensitivity_rejected");
         const { checker, modelRef, modelDigest, reasonCodes } = flashes;
         const narration = scene.scene.cues.map((cue) => cue.text).join(" ");
         const visionReview = modelGate(await post(

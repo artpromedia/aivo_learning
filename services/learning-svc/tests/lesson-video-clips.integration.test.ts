@@ -193,6 +193,10 @@ test("ahead-of-time clips use private, pinned artifacts and reject one scene whi
     });
     assert.deepEqual(composition.insertedClipIds, ["shot-scene-1"]);
     assert.equal(composition.segments.find(({ sceneId }) => sceneId === "scene-2")?.kind, "slideshow_frame");
+    // CX10: the inserted clip carries the flash check it passed, read from the
+    // stored receipt, so a client can check it before playing the clip.
+    const inserted = composition.segments.find(({ kind }) => kind === "generated_clip");
+    assert.deepEqual(inserted?.photosensitivity, { passed: true, method: "wcag-2.3.1-decoded", methodVersion: 1 });
   } finally {
     await first.dispose();
   }
@@ -200,6 +204,15 @@ test("ahead-of-time clips use private, pinned artifacts and reject one scene whi
   try {
     assert.deepEqual(reused.dispositions.map(({ outcome }) => outcome), ["reused", "slideshow"]);
     assert.equal(reused.approvedClips[0]?.fromCache, true);
+    // A clip reused from the database reaches the lesson too.
+    const reusedComposition = composeSlideshowWithApprovedClips({
+      requestedMode: "deterministic_plus_generated_clips",
+      scenes: storyboard.scenes.map((scene) => ({
+        scene, durationMs: scene.durationMs, slideshowFramePath: join(work, `${scene.id}.png`),
+      })),
+      approvedClips: reused.approvedClips,
+    });
+    assert.deepEqual(reusedComposition.insertedClipIds, ["shot-scene-1"]);
     const [budget] = await db.select().from(videoGenerationBudgetLedger).where(eq(videoGenerationBudgetLedger.tenantId, tenantId));
     assert.equal(Number(budget?.reservedUsd), 0.3);
   } finally {

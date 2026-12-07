@@ -323,11 +323,12 @@ export interface GeneratedClipPhotosensitivity {
   method: string;
   methodVersion: number;
   analyzedFrameCount: number;
-  frameRateHz: number;
-  /** Most general flashes found in any one-second period within one 10-degree field. */
-  maxGeneralFlashesPerSecond: number;
-  /** Most red flashes found in any one-second period within one 10-degree field. */
-  maxRedFlashesPerSecond: number;
+  /** Present when the method reports it; the per-pixel file check does not. */
+  frameRateHz?: number;
+  /** Most general flashes found in any one-second period within one 10-degree field (frame check only). */
+  maxGeneralFlashesPerSecond?: number;
+  /** Most red flashes found in any one-second period within one 10-degree field (frame check only). */
+  maxRedFlashesPerSecond?: number;
   /** Why it failed: general_flash, red_flash, or incomplete or unusable frames. Empty when passed. */
   failures: string[];
 }
