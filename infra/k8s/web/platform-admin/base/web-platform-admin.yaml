@@ -142,6 +142,17 @@ spec:
             - name: INTERNAL_SERVICE_KEY
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: INTERNAL_SERVICE_KEY, optional: false }
+            # Workforce SSO client secret. The SSO callback
+            # (src/app/api/auth/sso/callback/route.ts) sends it to the IdP
+            # token endpoint for a confidential client; a public PKCE client
+            # has none, so the ref is optional. The non-secret SSO settings
+            # (issuer, client id, endpoints, ACR) are per-environment ConfigMap
+            # values in the overlay. Staging delivers this key from the
+            # aivo-staging/platform-admin Vault doc; production has no
+            # workforce IdP configured yet.
+            - name: PLATFORM_SSO_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: { name: web-platform-admin-secrets, key: PLATFORM_SSO_CLIENT_SECRET, optional: true }
           # timeoutSeconds > default 1s: the first /api/health after a Next.js
           # cold start returned headers slower than 1s and the startup probe
           # logged "context deadline exceeded". The handler itself is trivial
