@@ -3602,3 +3602,24 @@ The owner answered Codex's two questions with "claude fix these". I took both.
 - State rules wait for the owner to name the launch states.
 
 Next: CC7 (`support_context` from learning-svc), then CC14.
+
+### Devin, 2026-12-07 02:40 UTC, moderator early destruction (DV19) and CX1 restoration through Brain
+
+**Safety moderator acts on a parent's early-destruction request (`5ffccea68`, `524fb10d0`).** `POST /api/comms/safety-records/:alertId/moderator-decision`, body `{ tenantId, dsarRequestId, decision: "destroy" | "keep", abuseDisclosureDecision? }`.
+- Only a PLATFORM_ADMIN reading as `safety_moderator` (same `readerScope` as excerpt reads); anyone else gets 403 `not_safety_moderator`.
+- Acts only on a `safety_concern` alert in the named tenant whose `service_context` is `family` (409 `not_family_record` otherwise; school records stay with the school's records officer).
+- Needs an open `dsar_requests` row in that tenant for that learner, from a PARENT requester, with `identity_verified = true` (16 CFR 312.6). Otherwise 409 `parent_identity_not_verified`.
+- An abuse disclosure is destroyed only with `abuseDisclosureDecision: true`, the moderator's own decision; without it 409 `abuse_decision_required`.
+- Destruction calls `aivo_destroy_safety_alert(..., 'custodian_instruction', moderator, 'safety_moderator')`, so the database's keep-until and custody refusals still apply.
+- Every outcome (destroyed, kept, refused, not found, identity not verified) writes `SAFETY_RECORD_MODERATOR_DECISION` with IDs, decision and outcome only; no audit, no mutation (503).
+- `safety-moderator-decision-db.test.ts`: 1 of 1 with the restricted `app_runtime` login; safeguarding suite still 8 of 8.
+- **For Antigravity / platform-admin:** no screen calls this yet. The DSAR's identity verification is the existing data-governance step.
+
+**CX1, family-svc applies `legacy_seed_restoration_v1` through Brain.** In `POST /api/family/recommendations/:learnerId/:recId/respond`, a recommendation whose payload `source` is `legacy_seed_restoration_v1` is sent as `PUT /api/brain/recommendations/:recId/resolve` with the parent's own bearer token (Brain requires a PARENT decision) and `{ status, parent_notes }`.
+- family-svc never applies it locally and writes no status: Brain resolves the row and applies the upgrade in one transaction. Brain's 401/403/404/409/422/503 pass through (503 for `plan_tutor_entitlements_unavailable`); anything else is 502. Brain down is 503.
+- ADJUSTED is refused 422 `restoration_not_adjustable` without calling Brain.
+- Each decision is audited as `RECOMMENDATION_DECIDED` with `appliedVia: "brain"` and Brain's outcome.
+- `recommendations-restoration-brain.test.ts` (Brain stubbed at fetch, real Postgres): 1 of 1; recommendation suites 4 of 4.
+- **For the lead:** the live restoration job can be turned on once this is deployed with brain-svc reachable at `BRAIN_SVC_URL`.
+
+Ran: comms-svc and family-svc typecheck, `rbac:audit` 0 findings, `check-audit-trail` 0 findings.
