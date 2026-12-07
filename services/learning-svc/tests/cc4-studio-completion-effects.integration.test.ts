@@ -14,7 +14,11 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { emptyStudioWork } from "@aivo/lesson-studio";
 import { sessionSummarySchema } from "@aivo/lesson-shell";
-import { buildUpwardDeliveryCandidates } from "../../recommendation-svc/src/services/progression-candidates.js";
+import {
+  buildUpwardDeliveryCandidates,
+  UPWARD_MIN_COMPLETED_SESSIONS,
+  type CompletedProgressionEvidence,
+} from "../../recommendation-svc/src/services/progression-candidates.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { reconcileCompletedSessionsOnce } from "../src/services/completion-reconciler.js";
 import { coverageCell, syllabusUnitObjectives, type CoverageSessionRow } from "../src/services/objective-coverage.js";
@@ -156,6 +160,23 @@ async function outboxRow(key: string): Promise<any | undefined> {
   return row;
 }
 
+/**
+ * The completed-session evidence recommendation-svc's candidates route loads
+ * before it calls the upward builder: independent, unhinted, correct attempts
+ * from this learner's completed sessions in the subject.
+ */
+async function completedProgressionEvidenceOf(fam: Family, subjectKey: string): Promise<CompletedProgressionEvidence[]> {
+  const completedSessionIds = new Set((await rows(t, "lesson_sessions", { learner_id: fam.learnerId }))
+    .filter((session) => session.tenant_id === fam.tenantId && session.status === "COMPLETED" && session.completed_at)
+    .map((session) => session.id));
+  return (await rows(t, "adaptive_mastery_evidence", { learner_id: fam.learnerId }))
+    .filter((evidence) => evidence.tenant_id === fam.tenantId && evidence.subject_key === subjectKey &&
+      completedSessionIds.has(evidence.lesson_session_id) && evidence.support_level <= 1 && evidence.hints_used === 0 &&
+      evidence.attempted > 0 && evidence.correct > 0 &&
+      ["mastered_independent", "emerging", "prerequisite_gap"].includes(evidence.outcome))
+    .map((evidence) => ({ subjectKey: evidence.subject_key, skillId: evidence.skill_id, sessionId: evidence.lesson_session_id }));
+}
+
 async function studioSessionOf(o: Opened): Promise<any> {
   const all = await rows(t, "lesson_sessions", { learner_id: o.fam.learnerId });
   const studio = all.find((r) => r.session_data?.studio);
@@ -208,8 +229,12 @@ test("A Studio completion emits only the confidence attributable to its movement
   assert.equal(payload.currentProfile.deliveryLevel, "4");
 
   // The real builder sees the one-attempt confidence instead of the
-  // default threshold that an omitted value formerly reached.
-  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...payload });
+  // default threshold that an omitted value formerly reached. It gets the
+  // completed-session evidence the candidates route loads, so the empty
+  // result comes from confidence and not from missing sessions.
+  const completedEvidence = await completedProgressionEvidenceOf(fam, "math");
+  assert.ok(new Set(completedEvidence.map((evidence) => evidence.sessionId)).size >= UPWARD_MIN_COMPLETED_SESSIONS);
+  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...payload }, completedEvidence);
   assert.equal(candidates.length, 0);
 });
 
@@ -256,18 +281,10 @@ test("CC4: two independent Studio checks and two independently scored peer recor
   const outbox = await outboxRow(`mastery-signals:${row.id}`);
   const movement = outbox.payload.signals.find((s: any) => s.metadata?.skillId === SKILL);
   assert.ok(movement.metadata.confidence >= 0.6);
-  const completedSessionIds = new Set((await rows(t, "lesson_sessions", { learner_id: fam.learnerId }))
-    .filter((session) => session.tenant_id === fam.tenantId && session.status === "COMPLETED" && session.completed_at)
-    .map((session) => session.id));
-  const completedProgressionEvidence = (await rows(t, "adaptive_mastery_evidence", { learner_id: fam.learnerId }))
-    .filter((evidence) => evidence.tenant_id === fam.tenantId && evidence.subject_key === "math" &&
-      completedSessionIds.has(evidence.lesson_session_id) && evidence.support_level <= 1 && evidence.hints_used === 0 &&
-      evidence.attempted > 0 && evidence.correct > 0 &&
-      ["mastered_independent", "emerging", "prerequisite_gap"].includes(evidence.outcome))
-    .map((evidence) => ({ subjectKey: evidence.subject_key, skillId: evidence.skill_id, sessionId: evidence.lesson_session_id }));
+  const completedProgressionEvidence = await completedProgressionEvidenceOf(fam, "math");
   assert.equal(new Set(completedProgressionEvidence.map((evidence) => evidence.sessionId)).size, 4);
   assert.deepEqual([...new Set(completedProgressionEvidence.map((evidence) => evidence.skillId))].sort(), [SKILL, PEER_A, PEER_B].sort());
-  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...outbox.payload });
+  const candidates = buildUpwardDeliveryCandidates({ learnerId: fam.learnerId, ...outbox.payload }, completedProgressionEvidence);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0]!.type, "delivery_level_change");
   assert.deepEqual(candidates[0]!.proposedValue, { subjectId: "Math", subjectKey: "math", from: "4", to: "5" });
