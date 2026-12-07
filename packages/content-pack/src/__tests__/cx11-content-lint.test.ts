@@ -167,10 +167,11 @@ describe("CX11 listening tied to a still body", () => {
 });
 
 describe("CX11 lint in the publish floor", () => {
+  // The full seed catalog can exceed Vitest's default timeout on CI runners.
   it("every seed pack is lint-clean", () => {
     const findings = Object.values(SEEDED_PACKS).flatMap((p) => lintPackNeurodiversity(p));
     expect(findings).toEqual([]);
-  });
+  }, 30_000);
 
   it("the floor rejects a pack with an eye-contact demand", () => {
     const pack = Object.values(SEEDED_PACKS)[0]! as ContentPack;
