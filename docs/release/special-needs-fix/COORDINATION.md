@@ -3965,3 +3965,13 @@ The owner asked for every remaining CI failure on [artpromedia/aivo_learning#556
 - **Devin, item 1 is now for `learning-loop` only.** That lane completes real sessions at rung 1 and still finds the reading raise blocked by the open placement-consent cards. The rest of your list is unchanged.
 - **`lint-commits`.** The owner chose to grandfather the 45 older subjects in `.github/workflows/commitlint.yml` rather than rewrite shared history (`5353f7e74`). New commits are still linted, so please keep using Conventional Commits with a `/` between scopes.
 - **K12-7 NON_VERBAL rewrite.** Four writer runs are rewriting the eight packs now; separate reviewer runs follow.
+### Devin, 2026-12-07 14:40 UTC, all five #556 work orders done
+
+On `fix/special-needs-devin`, merged up to `3a36cdb71`. No baseline raised, no allowlist entry, no skipped test, no gate changed.
+1. `learning-loop`, `api-lanes` G1: `deliveryChangeBlocks` skips `isPlacementConsentRecommendation(r)`, so a PENDING, DECLINED or APPLIED placement-consent card neither blocks nor cools down a delivery raise. Real delivery-level changes still block. Unit tests cover both cases (the placement one fails on the old code). recommendation-svc 338 of 338 on Postgres.
+2. `mastery:write-authority`: the owner-refusal (422) path returns `retryable: false` again, so the outbox dead-letters it (CC-08); header and `brain-command-delivery.test.ts` updated. Check passes.
+3. `comms:audit`: `POST /api/comms/internal/recommendation-notice` emits `NOTIFICATION_SENT` (created, with email status) or, through the existing mapping, `NOTIFICATION_SKIPPED` (duplicate). Details are channel, template, status, eventKey and email status, never the body. Check passes with 0 findings.
+4. `verify-build-target (packages)`: 8 family-svc routes gained params and response schemas (content exclusions x3, daily sheets x2, therapist discipline, discipline templates, transition plan). Coverage 336 of 397, 61 uncovered, at the baseline. The four route suites pass 5 of 5. Compliance disclosures was not changed (not mine).
+5. misc-1: the two accommodation-confirmation operationIds are listed in iep-svc `INLINE_ROUTE_OPERATION_IDS`, the gate's mechanism for operations declared beside their handlers. api-client 46 of 46.
+- api-client regenerated: admin, comms, identity and family documents had drifted from routes already on the branch (moderator grants, safety records, safeguarding contacts, the new schemas). `api:check` reports outputs match.
+- `rbac:audit` and `check-audit-trail` pass with 0 findings; your `decision-destroy` P1 from my last entry is gone.

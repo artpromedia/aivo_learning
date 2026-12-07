@@ -7,6 +7,7 @@
  * team clears it. An exclusion never lowers academic demand.
  */
 import type { FastifyInstance } from "fastify";
+import { listLearnerContentExclusionsSchema, setLearnerContentExclusionSchema, clearLearnerContentExclusionSchema } from "./schemas.js";
 import { CONTENT_TOPICS } from "@aivo/aivo-intelligence-contracts";
 import { enqueueAdaptiveEvent, learnerWholeLearnerExclusions, learners, withTenantContext } from "@aivo/db";
 import { EVENTS, subjectFor, supportEventPayloadIssues, type LearnerContentExclusionChanged } from "@aivo/events";
@@ -44,7 +45,7 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     return { claims, learner };
   };
 
-  app.get("/api/family/learners/:learnerId/content-exclusions", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/content-exclusions", { schema: listLearnerContentExclusionsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const ok = await gate(request, reply, claims);
@@ -117,13 +118,13 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     return reply.code(result.status).send({ topic, source: result.source, change: kind, changed: result.changed });
   };
 
-  app.put("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
+  app.put("/api/family/learners/:learnerId/content-exclusions/:topic", { schema: setLearnerContentExclusionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
     return change(request, reply, "set", claims);
   });
-  app.delete("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
+  app.delete("/api/family/learners/:learnerId/content-exclusions/:topic", { schema: clearLearnerContentExclusionSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });

@@ -7,6 +7,7 @@
  *   never a fabricated form.
  */
 import type { FastifyInstance } from "fastify";
+import { confirmTherapistDisciplineSchema, getDisciplineTemplateSchema } from "./schemas.js";
 import { PROVIDER_DISCIPLINES } from "@aivo/iep-contracts";
 import { disciplineDataTemplates, learnerTherapists, learners } from "@aivo/db";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
@@ -18,7 +19,7 @@ const DISCIPLINES = new Set<string>(PROVIDER_DISCIPLINES);
 export async function registerProviderDisciplineRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: any }).db;
 
-  app.put("/api/family/learners/:learnerId/therapists/:assignmentId/discipline", async (request, reply) => {
+  app.put("/api/family/learners/:learnerId/therapists/:assignmentId/discipline", { schema: confirmTherapistDisciplineSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN" });
@@ -49,7 +50,7 @@ export async function registerProviderDisciplineRoutes(app: FastifyInstance) {
     return { assignmentId, discipline, confirmedBy: confirmer };
   });
 
-  app.get("/api/family/discipline-templates/:discipline", async (request, reply) => {
+  app.get("/api/family/discipline-templates/:discipline", { schema: getDisciplineTemplateSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { discipline } = request.params as { discipline: string };

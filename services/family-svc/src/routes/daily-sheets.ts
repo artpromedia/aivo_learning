@@ -5,6 +5,7 @@
  * FORCE ROW LEVEL SECURITY: queries run inside `withTenantContext`.
  */
 import type { FastifyInstance } from "fastify";
+import { putLearnerDailySheetSchema, listLearnerDailySheetsSchema } from "./schemas.js";
 import { DAILY_SHEET_TOPICS } from "@aivo/iep-contracts";
 import { homeSchoolDailySheets, learners, withTenantContext } from "@aivo/db";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
@@ -27,7 +28,7 @@ export async function registerDailySheetRoutes(app: FastifyInstance) {
     return row && row.parentId === claims.sub ? row : null;
   };
 
-  app.put("/api/family/learners/:learnerId/daily-sheets/:sheetDate", async (request, reply) => {
+  app.put("/api/family/learners/:learnerId/daily-sheets/:sheetDate", { schema: putLearnerDailySheetSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId, sheetDate } = request.params as { learnerId: string; sheetDate: string };
@@ -65,7 +66,7 @@ export async function registerDailySheetRoutes(app: FastifyInstance) {
     return sheet;
   });
 
-  app.get("/api/family/learners/:learnerId/daily-sheets", async (request, reply) => {
+  app.get("/api/family/learners/:learnerId/daily-sheets", { schema: listLearnerDailySheetsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };

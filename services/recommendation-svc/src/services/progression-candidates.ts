@@ -610,6 +610,9 @@ function deliveryChangeBlocks(
   const since = now.getTime() - SUBJECT_COOLDOWN_DAYS * DAY_MS;
   return existing.some((r) => {
     if (r.type !== "delivery_level_change") return false;
+    // A placement-consent card changes what grade is taught, not how it is
+    // presented (CC5): it neither blocks nor cools down a delivery change.
+    if (isPlacementConsentRecommendation(r)) return false;
     const target = deliverySubjectOf(r);
     if (target !== null && subjectKey !== null && target !== subjectKey) return false;
     if (OPEN_STATUSES.has(r.status)) return true;

@@ -1449,7 +1449,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       parentId: userId, learnerId, category: "recommendations", template,
       title: rendered.subject, body: rendered.text, link, eventKey, push: push === true,
     });
-    if (!inserted) return { status: "suppressed", reason: "duplicate_notice" };
+    const auditNotice = (status: string, emailStatus?: string) => emitCommsAudit({
+      db, request, eventType: "NOTIFICATION_SENT", tenantId: null, userId,
+      learnerId, resourceType: "parent_in_app_notification", resourceId: null,
+      details: { channel: "in_app", template, status, eventKey, ...(emailStatus ? { emailStatus } : {}), actor: "recommendation-svc" },
+    });
+    if (!inserted) {
+      await auditNotice("suppressed");
+      return { status: "suppressed", reason: "duplicate_notice" };
+    }
     let emailStatus = "skipped";
     if (typeof email === "string" && email && isConfigured()) {
       try {
@@ -1463,6 +1471,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         emailStatus = "failed";
       }
     }
+    await auditNotice("created", emailStatus);
     return { status: "created", emailStatus };
   });
 

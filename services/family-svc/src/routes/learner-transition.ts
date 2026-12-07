@@ -7,6 +7,7 @@
  * filled in. FORCE RLS on the sped tables: reads run in `withTenantContext`.
  */
 import type { FastifyInstance } from "fastify";
+import { getOwnTransitionPlanSchema } from "./schemas.js";
 import { learners, spedIepPlans, spedTransitionPlans, withTenantContext } from "@aivo/db";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { authenticateRequest } from "../auth.js";
@@ -23,7 +24,7 @@ export function ageOn(dateOfBirth: string, today: Date): number {
 export async function registerLearnerTransitionRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: any }).db;
 
-  app.get("/api/family/learner/me/transition-plan", async (request, reply) => {
+  app.get("/api/family/learner/me/transition-plan", { schema: getOwnTransitionPlanSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (String(claims.role).toUpperCase() !== "LEARNER" || !claims.tenantId) return reply.code(403).send({ error: "Learner access required" });
